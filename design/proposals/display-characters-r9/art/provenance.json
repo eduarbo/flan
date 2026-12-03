@@ -1,0 +1,35 @@
+[
+  {
+    "id": "kitten-play",
+    "path": "kitten-play-sheet.png",
+    "sha256": "5a458f1f63f8ec7b6e89e68e423f12f2e8ac30873a40b4fc1a17e1a75d802a61",
+    "bytes": 633643,
+    "tool": "built-in image_gen",
+    "layout": {
+      "columns": 3,
+      "rows": 2
+    }
+  },
+  {
+    "id": "otter-dive",
+    "path": "otter-dive-sheet.png",
+    "sha256": "f977d94a2a68db0b271ccef1ad3efca0de51df40d8570a10d5741630683da417",
+    "bytes": 778864,
+    "tool": "built-in image_gen",
+    "layout": {
+      "columns": 2,
+      "rows": 2
+    }
+  },
+  {
+    "id": "aquarium-fish",
+    "path": "aquarium-fish-sheet.png",
+    "sha256": "896eaa00981bda648b2addc2640f127c98e353b2cec82906e18a076c7e796724",
+    "bytes": 1378145,
+    "tool": "built-in image_gen",
+    "layout": {
+      "columns": 3,
+      "rows": 2
+    }
+  }
+]

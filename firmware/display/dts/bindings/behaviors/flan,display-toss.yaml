@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description: Throw a stick for the pet the two nice!views share
+compatible: "flan,display-toss"
+include: zero_param.yaml

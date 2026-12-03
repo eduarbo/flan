@@ -1,0 +1,301 @@
+{
+  "approved_renderer": "flan_final/render_compact.py render_header(corchetes,tickets,...)",
+  "pixel_exact_matches": 48,
+  "dimensions": [
+    68,
+    28
+  ],
+  "bit_depth": 1,
+  "palette": "black and white",
+  "only_header_inputs": true,
+  "checks": [
+    {
+      "state": "both-bt",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "f7d73c4395e681580cbaff294b74ae618c19159a42dda1e4df3e53fc3bc59fc3"
+    },
+    {
+      "state": "both-bt",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "78b16fab48d8a1291c5facd2c17383652daa954ff4d552aa986002c5b3cd299c"
+    },
+    {
+      "state": "both-bt",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "dde3bc37f5561cf5e24a2c14d2a4cab68c04df50522f32e1154419bf2bb7aef0"
+    },
+    {
+      "state": "both-bt",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "4899e3ce6b9f37fe9ab8489263acbcabf50bd9fafb27c94b300cf606fffa049a"
+    },
+    {
+      "state": "both-usb",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "3438546a3bbe0e583d3296ac14fda2300e3e0cf86620806f0e5a9f55b8f81d90"
+    },
+    {
+      "state": "both-usb",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "404d437e632095fbeebca4ac308e44a3647db47cc9c45888a3932079fc055dfa"
+    },
+    {
+      "state": "both-usb",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "1f4066446eb790baa4da571e252edc83bb569f429c7a4c55d78f49d3392d7bc0"
+    },
+    {
+      "state": "both-usb",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "45d24f287e0c9acfddd86c8a07a020753287be088e0861f394846c6dcd381efa"
+    },
+    {
+      "state": "bt-off",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "154b8464caeb7934009397bd0ca1af76c58dd1f6cfd6d09cdb5830efeaa6d367"
+    },
+    {
+      "state": "bt-off",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "ea84bea41f33cabf0bf030987cbf95ed933b0657100cdaef7795017faa38abc2"
+    },
+    {
+      "state": "bt-off",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "d359ab6c9d6fcf4077259c368b985d82677b3ad5a8a8a208c95b040ea31eb081"
+    },
+    {
+      "state": "bt-off",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "1b3347e5c10bebf62dd5a3658627bf13ddf75caecea0e8c82857c0adbffc919b"
+    },
+    {
+      "state": "bt-only",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "52b235063f1d31f71e15468c3a026cf58d657fdd24bcbf0416b262285abed469"
+    },
+    {
+      "state": "bt-only",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "e6c6e5edb0f3b76fa6248b52b87240978005910ffbb01d69ff1bdda71aa0d5db"
+    },
+    {
+      "state": "bt-only",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "0abe27c101a94bae3b930101018162166b1a6b2a2487d8a28a98ba9357f12a31"
+    },
+    {
+      "state": "bt-only",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "f5bb52e1841b6a3365c6ac6e7ec667d3a1aaf5307144a53fa52765c3dbafb57e"
+    },
+    {
+      "state": "waiting",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "a5f127a69fd8355a21c19fdc84868d73c668252e8363723b259806795e7f005c"
+    },
+    {
+      "state": "waiting",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "ed3affbf440f96c1dbdc7945fbec4ddbcd4763fae74a4a836eb6eb709b1cb627"
+    },
+    {
+      "state": "waiting",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "233d10cacc44117dcbd67715e01611102491c2cc7a977f22b953e2b0c94bbd4b"
+    },
+    {
+      "state": "waiting",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "e92ecc1fce06f07f79af7b53b8ed59a623baa3e60371b28892550cf807af0e25"
+    },
+    {
+      "state": "pairing",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "1723cd9074d2be80812786e471ca749a9e03472c1e08785b42a486ced2c96c00"
+    },
+    {
+      "state": "pairing",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "81b8385ca7c9f3db3b18cf715bf543adc4c46ccef3c605966a7f3bb6fc5c4ebc"
+    },
+    {
+      "state": "pairing",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "fcd06585d6ac26763dba0de415ace2245de263852482b2eb612d6d0f50993904"
+    },
+    {
+      "state": "pairing",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "f543d51ffe98e19f01f9ea2cf98c2d6cc6c522c6aad830e3c8ee57c2cbb411ca"
+    },
+    {
+      "state": "charging-usb",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "d033c5c27ca906fa2ddc042a67dc5619e74da69905f098b40acc75bb345f693c"
+    },
+    {
+      "state": "charging-usb",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "2b3cd552c383a0d0557e1da8b215e85c4efa314bb507fdb7b8e4adab2e6b431d"
+    },
+    {
+      "state": "charging-usb",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "1f4066446eb790baa4da571e252edc83bb569f429c7a4c55d78f49d3392d7bc0"
+    },
+    {
+      "state": "charging-usb",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "45d24f287e0c9acfddd86c8a07a020753287be088e0861f394846c6dcd381efa"
+    },
+    {
+      "state": "charging-bt",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "1a5f7264ddd30cd0993dfbedfe349ad9974b25e6637f96492a63d0e4aad0bd28"
+    },
+    {
+      "state": "charging-bt",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "6b67fee2fe4964fd40d44fbaf053c3f122778d5414be537c9a9cbb161c398c16"
+    },
+    {
+      "state": "charging-bt",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "dde3bc37f5561cf5e24a2c14d2a4cab68c04df50522f32e1154419bf2bb7aef0"
+    },
+    {
+      "state": "charging-bt",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "4899e3ce6b9f37fe9ab8489263acbcabf50bd9fafb27c94b300cf606fffa049a"
+    },
+    {
+      "state": "power-only",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "b0bc2e9611a63cba2ee3fc497956b6f50dceed62baf2fd7aad82f52510e59f58"
+    },
+    {
+      "state": "power-only",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "ac2af558b217751e44772309b3c3e32d0f5d06a72c7af5498de0ce2c1075d8b3"
+    },
+    {
+      "state": "power-only",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "364202805dcc20e59a7e1ce8791d6708a54e0cc27f4b13bfc9580aa0ffb227cb"
+    },
+    {
+      "state": "power-only",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "0def4b5796af1b69cc5ea4eaa5b477fa244587009600cf0529653e9871164447"
+    },
+    {
+      "state": "full",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "668000dcf5712ee73039af96a0f579a82ba41e11ce4c0083ee059ce1ce2a9d82"
+    },
+    {
+      "state": "full",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "e35b1cc93641f9b5aafc97f5359e73926143b72b9fa42ee2a4b1a21447f3f59d"
+    },
+    {
+      "state": "full",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "1f4066446eb790baa4da571e252edc83bb569f429c7a4c55d78f49d3392d7bc0"
+    },
+    {
+      "state": "full",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "45d24f287e0c9acfddd86c8a07a020753287be088e0861f394846c6dcd381efa"
+    },
+    {
+      "state": "low",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "6e3c1ba97d919ec357f070194cd5a56949baf8d55dd0ba47fd9bcf5cf72fe9df"
+    },
+    {
+      "state": "low",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "1dfaf6591de3a5db1ef153f45b1dd8f91c9f7398e3bf661508af42d0e9588bd9"
+    },
+    {
+      "state": "low",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "a7dc95f0a15beda020ae7982537329fd5e8f6378b0b984cdfe7c394aa2f3830e"
+    },
+    {
+      "state": "low",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "bd7d4fa4002a6e52994e0f13056b90099f1798722370c5d3210c2e519e7217ca"
+    },
+    {
+      "state": "split-lost",
+      "side": "L",
+      "show_percent": true,
+      "pixel_sha256": "f7d73c4395e681580cbaff294b74ae618c19159a42dda1e4df3e53fc3bc59fc3"
+    },
+    {
+      "state": "split-lost",
+      "side": "L",
+      "show_percent": false,
+      "pixel_sha256": "78b16fab48d8a1291c5facd2c17383652daa954ff4d552aa986002c5b3cd299c"
+    },
+    {
+      "state": "split-lost",
+      "side": "R",
+      "show_percent": true,
+      "pixel_sha256": "d4d1c8a603d6178189966cc3b98c1331d5f0d09dd7209a3b08bdb3789f642907"
+    },
+    {
+      "state": "split-lost",
+      "side": "R",
+      "show_percent": false,
+      "pixel_sha256": "59c2c6c3ac772f676c68f05356aca37d7731df1d8889e7c079081920c4aeb5c6"
+    }
+  ]
+}

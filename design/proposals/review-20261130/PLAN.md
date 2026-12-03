@@ -1,0 +1,849 @@
+# Flan36 — plan de revisión y desarrollo local
+
+## Continuidad vigente — Claude, 3 de diciembre: configurador bilingüe y cuatro tamaños
+
+**partial: listo en local, sin publicar.** Encargo de Eduardo, recibido por la sesión que publica: el
+configurador sigue el idioma del sitio (EN·ES), acepta Flan36, 42, 46 y 54 (por defecto, el tamaño
+elegido en Diseño) y corrige los 28 hallazgos de `build/prototipo/auditoria-configurador-2026-12-03.md`.
+Commits locales sobre `1c3762b`: `3ca2850` bilingüe, `2bb7982` auditoría, `3144351`/`1e81cd5`/`7531857`
+cuatro tamaños, `8b22757` layer-tap al mover capas, `50cbda5` recibo, `31e2311` arreglos de las dos
+revisiones (tamaño nombrado, pantallas visibles con el editor en una columna, teclas táctiles de 44 px,
+pasos en inglés del compilador local).
+**Verificado:** auditoría 30/30 en ES y EN; 19 comprobaciones (incluida `check_sizes.cjs` con builds
+reales de 42/46/54 y las seis de cualificación); tres configuraciones Flan36 dan UF2 idénticos byte a
+byte en `1c3762b` y en HEAD. Revisión de dos agentes: «publicar tras arreglos», sin HIGH ni CRITICAL;
+los arreglos están en `31e2311`.
+**Pendiente:** el párrafo del gato cuando Eduardo elija redacción; pruebas físicas. `check_home_displays.cjs` se retiró
+al quitar la portada sus tarjetas de pantallas.
+**Fallan igual en `1c3762b` (viejas, no de esta entrega):** `check_keymap_ui`, `check_comparison`,
+`check_site`, `check_visibility`, `check_comparison_layout`, `check_live`, `check_ported`,
+`check_companions`, `check_startup`, `check_input`, `check_configuration`, `check_assembly` y
+`check_configuration_binding.py` (depende de `check_configuration.cjs`).
+
+## Continuidad — Claude, 2 de diciembre
+
+**partial.** Eduardo pausó Codex y Claude es el único escritor de esta carpeta.
+El 2 de diciembre Eduardo aceptó la Nutria («Sí, aceptada») y después, ante la
+lista de pendientes (aceptación de los otros 27 diseños, pruebas físicas,
+publicación), respondió «apruebo todo»: los 28 diseños están aceptados y la
+publicación aprobada (así leyó Claude esas dos palabras; la sesión que publica
+recibió la cita literal). **Publicado:** la sesión que publica el sitio llevó
+los 28 diseños a flankbd.com en `13d5634` (Pages 47037193020), con sus nombres
+en inglés en el home; Claude comprobó que `origin/main` contiene los 17
+commits por parche, `DESIGNS = 31`, y que los 125 archivos del configurador
+servidos coinciden con `validation/configurator-release.json`. **Seguimiento,**
+publicado con este plan sobre `fc1842a` (teclas de 44 px en teléfonos y arreglos
+del editor, de la sesión que publica): `27c703d` reproduce el arranque solo si
+quedó guardado (antes, tras un guardado fallido, «Ver arranque» mostraba el
+anterior) y nombra 27 y 30 en Kconfig como el home; `2b731af` lo prueba en
+`check_runtime_cycle.cjs`; `a838b00` publica el configurador construido desde
+`4612266`. Las pruebas físicas siguen pendientes. Las secciones de abajo son historial, no prueba de la
+fuente actual.
+
+- **Viaje en bici (native30/study43), nuevo:** el regreso de Albert Hofmann del
+  19 de abril de 1943. La distancia recorrida es el reloj de la escena y avanza
+  con el tecleo; lo extraño que se ve es la velocidad de ese mismo reloj. En
+  reposo: sol, el casco viejo de Basilea con la catedral, un campo y un hombre
+  con abrigo y sombrero en bici. Al teclear más rápido salen anillos del sol,
+  la ciudad oscila, campo y camino ondulan y el ciclista deja estelas. Todo es
+  fórmula de posición y tiempo, sin atlas. Una pantalla sola muestra la
+  composición entera.
+- **Callejón (native29/study42):** reescrito. Muros por columna de pantalla y
+  pavimento por línea; seis tipos de fachada, rótulos con caracteres,
+  farolillos, postes, cables, cerezo y gato. El tema oscuro es la noche: una
+  superficie sólo se ve dentro del charco de un farolillo, una tienda o una
+  farola. Coste en host: de 0,187 a 0,125 ms por cuadro.
+- **Expreso:** la cresta de cada motivo se lee del dibujo a su resolución
+  original y se traza como una línea continua; la cordillera sigue por un
+  collado entre motivos. La nieve tiene borde de día y silueta limpia de noche.
+  Una ventana izquierda sola conserva su sol o su luna.
+- **Juegos:** Snake, Rebote y Pong ya no quedan inmóviles hasta Enter. Un juego
+  sin empezar se demuestra a sí mismo desde el reloj compartido, a la cadencia
+  del panel, sin escribir en el estado ni enviar nada. Pausa y fin siguen
+  quietos. La herramienta de captura ahora puede jugar (`motion.py --games`).
+- **Abismo:** un segundo nadador sube medio ciclo después de cada encuentro.
+- **Tokyo-3:** cuatro identidades de torre: blindadas (las únicas que se
+  retraen), bloques acristalados, losas oscuras y un rascacielos escalonado con
+  mástil y baliza.
+- **Nutria, en la línea del agua — aceptada por Eduardo el 2 de diciembre, tal
+  como está en `176f7d3`** (pedido del 2 de diciembre: no se leía cómo se
+  sumerge ni cómo emerge, faltaban las ondas y las variantes que solo sacan la
+  cabeza):** al bucear, el cuerpo se hunde y queda la cabeza erguida sobre su
+  cuello entre sus ondas; mira, parpadea, se agacha, rueda el lomo y entra la
+  cola; bajo el agua nada su contorno con burbujas (en pareja cruza a la otra
+  pantalla); las ondas se abren donde va a salir, asoma la cabeza, mira a ambos
+  lados y el cuerpo se tiende con lo que trajo. La mitad de las visitas llegan
+  por debajo y solo sacan la cabeza junto a ella; la mitad de las veces la cría
+  se detiene con la cabeza fuera antes de subir (lo decide el inicio del
+  evento, igual en ambas mitades). Las ondas son elipses partidas en arcos que
+  se abren y se acortan: alrededor del cuerpo que flota, una más mientras se
+  teclea, y de toda cabeza erguida. Cuellos, cabeza de la cría, lomo y cola se
+  dibujan a mano en `art/peek/poses.json` (286 B); las cabezas son los píxeles
+  de sus atlas. Capturas: `otter-dive-v5`, `otter-dive-solo-v5`, `otter-care-v5`
+  (cría con la cabeza fuera), `otter-care-mirrored-v5` (nadando, reflejado) y
+  `nutria-waterline/` (visitante, ambos temas).
+- **Nutria, antes:** algas con tallo ondulante y hojas alternas. **Cuidados
+  redibujados:** la madre que recibe a la cría es el adulto de la alimentación,
+  píxel por píxel; solo se redibuja la banda entre el mentón y la concha
+  (`art/care/poses.json`, seis poses: antebrazos abiertos, cría recibida,
+  abrazada, dormidas, la cría se estira y la mira). La cría nada hasta su
+  flanco, sube al pecho que ella le abre y se va por el mismo camino, con el
+  dibujo vuelto hacia donde nada. Probado en pareja, reflejado tras cruzar
+  (`motion.py 23 --family`) y en una pantalla sola. El atlas ocupa 1.824 B menos.
+- **Arranque, conectado:** la animación de encendido es un ajuste real
+  (`settings.boot`: `seal`, `flash`, `meet`; ausente, ninguna) que el
+  configurador guarda y ambas mitades compilan como `CONFIG_FLAN_DISPLAY_BOOT`.
+  El logotipo tiene la pantalla desde el primer cuadro hasta que esa mitad sabe
+  por dónde viajan sus teclas (USB o el equipo de su perfil en la izquierda, la
+  izquierda en la derecha), 0,9 s como máximo; una mitad lista en su primer
+  cuadro no lo muestra. El renderizador corre debajo desde el primer cuadro, así
+  que enlaces, mascota y juegos no notan diferencia. Sin ajuste, el firmware es
+  el de antes.
+- **Revisados sin cambio:** Bongo Cat y Pinball, Luna, MAGI, Conejito, Vida,
+  Ninja Frog, Sonar, Topografía, Acuario, Plasma, Ojos, Balanza, Mapa de calor,
+  Ciudad, 3D, Órbita, Bosque, Canales y Paraíso, en pareja, ambos temas.
+- **Verificado en `176f7d3` (antes del rebase, `d22b5cc`; mismas fuentes):** todas las suites nativas ASan/UBSan, con pruebas
+  nuevas para la demostración de juegos, el reloj y el enlace del diseño 30 y
+  el paso del arranque (listo desde el primer cuadro, tope de 0,9 s, vuelta del
+  reloj); 240.000 cuadros de panorámicas bajo sanitizers (corridos en
+  `64f9d20`; esas fuentes no cambiaron después); ARM companions y
+  stock con `check_firmware.py`; mismas fuentes y paridad de píxeles host/ARM
+  por LVGL; 6.876 cuadros exactos nativo/Wasm; 213 comprobaciones del
+  catálogo; los tres juegos en navegador; el ajuste de arranque guardado y
+  reproducido en navegador (`check_runtime_cycle.cjs`, `check_layouts.cjs`);
+  generación local real de UF2 con Callejón y Pong y con Nutria en ambas
+  mitades (trabajo `99d1b371eac1`); los builds con arranque «Sello» y
+  «Encuentro» son de `64f9d20`; localhost sirve el Wasm de este build. `check_layouts.cjs` se detenía en su primera línea vieja desde
+  el 1 de diciembre; está al día en `047c20e` y pasa entero. La prueba de
+  Nutria corre cada evento en sus dos llegadas, en una pantalla y en pareja,
+  antes y después de cruzar, y comprueba que un buceo deja solo una cabeza y
+  luego un contorno.
+- **Recursos:** flash 452.676/404.976 B, RAM 65.864/48.996 B. Delta de la derecha 142.436 B
+  bajo un tope documentado de 142.712 B en `check_ported.py` (Nutria en la
+  línea del agua: +2.128/+2.132 B, desglosados allí). Un build con
+  arranque añade 548 B de flash por mitad (564 B en la izquierda con «Encuentro») y 8/16 B de RAM, bajo un margen de 768 B
+  (`verify_configuration.py`). Pila estática 1.496 B por la cadena de Ramiel, sin cambio. El hilo de pantalla tiene
+  2.048 B.
+- **Seguimiento verificado:** las 15 etapas de recalificación (ARM companions
+  y stock con `check_firmware.py`, host, Wasm, fixtures, recursos, miniaturas,
+  estudios, frontend, sitio y simulador) y los seis checks del navegador con UF2
+  real, sobre el mismo parche antes del rebase (`debd107`, igual por patch-id a
+  `27c703d`); tras el rebase sobre `fc1842a`, sitio, simulador,
+  `prepare_release.py` y los seis checks sobre los bytes publicados.
+  `check_runtime_cycle` comprueba además que elegir un arranque lo reproduce
+  solo. El UF2 companions y el Wasm son byte a byte los publicados: la ayuda de
+  Kconfig no cambia el binario. El mensaje de `a838b00` dice que las
+  atestaciones no cambiaron; se regeneraron con la nueva ayuda de Kconfig, y lo
+  que no cambió son sus salidas. Revisión de dos agentes (corrección y
+  pre-mortem): push, sin HIGH ni CRITICAL. Sin cambio de esquema: un
+  configurador viejo descarta `boot` al importar, pero solo existe en cachés o
+  copias locales viejas, y subir a `flan-firmware-6` obligaría a reatestar lo
+  publicado.
+- **Pendiente:** pruebas físicas; entre ellas, cuánto tarda una mitad real en
+  estar lista y por tanto cuánto del arranque se llega a ver (no medido en un
+  teclado).
+- **Localhost:** `http://127.0.0.1:8770/configure/` sirve este candidato;
+  `start_local.py` reemplaza los servicios que arrancaron con reglas viejas.
+- **Git:** los commits anteriores de esta tarea entraron en `origin/main` como
+  cherry-picks de la sesión que publica (`13d5634`); el seguimiento, sobre
+  `fc1842a`, va en el mismo push que este plan.
+
+Reproducibilidad: capturas con comando y hashes en `manifest.json`, registros y
+builds bajo `build/art-review-20261130/claude-round-20261202/` (seguimiento:
+`build-r8/`, `build-r9/`, `logs/*-r8.log`, `logs/*-r9*.log`). Sin flasheo; los
+28 diseños los publicó la sesión que publica el sitio y el seguimiento, Claude.
+Se conservan los cuatro cambios previos
+de home, que no pertenecen a esta tarea.
+
+Estado del proyecto: **partial**. Los 26 diseños están portados a ARM. Quedan revisión artística conjunta, arranque y aceptación física.
+La revisión local solicitada el 1 de diciembre está integrada en un único
+configurador. Codex es el escritor; las revisiones solicitadas a Claude Opus 5.5 Extra
+son de sólo lectura; el bloqueo del canal fue recuperado el 2 de diciembre. Los apartados antiguos que siguen son históricos, no el catálogo vigente.
+
+## Revisión integral — resolución nativa, 2 de diciembre
+
+Se revisaron los 26 activos con tres agentes de crítica de arte, movimiento e
+integración; Codex conserva la edición. Claude completó las revisiones nuevas de Acuario y trayectoria de Ramiel. Se
+aplicaron sus hallazgos; su canal leyó C y cuadros codificados como texto, no vídeo.
+Codex inspecciona los cuadros nativos y las secuencias en movimiento. La aceptación
+artística del catálogo sigue abierta.
+
+La estrategia anterior de añadir extremidades y efectos a dibujos estáticos
+falló en anatomía y contactos. Se sustituyó por poses completas registradas y
+contactos derivados de la misma geometría que el dibujo:
+
+- **Nutria:** dos patas llevan el bocado al hocico, mordidas visibles, natación
+  reconocible y alimento recogido en una roca con apoyo. Poses completas de
+  acogida/acicalado; se preservan progreso de 2/12/48 h, visitas y cría.
+- **Bosque:** ciervo/zorro con ocho poses cada uno; patas apoyadas, hocico en el
+  agua y oclusión por árbol/puente. **Paraíso:** fondo nativo nuevo de 136 × 116,
+  costa curva, roca/palmera y actores sobre el agua; eliminado pulso sin causa.
+- **Bongo Cat:** impulsos independientes de ambas manos, incluidos simultáneos;
+  Pinball conserva controles y física. **Topografía:** contornos conectados por
+  cruces de nivel, conservando el campo original y sus lecturas.
+- **Ramiel:** Tokyo-3 se desplaza horizontalmente; vehículos/aviones móviles,
+  destrucción por contacto, sombra de la malla transformada y profundidad
+  correcta en la cruz. Las figuras permanecen completas en su viewport.
+- **Acuario:** tiburón conserva ojos/mandíbula al acercarse y se retira; los peces
+  huyen hasta salir del campo, sin saltar atrás ni desaparecer todos juntos.
+  **Abismo:** agarre/retirada continuos, seis brazos detrás del cachalote y dos
+  delante; la tinta nace en el sifón al escapar.
+- **Actividad:** eco conserva el tiempo real; reposo mantiene movimiento ambiente.
+  Batería crítica y sueño profundo siguen deteniendo el render. En estudios,
+  un snapshot conjunto de energía evita congelar al compañero sano; entradas
+  críticas se descartan y las acciones usan el reloj correcto.
+
+Nombres activos: **Nutria, Ninja Frog, Bongo Cat, Mapa de calor**. Catálogo y
+comparador conservan sólo los 26 activos, temas por display/combo y controles.
+Todo sigue local, sin aprobación artística ni física. Las capturas de abajo
+marcadas como anteriores no constituyen la versión vigente.
+
+Evidencia de esta revisión: `otter-two-paws-v2`, `otter-swim-complete-v3`,
+`redesign-20261202/atlas-review-v4/care`, `integration-forest-current`,
+`integration-paradise-current`, `bongo-hands-v3`, `topo-connected-v4`,
+`aquarium-hunter-v3`, `motion-anatomy-20261202-abyss-patch` y capturas Ramiel
+`ramiel-aim-combo-v3` y `ramiel-aim-solo-v3`. Cada manifest guarda comando/tiempos/hashes. Logs de compilación y
+pruebas en `build/art-review-20261130/redesign-20261202/*-current.log`.
+
+Medición ARM de referencia (6af5267): flash **426.024/378.384**, RAM
+**65.864/48.996** bytes (izquierda/derecha), incluidos los 26 diseños y juegos.
+Pila estática del renderer **1.440 bytes**, sin llamadores/interrupciones ni
+bibliotecas. No-display: 170.300/32.452. La animación ambiente en reposo tiene
+un coste energético aún no medido físicamente.
+
+## Revisión artística abierta — 2 de diciembre
+
+Los tests anteriores acreditan integración, no aprobación de dibujos o movimiento.
+Se revisan secuencialmente los 26 diseños con capturas nativas de ciclos completos.
+Claude requiere reparar el cierre de una ejecución A0 ambigua y conservar la
+cualificación válida entre tareas; no se atribuye una revisión nueva hasta recibirla.
+
+Feedback actual que permanece abierto:
+
+- Pinball: marcador sin trazos sobre los números; Bongo conserva golpes por mano.
+- Ramiel: conservar formas y sombras, romper la repetición y representar Tokyo-3.
+- MAGI: historial legible incluso con velocidad constante y una sola muestra.
+- Acuario: rediseñar anatomía del tiburón frontal, coherente entre ambos temas.
+- Mapa de calor: retirar la línea horizontal entre mapa y distribución por dedo.
+- Paraíso: corregir inconsistencias visuales conservando el fondo mejorado.
+- Nutria: entradas/salidas continuas, cambios de pose y ondas naturales.
+- Expreso: rediseño completo con ventana protagonista y velocidad por tecleo.
+- Bosque: cuatro estaciones y tiempo atmosférico con transiciones graduales.
+
+El resto del catálogo conserva su revisión pendiente. Todo local; sin publicación,
+flasheo ni reducción del objetivo original.
+
+## Avance local del 2 de diciembre
+
+- Lucca: despacho abandonado conciliado sin reinvocar; grants A0 por tarea ya no
+  invalidan la calificación del mismo runtime. Las 113 pruebas del orquestador pasan.
+- Ramiel: vuelo continuo sin frenar al disparar, corredor real sobre el escudo,
+  civiles separados, tropiezo al final de la fila y accesos con escalones.
+- Expreso: tres motivos alpinos de 1 bit, parallax, noche con nieve clara y árboles
+  oscuros. Los motivos y siluetas suman 5.184 bytes; sigue la revisión de las uniones.
+- Nutria: comando de inmersión/cuidados fechado al enviarse; continuidad de flotación
+  al sumergirse y emerger; la cría llega al punto de contacto de la pose de cuidados.
+- Bosque: estaciones y clima en desarrollo; no se consideran terminados por añadir
+  partículas. Se revisan follaje, suelo y transiciones sobre el arte nativo.
+- Fuentes de arte: el recibo del firmware ahora recorre inclusiones locales y el
+  chequeo contrasta todas las dependencias compartidas detectadas por el compilador.
+
+Las pruebas anteriores corresponden al candidato servido antes de esta última
+ronda. Se reconstruirá y comprobará el conjunto al integrar la revisión visual.
+No hubo publicación ni flasheo físico.
+
+## Historial de revisiones
+
+Los estados, catálogos y cifras siguientes describen versiones anteriores.
+La sección inicial es la vigente. Se conserva este historial como evidencia,
+no como opciones activas ni aceptación de las ejecuciones rechazadas.
+
+## Correcciones sobre c084baa — rechazadas; revisión artística abierta
+
+Eduardo rechazó la ejecución visual de Paraíso, Órbita, juegos y Pinball, y no
+reconocía la acción de comer en Deriva. Ese commit conserva la revisión previa,
+no constituye aceptación. Se rehacen la parábola con montura sólida y la escala/
+oclusiones del satélite; el planeta y su anillo caben completos en la derecha.
+Paraíso usa playa asimétrica, palmera de frondas curvas e isla estratificada; el
+velero se mantiene por debajo de la tierra. La pata lleva un bocado con contorno
+al hocico, conserva contacto y lo reduce durante las mordidas. Pinball usa
+componentes sólidos, relieve y una bola más visible.
+
+Los juegos reciben arte y HUD revisados. Snake usa celdas mayores y manzana
+reconocible; su buffer baja de 832 a 384 posiciones (808 bytes para el estado de
+juego completo). Arkanoid conserva **una sola barra a través de las dos pantallas**;
+Pong sigue siendo de dos jugadores. Puntos/vidas o longitud se distribuyen en el
+combo, sin repetir el mismo HUD. No se declara aceptación artística por pruebas.
+
+## Revisión vigente — interacciones y juegos, 2 de diciembre UTC
+
+[Portada local](http://127.0.0.1:8770/) ·
+[Pantallas](http://127.0.0.1:8770/configure/#displays).
+
+**26 diseños activos:** 16 del firmware y diez estudios C nativo/Wasm.
+Pantallas muestra todos los pares estáticos; sólo anima la selección. El comparador
+sigue separado, con búsqueda y 1–12 pares animados por página. Tema por display/combo.
+Los nombres activos usan términos breves y las excepciones pedidas por Eduardo. Vértigo se retiró; su ID no se reutiliza.
+Los otros descartes anteriores siguen fuera del catálogo.
+
+| Petición | Cambio y verificación local |
+|---|---|
+| Ramiel | Diez formas coordinadas con impactos, defensa, retroceso, carga y contraataques. Seis encuentros de duración desigual, salvas y barridos. Geometría completa en su mitad; pruebas de contacto y límites durante 219 s, captura de 125 s. |
+| Canales / Paraíso | Ciclista opaco y contrastado, ruedas apoyadas y pedaleo. Paraíso reemplaza Vértigo: palmeras en tierra, oleaje que sigue la costa, velero, delfines y ave playera. Ambos en catálogo y portada. |
+| Bosque | Ciervo/zorro llegan a la orilla, caminan, bajan el hocico, beben y se van; martín pescador baja al agua y vuelve con pescado. Otro recorrido cruza el puente. Secuencia nativa de 120 s, ambos temas. |
+| Pinball | Dianas superiores, scoop desbloqueable con órbita continua, cadenas de bumpers, luces, tirador, rastro y rebote visual de slingshots. Conserva paletas por mano, drenaje y reposo. Pruebas de contacto, puntuación y trayectoria sin salto. |
+| Órbita | Anillo con separación y oclusión delante/detrás, luna, eclipses, cometa, sonda legible y antena parabólica. Secuencia de 71 s con límites revisados. |
+| Deriva | Conserva sprites y edad; cola/columna/patas articuladas, respiración, flotación y giro de cabeza para sumergirse. Nada visible entre mitades, vuelve con alimento y come en la boca. Se conservan compañía/cría por progreso. Captura a 20 fps y pruebas de todas las etapas. |
+| Snake | Flechas, comida fuera del cuerpo, sin reversa instantánea, colisión y velocidad gradual. Tablero solo o combo continuo. Enter inicia; Espacio pausa; R reinicia. |
+| Arkanoid / Pong | Arkanoid tiene una sola barra que recorre el combo, controlada por A/D o ←/→. Pong conserva W/S y ↑/↓ por jugador. Colisiones, puntos y reinicio en C; pausa y controles de puntero. Pruebas de una barra que cruza el bisel, jugadores independientes en Pong y 3 min de simulación con sanitizers. |
+| UI / nombres | 26 previews sin paginar, controles de juego junto al par seleccionado y pulsaciones breves conservadas entre cuadros. Se conserva configuración al probar. Editor sin desbordamiento a 320/390/800/1080/1100/1440 px. |
+
+Los diez estudios son **Órbita, Bosque, Expreso, Abismo, Nutria, Canales, Paraíso,
+Snake, Arkanoid y Pong**. Están en el simulador, todavía no en los UF2. Los juegos
+comparten `firmware/display/games.h`, con 808 bytes de estado fijo, física entera
+y sin heap. Faltan su conexión de teclas ZMK y sincronización autoritativa de la
+partida por el enlace entre mitades. No se simula esa conexión como si ya existiera.
+
+Validación: tres candidatos ARM construidos y verificados; **4.620** cuadros exactos
+firmware/widgets y **20.840** estudios nativo/Wasm; ASan/UBSan, entrada real por
+teclado en los tres juegos, pausa, reinicio y persistencia de la configuración.
+Flash izquierda/derecha **353.600/308.840**, RAM **64.880/48.068** bytes.
+Respecto a c084baa: +176/+192 flash, 0 RAM. Pila estática **1.100 bytes**;
+no es medición física. Los juegos y estudios no están incluidos en esas cifras ARM.
+El no-display sigue en 170.300/32.452 bytes.
+
+Capturas reproducibles en `build/art-review-20261130/`: `ramiel-combat-v2`,
+`canals-rider-v2`, `paradise-v1`, `forest-fauna-final`, `pinball-table-v2`,
+`orbit-legibility-final`, `otter-articulated-v3` y `{snake,arkanoid,pong}-native`.
+La corrección posterior conserva esas referencias y añade `pinball-final`,
+`paradise-final`, `orbit-final`, `otter-feeding-final`, `snake-final`,
+`arkanoid-final` y `pong-final`; logs actuales en `redesign-20261202/`.
+Cada manifest conserva comando, tiempo y hashes. Resultados del navegador y
+logs en `revision-20261202/interaction/`. La revisión de píxeles complementa
+las pruebas; no equivale a aprobación artística de Eduardo.
+
+Se preservan las mejoras previas: arena por mano, persecución/escape y alimentación
+por contacto en Acuario, pelea articulada de Abismo, paisaje continuo de Expreso,
+3D entero por mitad, pinos anclados, día/noche terrestre, favoritos y temas
+independientes, generación verificada de UF2/ZIP y suspensión profunda.
+
+**Pendientes del objetivo original:** port ARM y mediciones de los diez estudios;
+conectar juegos a ZMK y al split; elegir/conectar uno de los tres arranques cortos;
+revisión artística conjunta y del usuario; publicación confirmada; montaje,
+flasheo y pruebas físicas. La revisión nueva con Claude sigue bloqueada por una
+invocación sintética IN_DOUBT sin recuperación A0 soportada encontrada. No se
+reintentó, alteró su diario ni atribuyó una revisión nueva a Claude. Lucca conserva
+la recuperación del canal y Codex la implementación. No hay compras pendientes.
+
+Los candidatos a58aa3e y c084baa se conservan como referencias. Todo sigue local: sin push,
+despliegue, promoción de UF2 oficial ni dispositivo flasheado; workspace ZMK intacto.
+Los apartados siguientes son históricos y no definen el catálogo vigente.
+
+## Revisión anterior — 2 de diciembre UTC
+
+[Configurador único](http://127.0.0.1:8770/configure/) ·
+[Propuestas](http://127.0.0.1:8770/configure/?mode=compare&group=shortlist&perPage=6) ·
+[Bongo](http://127.0.0.1:8770/configure/?mode=compare&compare=52,53,54&perPage=3) ·
+[Nutrias](http://127.0.0.1:8770/configure/?mode=compare&group=nutrias&perPage=2).
+
+| Resultado solicitado | Implementación y comprobación |
+|---|---|
+| Una sola página | Comparador, configuración y teclado dentro de `/configure/`, sin iframe. La URL anterior redirige conservando selección. Comparar y configurar son excluyentes; previsualizar desde el comparador no modifica el firmware guardado. |
+| Retirar opciones | Relojería, Mini Piano y las tres nutrias anteriores fuera del catálogo activo y las miniaturas. Quedan 16 diseños del firmware y nueve estudios; los IDs antiguos se conservan internamente para compatibilidad y paridad, sin ofrecerlos en la interfaz. |
+| Nutrias | **A la deriva** y **Entre mareas**: flotación lenta, inmersión con giro rígido y poses propias, agua menos uniforme y acciones con pausas variables. Crecen a 2/12/48 h; la actividad adelanta hábitos como máximo 25%. Cuidados y cría aparecen en la última etapa; las muestras no alteran la edad guardada. |
+| Descenso | Ocho formas de fauna, chimeneas, caída de ballena y plancton luminoso. Los encuentros atraviesan la columna de agua; vehículo secundario más pequeño. Segunda revisión conjunta corrige mandíbula abierta y dientes desiguales, manto tubular del calamar y aletas coordinadas/membrana del pulpo dumbo. Captura de 242 s y muestras centradas de las ocho especies. |
+| Expreso | Ventana de 103 px de alto; tres planos de paisaje, poblaciones con claros, postes próximos más lentos. Taza, libro y alféizar ocupan una franja pequeña. |
+| Balanza | Lotes de granos ligados a cada mano; el peso cambia al aterrizar, los platillos siguen horizontales y la arena se vacía lentamente. Reposo termina las caídas y drena hasta detenerse. Pruebas de contacto, reloj, predicción sin mutación y reposo. |
+| Acuario | Desvíos por proximidad, cardumen por carriles, globo ante amenaza, pulpo que escapa y cangrejo que recoge comida del fondo sólo al alcanzarla. Se conservan alimentación y recuperación de porciones entre mitades. |
+| Nuevos Bongo | Teatro de sombras con actos y articulación; Canicas con gravedad, choque y drenaje; Jardín lunar con gotas persistentes, crecimiento, flor y mariposa. El gato sigue en la primera pantalla. Ninguna de estas propuestas se incorpora automáticamente al UF2. |
+
+Claude recibió cada diseño por separado: C y cuatro cuadros nativos codificados
+sin pérdida, no vídeo. Codex inspeccionó secuencias de píxeles y el navegador.
+Se aplicaron sus correcciones de contacto, anatomía, ritmos y composición. En el
+acuario se descartó su sugerencia de invertir el globo: los bits originales tienen
+hocico a la derecha y cola a la izquierda, así que invertirlo con avance positivo
+habría creado precisamente una reversa. Se verificó contra el asset, no por consenso.
+
+La inspección posterior detectó y corrigió dos reinicios ajenos a la naturaleza del
+movimiento: gotas y canicas ya no se reemplazan en pleno recorrido al teclear rápido.
+Los cupos fijos admiten nuevas sólo cuando hay lugar. La prueba de pulsaciones cada
+80 ms comprueba 20 impactos de gotas y que las canicas salgan por el drenaje.
+
+Evidencia reproducible: `build/art-review-20261130/revision-20261202/` (cada captura
+incluye comando y hashes); `studies-parity.json`, `studies-browser-check.json`,
+`growth-browser-check.json`, `build/review-ui-20261201/integration.json` y
+`build/display-preview/wasm-check.json`. Revisión técnica y propuestas locales
+no equivalen a aprobación artística de Eduardo.
+
+Medida ARM local: flash/RAM izquierda **346.764/64.880**, derecha
+**301.852/48.068** bytes; sin pantalla **170.300/32.452**. Diferencia contra f764567:
+**+1.984/+2.028 bytes de flash y 0 RAM**. La arena reutiliza la unión de escenas.
+Estimación estática de pila: **1.016 bytes** por mitad. El presupuesto explícito
+crece por esa funcionalidad medida, manteniendo 416 bytes de margen. No se infiere
+consumo de batería ni latencia física a partir de esas mediciones.
+
+Validación: construcción y checker de los tres candidatos ARM; fuentes vinculadas
+host/ARM/Wasm; 18.756 cuadros exactos de estudios y 4.620 de firmware/widgets;
+ASan/UBSan, alimentación y 4.510.944 muestras de costura; progreso persistente;
+comparador a 320/390/800/1440 px y Retina (píxeles físicos enteros), temas por display/combo y teclado; previsualizaciones compartidas conservan configuración al recargar; recarga offline
+con el servidor apagado. Publicados, descargas oficiales y workspace ZMK intactos.
+
+Sigue pendiente la selección/aceptación artística del usuario y el montaje,
+flasheo y prueba real. Las propuestas elegidas se portarán y medirán antes de
+ofrecer UF2 para ellas. No hay compras pendientes. No se hizo push ni despliegue.
+
+## Historial de la revisión anterior
+
+## Pulido artístico activo — 1 de diciembre
+
+Eduardo pidió continuar las ocho con Claude, una por una y en movimiento. Esta
+ronda no usa el paso de pruebas como cierre artístico. Codex sigue como escritor;
+Claude Opus 5.5 Extra contrasta composición y comportamiento sobre secuencias
+nativas y su código, dentro del canal de revisión de sólo lectura.
+
+Para cada propuesta: reconocer la figura a 68 × 160; dar profundidad y jerarquía
+sin ruido de píxeles; conservar identidad en ambos temas; revisar un ciclo completo,
+transiciones y reposo; corregir movimientos sin causa, saltos y repeticiones evidentes.
+Se conserva la comparación anterior para valorar si el cambio mejora realmente.
+Sólo después se comprueban paridad, recursos e integración. Ningún resultado de
+esta ronda se declara aprobado por Eduardo ni se incorpora automáticamente al UF2.
+
+Orden: Anillos orbitales, Bosque, Expreso, Descenso, Relojería, Mini Piano, N5, N7.
+Se mantienen sólo esas ocho propuestas, los 19 diseños actuales y los controles
+por display/combo. Capturas reproducibles en `build/art-review-20261130/polish-20261201/`.
+
+### Nueva iteración de las ocho
+
+Revisadas en orden con Claude Opus 5.5 Extra. Codex inspeccionó las secuencias
+nativas en ambos temas y el resultado en localhost. Claude recibió cuatro cuadros
+codificados sin pérdida y su C coincidente; no vio vídeos. Sus ocho respuestas
+quedan en los recibos locales `flan36-*-polish-20261201` de Lucca.
+
+| Propuesta | Corrección artística y de movimiento |
+|---|---|
+| Anillos orbitales | Profundidad real de los anillos, luna pequeña, bandas curvas y observatorio anclado al terreno. Un reloj de 48 s evita fases incongruentes. |
+| Bosque | Conserva árboles y puente; reflejos recorren el cauce a velocidad uniforme, hojas sujetas a sus ramas y luciérnagas en huecos visibles. Una hoja cae y genera su onda al tocar el agua. |
+| Expreso | Fachadas variadas y textura fija al paisaje, tres velocidades de profundidad, vapor ascendente, taza y mesa con soporte, pliegue del libro alineado. |
+| Descenso | Tentáculos desiguales con retraso, brazos orales diferenciados, vehículo completo que deriva y partículas que atraviesan el haz de su lámpara. |
+| Relojería | Dientes que engranan, ruedas pequeñas abiertas, radios con volumen, puentes separados y espacio entre balance, espiral y áncora. |
+| Mini Piano | Tecla, martillo y cuerda alineados; rebote del martillo antes de soltar la tecla, sombras de profundidad y tres golpes recientes que pueden solaparse. Bongo Cat intacto. |
+| N5 | Agua alrededor del cuerpo; giro, avance hacia el hocico y regreso a flotar. La silueta no se disuelve. Golpes de concha en grupos con pausas; burbujas desde el hocico. |
+| N7 | Agua fija que cubre la parte inferior del cuerpo al flotar, reflejo horizontal tenue, contactos de piedra sostenidos y peces con visitas espaciadas. |
+
+El agua de N5 no usa una trama para borrar el animal. Se conserva el arte de sus
+poses y se reduce uniformemente al descender; no se estira el cuerpo. En N7 el
+plano de agua permanece fijo mientras el cuerpo sube o baja un píxel. Las fases
+breves del piano duran al menos un cuadro de los 8 fps reales del visor.
+
+No se declara acabado ni aceptación artística. Permanecen las ocho ideas elegidas,
+los 19 diseños actuales y el tema por display/combo. Estos cambios sólo afectan a
+los estudios locales; no cambian UF2, recibos de firmware ni el workspace ZMK.
+Las capturas anteriores se conservan para comparar. Cada `manifest.json` dentro de
+`build/art-review-20261130/polish-20261201/` contiene el comando de regeneración,
+los tiempos y los hashes de fuente. Los GIF son ampliaciones exactas del raster
+nativo de 68 × 160, sin suavizado ni detalle añadido.
+
+Validación de esta ronda: 16.672 cuadros idénticos entre C nativo y Wasm, 65 s por
+estudio en ambas mitades y temas; ASan/UBSan sin errores; animación del catálogo,
+tema independiente, progreso de mascotas, teclado 3D y conservación del firmware
+verificados. La prueba de reproducción ahora observa ambas mitades: antes exigía
+movimiento en el observatorio fijo, aunque el planeta sí se movía a la derecha.
+
+El módulo mide 130.287 bytes (9.078 más que la corrección anterior); mantiene 1 MiB
+de memoria lineal fija por estudio. No hay asignaciones dinámicas por cuadro,
+nuevas texturas ni cálculo en coma flotante en estos cambios. El piano añade un
+historial fijo de tres golpes. `host-render-cost.json` mide el navegador de esta
+Mac; no representa tiempo, consumo o autonomía en el microcontrolador.
+
+## Corrección de alcance — 1 de diciembre
+
+La entrega anterior incumplió la selección: conservar 33 estudios detrás de un filtro
+no retiraba los 25 descartados. Sus pruebas técnicas tampoco resolvían las ejecuciones
+artísticas rechazadas. Esa entrega queda supersedida por esta corrección:
+
+- Catálogo activo: 19 diseños actuales y **ocho ideas nuevas**, con IDs estables.
+  Las descartadas no tienen tarjetas, opciones, enlaces seleccionables, PNG de
+  distribución ni rutas activas en el renderer C. El código histórico se conserva.
+- Las propuestas se prueban dentro del configurador. Comparador y teclado 3D
+  abren en el mismo espacio; el formulario queda conservado y suspendido mientras
+  el visor está abierto. Seleccionar una propuesta no navega fuera de la página.
+- La selección temporal no entra en el firmware guardado; generación, instalación,
+  exportación y guardado quedan protegidos hasta volver a la configuración real.
+- Catálogo visible, paginación de 1 a 12 y tema por display/combo se mantienen.
+- Nueva iteración de los ocho diseños, todavía sin aprobación artística. Bosque
+  usa una textura nativa de 1.972 bytes; el resto de las escenas usa geometría
+  entera, y las mascotas conservan poses/sprites. No se fuerza todo a fórmulas.
+- Verificados 16.672 cuadros nativo/Wasm, movimientos en el navegador, ausencia de
+  descartadas, misma página al seleccionar estudios, textura del teclado, controles
+  por combo y conservación del firmware. Revisión física pendiente.
+
+Iteración disponible por idea:
+
+| Idea retenida | Cambio visible y comportamiento |
+|---|---|
+| Anillos orbitales | Planeta entero, anillos con oclusión, observatorio y satélite orbital. |
+| Bosque | Composición nativa de árboles, puente y río; corriente y luciérnagas sobre arte de 1 bit. |
+| Expreso | Ventana de vagón fija, tres planos de paisaje, taza con vapor y libro. |
+| Descenso | Cámara descendente, vehículo de exploración y medusa con contracción y recuperación distintas. |
+| Relojería | Tren de engranajes relacionado por dientes, apoyos fijos, balance y espiral anclada. |
+| Mini Piano | Piano de cola opaco, teclas dentro de la caja, golpe en cuerdas y pedales unidos. |
+| N5 | Seis poses proporcionadas para flotar, golpear concha, girar, sumergirse y volver. |
+| N7 | Cuatro poses laterales, cuerpo/reflejo/agua unidos y pez avanzando de frente. |
+
+Las revisiones de Claude son lecturas de código y raster, con límites declarados.
+Codex aplica los hallazgos y revisa capturas nativas. Las hojas nuevas de Bosque,
+N5 y N7 se convierten a 68 × 160 antes de juzgarlas; la ilustración fuente no
+sustituye el resultado del display. No se afirma que Claude haya visto los vídeos
+ni todas las hojas posteriores a su recomendación.
+
+En esa corrección se excluyeron las ramas de mascotas/compañeros retirados:
+121.209 bytes Wasm; 1 MiB lineal fijo por estudio visible. Los 19 diseños del
+firmware y sus UF2 no se modificaron en esta corrección. Sólo cambian estudios,
+catálogo, guardas de configuración y UI locales.
+
+Claude recibe código y rasters como texto; no se atribuye visionado de vídeo.
+Dos paquetes intermedios mezclaron código previo y raster nuevo: se detectó el
+error, se registró y se corrigieron las fuentes de los paquetes siguientes. Las
+recomendaciones de esos paquetes no prueban la ejecución vigente.
+
+Pruebas y capturas: `build/review-ui-20261201/correction/`,
+`build/art-review-20261130/*-rework-final/`. Generadores en `tools/display_preview/`
+y `design/proposals/review-20261130/motion.py`. Todo local; sin publicación ni UF2 nuevos.
+
+## Registro anterior — supersedido en alcance
+
+### Revisión del catálogo y del UI — 1 de diciembre
+
+La devolución de Eduardo supersede cualquier lectura de las pruebas técnicas como
+aceptación artística: sólo conserva las **ideas** de Anillos orbitales, Bosque,
+Expreso, Descenso, Relojería, Bongo Mini Piano, N7 y N5. Sus ejecuciones están
+rechazadas. La conservación visible de las otras alternativas fue un error corregido arriba.
+Topografía, MAGI y Balanza mantienen su aceptación artística pendiente.
+
+Hecho en local:
+
+- Los 19 diseños del firmware y los 33 estudios comparten catálogo, comparador y
+  teclado 3D. Filtro «Ideas elegidas» para los ocho conceptos, sin declararlos aprobados.
+- Catálogo visible desde el inicio, búsqueda, categorías, selección propia,
+  páginas numeradas con rango y entre 1 y 12 diseños por página. Distribución
+  según espacio disponible; sin popover superpuesto ni scroll horizontal.
+- Claro/oscuro por display o combo, sin cambiar el tema de la página. En el teclado,
+  un combo tiene un control compartido; diseños distintos tienen controles por mitad.
+- Los estudios se dibujan con su C original y reciben el mismo paquete de capas,
+  modificadores, batería y conexión que el host del firmware. El puente sólo
+  adapta el orden de bits. Se conservan evolución natural e inmersión de nutrias.
+- Instancias sólo para la página visible, liberación al cambiar de página y
+  suspensión fuera del viewport. Los estudios usan una instancia de 1 MiB por combo;
+  los diseños actuales conservan 256 KiB por mitad. No hay cambios de código ARM ni UF2.
+- Las propuestas nunca se guardan como una selección compilable. Se prueban en el
+  visor y la configuración real conserva sus diseños del firmware.
+- Claude Opus 5.5 Extra revisó esta integración por código, sin adquirir escritura.
+  Corregidas sus tres observaciones: instancia compartida independiente del orden
+  de selección, seguimiento de visibilidad al filtrar rápido y destino consistente
+  de estudios de una sola pantalla. Codex verificó las correcciones en el navegador.
+- Corregida además la escena congelada al pasar del comparador al teclado.
+
+Pruebas: `check_comparison.cjs`, `check_comparison_layout.cjs`, `check_visibility.cjs`,
+`check_wasm.cjs` y los checks de estudios/progreso. 4.620 cuadros exactos del firmware
+nativo/Wasm; 70.336 de los estudios. Capturas reales, funcionamiento offline,
+texturas del teclado y reacciones a capas/modificadores verificados. Evidencia
+reproducible: `build/review-ui-20261201/` y `build/art-review-20261130/`.
+
+[Catálogo central](http://127.0.0.1:8770/configure/demo.html?mode=compare) ·
+[Ocho ideas elegidas](http://127.0.0.1:8770/configure/demo.html?mode=compare&group=shortlist) ·
+[Configurador](http://127.0.0.1:8770/configure/#displays).
+
+Siguiente trabajo artístico: rehacer las ocho ejecuciones elegidas, una por una
+con Claude y revisión de movimiento nativo; no incorporarlas al firmware por su
+mera selección conceptual. Después, medir y compilar los cambios elegidos con
+`tools/build_firmware.sh` y verificar con `tools/check_firmware.py`. Mantener la
+aceptación física y cualquier publicación separadas de las pruebas digitales.
+
+## Avance de las correcciones
+
+- Acuario: persecución y salida hacia delante; pez globo orientado según su avance;
+  el depredador pequeño se gira antes de huir. La comida sigue llegando a boca o suelo.
+- Movimiento compartido: corregido el redondeo prematuro de smoothstep que producía
+  retrocesos de un paso. Una prueba recorre todo su dominio y las trayectorias de comida.
+- Topografía: Eduardo rechazó las dos revisiones nuevas. Recuperados los contornos
+  radiales amplios y el recuadro central del primer port C (a7dec15), conservando
+  el reloj continuo para evitar el salto cada 16 segundos. Aprobación artística pendiente.
+- Balanza: recuperados barra, apoyo y bloques; los pesos rotan con la barra y quedan
+  apoyados, sin cortar su línea. Se conserva la lectura de porcentaje sin desbordar
+  al llegar a 100; el empate no atribuye ventaja a una mano.
+- MAGI: Eduardo rechazó la consola nueva. Recuperada la composición angular inicial
+  y los tres instrumentos enlazados; sin nombres ficticios ni marca dentro del dibujo.
+  Aprobación artística pendiente.
+- Comparador: corregidos menú transparente, títulos recortados, selector de cantidad
+  y solape de controles. Fondo opaco, espacio medido y barra adaptable; prueba visual
+  en claro/oscuro y anchuras de 320 a 1440 píxeles.
+- Carga local: corregidos resets de conexiones al abrir varias vistas, ampliando
+  la cola del servidor. Tres pestañas simultáneas cargan Wasm, animan y completan
+  su caché offline sin peticiones fallidas.
+- 3D existente: pedestal separado de la gráfica, según la revisión anterior de Claude.
+
+Vista local: [cuatro correcciones animadas](http://127.0.0.1:8770/configure/demo.html?display=ported&mode=compare&view=displays&polarity=dark&compare=3,8,10,13).
+Cada diseño se puede aislar con el selector de comparación. Para teclear, cambiar
+al modo de ajuste; comparar y ajustar siguen siendo modos excluyentes.
+
+La integración de Claude se calificó con un runtime compatible y configuración
+local aislada. Una primera petición extensa agotó su tiempo; la revisión acotada
+por diseño sí respondió. Topografía: confirmó la fórmula, corrigió un desfase
+entre mitades y propuso una optimización que resultó idéntica píxel a píxel durante
+60 segundos, ambas mitades y polaridades. MAGI: propuso una consola simétrica con
+historial real y señaló el salto del contador al pasar 100 WPM; cambios aplicados,
+con capturas nativas nuevas. La preferencia artística sigue pendiente de Eduardo.
+
+## Avance local del 1 de diciembre (UTC)
+
+- Claude Opus 5.5 Extra vuelve a responder por la integración aislada y calificada.
+  Codex conserva la escritura. En esta ronda Claude recibe código y observaciones
+  de Codex, no imágenes ni vídeo; Codex inspecciona los píxeles y los ciclos nativos.
+- Las diez panorámicas tienen revisión individual y correcciones aplicadas: órbita,
+  bosque, tren, abismo, ruta, pozo, dunas, santuario, tormenta y relojería. Se
+  conservaron sus cámaras, profundidades y ritmos diferentes.
+- Cuatro compañeros nuevos de Bongo, revisados individualmente: mezclador, piano,
+  percusión de escritorio y péndulos. Se conservan las tres alternativas anteriores.
+- Seis estudios nuevos de volumen: astrolabio, cristal ensamblable, escalera infinita,
+  escáner fósil, motor cinético y tejido óptico. Las seis revisiones terminaron.
+  Corregidos oclusión, grietas, cierre de la escalera,
+  barrido causal y articulaciones del motor.
+- N6 recupera el arte R8 sin estirarlo; N7 es lateral, N8 tres cuartos, N9 cámara
+  submarina y N10 otro diseño de madre y cría. Las alternativas N1–N5 se conservan.
+  N6 mantiene al adulto original al recibir una cría dibujada por separado.
+- Progresión de mascota de 8 bytes: hábitos a las 2 h, 12 h y 48 h; ayuda acotada
+  por actividad, sin penalización por descansar. Repertorio con pausas variables;
+  inmersión y cuidados se pueden previsualizar sin fabricar progreso. Revisión
+  terminada: acciones compatibles por vista, comida no interrumpible y centros de
+  sprites precalculados. Estado transitorio: 200 bytes, sin heap.
+- Nutrias anteriores: corregidos ciclo de golpes, burbujas, ondas de salida,
+  encuadre, brazos y parpadeo. La cría tiene silueta más estable y las colas no
+  convergen sobre las aletas. Se conservan como alternativas antiguas no aprobadas.
+- Acuario: la instantánea de comida se publica desde el hilo de dibujo y se copia
+  atómicamente; caduca y no provoca reintentos sin pausa durante el reposo.
+- El configurador guarda, recupera, importa/exporta y genera los dos UF2 reales.
+  La navegación móvil incluye ambas pantallas. Guía y selección de mitad probadas
+  con hardware simulado: ningún dispositivo real se escribió.
+- Las propuestas se animan en Wasm con el mismo C nativo, fuera del UF2 hasta elegir
+  candidatos. Seis miniaturas estáticas por página y sólo un estudio animado;
+  la animación se suspende fuera de vista. Un toggle global de claro/oscuro.
+
+Vistas: [Bongo](http://127.0.0.1:8770/proposals/#bongo/18),
+[Panorámicas](http://127.0.0.1:8770/proposals/#panoramas/0),
+[Óptica y volumen](http://127.0.0.1:8770/proposals/#optica/22),
+[Nutrias](http://127.0.0.1:8770/proposals/#nutrias/28),
+[Configurar e instalar](http://127.0.0.1:8770/configure/).
+
+## Entrega local y aceptación pendiente
+
+La implementación y revisión técnica local de este plan están disponibles: catálogo
+actual de 19 diseños configurables y biblioteca de 33 estudios (25 nuevos, ocho
+conservados). Los estudios se eligen y animan de uno en uno en localhost. La elección
+artística de los candidatos sigue siendo de Eduardo; no se incorporaron propuestas
+sin elegir a los UF2. No queda una revisión de Claude esperando respuesta.
+
+Verificado: tres variantes ARM con `tools/build_firmware.sh` y
+`tools/check_firmware.py`; 4.620 fotogramas exactos nativo/Wasm del firmware;
+70.336 de los estudios; cero asignaciones durante animación estable; cadena de pila
+calculada de 944 bytes en ambas mitades. Navegador offline, temas, navegación móvil,
+guardado, importación/exportación y descarga de UF2 reales comprobados. Las pruebas
+de instalación interceptan los endpoints de hardware: no prueban un flasheo real.
+
+Pendientes concretos: elección artística de las propuestas y port de las elegidas
+con medición ARM; aceptación física de montaje, LCD, radio, carga y consumo;
+publicación sólo con autorización específica. El workspace ZMK externo permanece
+limpio. Se conservaron intactos los cuatro cambios ajenos de la página principal.
+Los clips, recibos y builds están ignorados y son reproducibles con los comandos
+versionados de `tools/display_preview/README.md` y los manifiestos de captura.
+
+## Corrección del alcance
+
+La revisión del catálogo existente no cubre los entregables nuevos. Siguen siendo
+obligatorios las diez escenas, una serie nueva que explore el efecto visual de 3D,
+variantes de nutria por cámara y anatomía, alternativas para el segundo display de
+Bongo Cat y un configurador práctico con firmware verificable.
+
+Feedback de Eduardo incorporado el 2026-11-30:
+
+- Peces en reversa: defecto de naturalidad. La trayectoria de comida puede cambiar
+  de dirección, mientras el sprite conserva su orientación. La prueba anterior
+  solo comprobaba continuidad y contacto; no comprobaba orientación.
+- Topografía: revisiones nuevas rechazadas; las primeras versiones eran mejores.
+  Recuperar esa composición antes de proponer otro cambio de estilo.
+- Balanza: revisión rechazada. Recuperar una composición anterior como referencia,
+  comparar ambas en movimiento y pulirla sin sustituir su carácter por otro diseño.
+- MAGI: quitar nombres literales no basta; la nueva composición también fue rechazada.
+  La referencia es una dirección visual. Recuperar la composición inicial sin rótulos ficticios.
+- Bongo: Caja de ritmos deja de ser una elección final; presentar alternativas nuevas.
+- Nutrias: conservar la primera que gustó como referencia visual. Las alternativas
+  deben cambiar perspectiva, cámara y diseño del animal. Una cría requiere diseño
+  propio y evolución coherente; no añadir una copia pequeña apresurada.
+- Mascotas: explorar evolución tipo Tamagotchi, con variedad y consecuencias
+  legibles, no un bucle idéntico ni una obligación de teclear continuamente.
+
+## Orden de ejecución
+
+1. **Restablecer comportamiento natural.** Peces (orientación, giro, boca y comida),
+   Topografía (recuperar composición inicial y continuidad), Balanza (recuperar y pulir),
+   y retirar los nombres literales de MAGI. Mostrar ciclos completos antes/después.
+2. **Nutrias y Bongo.** Preparar variantes nativas realmente diferentes; conservar
+   la referencia aceptada. Mostrar opciones animadas y numeradas para elegir.
+3. **Diez panorámicas.** Revisar y terminar cada escena nueva, no darlas por
+   entregadas porque exista un archivo o una miniatura. Las dos cámaras deben
+   compartir coordenadas y ritmo sin columnas ocultas.
+4. **Nueva serie de impacto 3D.** Crear seis estudios distintos del actual carrusel
+   de flan/cubo/toro/Möbius. Cada uno explora un efecto visual diferente.
+5. **Evolución de mascotas.** Prototipar una máquina de estados pequeña con
+   transiciones, descansos, memoria de eventos recientes y progresión configurable.
+   Aplicarla primero a la nutria elegida. La cría queda para una etapa explícita.
+6. **Integración y verificación.** Galería central, selección práctica, comparador,
+   global light/dark, controles reales, compilación y guía de flasheo. Propuestas
+   sin elegir se conservan fuera del UF2; candidatos aprobados se portan al C compartido.
+
+## Diez escenas nuevas
+
+| Escena | Cámara / ejecución | Diferencia que debe verse |
+| --- | --- | --- |
+| Órbita | Movimiento orbital lento | Estación con estructura ligera, planeta, oclusión y sombra; no un edificio flotante |
+| Bosque | Recorrido lateral con varias profundidades | Vegetación irregular, claros y luciérnagas; sin repetir árboles idénticos |
+| Tren nocturno | Interior mirando por las ventanas | Primer plano estable, paisaje y postes a velocidades distintas, lluvia coherente |
+| Descenso abisal | Desplazamiento vertical | Haz del sumergible revela criaturas y relieve; no duplicar el acuario |
+| Ruta infinita | Desde el vehículo, perspectiva frontal | Curvas, escala y velocidad consistentes; foco principal entero en una pantalla |
+| Pozo industrial | Profundidad y descenso | Estructuras que pasan cerca/lejos, mecanismos y oclusión; no estantes repetidos |
+| Dunas | Caravana lateral | Pasos apoyados en el suelo, arena, viento y profundidad |
+| Santuario suspendido | Isométrica | Islas, raíces y cascadas con volumen, viento y caída continua |
+| Costa en tormenta | Escena atmosférica | Faro, oleaje y lluvia; luz que revela el entorno |
+| Relojería | Macro de mecanismo | Engranajes acoplados, escape, péndulo y movimiento con causa |
+
+Estas son diez entregas, no diez variaciones del mismo desplazamiento de fondo.
+
+## Seis estudios nuevos del efecto 3D
+
+El objetivo es complejidad legible y sorpresa a baja resolución; no obliga a que
+todos los estudios sean 3D. Candidatos aún no aprobados ni integrados en firmware:
+
+1. **Astrolabio:** anillos entrelazados que se ocultan correctamente al girar.
+2. **Cristal ensamblable:** piezas que forman y desarman un volumen con caras legibles.
+3. **Escultura imposible:** una ilusión espacial que se resuelve al cambiar el ángulo.
+4. **Escáner de volumen:** cortes que descubren la estructura interior de una figura.
+5. **Mecanismo cinético:** masas y articulaciones con movimiento físicamente conectado.
+6. **Grabado óptico:** tramas y contornos que revelan figuras al desplazarse,
+   explorando detalle aparente y transformación sin depender de una escena 3D.
+
+Se descartará o replanteará cualquier estudio demasiado parecido a otro. La técnica
+se elige por el resultado y su coste: mallas pequeñas, oclusión, tramado estable y
+enteros cuando convengan; ningún efecto obliga a introducir ray marching costoso.
+
+## Nutrias: cámara, diseño y evolución
+
+- Referencia aceptada: la primera indicada por Eduardo; conservar su arte y mostrar
+  su miniatura junto a las nuevas opciones para evitar ambigüedad de numeración.
+- Perspectivas: cenital flotando sobre el lomo; lateral a ras del agua; tres cuartos
+  con deriva de cámara; seguimiento durante inmersión y regreso a la superficie.
+- Diseños: al menos dos tratamientos anatómicos reconocibles, manteniendo hocico,
+  orejas pequeñas, manos, vientre, aletas y cola. No basta reflejar o rotar el sprite.
+- Movimiento: flotación, respiración, uso de piedra/concha, impulso, giro, inmersión
+  y salida enlazados. Cada plano debe funcionar sin cortar al animal en reposo.
+- Evolución: etapas y repertorio que cambian lentamente; eventos condicionados por
+  estado/contexto, variaciones y pausas. Evitar repetir el mismo evento inmediatamente.
+- Cría: silueta, postura, interacción y ritmo propios después de fijar el adulto.
+- Eficiencia: estado pequeño, sin asignaciones por fotograma y sin guardar en flash
+  por tecla; medir tamaño y coste antes de incorporar persistencia o nuevas etapas.
+
+## Segundo display de Bongo Cat
+
+Conservar Caja de ritmos como alternativa, no como decisión cerrada. Presentar al
+menos cuatro compañeros nuevos con roles distintos, a resolución real: mezclador
+musical, mini piano, percusión con objetos y juguete físico reactivo. Cada propuesta
+necesita causa/efecto claro por mano y tecla, reposo atractivo y personalidad propia;
+no presentar el mismo VU-meter con otra carcasa. Se elige por clips, no por nombres.
+
+## Revisión conjunta de cada diseño
+
+1. Fijar qué conserva de la referencia y qué efecto debe producir.
+2. Renderizar el C nativo a 68 × 160, claro y oscuro, solo y combinado cuando aplique.
+3. Inspeccionar llegada, actividad, cambio de dirección, evento, salida y reposo;
+   mostrar un clip suficientemente largo para descubrir repeticiones y discontinuidades.
+4. Contrastar cada diseño con Claude. Registrar qué recibió: las revisiones previas
+   incluyen tiras; el adaptador sellado actual recibe código y observaciones de
+   Codex. No atribuirle inspección de imágenes o vídeo que no recibió.
+5. Revisar contacto, anatomía, oclusión, dirección, aceleración y cruce del bisel.
+   Un contador correcto o una trayectoria continua no prueban naturalidad.
+6. Corregir y volver a ver la secuencia; la preferencia artística pertenece a Eduardo.
+7. Actualizar el simulador local y el registro de estado. No marcar como completo
+   algo rechazado ni sustituir una entrega nueva por una revisión del catálogo viejo.
+
+## Condiciones para integrar en firmware
+
+- Mismo C/configuración en host y navegador/Wasm; sin dibujar una imitación en JS.
+- RAM, flash, pila, frecuencia y asignaciones medidos y comparados con una base fija.
+  Este bloque de correcciones añade 2.460 bytes de flash en la derecha y 2.148 en la
+  izquierda respecto a 737715f (0,30 % de la partición de 792 KiB). El coste se
+  atribuyó por objeto: Ramiel/3D +1.383, acuario +644, ciudad +250, escenas +40,
+  duo +148, Vida +4, render −12, dibujo −4; enlace/alineación +7. La asignación
+  local se amplió entonces por ese coste funcional medido. La revisión actual mantiene
+  el mismo límite de 37.700 bytes: quedan 416 bytes de margen en la derecha.
+  Flash actual: 344.780/299.824 bytes; RAM: 64.880/48.068 bytes (izquierda/derecha). No se retiró arte ni se redujo la frecuencia
+  para alcanzar el presupuesto. La balanza evita divisiones dentro de cada píxel.
+- Construir las variantes con tools/build_firmware.sh y verificar tools/check_firmware.py.
+- Comparar píxeles nativos/Wasm, estados de batería, reposo y reanudación; mantener
+  Vida evolucionando de manera independiente con su contador acotado.
+- Acuario: el evento completo de comida recupera el instante y los peces admitidos
+  tras omitir/coalescer actividad. Verificados 20 intervalos de 200–4.000 ms y
+  cuadros idénticos. No equivale a una prueba física de BLE ni cubre toda pérdida
+  arbitraria de mensajes de admisión de fauna.
+- Mantener selección/comparación de 1–19, paginación, suspensión fuera de vista,
+  Solo pantallas, edición separada de comparación y un único toggle light/dark.
+- Preservar layout macOS primero + Winux, presets conocidos, teclas/capas/modificadores,
+  configuración guardable, UF2 correspondiente y guía de flasheo paso a paso.
+- Validación digital separada de LCD, radio, consumo y flasheo físicos. Workspace ZMK
+  externo limpio. Sin push, despliegue ni compras.
+
+## Antecedente del 30 de noviembre (superado por el avance anterior)
+
+Las recuperaciones de Topografía y MAGI y las correcciones de Balanza y acuario
+están compiladas y visibles en localhost. Verificados los tres UF2 experimentales
+y 4.620 fotogramas idénticos entre C nativo y Wasm.
+No implican aprobación artística. El defecto visual del selector fue reproducido
+y corregido; la revisión del sitio completo sigue dentro del alcance. El solape del pedestal
+del 3D existente está corregido y no sustituye la serie nueva de seis estudios.
+El Bongo derecho sigue abierto a nuevas propuestas. Las diez panorámicas, las
+variantes nuevas de nutria y la evolución de mascotas siguen pendientes. La
+revisión conjunta de los cambios nuevos espera la integración calificada de Claude.
+
+
+## Evidencia y siguiente paso
+
+- `build/display-preview/ported-check.json`: mismo código/configuración que ARM,
+  cero asignaciones durante animación estable, RAM sin aumento y flash medido.
+- `build/display-preview/wasm-check.json`: 4.620 fotogramas idénticos, memoria acotada
+  y funcionamiento offline. `build/local-site/comparison-check.json`: animación de
+  las 38 pantallas, selección de 1–19, modos separados y tamaños adaptables.
+- `build/display-preview/comparison-layout-check.json`: selector opaco, títulos y
+  pantallas completos, controles separados y cierre accesible en ambos temas.
+- `build/display-preview/visibility-check.json`: galería de seis opciones, selección
+  conservada y suspensión fuera de vista. `startup-check.json`: tres vistas
+  simultáneas sin errores de carga. La prueba de suspensión ahora observa que
+  la galería haya salido de vista; esperar 400 ms no bastaba durante scroll suave.
+- Siguiente registrado el 30 de noviembre (ya ejecutado): reanudar la crítica
+  conjunta y comenzar con las recuperaciones de Topografía
+  y MAGI, después variantes de nutria y Bongo. El resto del orden no se elimina.
+- Conservados fuera de Git: builds, capturas, registros y el checkpoint privado.
+  Regeneración y comprobaciones en `tools/display_preview/README.md`; los servidores
+  de loopback 8766/8770 se mantienen para la revisión solicitada. Codex conserva
+  su limpieza al dejar de necesitarlos. Sin nuevos procesos de Claude ni tareas programadas.
+
+## Corrección solicitada — 1 de diciembre, segunda ronda
+
+El usuario rechazó la integración mediante demo y parte del movimiento. Las pruebas anteriores no acreditan aceptación artística. Único escritor: Codex; revisión conjunta con Claude, un diseño cada vez. Todo local.
+
+- [x] **workspace**: Comparador y teclado dentro de /configure/, sin página demo ni iframe; antigua URL redirige conservando selección.
+- [x] **retire**: Retirar Relojería y las tres nutrias viejas de todas las opciones activas; conservar sólo N5/N7 con nombres propios.
+- [x] **otters**: Recuperar cualidad del movimiento antiguo con arte N5/N7, agua natural y evolución persistente gradual; revisar cada una con Claude.
+- [x] **abyss**: Descenso con fauna abisal y fenómenos variados, encuentros coherentes y animados.
+- [x] **train**: Ventanilla dominante y paisaje con profundidad; interior subordinado.
+- [x] **balance**: Arena emitida por uso de cada mano, caída, acumulación y balanza físicamente coherentes.
+- [x] **aquarium**: Interacciones entre especies cuando corresponde y escenarios diversos, sin reversas ni comida fantasma.
+- [x] **bongo**: Nuevos conceptos para display2, distintos de todos los instrumentos, papel, ovillo y péndulos anteriores.
+
+Verificar cada resultado en el configurador real, no en una galería paralela. Conservar configuración, teclas, instalación y alternativas aún elegidas.

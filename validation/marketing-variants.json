@@ -1,0 +1,839 @@
+{
+  "schema_version": 1,
+  "request": "Remove prototype wording from artwork; provide themes and styles inspired by the Ko-fi cover.",
+  "method": "Exact project CAD capture and native browser typography",
+  "captures": [
+    {
+      "id": "eva-01",
+      "configuration": {
+        "schema": "flan36-config-1",
+        "revision": "I",
+        "keycaps": {
+          "left": {
+            "K01": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K02": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K03": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K04": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K05": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K11": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K12": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K13": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K14": {
+              "variant": "choc_stem_choc_size_normal_homing",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K15": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K21": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K22": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K23": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K24": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K25": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K30": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#becf00"
+            },
+            "K31": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#f88b17"
+            },
+            "K32": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#becf00"
+            }
+          },
+          "right": {
+            "K01": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K02": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K03": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K04": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K05": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K11": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K12": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K13": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K14": {
+              "variant": "choc_stem_choc_size_normal_homing",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K15": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K21": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K22": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K23": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K24": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K25": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#5e43b7"
+            },
+            "K30": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#becf00"
+            },
+            "K31": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#f88b17"
+            },
+            "K32": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#becf00"
+            }
+          }
+        },
+        "frames": {
+          "left": {
+            "style": "snes",
+            "color": "#5e43b7",
+            "accents": {
+              "detail": "#becf00",
+              "accent": "#f88b17",
+              "secondary": "#482960"
+            }
+          },
+          "right": {
+            "style": "phone",
+            "color": "#5e43b7",
+            "accents": {
+              "detail": "#becf00",
+              "accent": "#f88b17",
+              "secondary": "#482960"
+            }
+          }
+        },
+        "batteries": {
+          "left": "adafruit-1570",
+          "right": "adafruit-1570"
+        },
+        "cases": {
+          "left": {
+            "style": "rim",
+            "cover": true,
+            "base_color": "#5e43b7",
+            "plate_color": "#2f2e30",
+            "match_frame": true
+          },
+          "right": {
+            "style": "rim",
+            "cover": true,
+            "base_color": "#5e43b7",
+            "plate_color": "#2f2e30",
+            "match_frame": true
+          }
+        },
+        "variant": "flan36",
+        "pcb_edition": "base",
+        "pcb_mask": "green",
+        "filaments": {
+          "left": {
+            "#5e43b7": "Bambu PLA Basic/Purple",
+            "#2f2e30": "Polymaker Panchroma Matte/Charcoal Black",
+            "#becf00": "Bambu PLA Basic/Bright Green",
+            "#f88b17": "Polymaker Panchroma Matte/Sunrise Orange",
+            "#482960": "Bambu PLA Basic/Indigo Purple"
+          },
+          "right": {
+            "#5e43b7": "Bambu PLA Basic/Purple",
+            "#2f2e30": "Polymaker Panchroma Matte/Charcoal Black",
+            "#becf00": "Bambu PLA Basic/Bright Green",
+            "#f88b17": "Polymaker Panchroma Matte/Sunrise Orange",
+            "#482960": "Bambu PLA Basic/Indigo Purple"
+          }
+        }
+      },
+      "keys_per_half": 18,
+      "sha256": "1327957ac1fa0f425945ba52441184c7a8244b905f1725c53f525f60feaf57e6"
+    },
+    {
+      "id": "hanafuda",
+      "configuration": {
+        "schema": "flan36-config-1",
+        "revision": "I",
+        "keycaps": {
+          "left": {
+            "K01": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K02": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K03": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K04": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K05": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K11": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K12": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K13": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K14": {
+              "variant": "choc_stem_choc_size_normal_homing",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K15": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K21": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K22": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K23": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K24": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K25": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K30": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#2f2e30"
+            },
+            "K31": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#d84b2e"
+            },
+            "K32": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#22624f"
+            }
+          },
+          "right": {
+            "K01": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K02": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K03": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K04": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K05": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K11": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K12": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K13": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K14": {
+              "variant": "choc_stem_choc_size_normal_homing",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K15": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K21": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K22": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K23": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K24": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K25": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#f7e6de"
+            },
+            "K30": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#2f2e30"
+            },
+            "K31": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#d84b2e"
+            },
+            "K32": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#22624f"
+            }
+          }
+        },
+        "frames": {
+          "left": {
+            "style": "hanafuda",
+            "color": "#f7e6de",
+            "accents": {
+              "detail": "#2f2e30",
+              "accent": "#d84b2e",
+              "secondary": "#22624f"
+            }
+          },
+          "right": {
+            "style": "hanafuda",
+            "color": "#f7e6de",
+            "accents": {
+              "detail": "#2f2e30",
+              "accent": "#d84b2e",
+              "secondary": "#22624f"
+            }
+          }
+        },
+        "batteries": {
+          "left": "adafruit-1570",
+          "right": "adafruit-1570"
+        },
+        "cases": {
+          "left": {
+            "style": "level",
+            "cover": true,
+            "base_color": "#f7e6de",
+            "plate_color": "#f7e6de",
+            "match_frame": true
+          },
+          "right": {
+            "style": "level",
+            "cover": true,
+            "base_color": "#f7e6de",
+            "plate_color": "#f7e6de",
+            "match_frame": true
+          }
+        },
+        "variant": "flan36",
+        "pcb_edition": "base",
+        "pcb_mask": "green",
+        "filaments": {
+          "left": {
+            "#f7e6de": "Bambu PLA Basic/Beige",
+            "#2f2e30": "Polymaker Panchroma Matte/Charcoal Black",
+            "#d84b2e": "Polymaker Panchroma Matte/Muted Red",
+            "#22624f": "Polymaker Panchroma Matte/Emerald Green"
+          },
+          "right": {
+            "#f7e6de": "Bambu PLA Basic/Beige",
+            "#2f2e30": "Polymaker Panchroma Matte/Charcoal Black",
+            "#d84b2e": "Polymaker Panchroma Matte/Muted Red",
+            "#22624f": "Polymaker Panchroma Matte/Emerald Green"
+          }
+        }
+      },
+      "keys_per_half": 18,
+      "sha256": "2e3fe576a5482003fce0e10b2b9b56c3f2d63e5dcf1e01252b9d845bb8e68f7c"
+    },
+    {
+      "id": "flan",
+      "configuration": {
+        "schema": "flan36-config-1",
+        "revision": "I",
+        "keycaps": {
+          "left": {
+            "K01": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K02": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K03": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K04": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K05": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K11": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K12": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K13": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K14": {
+              "variant": "choc_stem_choc_size_normal_homing",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K15": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K21": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K22": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K23": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K24": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K25": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K30": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#6f5034"
+            },
+            "K31": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#ab7449"
+            },
+            "K32": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#c2ab72"
+            }
+          },
+          "right": {
+            "K01": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K02": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K03": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K04": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K05": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K11": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K12": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K13": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K14": {
+              "variant": "choc_stem_choc_size_normal_homing",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K15": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K21": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K22": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K23": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K24": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K25": {
+              "variant": "choc_stem_choc_size_normal",
+              "rotation_deg": 0,
+              "color": "#e8dbb7"
+            },
+            "K30": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#6f5034"
+            },
+            "K31": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#ab7449"
+            },
+            "K32": {
+              "variant": "choc_stem_choc_size_thumb",
+              "rotation_deg": 0,
+              "color": "#c2ab72"
+            }
+          }
+        },
+        "frames": {
+          "left": {
+            "style": "talavera",
+            "color": "#e8dbb7",
+            "accents": {
+              "detail": "#6f5034",
+              "accent": "#ab7449",
+              "secondary": "#c2ab72"
+            }
+          },
+          "right": {
+            "style": "talavera",
+            "color": "#e8dbb7",
+            "accents": {
+              "detail": "#6f5034",
+              "accent": "#ab7449",
+              "secondary": "#c2ab72"
+            }
+          }
+        },
+        "batteries": {
+          "left": "adafruit-1570",
+          "right": "adafruit-1570"
+        },
+        "cases": {
+          "left": {
+            "style": "solid",
+            "cover": true,
+            "base_color": "#e8dbb7",
+            "plate_color": "#6f5034",
+            "match_frame": true
+          },
+          "right": {
+            "style": "solid",
+            "cover": true,
+            "base_color": "#e8dbb7",
+            "plate_color": "#6f5034",
+            "match_frame": true
+          }
+        },
+        "variant": "flan36",
+        "pcb_edition": "base",
+        "pcb_mask": "green",
+        "filaments": {
+          "left": {
+            "#e8dbb7": "Bambu PLA Matte/Desert Tan",
+            "#6f5034": "Bambu PLA Basic/Cocoa Brown",
+            "#ab7449": "Polymaker Panchroma Matte/Wood Brown",
+            "#c2ab72": "Polymaker Panchroma Basic/Beige"
+          },
+          "right": {
+            "#e8dbb7": "Bambu PLA Matte/Desert Tan",
+            "#6f5034": "Bambu PLA Basic/Cocoa Brown",
+            "#ab7449": "Polymaker Panchroma Matte/Wood Brown",
+            "#c2ab72": "Polymaker Panchroma Basic/Beige"
+          }
+        }
+      },
+      "keys_per_half": 18,
+      "sha256": "ba6cd5f70b9272c593876b2a71174f7f402570109f3e951c0859d6fecbef7441"
+    }
+  ],
+  "files": [
+    {
+      "file": "docs/marketing/variants/cover-eva-01-en.png",
+      "width": 1400,
+      "height": 466,
+      "sha256": "1a030743cdfbd143bf1a7dcf16d8d892419868b9839ab61b7f5cf2ff3e4f5990"
+    },
+    {
+      "file": "docs/marketing/variants/card-eva-01-en.png",
+      "width": 1200,
+      "height": 630,
+      "sha256": "616ab03d7a458d2aba01a538ad89080b6f2d5b909db3ea96c205de3e4b228929"
+    },
+    {
+      "file": "docs/marketing/variants/cover-eva-01-es.png",
+      "width": 1400,
+      "height": 466,
+      "sha256": "555aca606542048581e1462ad702fd029af1b75c67887115d1fbce3f029d19d4"
+    },
+    {
+      "file": "docs/marketing/variants/card-eva-01-es.png",
+      "width": 1200,
+      "height": 630,
+      "sha256": "9f3040027e622ff3175660a3592f2ef196d839ace0dc05f380f68695b3c6db2f"
+    },
+    {
+      "file": "docs/marketing/variants/cover-hanafuda-en.png",
+      "width": 1400,
+      "height": 466,
+      "sha256": "8a61392290e3738e6a2cad3696aea2e64a8a20513644d9f70cf8479d518cf884"
+    },
+    {
+      "file": "docs/marketing/variants/card-hanafuda-en.png",
+      "width": 1200,
+      "height": 630,
+      "sha256": "d1ebdadb4215c88207e9758df7a215f5c7d8c1ad9b065a8d8fe01fd063a5bd7d"
+    },
+    {
+      "file": "docs/marketing/variants/cover-hanafuda-es.png",
+      "width": 1400,
+      "height": 466,
+      "sha256": "a27170e91ffa6be744754ea0d35865b663d34dcb2cf8fc49a4f3b4419cbb4d1e"
+    },
+    {
+      "file": "docs/marketing/variants/card-hanafuda-es.png",
+      "width": 1200,
+      "height": 630,
+      "sha256": "fd6bf6da42fc0795db131a808f962b485003ffef730565bcaf421171f6b46e2d"
+    },
+    {
+      "file": "docs/marketing/variants/cover-flan-en.png",
+      "width": 1400,
+      "height": 466,
+      "sha256": "b8e0cfbd12b3dd92749bb791de6277b02629f7830bfce17cf270e1db4d2d6dd0"
+    },
+    {
+      "file": "docs/marketing/variants/card-flan-en.png",
+      "width": 1200,
+      "height": 630,
+      "sha256": "1914494a572ab519d22a084866cf9de7d00c5d88e3e184b95bab9d5edcf53ff4"
+    },
+    {
+      "file": "docs/marketing/variants/cover-flan-es.png",
+      "width": 1400,
+      "height": 466,
+      "sha256": "bcef60a1d28517a72e993a38fcd992ac4fbc193fe9082d5c63c70c6bd75f501d"
+    },
+    {
+      "file": "docs/marketing/variants/card-flan-es.png",
+      "width": 1200,
+      "height": 630,
+      "sha256": "71661d49f0fde46297d7c1c86be7886bc46f7ed94a6bd90b4eb302c55a0a0ae8"
+    }
+  ]
+}

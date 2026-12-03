@@ -1,0 +1,11 @@
+{
+  "version": "4.0.21",
+  "emsdk_commit": "b2436aafa7351ee1b581f15841f1b45ed716a279",
+  "platform": "macos-arm64",
+  "archive_url": "https://storage.googleapis.com/webassembly/emscripten-releases-builds/mac/d70a5da89b3e673bf6a482724478fc17e81e575e/wasm-binaries-arm64.tar.xz",
+  "archive_sha256": "7960d8d33243f2f7acdac157136c6e93680550361ed71bb225fcfa25b6bbb2fb",
+  "installed_files": {
+    "upstream/emscripten/emcc.py": "8aceac1889631c2902b2265c7991a18d187e3deec157e8194e489e0988a564d1",
+    "upstream/bin/clang": "194cdee6bc09eed0fb5f916787ad54da057e1e7075e92f2786fb93580b500571"
+  }
+}

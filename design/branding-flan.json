@@ -1,0 +1,45 @@
+{
+  "schema": "flan-logo-1",
+  "mark": "flankey.iso",
+  "shared_geometry": {
+    "source": "tools/branding/flankey.py:iso_regions",
+    "drips": 4,
+    "display_pcb_color_match": true
+  },
+  "wordmark": {
+    "text": "flan",
+    "font": {
+      "family": "Fraunces",
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/fraunces",
+      "file": "Fraunces[SOFT,WONK,opsz,wght].ttf",
+      "sha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb"
+    },
+    "display": {
+      "wght": 300,
+      "opsz": 144,
+      "SOFT": 100,
+      "glyphs": [
+        "fl",
+        "a",
+        "n"
+      ]
+    },
+    "pcb": {
+      "wght": 450,
+      "opsz": 144,
+      "SOFT": 100,
+      "note": "heavier weight so no hairline falls below 0.17 mm at 4.6 mm em"
+    }
+  },
+  "files": {
+    "flan-lockup.svg": "49f7aa8538e1879ba40356a2c202b6f6c95cd24fb87f632c78b1f910ae624413",
+    "flan-lockup-white.svg": "40d769bd0eed075c7ece59fb00ca0cb6896b56b18c1777daf2336b132149fa10",
+    "flan-mark.svg": "a176c65eedf1388f6638f05a7079c428c0ba22a68afcf2c355769dc23d742e50",
+    "flan-mark-white.svg": "59d774f4f92faed1ccafde30aa50763f29a61187555fe2b342cab636fc960f95",
+    "flan-lockup-pcb.svg": "a8f75f4143dbb9450c6003e24faebd138a467f81e0922f766fc78c37de54c930",
+    "flan-mark-pcb.svg": "b3c788a53cc42c1a152d9632563b66208a77eea1f60e45c3bc9c939c0eb6b26d",
+    "flan-mark-color.svg": "06fd8773c343fc1b41640cc09310ed0b7e83116afdcb8e64d11b821b3e80fa4c"
+  },
+  "kit_sha256": "09f59c443ed7094a2e65dee354d89d444c60a60ac9d3ed724f6e1ad3c5d281c7"
+}

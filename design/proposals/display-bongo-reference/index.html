@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flan · Bongo Cat</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+ <header><a class="brand" href="../selection/">flan</a><nav><a href="../selection/">Tu selección</a><a href="http://127.0.0.1:8766/">Emulador actual ↗</a></nav></header>
+ <div class="intro"><span class="eyebrow">ESTUDIO DE PERSONAJE · 05</span><h1>Bongo Cat, tal cual.</h1><p>Las poses originales, con su teclado y sus patitas.<br>Del sprite de referencia a los píxeles de Flan36.</p></div>
+ <section class="preview" aria-label="Comparación de Bongo Cat">
+  <article class="source"><span class="eyebrow">EL DIBUJO DE REFERENCIA</span><div class="art"><canvas id="source" width="64" height="64" aria-label="Bongo Cat con los colores del sprite original"></canvas></div><h2>El personaje</h2><p>Sprites de Bongo Cat Monitor.<br>64 × 64, colores originales.</p></article>
+  <article><span class="eyebrow">NICE!VIEW · IZQUIERDA</span><div class="screen"><canvas id="left" width="68" height="160" aria-label="Propuesta monocroma de pantalla izquierda"></canvas></div><p>Responde al tecleo.<br>Capas, WPM, perfil y batería.</p></article>
+  <article><span class="eyebrow">NICE!VIEW · DERECHA</span><div class="screen"><canvas id="right" width="68" height="160" aria-label="Propuesta monocroma de pantalla derecha"></canvas></div><p>Descanso y parpadeo.<br>Batería y enlace locales.</p></article>
+ </section>
+ <section class="controls" aria-label="Controles de la demo">
+  <div class="playback"><button id="play" type="button">Pausar</button><span id="readout" aria-live="off">Demo</span><label class="timeline">Tiempo<input id="timeline" type="range" min="0" max="15.9" step=".1" value="0"></label></div>
+  <div class="modes" aria-label="Animación"><button data-mode="demo" aria-pressed="true">Demo</button><button data-mode="typing" aria-pressed="false">Tecleo</button><button data-mode="fast" aria-pressed="false">Rápido</button><button data-mode="idle" aria-pressed="false">Reposo</button><button data-mode="sleep" aria-pressed="false">Dormido</button></div>
+  <div class="settings"><label>Capa<select id="layer"><option value="0">Base</option><option value="1">Números</option><option value="2">Símbolos</option><option value="3">Ajustes</option></select></label><label>Conexión<select id="connection"><option value="ble">Bluetooth</option><option value="off">Desconectado</option><option value="usb">USB / cargando</option></select></label><label>Perfil<select id="profile"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label class="check"><input id="low" type="checkbox"> Batería baja</label></div>
+  <div class="try"><button id="paw-left">Pata izquierda</button><button id="paw-right">Pata derecha</button><label>Teclea aquí<input id="typing" type="text" placeholder="flan flan flan…" autocomplete="off" spellcheck="false"></label></div>
+ </section>
+ <footer><p>Propuesta visual interactiva; todavía no forma parte del firmware. La nice!view se muestra en 68 × 160 y dos colores. El personaje conserva su tamaño de 64 × 64; la derecha no recibe teclas ni WPM de la izquierda.</p><p><a href="https://github.com/vostoklabs/bongo_cat_monitor/tree/104701e111b203fcbfa904f8b6d2f52db8864ff6/Sprites">Arte: VostokLabs / Bongo Cat Monitor</a> · <a href="vendor/vostoklabs/LICENSE.txt">MIT</a> · <a href="bongo.gif">Ver GIF ↗</a> · <a href="../characters/">Doce opciones animadas</a> · <a href="../motion-04/">Bocetos anteriores</a></p></footer>
+ </main><script src="app.js"></script></body></html>

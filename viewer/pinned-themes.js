@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import {spoolById} from './filament-swatches.js';
+import {ownedRecipe} from './owned-themes.js';
+
+const prefix='flan.pinned-theme.v1/';
+export const recipeId=recipe=>'spools:'+recipe.roles.map(spool=>spool.id).join('|');
+
+export function themeFromId(id){
+ if(typeof id!=='string'||!id.startsWith('spools:')||id.length>500)return null;
+ const spools=id.slice(7).split('|').map(spoolById);
+ if(spools.length!==3||spools.some(spool=>!spool||spool.material!==spools[0]?.material))return null;
+ if(new Set(spools.map(spool=>spool.hex)).size!==new Set(spools.map(spool=>spool.id)).size)return null;
+ const recipe=ownedRecipe(...spools);
+ recipe.id=id;
+ recipe.name=recipe.material+' · '+[...new Set(spools.map(spool=>spool.name))].join(' / ');
+ return recipe;
+}
+
+// A separate key per pin keeps simultaneous edits to different themes independent.
+export function themePins(onChange){
+ let entries=new Map();
+ function read(){
+  const rows=[];
+  try{
+   for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);if(!key?.startsWith(prefix))continue;
+    const recipe=themeFromId(key.slice(prefix.length));
+    if(recipe)rows.push([Number(localStorage.getItem(key))||0,recipe]);
+   }
+  }catch{return;}
+  rows.sort(([ta,a],[tb,b])=>tb-ta||a.id.localeCompare(b.id));
+  entries=new Map(rows.map(([,recipe])=>[recipe.id,recipe]));
+ }
+ read();
+ window.addEventListener('storage',event=>{
+  if(event.key!==null&&!event.key.startsWith(prefix))return;
+  read();onChange();
+ });
+ return {
+  all:()=>[...entries.values()],
+  has:id=>entries.has(id),
+  toggle(recipe){
+   const id=recipeId(recipe),key=prefix+id;
+   try{
+    if(localStorage.getItem(key)!==null)localStorage.removeItem(key);
+    else localStorage.setItem(key,String(Date.now()));
+   }catch{return false;}
+   read();onChange();return true;
+  }
+ };
+}
+
+export function recipeChip(recipe,apply){
+ const button=document.createElement('button'),swatch=document.createElement('i'),label=document.createElement('span');
+ button.type='button';button.title=recipe.name;
+ swatch.setAttribute('aria-hidden','true');swatch.style.cssText='--a:'+recipe.keycaps.base+';--b:'+recipe.base+';--c:'+recipe.frame.accent;
+ label.textContent=recipe.name;button.append(swatch,label);button.onclick=()=>apply(recipe);
+ return button;
+}
+
+// More pins than fit page with the arrows beside the title (or a swipe); the edge that hides some fades.
+const PAGER={en:['Previous pinned themes','Next pinned themes'],es:['Temas fijados anteriores','Temas fijados siguientes']};
+function pager(section,grid){
+ let head=section.querySelector('.owned-theme-head');
+ if(!head){
+  const title=section.querySelector('.lab');head=document.createElement('div');head.className='pin-head';
+  title.replaceWith(head);head.append(title);
+ }
+ const nav=document.createElement('span');nav.className='pin-pager';nav.hidden=true;
+ const arrows=[-1,1].map(step=>{
+  const button=document.createElement('button');button.type='button';button.dataset.step=String(step);
+  button.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${step<0?'M10 3 5 8l5 5':'M6 3l5 5-5 5'}"/></svg>`;
+  button.onclick=()=>grid.scrollBy({left:step*Math.max(grid.clientWidth-24,60),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  nav.append(button);return button;
+ });
+ head.append(nav);
+ const label=()=>{const words=PAGER[document.documentElement.lang==='es'?'es':'en'];arrows.forEach((button,i)=>button.setAttribute('aria-label',words[i]));};
+ let queued=0;
+ const update=()=>{
+  queued=0;
+  const max=grid.scrollWidth-grid.clientWidth,at=grid.scrollLeft;
+  nav.hidden=max<=1;arrows[0].disabled=at<=1;arrows[1].disabled=at>=max-1;
+  grid.classList.toggle('fade-start',max>1&&at>1);grid.classList.toggle('fade-end',max>1&&at<max-1);
+ };
+ const later=()=>{if(!queued)queued=requestAnimationFrame(update);};
+ grid.addEventListener('scroll',later,{passive:true});
+ new ResizeObserver(later).observe(grid);
+ new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ label();
+ return later;
+}
+
+export function pinnedStrip(section,grid,apply){
+ let list='';const paged=pager(section,grid);
+ return (recipes,active)=>{
+  const ids=JSON.stringify(recipes.map(theme=>theme.id));
+  if(ids!==list){
+   list=ids;
+   grid.replaceChildren(...recipes.map(recipe=>{
+    const button=recipeChip(recipe,apply);button.dataset.pinnedTheme=recipe.id;
+    return button;
+   }));
+  }
+  section.hidden=!recipes.length;
+  for(const button of grid.children)button.setAttribute('aria-pressed',String(button.dataset.pinnedTheme===active));
+  paged();
+ };
+}

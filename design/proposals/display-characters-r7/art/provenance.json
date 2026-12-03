@@ -1,0 +1,42 @@
+[
+  {
+    "id": "kitty",
+    "path": "kitty-sheet.png",
+    "sha256": "dbe9cd24983ba64cdbf9d952f553aa3358f3cdd204a597bf04d01c09ae58f88a",
+    "bytes": 616620,
+    "tool": "built-in image_gen",
+    "layout": "2x2 poses; transparent background"
+  },
+  {
+    "id": "otter",
+    "path": "otter-sheet.png",
+    "sha256": "8834b614a6f342c711e22d4ef5b76f64f5fae0c23780d81affa41c092e98ec2b",
+    "bytes": 715615,
+    "tool": "built-in image_gen",
+    "layout": "2x2 poses; transparent background"
+  },
+  {
+    "id": "chameleon",
+    "path": "chameleon-sheet.png",
+    "sha256": "5dc7156c44f02296c754e8e52c5eb4c29e823ebac3fddac52f721b45ab5cbd73",
+    "bytes": 823079,
+    "tool": "built-in image_gen",
+    "layout": "2x2 poses; transparent background"
+  },
+  {
+    "id": "capybara",
+    "path": "capybara-sheet.png",
+    "sha256": "f1913bb6971e4dbcc4df75aede730f55d14beaa07df3663053716f5e7ccd6674",
+    "bytes": 821473,
+    "tool": "built-in image_gen",
+    "layout": "2x2 poses; transparent background"
+  },
+  {
+    "id": "ghost",
+    "path": "ghost-sheet.png",
+    "sha256": "94b9d5219f6d8e64c7e1d259fcbf9ce93bbbcc2da99409b2100268cf04857e2f",
+    "bytes": 721166,
+    "tool": "built-in image_gen",
+    "layout": "2x2 poses; transparent background"
+  }
+]

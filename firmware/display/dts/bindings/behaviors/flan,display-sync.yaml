@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description: Carries what the two nice!views share from the left half to the right (never bound to a key)
+compatible: "flan,display-sync"
+include: two_param.yaml

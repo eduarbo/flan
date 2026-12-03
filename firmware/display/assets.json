@@ -1,0 +1,94 @@
+{
+  "generator": "node tools/display_preview/export_firmware_assets.mjs",
+  "format": "1-bit pixels; separate 1-bit coverage mask for marine sprites",
+  "bongo": {
+    "poses": 4,
+    "themes": 2,
+    "width": 64,
+    "height": 64,
+    "bytes": 2425,
+    "encoding": "RLE with optional XOR deltas"
+  },
+  "pets": {
+    "bytes": 8021,
+    "encoding": "RLE/XOR of native 1-bit art and coverage",
+    "items": [
+      {
+        "id": "luna",
+        "width": 32,
+        "height": 24,
+        "scale": 2,
+        "frames": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "id": "bunny",
+        "width": 32,
+        "height": 43,
+        "scale": 2,
+        "frames": [
+          8,
+          12,
+          1,
+          1
+        ]
+      },
+      {
+        "id": "frog",
+        "width": 27,
+        "height": 30,
+        "scale": 2,
+        "frames": [
+          11,
+          12,
+          6,
+          6
+        ]
+      }
+    ]
+  },
+  "lifeSeedBytes": 550,
+  "marine": [
+    {
+      "id": "gold",
+      "width": 24,
+      "height": 16,
+      "bytes": 96
+    },
+    {
+      "id": "blue",
+      "width": 20,
+      "height": 12,
+      "bytes": 60
+    },
+    {
+      "id": "turtle",
+      "width": 37,
+      "height": 30,
+      "bytes": 278
+    },
+    {
+      "id": "puffer",
+      "width": 30,
+      "height": 27,
+      "bytes": 204
+    },
+    {
+      "id": "jelly",
+      "width": 24,
+      "height": 26,
+      "bytes": 156
+    },
+    {
+      "id": "octopus",
+      "width": 31,
+      "height": 27,
+      "bytes": 210
+    }
+  ],
+  "sourceSha256": "b996f6150ef3fa98760aec0e8c48b7049bcf32ce1d0561cc8b92cedb8c603702"
+}

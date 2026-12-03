@@ -1,0 +1,20 @@
+{
+  "mixed_halves": true,
+  "mixed_colors": true,
+  "per_half_mask_and_ink_all_sizes": true,
+  "per_half_order_colors": true,
+  "rendered_choices_all_sizes": true,
+  "correct_downloads_all_sizes": true,
+  "shared_link_fresh_context": true,
+  "reload": true,
+  "undo_redo": true,
+  "paired_choice": true,
+  "paired_color": true,
+  "mobile_width": 390,
+  "browser": "156.0.8078.4",
+  "errors": [],
+  "preview": {
+    "path": "docs/images/revI-pcb-underside.png",
+    "sha256": "ac5d72e79ed493e3a996de9208b82e0577cbbed5d575d2a9fefd599c89aaf810"
+  }
+}

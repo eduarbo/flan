@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-14T06:35:55.794Z",
+  "base": "https://flankbd.com/",
+  "files": [
+    {
+      "file": "explore/index.html",
+      "sha256": "093ed5cdbb10cf59d9bac889bf9a8d8bf2b6204ffc2cf438e0d87228e8f28bcb",
+      "bytes": 1107981,
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "file": "index.html",
+      "sha256": "4318d506b9f2b938ec956bfbfc3e198b1d44f19249c9cd20e00b9cc51d08ebf9",
+      "bytes": 115686,
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "file": "marketing/assets/avatar.png",
+      "sha256": "5825516df20ef9b06869238e9a3f58644a67ac5ed222218cfe3af1a0eabbb902",
+      "bytes": 27542,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-en-1.png",
+      "sha256": "8457eb2bf0c96d3ca3e7cc968c0816c7a9fbe8a0d01b5850dc8b075ef26d91fe",
+      "bytes": 486870,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-en-2.png",
+      "sha256": "e0dea651c116a20b7efe7f5134315adc28ebb8c5b7738d5552f267509b335362",
+      "bytes": 550339,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-en-3.png",
+      "sha256": "41fcad3d0f163db57df2a7e31ce6ae5f543c194dd8e79a917a5f8046c1625ac2",
+      "bytes": 503063,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-en-4.png",
+      "sha256": "0ea102eda1366107eb62ff32ec393556ef3a055684a9f0c2bc35937b1724bb3d",
+      "bytes": 582579,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-en-5.png",
+      "sha256": "639b04ebfb69c991e1e54b616098ebd7c1b4d4ee862b632b71769a31cc37f264",
+      "bytes": 494945,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-en-6.png",
+      "sha256": "e6c8b4f9f5ec7964631d75c15df916a8f88d67fa0002efe7c519d19112760dc4",
+      "bytes": 524470,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-es-1.png",
+      "sha256": "fb4cc7b99067ebdc80df192f6769638fd9c5092531cea8f2776eeba7c264ef0a",
+      "bytes": 486635,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-es-2.png",
+      "sha256": "a8d701ce24016fa2e9062adaaa108dd8ca265f6b09e8cfca63007598a9c8370a",
+      "bytes": 552364,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-es-3.png",
+      "sha256": "3f1a95cbab9175cd66e025cbf018b8b7c1fe1e76cf0f18248dec604e1f4f02c7",
+      "bytes": 497316,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-es-4.png",
+      "sha256": "438ff7aa0bc44bb110b69766696ca0670eafde00265cd2cc1ce7a8a7318a624d",
+      "bytes": 582260,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-es-5.png",
+      "sha256": "44233579add7dc6a343b4884d1f620e5a8ae1b39bdd4b8f7ca84b6eb60d29e59",
+      "bytes": 505169,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/carousel-es-6.png",
+      "sha256": "5937a6c26175776789965cfc8624c869b8e36f31578c4a222fe9503ad781ccc5",
+      "bytes": 519603,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/render-flan42.png",
+      "sha256": "9f24ecb1b81694b7dc4b463a077e804e3b3bb2eaf5f95d7c599af6ee57b46762",
+      "bytes": 240543,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/render-flan46.png",
+      "sha256": "7a23d5b9043c27f9c6c74827c57f171a43c95f898a8f14b3fd0806b7c5c6fb1c",
+      "bytes": 285497,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/render-flan54.png",
+      "sha256": "5df8acae54d83cfea254350e665d4546a45a72a005842c421dff476d7bf132bc",
+      "bytes": 278338,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/render-hanafuda.png",
+      "sha256": "67fc42c7cfcdbb540ec696df30d8fc7f2990fdd85a12d54fd9e9d68e54405abf",
+      "bytes": 238364,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/render-hero.png",
+      "sha256": "9a0eb63141dcfe01638a2beac275e466c97534f43f588bcc1273fa2579fde601",
+      "bytes": 247181,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/render-layers.png",
+      "sha256": "1e309803d1e4cc1a48c2432157e6813567bc386c2fb1b2f2384d4bbb45ca15b1",
+      "bytes": 354025,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/render-talavera.png",
+      "sha256": "6721dd6b0d7f06f4f7acb7c48ebc9eab70dc6e3211667074f1e492804663260e",
+      "bytes": 242855,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/share-en.png",
+      "sha256": "648da50ff5f405dcc8fb58865b81a04e2e774f8256c8bdecdb695a1eae79c538",
+      "bytes": 334466,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/share-es.png",
+      "sha256": "8fa58dcb55a31eb6ae6df814bdc715bd2bf81768306abbbf4c397453aefde0f3",
+      "bytes": 336908,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/square-en.png",
+      "sha256": "7de12e3e94bd79401eae56741d8572a45bbd3821800d22baa70068763895167b",
+      "bytes": 416176,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/square-es.png",
+      "sha256": "ec291933c0a762983abd66f89ac61e0370eceb74ec8be2a346e622c03893ba39",
+      "bytes": 412016,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/story-en.png",
+      "sha256": "fdc6c24288b68f2b571a837e6299d220cad0b05f536e22c573feb88d40e1da9a",
+      "bytes": 631224,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/story-es.png",
+      "sha256": "67cf93eec6b2be63af91bce837818fde492dfaa6a2dfc8f21eaa310972f14144",
+      "bytes": 631898,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/teaser-en.mp4",
+      "sha256": "1e302773d209c561548c9aeffc56ed2d65ebca87e7cd1d1aa629e35700130f9e",
+      "bytes": 831096,
+      "content_type": "video/mp4"
+    },
+    {
+      "file": "marketing/assets/teaser-en.srt",
+      "sha256": "1fe9efe3c40883eadf82636e3a055c4249872d5ad67330712b6a0f3d1e082e7a",
+      "bytes": 771,
+      "content_type": "application/x-subrip"
+    },
+    {
+      "file": "marketing/assets/teaser-es.mp4",
+      "sha256": "9137be427da62947185222e5c9e4a0a8d20730eafd0ed913a8c76a2ad5dccc21",
+      "bytes": 835032,
+      "content_type": "video/mp4"
+    },
+    {
+      "file": "marketing/assets/teaser-es.srt",
+      "sha256": "c4a84c8fdbe6ea74fdf777c542882805a8ec2ce574ba22194dc056cc189a645a",
+      "bytes": 804,
+      "content_type": "application/x-subrip"
+    },
+    {
+      "file": "marketing/assets/youtube-en.png",
+      "sha256": "b78f9a0125288cfb039f23283a717bcc865fde3f629b989911eaa295b14bdece",
+      "bytes": 315071,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/assets/youtube-es.png",
+      "sha256": "c5b94e57b4a34f046fe0905cf52634e8c3719482996d285ab29d4a42c475e581",
+      "bytes": 318153,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/flan-cover-variants.zip",
+      "sha256": "ce8cae78429f66512a70fe20adc6554fc662c09606ed6bd18da27c04a6eae7a4",
+      "bytes": 6495116,
+      "content_type": "application/x-zip-compressed"
+    },
+    {
+      "file": "marketing/flan-launch-kit.zip",
+      "sha256": "d7fff0d7f5b5735b43d6b088f979380f6e7e00485fde69e6a9f5b1f70c246c81",
+      "bytes": 19605849,
+      "content_type": "application/x-zip-compressed"
+    },
+    {
+      "file": "marketing/index.html",
+      "sha256": "af5b967c209317e0619615fbb7b51e2159995646dc6fea02b04420335e670e19",
+      "bytes": 50837,
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "file": "marketing/variants/card-eva-01-en.png",
+      "sha256": "648da50ff5f405dcc8fb58865b81a04e2e774f8256c8bdecdb695a1eae79c538",
+      "bytes": 334466,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/card-eva-01-es.png",
+      "sha256": "8fa58dcb55a31eb6ae6df814bdc715bd2bf81768306abbbf4c397453aefde0f3",
+      "bytes": 336908,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/card-flan-en.png",
+      "sha256": "7f7e5bfd6f66f1acb235a80748db2b37379ad1995c02b2a8c5c89e21f90647cd",
+      "bytes": 317931,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/card-flan-es.png",
+      "sha256": "553d49bb9dfd202a1b57a834987013c1a72b99a3558ce2a90ee95a1c30812657",
+      "bytes": 320649,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/card-hanafuda-en.png",
+      "sha256": "ba1aab2cea6aef0afdec92599dc46076d0eaf9cbd9753b8c2da66d3d287a8c28",
+      "bytes": 312355,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/card-hanafuda-es.png",
+      "sha256": "02c81a6ded894260150e7d336a7b352dcb96f3e32b2df44bc74a3d858e4cdc7c",
+      "bytes": 314947,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/card-matcha-en.png",
+      "sha256": "e1b2b1c1e50b6145e3573f5859bc5486218908d79b074948cac489780940920a",
+      "bytes": 312642,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/card-matcha-es.png",
+      "sha256": "a92eba51c72da066c05a1ba97c3c29b1606006baa35dff80dae1f21bb6b5531a",
+      "bytes": 315292,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/cover-eva-01-en.png",
+      "sha256": "31d1917cacd849f6cd48d78a14dce8425264460b0fc3375e893095411ca3390f",
+      "bytes": 316855,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/cover-eva-01-es.png",
+      "sha256": "ada9d8f36a16b97585363a3b0fa5c35863f18c5536b3b529f07ec1c982ed3a74",
+      "bytes": 320634,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/cover-flan-en.png",
+      "sha256": "95b835236cda83cfa6ecbecab79a60c2abf2028c0ce783c0ff203232ddf0a9f0",
+      "bytes": 299162,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/cover-flan-es.png",
+      "sha256": "d62e349a2c8618e0ae3267d67a0e5c971bb74c46fb838da8ddd55f831dfac2c8",
+      "bytes": 302616,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/cover-hanafuda-en.png",
+      "sha256": "f91de367118123fc60ca381e73b9d05e8fe803724505eed108e00b83f4a656e7",
+      "bytes": 291497,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/cover-hanafuda-es.png",
+      "sha256": "7eaa3a53047ce15d61093bea86594e1db450e32d5e12e9b0c395ad9e3b3a1c94",
+      "bytes": 295094,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/cover-matcha-en.png",
+      "sha256": "dd012d39b992d9105c9b6872dae70a1d4c3f2d6c0c86db34ea4d56dba22b8ebb",
+      "bytes": 296532,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/cover-matcha-es.png",
+      "sha256": "600154bae7ab14d15a42bf1a947a781974837c1437e43a38be688668cd49e909",
+      "bytes": 300122,
+      "content_type": "image/png"
+    },
+    {
+      "file": "marketing/variants/kofi-eva-01-clean.png",
+      "sha256": "40be89ce0d06def435498f76b736d4153b794e6281399335a7bc100af97c9e01",
+      "bytes": 1676015,
+      "content_type": "image/png"
+    }
+  ],
+  "previews": [
+    {
+      "agent": "facebookexternalhit",
+      "page": "https://flankbd.com/",
+      "image": "https://flankbd.com/assets/home-og-648da50ff5f4.png",
+      "status": 200,
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "agent": "facebookexternalhit",
+      "page": "https://flankbd.com/explore/",
+      "image": "https://flankbd.com/assets/home-og-648da50ff5f4.png",
+      "status": 200,
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "agent": "Twitterbot",
+      "page": "https://flankbd.com/",
+      "image": "https://flankbd.com/assets/home-og-648da50ff5f4.png",
+      "status": 200,
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "agent": "Twitterbot",
+      "page": "https://flankbd.com/explore/",
+      "image": "https://flankbd.com/assets/home-og-648da50ff5f4.png",
+      "status": 200,
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "agent": "LinkedInBot",
+      "page": "https://flankbd.com/",
+      "image": "https://flankbd.com/assets/home-og-648da50ff5f4.png",
+      "status": 200,
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "agent": "LinkedInBot",
+      "page": "https://flankbd.com/explore/",
+      "image": "https://flankbd.com/assets/home-og-648da50ff5f4.png",
+      "status": 200,
+      "width": 1200,
+      "height": 630
+    }
+  ],
+  "limit": "HTTP crawler responses verified; no third-party cached card or social post is claimed."
+}

@@ -1,0 +1,1118 @@
+[
+  {
+    "id": "A",
+    "label": "A",
+    "usage": 4,
+    "page": 7,
+    "mods": 0,
+    "qmk": 4,
+    "group": "Letras"
+  },
+  {
+    "id": "B",
+    "label": "B",
+    "usage": 5,
+    "page": 7,
+    "mods": 0,
+    "qmk": 5,
+    "group": "Letras"
+  },
+  {
+    "id": "C",
+    "label": "C",
+    "usage": 6,
+    "page": 7,
+    "mods": 0,
+    "qmk": 6,
+    "group": "Letras"
+  },
+  {
+    "id": "D",
+    "label": "D",
+    "usage": 7,
+    "page": 7,
+    "mods": 0,
+    "qmk": 7,
+    "group": "Letras"
+  },
+  {
+    "id": "E",
+    "label": "E",
+    "usage": 8,
+    "page": 7,
+    "mods": 0,
+    "qmk": 8,
+    "group": "Letras"
+  },
+  {
+    "id": "F",
+    "label": "F",
+    "usage": 9,
+    "page": 7,
+    "mods": 0,
+    "qmk": 9,
+    "group": "Letras"
+  },
+  {
+    "id": "G",
+    "label": "G",
+    "usage": 10,
+    "page": 7,
+    "mods": 0,
+    "qmk": 10,
+    "group": "Letras"
+  },
+  {
+    "id": "H",
+    "label": "H",
+    "usage": 11,
+    "page": 7,
+    "mods": 0,
+    "qmk": 11,
+    "group": "Letras"
+  },
+  {
+    "id": "I",
+    "label": "I",
+    "usage": 12,
+    "page": 7,
+    "mods": 0,
+    "qmk": 12,
+    "group": "Letras"
+  },
+  {
+    "id": "J",
+    "label": "J",
+    "usage": 13,
+    "page": 7,
+    "mods": 0,
+    "qmk": 13,
+    "group": "Letras"
+  },
+  {
+    "id": "K",
+    "label": "K",
+    "usage": 14,
+    "page": 7,
+    "mods": 0,
+    "qmk": 14,
+    "group": "Letras"
+  },
+  {
+    "id": "L",
+    "label": "L",
+    "usage": 15,
+    "page": 7,
+    "mods": 0,
+    "qmk": 15,
+    "group": "Letras"
+  },
+  {
+    "id": "M",
+    "label": "M",
+    "usage": 16,
+    "page": 7,
+    "mods": 0,
+    "qmk": 16,
+    "group": "Letras"
+  },
+  {
+    "id": "N",
+    "label": "N",
+    "usage": 17,
+    "page": 7,
+    "mods": 0,
+    "qmk": 17,
+    "group": "Letras"
+  },
+  {
+    "id": "O",
+    "label": "O",
+    "usage": 18,
+    "page": 7,
+    "mods": 0,
+    "qmk": 18,
+    "group": "Letras"
+  },
+  {
+    "id": "P",
+    "label": "P",
+    "usage": 19,
+    "page": 7,
+    "mods": 0,
+    "qmk": 19,
+    "group": "Letras"
+  },
+  {
+    "id": "Q",
+    "label": "Q",
+    "usage": 20,
+    "page": 7,
+    "mods": 0,
+    "qmk": 20,
+    "group": "Letras"
+  },
+  {
+    "id": "R",
+    "label": "R",
+    "usage": 21,
+    "page": 7,
+    "mods": 0,
+    "qmk": 21,
+    "group": "Letras"
+  },
+  {
+    "id": "S",
+    "label": "S",
+    "usage": 22,
+    "page": 7,
+    "mods": 0,
+    "qmk": 22,
+    "group": "Letras"
+  },
+  {
+    "id": "T",
+    "label": "T",
+    "usage": 23,
+    "page": 7,
+    "mods": 0,
+    "qmk": 23,
+    "group": "Letras"
+  },
+  {
+    "id": "U",
+    "label": "U",
+    "usage": 24,
+    "page": 7,
+    "mods": 0,
+    "qmk": 24,
+    "group": "Letras"
+  },
+  {
+    "id": "V",
+    "label": "V",
+    "usage": 25,
+    "page": 7,
+    "mods": 0,
+    "qmk": 25,
+    "group": "Letras"
+  },
+  {
+    "id": "W",
+    "label": "W",
+    "usage": 26,
+    "page": 7,
+    "mods": 0,
+    "qmk": 26,
+    "group": "Letras"
+  },
+  {
+    "id": "X",
+    "label": "X",
+    "usage": 27,
+    "page": 7,
+    "mods": 0,
+    "qmk": 27,
+    "group": "Letras"
+  },
+  {
+    "id": "Y",
+    "label": "Y",
+    "usage": 28,
+    "page": 7,
+    "mods": 0,
+    "qmk": 28,
+    "group": "Letras"
+  },
+  {
+    "id": "Z",
+    "label": "Z",
+    "usage": 29,
+    "page": 7,
+    "mods": 0,
+    "qmk": 29,
+    "group": "Letras"
+  },
+  {
+    "id": "N1",
+    "label": "1",
+    "usage": 30,
+    "page": 7,
+    "mods": 0,
+    "qmk": 30,
+    "group": "Números"
+  },
+  {
+    "id": "N2",
+    "label": "2",
+    "usage": 31,
+    "page": 7,
+    "mods": 0,
+    "qmk": 31,
+    "group": "Números"
+  },
+  {
+    "id": "N3",
+    "label": "3",
+    "usage": 32,
+    "page": 7,
+    "mods": 0,
+    "qmk": 32,
+    "group": "Números"
+  },
+  {
+    "id": "N4",
+    "label": "4",
+    "usage": 33,
+    "page": 7,
+    "mods": 0,
+    "qmk": 33,
+    "group": "Números"
+  },
+  {
+    "id": "N5",
+    "label": "5",
+    "usage": 34,
+    "page": 7,
+    "mods": 0,
+    "qmk": 34,
+    "group": "Números"
+  },
+  {
+    "id": "N6",
+    "label": "6",
+    "usage": 35,
+    "page": 7,
+    "mods": 0,
+    "qmk": 35,
+    "group": "Números"
+  },
+  {
+    "id": "N7",
+    "label": "7",
+    "usage": 36,
+    "page": 7,
+    "mods": 0,
+    "qmk": 36,
+    "group": "Números"
+  },
+  {
+    "id": "N8",
+    "label": "8",
+    "usage": 37,
+    "page": 7,
+    "mods": 0,
+    "qmk": 37,
+    "group": "Números"
+  },
+  {
+    "id": "N9",
+    "label": "9",
+    "usage": 38,
+    "page": 7,
+    "mods": 0,
+    "qmk": 38,
+    "group": "Números"
+  },
+  {
+    "id": "N0",
+    "label": "0",
+    "usage": 39,
+    "page": 7,
+    "mods": 0,
+    "qmk": 39,
+    "group": "Números"
+  },
+  {
+    "id": "ENTER",
+    "label": "Enter",
+    "usage": 40,
+    "page": 7,
+    "mods": 0,
+    "qmk": 40,
+    "group": "Teclas"
+  },
+  {
+    "id": "ESC",
+    "label": "Esc",
+    "usage": 41,
+    "page": 7,
+    "mods": 0,
+    "qmk": 41,
+    "group": "Teclas"
+  },
+  {
+    "id": "BSPC",
+    "label": "Retroceso",
+    "usage": 42,
+    "page": 7,
+    "mods": 0,
+    "qmk": 42,
+    "group": "Teclas"
+  },
+  {
+    "id": "TAB",
+    "label": "Tab",
+    "usage": 43,
+    "page": 7,
+    "mods": 0,
+    "qmk": 43,
+    "group": "Teclas"
+  },
+  {
+    "id": "SPACE",
+    "label": "Espacio",
+    "usage": 44,
+    "page": 7,
+    "mods": 0,
+    "qmk": 44,
+    "group": "Teclas"
+  },
+  {
+    "id": "MINUS",
+    "label": "−",
+    "usage": 45,
+    "page": 7,
+    "mods": 0,
+    "qmk": 45,
+    "group": "Teclas"
+  },
+  {
+    "id": "EQUAL",
+    "label": "=",
+    "usage": 46,
+    "page": 7,
+    "mods": 0,
+    "qmk": 46,
+    "group": "Teclas"
+  },
+  {
+    "id": "LBKT",
+    "label": "[",
+    "usage": 47,
+    "page": 7,
+    "mods": 0,
+    "qmk": 47,
+    "group": "Teclas"
+  },
+  {
+    "id": "RBKT",
+    "label": "]",
+    "usage": 48,
+    "page": 7,
+    "mods": 0,
+    "qmk": 48,
+    "group": "Teclas"
+  },
+  {
+    "id": "BSLH",
+    "label": "\\",
+    "usage": 49,
+    "page": 7,
+    "mods": 0,
+    "qmk": 49,
+    "group": "Teclas"
+  },
+  {
+    "id": "SEMI",
+    "label": ";",
+    "usage": 51,
+    "page": 7,
+    "mods": 0,
+    "qmk": 51,
+    "group": "Teclas"
+  },
+  {
+    "id": "SQT",
+    "label": "'",
+    "usage": 52,
+    "page": 7,
+    "mods": 0,
+    "qmk": 52,
+    "group": "Teclas"
+  },
+  {
+    "id": "GRAVE",
+    "label": "`",
+    "usage": 53,
+    "page": 7,
+    "mods": 0,
+    "qmk": 53,
+    "group": "Teclas"
+  },
+  {
+    "id": "COMMA",
+    "label": ",",
+    "usage": 54,
+    "page": 7,
+    "mods": 0,
+    "qmk": 54,
+    "group": "Teclas"
+  },
+  {
+    "id": "DOT",
+    "label": ".",
+    "usage": 55,
+    "page": 7,
+    "mods": 0,
+    "qmk": 55,
+    "group": "Teclas"
+  },
+  {
+    "id": "FSLH",
+    "label": "/",
+    "usage": 56,
+    "page": 7,
+    "mods": 0,
+    "qmk": 56,
+    "group": "Teclas"
+  },
+  {
+    "id": "CAPS",
+    "label": "Caps Lock",
+    "usage": 57,
+    "page": 7,
+    "mods": 0,
+    "qmk": 57,
+    "group": "Teclas"
+  },
+  {
+    "id": "HOME",
+    "label": "Inicio",
+    "usage": 74,
+    "page": 7,
+    "mods": 0,
+    "qmk": 74,
+    "group": "Teclas"
+  },
+  {
+    "id": "PG_UP",
+    "label": "Página ↑",
+    "usage": 75,
+    "page": 7,
+    "mods": 0,
+    "qmk": 75,
+    "group": "Teclas"
+  },
+  {
+    "id": "DEL",
+    "label": "Suprimir",
+    "usage": 76,
+    "page": 7,
+    "mods": 0,
+    "qmk": 76,
+    "group": "Teclas"
+  },
+  {
+    "id": "END",
+    "label": "Fin",
+    "usage": 77,
+    "page": 7,
+    "mods": 0,
+    "qmk": 77,
+    "group": "Teclas"
+  },
+  {
+    "id": "PG_DN",
+    "label": "Página ↓",
+    "usage": 78,
+    "page": 7,
+    "mods": 0,
+    "qmk": 78,
+    "group": "Teclas"
+  },
+  {
+    "id": "RIGHT",
+    "label": "→",
+    "usage": 79,
+    "page": 7,
+    "mods": 0,
+    "qmk": 79,
+    "group": "Teclas"
+  },
+  {
+    "id": "LEFT",
+    "label": "←",
+    "usage": 80,
+    "page": 7,
+    "mods": 0,
+    "qmk": 80,
+    "group": "Teclas"
+  },
+  {
+    "id": "DOWN",
+    "label": "↓",
+    "usage": 81,
+    "page": 7,
+    "mods": 0,
+    "qmk": 81,
+    "group": "Teclas"
+  },
+  {
+    "id": "UP",
+    "label": "↑",
+    "usage": 82,
+    "page": 7,
+    "mods": 0,
+    "qmk": 82,
+    "group": "Teclas"
+  },
+  {
+    "id": "PSCRN",
+    "label": "Impr Pant",
+    "usage": 70,
+    "page": 7,
+    "mods": 0,
+    "qmk": 70,
+    "group": "Teclas"
+  },
+  {
+    "id": "SLCK",
+    "label": "Bloq Despl",
+    "usage": 71,
+    "page": 7,
+    "mods": 0,
+    "qmk": 71,
+    "group": "Teclas"
+  },
+  {
+    "id": "PAUSE_BREAK",
+    "label": "Pausa",
+    "usage": 72,
+    "page": 7,
+    "mods": 0,
+    "qmk": 72,
+    "group": "Teclas"
+  },
+  {
+    "id": "F1",
+    "label": "F1",
+    "usage": 58,
+    "page": 7,
+    "mods": 0,
+    "qmk": 58,
+    "group": "Funciones"
+  },
+  {
+    "id": "F2",
+    "label": "F2",
+    "usage": 59,
+    "page": 7,
+    "mods": 0,
+    "qmk": 59,
+    "group": "Funciones"
+  },
+  {
+    "id": "F3",
+    "label": "F3",
+    "usage": 60,
+    "page": 7,
+    "mods": 0,
+    "qmk": 60,
+    "group": "Funciones"
+  },
+  {
+    "id": "F4",
+    "label": "F4",
+    "usage": 61,
+    "page": 7,
+    "mods": 0,
+    "qmk": 61,
+    "group": "Funciones"
+  },
+  {
+    "id": "F5",
+    "label": "F5",
+    "usage": 62,
+    "page": 7,
+    "mods": 0,
+    "qmk": 62,
+    "group": "Funciones"
+  },
+  {
+    "id": "F6",
+    "label": "F6",
+    "usage": 63,
+    "page": 7,
+    "mods": 0,
+    "qmk": 63,
+    "group": "Funciones"
+  },
+  {
+    "id": "F7",
+    "label": "F7",
+    "usage": 64,
+    "page": 7,
+    "mods": 0,
+    "qmk": 64,
+    "group": "Funciones"
+  },
+  {
+    "id": "F8",
+    "label": "F8",
+    "usage": 65,
+    "page": 7,
+    "mods": 0,
+    "qmk": 65,
+    "group": "Funciones"
+  },
+  {
+    "id": "F9",
+    "label": "F9",
+    "usage": 66,
+    "page": 7,
+    "mods": 0,
+    "qmk": 66,
+    "group": "Funciones"
+  },
+  {
+    "id": "F10",
+    "label": "F10",
+    "usage": 67,
+    "page": 7,
+    "mods": 0,
+    "qmk": 67,
+    "group": "Funciones"
+  },
+  {
+    "id": "F11",
+    "label": "F11",
+    "usage": 68,
+    "page": 7,
+    "mods": 0,
+    "qmk": 68,
+    "group": "Funciones"
+  },
+  {
+    "id": "F12",
+    "label": "F12",
+    "usage": 69,
+    "page": 7,
+    "mods": 0,
+    "qmk": 69,
+    "group": "Funciones"
+  },
+  {
+    "id": "F13",
+    "label": "F13",
+    "usage": 104,
+    "page": 7,
+    "mods": 0,
+    "qmk": 104,
+    "group": "Funciones"
+  },
+  {
+    "id": "F14",
+    "label": "F14",
+    "usage": 105,
+    "page": 7,
+    "mods": 0,
+    "qmk": 105,
+    "group": "Funciones"
+  },
+  {
+    "id": "F15",
+    "label": "F15",
+    "usage": 106,
+    "page": 7,
+    "mods": 0,
+    "qmk": 106,
+    "group": "Funciones"
+  },
+  {
+    "id": "F16",
+    "label": "F16",
+    "usage": 107,
+    "page": 7,
+    "mods": 0,
+    "qmk": 107,
+    "group": "Funciones"
+  },
+  {
+    "id": "F17",
+    "label": "F17",
+    "usage": 108,
+    "page": 7,
+    "mods": 0,
+    "qmk": 108,
+    "group": "Funciones"
+  },
+  {
+    "id": "F18",
+    "label": "F18",
+    "usage": 109,
+    "page": 7,
+    "mods": 0,
+    "qmk": 109,
+    "group": "Funciones"
+  },
+  {
+    "id": "F19",
+    "label": "F19",
+    "usage": 110,
+    "page": 7,
+    "mods": 0,
+    "qmk": 110,
+    "group": "Funciones"
+  },
+  {
+    "id": "F20",
+    "label": "F20",
+    "usage": 111,
+    "page": 7,
+    "mods": 0,
+    "qmk": 111,
+    "group": "Funciones"
+  },
+  {
+    "id": "F21",
+    "label": "F21",
+    "usage": 112,
+    "page": 7,
+    "mods": 0,
+    "qmk": 112,
+    "group": "Funciones"
+  },
+  {
+    "id": "F22",
+    "label": "F22",
+    "usage": 113,
+    "page": 7,
+    "mods": 0,
+    "qmk": 113,
+    "group": "Funciones"
+  },
+  {
+    "id": "F23",
+    "label": "F23",
+    "usage": 114,
+    "page": 7,
+    "mods": 0,
+    "qmk": 114,
+    "group": "Funciones"
+  },
+  {
+    "id": "F24",
+    "label": "F24",
+    "usage": 115,
+    "page": 7,
+    "mods": 0,
+    "qmk": 115,
+    "group": "Funciones"
+  },
+  {
+    "id": "LCTRL",
+    "label": "LCTRL",
+    "usage": 224,
+    "page": 7,
+    "mods": 0,
+    "qmk": 224,
+    "group": "Modificadores"
+  },
+  {
+    "id": "LSHFT",
+    "label": "LSHFT",
+    "usage": 225,
+    "page": 7,
+    "mods": 0,
+    "qmk": 225,
+    "group": "Modificadores"
+  },
+  {
+    "id": "LALT",
+    "label": "LALT",
+    "usage": 226,
+    "page": 7,
+    "mods": 0,
+    "qmk": 226,
+    "group": "Modificadores"
+  },
+  {
+    "id": "LGUI",
+    "label": "LGUI",
+    "usage": 227,
+    "page": 7,
+    "mods": 0,
+    "qmk": 227,
+    "group": "Modificadores"
+  },
+  {
+    "id": "RCTRL",
+    "label": "RCTRL",
+    "usage": 228,
+    "page": 7,
+    "mods": 0,
+    "qmk": 228,
+    "group": "Modificadores"
+  },
+  {
+    "id": "RSHFT",
+    "label": "RSHFT",
+    "usage": 229,
+    "page": 7,
+    "mods": 0,
+    "qmk": 229,
+    "group": "Modificadores"
+  },
+  {
+    "id": "RALT",
+    "label": "RALT",
+    "usage": 230,
+    "page": 7,
+    "mods": 0,
+    "qmk": 230,
+    "group": "Modificadores"
+  },
+  {
+    "id": "RGUI",
+    "label": "RGUI",
+    "usage": 231,
+    "page": 7,
+    "mods": 0,
+    "qmk": 231,
+    "group": "Modificadores"
+  },
+  {
+    "id": "EXCL",
+    "label": "!",
+    "usage": 30,
+    "page": 7,
+    "mods": 2,
+    "qmk": 542,
+    "group": "Símbolos"
+  },
+  {
+    "id": "AT",
+    "label": "@",
+    "usage": 31,
+    "page": 7,
+    "mods": 2,
+    "qmk": 543,
+    "group": "Símbolos"
+  },
+  {
+    "id": "HASH",
+    "label": "#",
+    "usage": 32,
+    "page": 7,
+    "mods": 2,
+    "qmk": 544,
+    "group": "Símbolos"
+  },
+  {
+    "id": "DLLR",
+    "label": "$",
+    "usage": 33,
+    "page": 7,
+    "mods": 2,
+    "qmk": 545,
+    "group": "Símbolos"
+  },
+  {
+    "id": "PRCNT",
+    "label": "%",
+    "usage": 34,
+    "page": 7,
+    "mods": 2,
+    "qmk": 546,
+    "group": "Símbolos"
+  },
+  {
+    "id": "CARET",
+    "label": "^",
+    "usage": 35,
+    "page": 7,
+    "mods": 2,
+    "qmk": 547,
+    "group": "Símbolos"
+  },
+  {
+    "id": "AMPS",
+    "label": "&",
+    "usage": 36,
+    "page": 7,
+    "mods": 2,
+    "qmk": 548,
+    "group": "Símbolos"
+  },
+  {
+    "id": "STAR",
+    "label": "*",
+    "usage": 37,
+    "page": 7,
+    "mods": 2,
+    "qmk": 549,
+    "group": "Símbolos"
+  },
+  {
+    "id": "LPAR",
+    "label": "(",
+    "usage": 38,
+    "page": 7,
+    "mods": 2,
+    "qmk": 550,
+    "group": "Símbolos"
+  },
+  {
+    "id": "RPAR",
+    "label": ")",
+    "usage": 39,
+    "page": 7,
+    "mods": 2,
+    "qmk": 551,
+    "group": "Símbolos"
+  },
+  {
+    "id": "UNDER",
+    "label": "_",
+    "usage": 45,
+    "page": 7,
+    "mods": 2,
+    "qmk": 557,
+    "group": "Símbolos"
+  },
+  {
+    "id": "PLUS",
+    "label": "+",
+    "usage": 46,
+    "page": 7,
+    "mods": 2,
+    "qmk": 558,
+    "group": "Símbolos"
+  },
+  {
+    "id": "LBRC",
+    "label": "{",
+    "usage": 47,
+    "page": 7,
+    "mods": 2,
+    "qmk": 559,
+    "group": "Símbolos"
+  },
+  {
+    "id": "RBRC",
+    "label": "}",
+    "usage": 48,
+    "page": 7,
+    "mods": 2,
+    "qmk": 560,
+    "group": "Símbolos"
+  },
+  {
+    "id": "PIPE",
+    "label": "|",
+    "usage": 49,
+    "page": 7,
+    "mods": 2,
+    "qmk": 561,
+    "group": "Símbolos"
+  },
+  {
+    "id": "COLON",
+    "label": ":",
+    "usage": 51,
+    "page": 7,
+    "mods": 2,
+    "qmk": 563,
+    "group": "Símbolos"
+  },
+  {
+    "id": "DQT",
+    "label": "\"",
+    "usage": 52,
+    "page": 7,
+    "mods": 2,
+    "qmk": 564,
+    "group": "Símbolos"
+  },
+  {
+    "id": "TILDE",
+    "label": "~",
+    "usage": 53,
+    "page": 7,
+    "mods": 2,
+    "qmk": 565,
+    "group": "Símbolos"
+  },
+  {
+    "id": "C_VOL_UP",
+    "label": "Volumen +",
+    "usage": 233,
+    "page": 12,
+    "mods": 0,
+    "qmk": 169,
+    "group": "Multimedia"
+  },
+  {
+    "id": "C_VOL_DN",
+    "label": "Volumen −",
+    "usage": 234,
+    "page": 12,
+    "mods": 0,
+    "qmk": 170,
+    "group": "Multimedia"
+  },
+  {
+    "id": "C_MUTE",
+    "label": "Silenciar",
+    "usage": 226,
+    "page": 12,
+    "mods": 0,
+    "qmk": 168,
+    "group": "Multimedia"
+  },
+  {
+    "id": "C_PP",
+    "label": "Reproducir / pausa",
+    "usage": 205,
+    "page": 12,
+    "mods": 0,
+    "qmk": 174,
+    "group": "Multimedia"
+  },
+  {
+    "id": "C_BRI_UP",
+    "label": "Brillo +",
+    "usage": 111,
+    "page": 12,
+    "mods": 0,
+    "qmk": 189,
+    "group": "Multimedia"
+  },
+  {
+    "id": "C_BRI_DN",
+    "label": "Brillo −",
+    "usage": 112,
+    "page": 12,
+    "mods": 0,
+    "qmk": 190,
+    "group": "Multimedia"
+  },
+  {
+    "id": "C_FF",
+    "label": "Avanzar",
+    "usage": 179,
+    "page": 12,
+    "mods": 0,
+    "qmk": 187,
+    "group": "Multimedia"
+  },
+  {
+    "id": "C_RW",
+    "label": "Retroceder",
+    "usage": 180,
+    "page": 12,
+    "mods": 0,
+    "qmk": 188,
+    "group": "Multimedia"
+  },
+  {
+    "id": "C_AC_DESKTOP_SHOW_ALL_WINDOWS",
+    "label": "Mission Control",
+    "usage": 671,
+    "page": 12,
+    "mods": 0,
+    "qmk": 193,
+    "group": "Multimedia"
+  }
+]

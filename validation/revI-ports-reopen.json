@@ -1,0 +1,301 @@
+{
+  "passed": true,
+  "native_sha256": "2a909c521822fe78deb1755decb3297ae771733db62cbe3774370d169488dc41",
+  "checker_sha256": "ad95539702f2e0932f2072dc7ff6f544f78ddefda253f97178753fcd2753fa1a",
+  "halves": {
+    "left": {
+      "usb_aperture_mm": [
+        12.4,
+        6.48
+      ],
+      "controller_relief_front_y_mm": -13.300000000000004,
+      "power_opening_mm": [
+        8.5,
+        2.2
+      ],
+      "actuator_sweep_checked_mm": 3.4,
+      "frame_blank_usb_collision_mm3": 0.0,
+      "frame_blank_actuator_collision_mm3": 0.0,
+      "frames": {
+        "flan": {
+          "volume_mm3": 2379.5100841557523,
+          "valid_solid": true
+        },
+        "tape": {
+          "volume_mm3": 2379.5100841557537,
+          "valid_solid": true
+        },
+        "orbit": {
+          "volume_mm3": 2379.5100841557464,
+          "valid_solid": true
+        },
+        "manga": {
+          "volume_mm3": 2379.5100841557514,
+          "valid_solid": true
+        },
+        "talavera": {
+          "volume_mm3": 3246.089066970793,
+          "valid_solid": true
+        },
+        "gameboy": {
+          "volume_mm3": 3246.0892657171476,
+          "valid_solid": true
+        },
+        "nes": {
+          "volume_mm3": 2379.5100841557537,
+          "valid_solid": true
+        },
+        "snes": {
+          "volume_mm3": 3246.0892699928822,
+          "valid_solid": true
+        },
+        "phone": {
+          "volume_mm3": 3246.0892682487324,
+          "valid_solid": true
+        },
+        "walkman": {
+          "volume_mm3": 2379.510084155751,
+          "valid_solid": true
+        },
+        "ipod": {
+          "volume_mm3": 3246.0892627954054,
+          "valid_solid": true
+        },
+        "hanafuda": {
+          "volume_mm3": 3246.0892662964598,
+          "valid_solid": true
+        }
+      },
+      "cases": {
+        "solid-base": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 14579.17703664897
+        },
+        "solid-plate": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 4478.289143638068
+        },
+        "rim-base": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 15138.63841661816
+        },
+        "rim-plate": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 6941.528988663107
+        },
+        "level-base": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 14579.17703664897
+        },
+        "level-plate": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 14024.134892819266
+        }
+      }
+    },
+    "right": {
+      "usb_aperture_mm": [
+        12.4,
+        6.48
+      ],
+      "controller_relief_front_y_mm": -13.300000000000004,
+      "power_opening_mm": [
+        8.5,
+        2.2
+      ],
+      "actuator_sweep_checked_mm": 3.4,
+      "frame_blank_usb_collision_mm3": 0.0,
+      "frame_blank_actuator_collision_mm3": 0.0,
+      "frames": {
+        "flan": {
+          "volume_mm3": 2379.5100841557523,
+          "valid_solid": true
+        },
+        "tape": {
+          "volume_mm3": 2379.5100841557555,
+          "valid_solid": true
+        },
+        "orbit": {
+          "volume_mm3": 2379.5100841557555,
+          "valid_solid": true
+        },
+        "manga": {
+          "volume_mm3": 2379.5100841557532,
+          "valid_solid": true
+        },
+        "talavera": {
+          "volume_mm3": 3246.07238707507,
+          "valid_solid": true
+        },
+        "gameboy": {
+          "volume_mm3": 3246.07260533174,
+          "valid_solid": true
+        },
+        "nes": {
+          "volume_mm3": 2379.5100841557537,
+          "valid_solid": true
+        },
+        "snes": {
+          "volume_mm3": 3246.0726567843976,
+          "valid_solid": true
+        },
+        "phone": {
+          "volume_mm3": 3246.072537160047,
+          "valid_solid": true
+        },
+        "walkman": {
+          "volume_mm3": 2379.5100841557523,
+          "valid_solid": true
+        },
+        "ipod": {
+          "volume_mm3": 3246.072585927292,
+          "valid_solid": true
+        },
+        "hanafuda": {
+          "volume_mm3": 3246.0725553766547,
+          "valid_solid": true
+        }
+      },
+      "cases": {
+        "solid-base": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 14578.82226783195
+        },
+        "solid-plate": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 4478.289143638064
+        },
+        "rim-base": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 15138.283764967162
+        },
+        "rim-plate": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 6941.528889004747
+        },
+        "level-base": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 14578.82226783195
+        },
+        "level-plate": {
+          "usb_collision_mm3": 0.0,
+          "actuator_sweep_collision_mm3": 0.0,
+          "valid_solid": true,
+          "volume_mm3": 14024.483155577751
+        }
+      }
+    }
+  },
+  "magnets": [],
+  "magnet_count": 0,
+  "finger_nail_approach": {
+    "left": {
+      "lateral_reserve_mm": 0.4,
+      "height_mm": 2.2,
+      "collisions_mm3": {
+        "L_Frame_smooth_HeadRelief5": 0.0,
+        "L_Case_solid_base": 0.0,
+        "L_Case_solid_plate": 0.0,
+        "L_Case_level_base": 0.0,
+        "L_Case_level_plate": 0.0
+      }
+    },
+    "right": {
+      "lateral_reserve_mm": 0.4,
+      "height_mm": 2.2,
+      "collisions_mm3": {
+        "R_Frame_smooth_HeadRelief5": 0.0,
+        "R_Case_solid_base": 0.0,
+        "R_Case_solid_plate": 0.0,
+        "R_Case_level_base": 0.0,
+        "R_Case_level_plate": 0.0
+      }
+    }
+  },
+  "native_frame_materials": {
+    "L_FlushFrame_talavera_Final": {
+      "faces": 104,
+      "assignments": 104,
+      "verified": true
+    },
+    "L_FlushFrame_gameboy_Final": {
+      "faces": 106,
+      "assignments": 106,
+      "verified": true
+    },
+    "L_FlushFrame_snes_Final": {
+      "faces": 107,
+      "assignments": 107,
+      "verified": true
+    },
+    "L_FlushFrame_phone_Final": {
+      "faces": 112,
+      "assignments": 112,
+      "verified": true
+    },
+    "L_FlushFrame_ipod_Final": {
+      "faces": 103,
+      "assignments": 103,
+      "verified": true
+    },
+    "L_FlushFrame_hanafuda_Final": {
+      "faces": 107,
+      "assignments": 107,
+      "verified": true
+    },
+    "R_FlushFrame_talavera_Final": {
+      "faces": 104,
+      "assignments": 104,
+      "verified": true
+    },
+    "R_FlushFrame_gameboy_Final": {
+      "faces": 106,
+      "assignments": 106,
+      "verified": true
+    },
+    "R_FlushFrame_snes_Final": {
+      "faces": 107,
+      "assignments": 107,
+      "verified": true
+    },
+    "R_FlushFrame_phone_Final": {
+      "faces": 112,
+      "assignments": 112,
+      "verified": true
+    },
+    "R_FlushFrame_ipod_Final": {
+      "faces": 103,
+      "assignments": 103,
+      "verified": true
+    },
+    "R_FlushFrame_hanafuda_Final": {
+      "faces": 107,
+      "assignments": 107,
+      "verified": true
+    }
+  },
+  "physical_acceptance": false,
+  "method": "Reopen saved FreeCAD file without recompute; check actual solids, USB corridor, actuator sweep, approach path and owning-face color assignment."
+}

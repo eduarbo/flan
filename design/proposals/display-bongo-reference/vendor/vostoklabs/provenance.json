@@ -1,0 +1,92 @@
+{
+  "repository": "https://github.com/vostoklabs/bongo_cat_monitor",
+  "commit": "104701e111b203fcbfa904f8b6d2f52db8864ff6",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "LICENSE.txt",
+      "sha256": "39dff42b96c4962c3f969b7e38983a11e83a912a48b7149b5985d8aaaadedd1f",
+      "bytes": 1074
+    },
+    {
+      "path": "animations/Animation guidelines.md",
+      "sha256": "0f0ce3f87d3e416e8bbc3000aef78c879ea9c5e6bf95d0e06f7fa3e7738dd82e",
+      "bytes": 937
+    },
+    {
+      "path": "Sprites/body/bodyeartwitch.png",
+      "sha256": "328b3ffa00f872ac474333f7f51171f77d377e5ddd68e836a6adc10c49dd9b60",
+      "bytes": 271
+    },
+    {
+      "path": "Sprites/body/standardbody1.png",
+      "sha256": "004875a5016576b2e5fbe7eff0f173a53bffea69006a83ab7e763cfdcc5be60a",
+      "bytes": 260
+    },
+    {
+      "path": "Sprites/face/blink_face.png",
+      "sha256": "5b1a6f6df62f0c2ddaec2d2d2b4c744be44afcc5855d88122133472143d335fc",
+      "bytes": 162
+    },
+    {
+      "path": "Sprites/face/happy_face.png",
+      "sha256": "ac531b1359a6d3f14acfb489b969cf13736b44f7c7072309a476e05687cb4d04",
+      "bytes": 179
+    },
+    {
+      "path": "Sprites/face/sleepy_face.png",
+      "sha256": "484172525ad598ee0135ad87c03ba66ecaaa0bb81faa8e206ca82954a7cf0ef1",
+      "bytes": 167
+    },
+    {
+      "path": "Sprites/face/stock_face.png",
+      "sha256": "7338be958b1bad87d09e52de0d2a421847578671048fc159472100a734a117f8",
+      "bytes": 167
+    },
+    {
+      "path": "Sprites/paws/leftpawdown.png",
+      "sha256": "d25c8c2184a74843d82140e0de3a8cd5ebac6169cf9b554484a95651bd5911cb",
+      "bytes": 221
+    },
+    {
+      "path": "Sprites/paws/rightpawdown.png",
+      "sha256": "e090ebc1bd47338623d9a79d4c145dd5c99139a00a05aa606110104f66085139",
+      "bytes": 228
+    },
+    {
+      "path": "Sprites/paws/twopawsup.png",
+      "sha256": "2b0d635a56ea9ae3605cb598fc653ded73dfde1feb5cf7f26d6fdf27691cb661",
+      "bytes": 208
+    },
+    {
+      "path": "Sprites/table/table1.png",
+      "sha256": "e8dd649ea1ae6cfd8045463ba044f673b6e97d59f1db605944cf70570ec0796c",
+      "bytes": 291
+    },
+    {
+      "path": "Sprites/effects/left_click_effect.png",
+      "sha256": "519234346a17078356c795d11181cf1e3ca9d03d429fd25955ce5c7370336bb4",
+      "bytes": 181
+    },
+    {
+      "path": "Sprites/effects/right_click_effect.png",
+      "sha256": "994ab00522cdc9326a34ed18858a300d9209fa05a68ac946ed34b950525df8f9",
+      "bytes": 177
+    },
+    {
+      "path": "Sprites/effects/sleepy1.png",
+      "sha256": "475856175e66a3824c9dbb3934a1bb7528a15264a1b77631ed8b5dfec6c09ca7",
+      "bytes": 184
+    },
+    {
+      "path": "Sprites/effects/sleepy2.png",
+      "sha256": "a77a5e238d33c39371996c95bee2fbfe021d5ae952329920a2838221ece1905c",
+      "bytes": 181
+    },
+    {
+      "path": "Sprites/effects/sleepy3.png",
+      "sha256": "f7ccfccf068162f76a6936f06240fd04578d2dd1aac9f397f77760fcf7e3ca57",
+      "bytes": 185
+    }
+  ]
+}

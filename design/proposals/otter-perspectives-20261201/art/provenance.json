@@ -1,0 +1,43 @@
+[
+  {
+    "file": "design/proposals/otter-perspectives-20261201/art/lateral.png",
+    "sha256": "fe49dc8e2c490483fabb1ab992ed78b8eb8917196f3557cfd9f867fd0b8481bc",
+    "source": "built-in image_gen",
+    "created": "2026-12-01",
+    "reference": "design/proposals/display-characters-r8/art/otter-floating-sheet.png",
+    "role": "New perspective preserving rounded ears, pale whiskered face, webbed hind feet and stone/clam behavior",
+    "layout": [
+      2,
+      2
+    ],
+    "native_conversion": "pack.py: aspect-preserving, nearest sample centers, black/white ink plus coverage"
+  },
+  {
+    "file": "design/proposals/otter-perspectives-20261201/art/three-quarter.png",
+    "sha256": "9c4f2628c55cf034e4cb2203358358ac90492e94eb232f97cab122081677d337",
+    "source": "built-in image_gen",
+    "created": "2026-12-01",
+    "reference": "design/proposals/display-characters-r8/art/otter-floating-sheet.png",
+    "role": "New perspective preserving rounded ears, pale whiskered face, webbed hind feet and stone/clam behavior",
+    "layout": [
+      2,
+      2
+    ],
+    "native_conversion": "pack.py: aspect-preserving, nearest sample centers, black/white ink plus coverage"
+  },
+  {
+    "file": "family.png",
+    "method": "built-in image_gen",
+    "reference": "design/proposals/display-characters-r8/art/otter-floating-sheet.png",
+    "sha256": "c3c588c94ff6b4e1588071182414f351878e0e36251b7037b1bc375d41175f23",
+    "intent": "Four aligned monochrome family poses: rest, blink, grooming, pup reaching toward mother. Distinct transverse curled pup anatomy, no duplicated scaled adult. Transparent background; native aspect-preserving packing."
+  },
+  {
+    "file": "pup.png",
+    "method": "built-in image_gen",
+    "reference": "art/family.png",
+    "sha256": "9435255689441d50cb1f4db81c7f1648ae9fea5ca654a13b5051f649513e7109",
+    "prompt": "pup-prompt.txt",
+    "purpose": "Separate baby art lets the accepted R8 adult keep its own anatomy and colors during care."
+  }
+]

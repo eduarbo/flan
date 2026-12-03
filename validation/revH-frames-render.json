@@ -1,0 +1,27 @@
+{
+  "image_sha256": "36f8f43e42f6528e03487a10c9e77159fce718a6242848ae1865f32187f5eb45",
+  "sources": [
+    {
+      "path": "design/frame-finishes.json",
+      "sha256": "b76bfa1ad6c5753439a8cf41a3c4ad81c2459bcdc43c1521c3ea77c239eeda18"
+    },
+    {
+      "path": "tools/frame_finishes.py",
+      "sha256": "7cc487c0e1261e35415a3596f18b3eebc50e2d3d46294434ea735e32e9b96401"
+    },
+    {
+      "path": "mechanical/revH/left-frame-handheld.stl",
+      "sha256": "708baf0d24642ef101148809ab27baa3e9b4e3371b7b2d289fcfa8fc3db8919a"
+    },
+    {
+      "path": "mechanical/revH/left-frame-tv.stl",
+      "sha256": "1b79ae375399df73c3b2999f575abceb88a81836bccab8ea7a7bfc79a5b7db67"
+    },
+    {
+      "path": "mechanical/revH/left-frame-cyberpunk.stl",
+      "sha256": "99273686d754048931d3027007e88876fef51e086f7a5c9dc254d462b7c4c83c"
+    }
+  ],
+  "renderer_sha256": "3d7a5c6d0e8923a03c7868ff31f7540100bb091a66fb89930ccbb08ba6a5c357",
+  "geometry_changed": false
+}

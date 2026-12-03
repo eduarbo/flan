@@ -1,0 +1,121 @@
+{
+  "request_reference": "User 2026-09-22: ponle flan36 y generame dise\u00f1os de logos relacionado a esto para integrar en el pcb y case",
+  "parent_objective": "Slim modular wireless 36-key Piantor-derived keyboard",
+  "selected_name": "Flan36",
+  "wordmark": "flan36",
+  "previous_name": "Filo36",
+  "scope": "Apply the selected name to current public presentation and new viewer downloads; deliver three visual logo concepts for PCB/case integration. Preserve existing geometry, identifiers, URLs and historical evidence.",
+  "required_outcomes": [
+    "Flan36 visible in current README and explorer",
+    "Three distinct reviewable visual logo proposals with monochrome, PCB and case applications",
+    "Assets, exact prompts and integration limits available in the public repository"
+  ],
+  "selected_logo": "caramel-outline",
+  "assets": [
+    {
+      "id": "caramel",
+      "path": "docs/images/branding/flan36-caramel-concept.png",
+      "sha256": "748ff50dee5460b450f41f9c4974b6a0d1be200a78bd0708c48dfbdd631d3f72",
+      "format": "PNG concept board",
+      "vector_master": false,
+      "manufacturing_qualified": false
+    },
+    {
+      "id": "split",
+      "path": "docs/images/branding/flan36-split-concept.png",
+      "sha256": "6525ead4cdf16c8675e0bd5e6e75e20a686ee080756672a651dbf3ff99058415",
+      "format": "PNG concept board",
+      "vector_master": false,
+      "manufacturing_qualified": false
+    },
+    {
+      "id": "pixel",
+      "path": "docs/images/branding/flan36-pixel-concept.png",
+      "sha256": "f37cf5d6cff241a0827260174699600d566605f56b6a91801d5ca757bed6b5b8",
+      "format": "PNG concept board",
+      "vector_master": false,
+      "manufacturing_qualified": false
+    }
+  ],
+  "generator": "OpenAI built-in image_gen",
+  "prompt_source": "design/branding-prompts.json",
+  "geometry_changed": false,
+  "compatibility_preserved": [
+    "Repository slug and published URL filo36",
+    "Native CAD and PCB filenames",
+    "filo36-config-1 schema",
+    "filo36.configuration.v1 browser storage",
+    "Historical validation receipts and render captions"
+  ],
+  "next_step": "Qualify final PCB placement and printable case relief from the completed Outline SVG master at actual size.",
+  "selected_direction": "caramel",
+  "refinement_request": "User: me gusta el primero, dame variantes del logo",
+  "selected_variant": "outline",
+  "variant_prompt_source": "design/branding-caramel-prompts.json",
+  "variants": [
+    {
+      "id": "soft",
+      "label": "A",
+      "title": "Soft",
+      "description": "Closest to the original: soft shoulders, a shorter side drip and a quiet silhouette.",
+      "path": "docs/images/branding/flan36-caramel-soft.png",
+      "sha256": "dab42588e3bd426a491c10f6fd64c0d0cba0e576798addb3373899059cd0e05b",
+      "format": "PNG concept board",
+      "vector_master": false,
+      "manufacturing_qualified": false
+    },
+    {
+      "id": "drop",
+      "label": "B",
+      "title": "Drop",
+      "description": "A centered caramel drop and a balanced, symmetrical silhouette.",
+      "path": "docs/images/branding/flan36-caramel-drop.png",
+      "sha256": "32dccd292cbdfd15748911461ef7160f9061cf85b183837f9e5a914cdebb12c3",
+      "format": "PNG concept board",
+      "vector_master": false,
+      "manufacturing_qualified": false
+    },
+    {
+      "id": "bold",
+      "label": "C",
+      "title": "Bold",
+      "description": "A lower, wider shape, a short drip and a heavier wordmark.",
+      "path": "docs/images/branding/flan36-caramel-bold.png",
+      "sha256": "09307323c23d4ed8788202d57a1ff854e0e30685bafdd0d9582841d88f574a20",
+      "format": "PNG concept board",
+      "vector_master": false,
+      "manufacturing_qualified": false
+    },
+    {
+      "id": "outline",
+      "label": "D",
+      "title": "Outline",
+      "description": "An open contour interpretation with a solid wordmark.",
+      "path": "docs/images/branding/flan36-caramel-outline.png",
+      "sha256": "5f128bcd8a3cd5054c11abf70743a63fd32c7d7cc3a3d417e3cb923cce280395",
+      "format": "PNG concept board",
+      "vector_master": false,
+      "manufacturing_qualified": false
+    }
+  ],
+  "selected_asset": "docs/branding/outline/flan36-outline-black.svg",
+  "selection_request": "User: me gusta el outline",
+  "vector_preparation": {
+    "request": "User: ok, dale (accept SVG conversion of selected Outline)",
+    "master": "docs/branding/outline/flan36-outline-master.svg",
+    "asset_record": "design/branding-outline-vectors.json",
+    "kit": "docs/branding/outline/flan36-outline-svg-kit.zip",
+    "status": "Vector artwork prepared and geometry-import checked; no placed PCB logo or case relief",
+    "manufacturing_qualified": false
+  },
+  "current_identity": {
+    "name": "Flan36",
+    "repository": "https://github.com/eduarbo/flan36",
+    "site": "https://eduarbo.github.io/flan36/",
+    "logo": "caramel-outline",
+    "visible_asset": "docs/branding/outline/flan36-outline-black.svg",
+    "scope_change": "design/rebrand.json",
+    "supersedes": "Previous choice to preserve public repository URLs and current native filenames. Historical scope and assets above record the earlier work."
+  },
+  "selected_concept_asset": "docs/images/branding/flan36-caramel-outline.png"
+}

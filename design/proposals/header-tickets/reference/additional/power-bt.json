@@ -1,0 +1,17 @@
+{
+  "id": "power-bt",
+  "name": "Solo alimentación + Bluetooth",
+  "usb": "power",
+  "bt": "ready",
+  "active": "bt",
+  "profile": 1,
+  "battery": {
+    "L": 42,
+    "R": 82
+  },
+  "charge": {
+    "L": true,
+    "R": false
+  },
+  "link": true
+}

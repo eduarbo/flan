@@ -1,0 +1,19 @@
+{
+  "source": "design/proposals/panoramas-20261130/art/fauna/fox.png",
+  "sha256": "fe06cc035488c0f0fe2d722ec1873e09dd8904271e47b88c7af4c46c33c4e544",
+  "source_crop": [
+    11,
+    99,
+    421,
+    267
+  ],
+  "native": [
+    32,
+    20
+  ],
+  "frames": 8,
+  "bytes": 1280,
+  "method": "common crop and box coverage; alpha>=64 fauna or110 feeding; covered luminance>=128; fixed registration",
+  "generator": "OpenAI built-in image_gen; prompt alongside source",
+  "native_retouch": "none"
+}

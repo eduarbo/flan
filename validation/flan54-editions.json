@@ -1,0 +1,301 @@
+{
+  "schema": "flan-variant-editions-1",
+  "physical_acceptance": false,
+  "base": {
+    "left": {
+      "pcb_sha256": "f5744b76903636d0848f96ddbe4782d93623ef132ebeede62764b4b231cc553b",
+      "package_sha256": "33123649fedc9adc0a438cf7856bbee79eb760bc1e0f798dd0216f84284c2b15"
+    },
+    "right": {
+      "pcb_sha256": "b1b7481f4806c783dad62210abf71ddca39341ce2aa75b96b1a7a5f5bc7ad51c",
+      "package_sha256": "1cd3729bb85e13bbfd0d76f5f5a92a4b47bd5799c4fc9a52a9ef90ba62fb23f4"
+    }
+  },
+  "rules": {
+    "min_art_stroke_mm": 0.17,
+    "min_gap_mm": 0.24,
+    "signature_clearance": {
+      "contour_close_mm": 0.9,
+      "halo_mm": 0.8,
+      "quiet_reach_mm": 6.0
+    }
+  },
+  "editions": {
+    "asanoha": {
+      "title": "Asanoha",
+      "halves": {
+        "right": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 738.4,
+          "largest_thin_piece_mm2": 0.0001,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0024,
+          "files_changed_vs_base": [
+            "flan54-right-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-right-asanoha.zip",
+          "package_sha256": "1d895f45f6fcdb2c67418d6c2c9c39e18d900b2aa3ae53ca821c52e434f1deb1"
+        },
+        "left": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 826.05,
+          "largest_thin_piece_mm2": 0.0009,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0031,
+          "files_changed_vs_base": [
+            "flan54-left-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-left-asanoha.zip",
+          "package_sha256": "4c60f4b507721efda0c4b92ba48e699dc465f706cd8abad23f71c301b7877c33"
+        }
+      },
+      "preview": "docs/images/editions/flan54/asanoha.png"
+    },
+    "kikko": {
+      "title": "Kikkō",
+      "halves": {
+        "right": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 711.09,
+          "largest_thin_piece_mm2": 0.0001,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0023,
+          "files_changed_vs_base": [
+            "flan54-right-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-right-kikko.zip",
+          "package_sha256": "03b7c57595ca7c216240d7464a378448167027eb3c7c3c0ef6c85fa2e7a6766a"
+        },
+        "left": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 807.91,
+          "largest_thin_piece_mm2": 0.0002,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0028,
+          "files_changed_vs_base": [
+            "flan54-left-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-left-kikko.zip",
+          "package_sha256": "2d0577487d7d5d510ad682faefb00cd670d3897cb3bb0ad4db0036ab44a6d6c8"
+        }
+      },
+      "preview": "docs/images/editions/flan54/kikko.png"
+    },
+    "sayagata": {
+      "title": "Sayagata",
+      "halves": {
+        "right": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 1030.36,
+          "largest_thin_piece_mm2": 0.0007,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0027,
+          "files_changed_vs_base": [
+            "flan54-right-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-right-sayagata.zip",
+          "package_sha256": "4153a1425080be8d244d4eca21ec4921b45910caece1ef9313f22afbb1726e51"
+        },
+        "left": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 1024.6,
+          "largest_thin_piece_mm2": 0.0006,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0028,
+          "files_changed_vs_base": [
+            "flan54-left-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-left-sayagata.zip",
+          "package_sha256": "52d7acc684c7905b76f8e22eab755b53e96dd94222e77ced482363c3d35ef9c8"
+        }
+      },
+      "preview": "docs/images/editions/flan54/sayagata.png"
+    },
+    "seigaiha": {
+      "title": "Seigaiha",
+      "halves": {
+        "right": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 1062.67,
+          "largest_thin_piece_mm2": 0.0001,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0039,
+          "files_changed_vs_base": [
+            "flan54-right-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-right-seigaiha.zip",
+          "package_sha256": "b6aa979bba0e3440615ef55162ff4c856aa201429507145a752e3b2142435398"
+        },
+        "left": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 1069.62,
+          "largest_thin_piece_mm2": 0.0,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.004,
+          "files_changed_vs_base": [
+            "flan54-left-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-left-seigaiha.zip",
+          "package_sha256": "e7f61c0e9583b389c51c2b6bfb44db77ab07fee3e72e33cb4fbff492ea18b851"
+        }
+      },
+      "preview": "docs/images/editions/flan54/seigaiha.png"
+    },
+    "meandro": {
+      "title": "Meandro",
+      "halves": {
+        "right": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 718.71,
+          "largest_thin_piece_mm2": 0.0,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0029,
+          "files_changed_vs_base": [
+            "flan54-right-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-right-meandro.zip",
+          "package_sha256": "fb4fe3e11fc0480a4631b3126a4f31e14dfd1a29eb18d4b52d747cfdbc8a05cc"
+        },
+        "left": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 705.58,
+          "largest_thin_piece_mm2": 0.0,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0031,
+          "files_changed_vs_base": [
+            "flan54-left-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-left-meandro.zip",
+          "package_sha256": "c0e9755df04f3cce4e4108fa2e9c688d166c43848b0dbff918d4d37f84d6725d"
+        }
+      },
+      "preview": "docs/images/editions/flan54/meandro.png"
+    },
+    "vias": {
+      "title": "Vías",
+      "halves": {
+        "right": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 810.83,
+          "largest_thin_piece_mm2": 0.0,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.0026,
+          "files_changed_vs_base": [
+            "flan54-right-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-right-vias.zip",
+          "package_sha256": "8d0e6193a1db086928f6b44888fed692229b45b340625587b86dfc1c42d8e75d"
+        },
+        "left": {
+          "keepout_overlap_mm2": 0.0,
+          "existing_silk_overlap_mm2": 0.0,
+          "outside_edge_clearance_mm2": 0.0,
+          "min_distance_to_keepout_mm": 0.049,
+          "art_area_mm2": 967.57,
+          "largest_thin_piece_mm2": 0.0,
+          "strokes_closer_than_min_gap": false,
+          "kicad_drc": {
+            "violations": {},
+            "unconnected": 0,
+            "schematic_parity": 0
+          },
+          "readback_diff_mm2": 0.003,
+          "files_changed_vs_base": [
+            "flan54-left-B_Silkscreen.gbo"
+          ],
+          "package": "hardware/flan54/fabrication/editions/flan54-left-vias.zip",
+          "package_sha256": "8f885866a460071103fbb69b8d1eeec3a5265d16f4e09a8224f94cd64d8c38a6"
+        }
+      },
+      "preview": "docs/images/editions/flan54/vias.png"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "schema": "flan-variant-fabrication-1",
+  "variant": "flan46",
+  "physical_acceptance": false,
+  "kicad_version": "10.0.6",
+  "halves": {
+    "left": {
+      "package": "hardware/flan46/fabrication/flan46-left-prototype.zip",
+      "sha256": "888235fb81c8a4a54f254c3150b654ad58f70d8f6c10c31b73df6ddba5ee7cda",
+      "manifest": {
+        "side": "left",
+        "source": {
+          "drc_violations": 0,
+          "unconnected_items": 0,
+          "schematic_parity": 0,
+          "erc_violations": 0,
+          "components": 57,
+          "physical_pads_checked": 303,
+          "matrix_keys": 23,
+          "tracks_and_vias": 692,
+          "minimum_track_mm": 0.2,
+          "pcb_sha256": "f1ffba52ec970c6e0a62afe7e77710166bdea53180ea1dfdf3feb1fa748f8a04",
+          "schematic_sha256": "ff7633c4672409a60178ea76602015f7fc64abfb43d4b11a0b586489a183aca6",
+          "rules_sha256": "c200306d2eadd1ac9cdffc781f003bebf6dc3e9385bc73253a478a59e060a15c",
+          "added_footprints_checked": 11,
+          "revI_footprints_pads_models_unchanged": true,
+          "outline": "design/flan46-profiles.json",
+          "gnd": {
+            "gnd_pads_in_one_copper_island": 6,
+            "u1_gnd3": "no-connect"
+          }
+        },
+        "files": {
+          "flan46-left-B_Cu.gbl": "ccbcee7e793fe5266b5fa37e9239f616580937708e24af9fe38b54a98d3eba81",
+          "flan46-left-B_Mask.gbs": "03802532460dd61e77521c54c8a415a100fe1182beb9a9806f74394f36873953",
+          "flan46-left-B_Silkscreen.gbo": "d8050daa0d62a6eb2e5331fa0bbb20b1ccbfa6098d05d31255828799ee0451bf",
+          "flan46-left-Edge_Cuts.gm1": "1e620a2be387bad6ded24e699bda8f92dc9d6a373efacd1871b1eda77ab49aec",
+          "flan46-left-F_Cu.gtl": "c2dbce5d1121580bb529ceb3a659dbfe66bbb41e52d400f18e760c55bdcde39d",
+          "flan46-left-F_Mask.gts": "6f0f8970bc99446594c0dbb207f27e227233da6a015d389e86c5334f90559c66",
+          "flan46-left-F_Silkscreen.gto": "e7b8066625e53e5248bbcaab5abb7f86863d1ab7714e85d41c9284f595775cfb",
+          "flan46-left-NPTH-drl_map.svg": "9f544aaebed078a43caf2e63e62fee047c29635f916e8b4a3eb44f2c123b34a3",
+          "flan46-left-NPTH.drl": "4bf3c2b22d6e407729de9851f05211e4ce8cd5694db2d8f3725918d7959f4a05",
+          "flan46-left-PTH-drl_map.svg": "b0d03f8614a3bef180914094563e32da8a9ce83e4a4b68400bff323b17ef3a74",
+          "flan46-left-PTH.drl": "7c2005e5ee43e80f1543b79aadde7a8a68611ef8f41b4eaf48240031dc17cf13",
+          "flan46-left-job.gbrjob": "56b066f04aa6de6509696facb82ef114f6e9bcd83aa8177a4ed0000b1ef3a5cc"
+        },
+        "physical_acceptance": false,
+        "specification": {
+          "copper_layers": 2,
+          "board_mm": 1.6,
+          "copper_oz": 1,
+          "minimum_track_mm": 0.2,
+          "netclass_clearance_mm": 0.2,
+          "copper_edge_mm": 0.5
+        }
+      }
+    },
+    "right": {
+      "package": "hardware/flan46/fabrication/flan46-right-prototype.zip",
+      "sha256": "b920491622592354dba4660fa03f7364c395aaf3c8132fd959759953cd1d4fdd",
+      "manifest": {
+        "side": "right",
+        "source": {
+          "drc_violations": 0,
+          "unconnected_items": 0,
+          "schematic_parity": 0,
+          "erc_violations": 0,
+          "components": 57,
+          "physical_pads_checked": 303,
+          "matrix_keys": 23,
+          "tracks_and_vias": 691,
+          "minimum_track_mm": 0.2,
+          "pcb_sha256": "d3a96149d5d2d78bee0cc89d0509447c917d1324abacb5d843e77e6314936938",
+          "schematic_sha256": "b90f82ba20836cb83f1304c0a7ad503e8b2c7b83866f06d9d1efdff0e5096099",
+          "rules_sha256": "e177a095a8ed201d6cf0fd0f4afec103ce660369be67e03914c65dd17d1155c9",
+          "added_footprints_checked": 11,
+          "revI_footprints_pads_models_unchanged": true,
+          "outline": "design/flan46-profiles.json",
+          "gnd": {
+            "gnd_pads_in_one_copper_island": 7,
+            "u1_gnd3": "connected"
+          }
+        },
+        "files": {
+          "flan46-right-B_Cu.gbl": "9530ee81ca8879ce19d627a198484d756ca998e86a6b9f0d18a09d5b039ff00b",
+          "flan46-right-B_Mask.gbs": "c57eb6a8bd64dd89d3207cabf72f57ce941ed0157c88404fc9319e7d76e6aa42",
+          "flan46-right-B_Silkscreen.gbo": "c55ba2bdd0ef06302268d3e2784b49411dd6594b8fe5c5610c17d07ff99a3880",
+          "flan46-right-Edge_Cuts.gm1": "ce930e2f2d448cdf3d7f1e93db340001adc3f73c455c54dc9832514453364433",
+          "flan46-right-F_Cu.gtl": "6511fecc4e5c362bc9e6e426185369b4dfae6e91af8d04b4d96bfcd53216081a",
+          "flan46-right-F_Mask.gts": "3b9f420b7bb468ae494a6968bf52a7e1511a882efa50f04e7e8660415095a7d9",
+          "flan46-right-F_Silkscreen.gto": "b25bf8477f378c3fbb210bc4e7f117d97f13dcf70707a1941f207e1a5b835cd0",
+          "flan46-right-NPTH-drl_map.svg": "f7057e0a299d7af15a1d6adf7b5b4ad3b854c79f791074ff1e08ff2d4b55d80d",
+          "flan46-right-NPTH.drl": "b773bf54e97778335d79ad091dfb6cffffcaded9d67c376febf7c85e9d4afad4",
+          "flan46-right-PTH-drl_map.svg": "6b8b19721e05bd3ebcb464be06fff1753bbdfe2b4b075f3c5bd4538ab8aebf0c",
+          "flan46-right-PTH.drl": "b312c0ac6cb0bf7adcd10ffc997227adbec0d8e55d2cf2068fc044da65c9e043",
+          "flan46-right-job.gbrjob": "91f45b95cf709b6f8d02f90f1cabfc29528dfd943ca212c75d9e2d83cc483c72"
+        },
+        "physical_acceptance": false,
+        "specification": {
+          "copper_layers": 2,
+          "board_mm": 1.6,
+          "copper_oz": 1,
+          "minimum_track_mm": 0.2,
+          "netclass_clearance_mm": 0.2,
+          "copper_edge_mm": 0.5
+        }
+      }
+    }
+  }
+}

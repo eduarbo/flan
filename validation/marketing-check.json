@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "results": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "copy": "both languages"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "copy": "both languages"
+    }
+  ],
+  "clipboard_fallback": "selected full draft",
+  "downloads": 42,
+  "videos": "both decode as 1080x1920, 30 s",
+  "home": "desktop and phone, no overflow, experiments link in EN/ES; existing 3D loads",
+  "page_errors": [],
+  "files": [
+    {
+      "file": "docs/index.html",
+      "sha256": "ed45483cb9ba286650288b5dcf33db3492d51703c8e9cf6dd526079c4a4c3529"
+    },
+    {
+      "file": "docs/explore/index.html",
+      "sha256": "03a27f6166fc9d9c51c3bc53b8ea39bb74c85abac0643f74a3804700cf7d8338"
+    },
+    {
+      "file": "docs/marketing/index.html",
+      "sha256": "679a83888a374910c6371d05dc519a4f5f89529f28f51069e0012ca45772c234"
+    },
+    {
+      "file": "docs/marketing/flan-launch-kit.zip",
+      "sha256": "dd83cf9ae97ff588fd4e0b55d57dcd2d822a9bf0e085dd50d414bd20440f9ae3"
+    }
+  ]
+}

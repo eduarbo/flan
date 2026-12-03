@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(root+'/viewer/package.json');
+const {build}=require('esbuild'),out=root+'/build/display-preview/keymaps';
+const profiles=JSON.parse(fs.readFileSync(root+'/build/display-preview/live/keymap-profiles.json'));
+await build({stdin:{contents:"export * from './tools/display_preview/live/keymap.js';export * from './tools/display_preview/live/eduarbo.js';",resolveDir:root},bundle:true,platform:'node',format:'cjs',outfile:out+'/keymap-test.cjs',define:{__PREVIEW_KEYMAP__:JSON.stringify(profiles.classic),__PREVIEW_PROFILES__:JSON.stringify(profiles)}});
+const {KeySimulation,EduardoSimulation,selectKeymap,scenarios,browserBinding,usageLabel}=require(out+'/keymap-test.cjs');
+const config=(keymap,bindings)=>({settings:{tappingTerm:keymap==='eduarbo'?250:200,quickTap:keymap==='eduarbo'?0:175},bindings});
+assert.equal(usageLabel(104),'F13');assert.equal(usageLabel(115),'F24');assert.equal(usageLabel(76),'Del');
+const factory=(await import(pathToFileURL(root+'/build/display-preview/wasm/keymap-eduarbo.mjs'))).default;
+const module=await factory();assert.equal(module.HEAPU8.byteLength,65536);
+for(let l=0;l<6;l++)for(let p=0;p<36;p++)assert.equal(module._ek_binding(l,p),profiles.eduarbo.layers[l].bindings[p].qmk);
+const checks=[];
+for(const profile of ['classic','colemak-dh','eduarbo']){
+ selectKeymap(profile);
+ const sim=profile==='eduarbo'?new EduardoSimulation(module,profiles.eduarbo):new KeySimulation();
+ for(const [id,scenario]of Object.entries(scenarios())){
+  sim.reset();let time=0;
+  for(const step of scenario.steps){if(step.type==='down')sim.down(step.key,time);else if(step.type==='up')sim.up(step.key,time);else if(step.type==='wait'){time+=step.ms;sim.advance(time);}}
+  assert.equal(sim.held.size,0,`${profile}/${id}: held keys`);assert.equal(sim.mods.size,0,`${profile}/${id}: modifiers`);assert.equal(sim.layer,0,`${profile}/${id}: layer`);
+  checks.push(`${profile}/${id}`);
+ }
+ if(profile==='colemak-dh'){sim.down(browserBinding('KeyE').position,0);assert.equal(sim.action,'F');sim.up(2,80);}
+}
+selectKeymap('eduarbo');const sim=new EduardoSimulation(module,profiles.eduarbo);
+sim.down(34,0);sim.advance(250);assert.equal(sim.layer,4);sim.down(16,300);assert.equal(sim.action,'↓');sim.up(16,400);sim.up(34,450);
+assert.equal(sim.layer,0);assert.equal(module.HEAPU8.byteLength,65536);
+// The runtime theme shortcut is one press event for the page, outside the QMK core, in every profile.
+for(const profile of ['classic','eduarbo']){
+ const events=[];selectKeymap(profile,config(profile,[{layer:0,position:5,action:{type:'display',target:'right'}},{layer:0,position:6,action:{type:'display',target:'both'}}]));
+ const themed=profile==='eduarbo'?new EduardoSimulation(module,selectKeymap(profile,config(profile,[{layer:0,position:5,action:{type:'display',target:'right'}},{layer:0,position:6,action:{type:'display',target:'both'}}])),s=>s.event&&events.push(s.event)):new KeySimulation(s=>s.event&&events.push(s.event));
+ themed.down(5,0);themed.up(5,50);themed.down(6,100);themed.up(6,150);themed.down(0,200);themed.up(0,250);
+ assert.deepEqual(events,[{type:'theme',target:1},{type:'theme',target:2}],profile+': theme events');assert.equal(themed.held.size,0);
+ checks.push(profile+'/theme-shortcut');
+}
+// The power-off key: a tap does nothing; held two seconds the right half goes off, the left on release.
+for(const profile of ['classic','eduarbo']){
+ const events=[],keys=config(profile,[{layer:0,position:7,action:{type:'poweroff'}}]),listen=s=>s.event&&events.push(s.event);selectKeymap(profile,keys);
+ const power=profile==='eduarbo'?new EduardoSimulation(module,selectKeymap(profile,keys),listen):new KeySimulation(listen);
+ power.down(7,0);power.advance(500);power.up(7,500);assert.deepEqual(events,[],profile+': a tap does not power off');
+ power.down(7,1000);power.advance(2999);assert.deepEqual(events,[],profile+': not before two seconds');
+ power.down(3,1500);power.up(3,1600);power.advance(2999);assert.deepEqual(events.filter(e=>e.type==='power'),[],profile+': another key does not shorten the hold');
+ power.advance(3000);power.advance(3500);assert.deepEqual(events.filter(e=>e.type==='power'),[{type:'power',half:'right'}],profile+': right half first, once');
+ power.up(7,3600);assert.deepEqual(events.filter(e=>e.type==='power'),[{type:'power',half:'right'},{type:'power',half:'left'}],profile+': left half on release');
+ assert.equal(power.held.size,0);checks.push(profile+'/power-off');
+}
+selectKeymap('eduarbo');
+fs.writeFileSync(out+'/keymap-check.json',JSON.stringify({pass:true,scenarios:checks.length,checks,memory_bytes:65536,physical_acceptance:false},null,2)+'\n');
+console.log('PASS:',checks.length,'complete keymap scenarios, compiled bindings, physical Colemak positions, fixed 64 KiB');

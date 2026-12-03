@@ -1,0 +1,206 @@
+[
+  {
+    "id": "both-bt",
+    "name": "Ambos · salida Bluetooth",
+    "usb": "ready",
+    "bt": "ready",
+    "active": "bt",
+    "profile": 1,
+    "battery": {
+      "L": 76,
+      "R": 82
+    },
+    "charge": {
+      "L": false,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "both-usb",
+    "name": "Ambos · salida USB",
+    "usb": "ready",
+    "bt": "ready",
+    "active": "usb",
+    "profile": 1,
+    "battery": {
+      "L": 76,
+      "R": 82
+    },
+    "charge": {
+      "L": false,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "bt-off",
+    "name": "Bluetooth deshabilitado",
+    "usb": "ready",
+    "bt": "off",
+    "active": "usb",
+    "profile": 1,
+    "battery": {
+      "L": 76,
+      "R": 82
+    },
+    "charge": {
+      "L": false,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "bt-only",
+    "name": "Solo Bluetooth",
+    "usb": "off",
+    "bt": "ready",
+    "active": "bt",
+    "profile": 1,
+    "battery": {
+      "L": 76,
+      "R": 82
+    },
+    "charge": {
+      "L": false,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "waiting",
+    "name": "Esperando conexión",
+    "usb": "off",
+    "bt": "waiting",
+    "active": null,
+    "profile": 1,
+    "battery": {
+      "L": 76,
+      "R": 82
+    },
+    "charge": {
+      "L": false,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "pairing",
+    "name": "Emparejando · perfil 2",
+    "usb": "off",
+    "bt": "pairing",
+    "active": null,
+    "profile": 2,
+    "battery": {
+      "L": 76,
+      "R": 82
+    },
+    "charge": {
+      "L": false,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "charging-usb",
+    "name": "Cargando · salida USB",
+    "usb": "ready",
+    "bt": "ready",
+    "active": "usb",
+    "profile": 1,
+    "battery": {
+      "L": 42,
+      "R": 82
+    },
+    "charge": {
+      "L": true,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "charging-bt",
+    "name": "Cargando · salida Bluetooth",
+    "usb": "ready",
+    "bt": "ready",
+    "active": "bt",
+    "profile": 1,
+    "battery": {
+      "L": 42,
+      "R": 82
+    },
+    "charge": {
+      "L": true,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "power-only",
+    "name": "USB solo alimentación",
+    "usb": "power",
+    "bt": "off",
+    "active": null,
+    "profile": 1,
+    "battery": {
+      "L": 42,
+      "R": 82
+    },
+    "charge": {
+      "L": true,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "full",
+    "name": "Batería completa",
+    "usb": "ready",
+    "bt": "ready",
+    "active": "usb",
+    "profile": 1,
+    "battery": {
+      "L": 100,
+      "R": 82
+    },
+    "charge": {
+      "L": false,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "low",
+    "name": "Batería baja",
+    "usb": "off",
+    "bt": "ready",
+    "active": "bt",
+    "profile": 1,
+    "battery": {
+      "L": 12,
+      "R": 56
+    },
+    "charge": {
+      "L": false,
+      "R": false
+    },
+    "link": true
+  },
+  {
+    "id": "split-lost",
+    "name": "Enlace entre mitades perdido",
+    "usb": "ready",
+    "bt": "ready",
+    "active": "bt",
+    "profile": 1,
+    "battery": {
+      "L": 76,
+      "R": 82
+    },
+    "charge": {
+      "L": false,
+      "R": false
+    },
+    "link": false
+  }
+]

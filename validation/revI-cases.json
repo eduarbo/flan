@@ -1,0 +1,66 @@
+{
+  "source_sha256": "2a909c521822fe78deb1755decb3297ae771733db62cbe3774370d169488dc41",
+  "checker_sha256": "605666bc92c33c2f66bea1136c5a41c216cf8d7f206184a4d274bd2aac27ffd8",
+  "scope": "Stored native solids; representative straight-face wall and joint sections. Not printed strength or tolerance acceptance.",
+  "measurements": [
+    {
+      "side": "left",
+      "style": "solid",
+      "sidewall_samples_mm": [
+        1.3000000000000007,
+        1.3000000000000007,
+        1.3000000000000007,
+        1.3000000000000007,
+        1.3000000000000007,
+        1.3000000000000007
+      ],
+      "floor_sample_mm": 1.3999999999999977
+    },
+    {
+      "side": "left",
+      "style": "rim",
+      "sidewall_samples_mm": [
+        1.2999999999999972,
+        1.2999999999999972,
+        1.2999999999999972,
+        1.2999999999999972,
+        1.2999999999999972,
+        1.2999999999999972
+      ],
+      "floor_sample_mm": 1.3999999999999977,
+      "rim_width_mm": 0.9000000000000057,
+      "joint_mm": 0.19999999999999574,
+      "plate_ledge_mm": 3.6499999999999986
+    },
+    {
+      "side": "right",
+      "style": "solid",
+      "sidewall_samples_mm": [
+        1.3000000000000114,
+        1.3000000000000114,
+        1.3000000000000114,
+        1.3000000000000114,
+        1.3000000000000114,
+        1.3000000000000114
+      ],
+      "floor_sample_mm": 1.400000000000002
+    },
+    {
+      "side": "right",
+      "style": "rim",
+      "sidewall_samples_mm": [
+        1.3000000000000398,
+        1.3000000000000398,
+        1.3000000000000398,
+        1.3000000000000398,
+        1.3000000000000398,
+        1.3000000000000398
+      ],
+      "floor_sample_mm": 1.400000000000002,
+      "rim_width_mm": 0.8999999999999773,
+      "joint_mm": 0.20000000000001705,
+      "plate_ledge_mm": 3.6500000000000057
+    }
+  ],
+  "physical_acceptance": false
+}

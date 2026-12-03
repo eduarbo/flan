@@ -1,0 +1,6 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flan · Catálogo de pantallas</title><p>Los estudios ahora están en el <a href="/configure/?mode=compare">catálogo de pantallas</a>, junto a los diseños del firmware.</p><script>
+const [group,id]=location.hash.slice(1).split('/'),url=new URL('/configure/',location.origin);
+url.searchParams.set('mode','compare');
+if(/^\d+$/.test(id)&&__ACTIVE__.includes(Number(id)))url.searchParams.set('compare',Number(id)+19);
+location.replace(url);
+</script></html>

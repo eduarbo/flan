@@ -1,0 +1,72 @@
+{
+  "units": "mm",
+  "left": [
+    {
+      "id": "H1",
+      "xy": [
+        38.7,
+        37.5
+      ],
+      "post_radius": 2.1,
+      "seat_z": 7.6,
+      "length": 6,
+      "head_diameter": 3.8,
+      "head_height": 1.3
+    },
+    {
+      "id": "H2",
+      "xy": [
+        57,
+        20.5
+      ],
+      "post_radius": 1.8,
+      "seat_z": 7.6,
+      "length": 6,
+      "head_diameter": 3.8,
+      "head_height": 1.3
+    },
+    {
+      "id": "H3",
+      "xy": [
+        80,
+        61.3
+      ],
+      "post_radius": 2.3,
+      "seat_z": 7.6,
+      "length": 6,
+      "head_diameter": 3.8,
+      "head_height": 1.3
+    },
+    {
+      "id": "H4",
+      "xy": [
+        130.6,
+        66.5
+      ],
+      "post_radius": 2.1,
+      "seat_z": 5.4,
+      "length": 4,
+      "head_diameter": 4,
+      "head_height": 1.1
+    },
+    {
+      "id": "H5",
+      "xy": [
+        114.5,
+        65.5
+      ],
+      "post_radius": 2.1,
+      "seat_z": 5.4,
+      "length": 4,
+      "head_diameter": 4,
+      "head_height": 1.1
+    }
+  ],
+  "head_diameter": 3.8,
+  "head_height": 1.3,
+  "shaft_diameter": 2,
+  "pilot_diameter": 2.1,
+  "source": "https://static.nbk1560.com/images/en/product/lowsmallheadscrew/SLH-TZB/SLH-TZB_1.pdf",
+  "status": "Nominal screw envelope. The screw cuts its own thread in the printed 2.1 mm pilot: on the first printed build (Bambu Lab X2D, 0.4 mm nozzle, PLA) a 1.7 mm pilot did not take the screw and 2.1 mm did, in a 3.6 mm post. Thread strength and cycling are not measured; no inserts.",
+  "short_screw_source": "https://static.nbk1560.com/images/en/product/lowsmallheadscrew/SSH/SSH_1.pdf"
+}

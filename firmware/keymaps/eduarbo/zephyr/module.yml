@@ -1,0 +1,6 @@
+name: flan_eduarbo_keymap
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .

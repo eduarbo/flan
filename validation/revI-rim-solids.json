@@ -1,0 +1,240 @@
+{
+  "scope": "Actual native plate solids, 216 normal samples; tray and plate mirrored through X=80",
+  "curve_checks": [
+    {
+      "side": "left",
+      "part": "tray",
+      "flank_mm": 135.0,
+      "native_local_arcs": true
+    },
+    {
+      "side": "left",
+      "part": "key-plate",
+      "flank_mm": 135.0,
+      "native_local_arcs": true
+    },
+    {
+      "side": "right",
+      "part": "tray",
+      "flank_mm": 24.999999999999996,
+      "native_local_arcs": true
+    },
+    {
+      "side": "right",
+      "part": "key-plate",
+      "flank_mm": 24.999999999999996,
+      "native_local_arcs": true
+    }
+  ],
+  "symmetry": {
+    "tray": {
+      "symmetric_difference_mm3": 0.0,
+      "left_volume_mm3": 14514.396190448655,
+      "right_volume_mm3": 14514.39619044866
+    },
+    "key-plate": {
+      "symmetric_difference_mm3": 0.0,
+      "left_volume_mm3": 4478.289143638068,
+      "right_volume_mm3": 4478.289143638064
+    }
+  },
+  "normal_samples": [
+    {
+      "side": "left",
+      "key": "K01",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K02",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K03",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K04",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K05",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K01",
+      "face": "west",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K11",
+      "face": "west",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K21",
+      "face": "west",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K21",
+      "face": "east",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K21",
+      "face": "south",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K22",
+      "face": "south",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "left",
+      "key": "K30",
+      "face": "west",
+      "min_mm": 4.749999999999993,
+      "max_mm": 4.749999999999993,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K01",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K02",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K03",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K04",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K05",
+      "face": "north",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K01",
+      "face": "west",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K11",
+      "face": "west",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K21",
+      "face": "west",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K21",
+      "face": "east",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K21",
+      "face": "south",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K22",
+      "face": "south",
+      "min_mm": 4.75,
+      "max_mm": 4.75,
+      "samples": 9
+    },
+    {
+      "side": "right",
+      "key": "K30",
+      "face": "west",
+      "min_mm": 4.749999999999993,
+      "max_mm": 4.749999999999993,
+      "samples": 9
+    }
+  ],
+  "nominal_rim_mm": 4.75,
+  "tolerance_mm": 2e-05,
+  "physical_acceptance": false,
+  "source_sha256": "b50e747b660825b202fcdaf8f8ddc3ea70913f465d488bbcf155e8ed1058a1fc",
+  "checker_sha256": "709f20dead6dc4a2ce959230295e95ac44d9e2910ea3eaa5cd73ce6839f6b5b2"
+}

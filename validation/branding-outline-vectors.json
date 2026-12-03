@@ -1,0 +1,31 @@
+{
+  "svg_count": 4,
+  "master_components": 7,
+  "closed_rings": 11,
+  "holes": 4,
+  "same_contours_all_variants": true,
+  "master_export_alpha_identical": true,
+  "reference_mask_intersection_over_union": 0.9873310555437971,
+  "package_integrity": true,
+  "package_sha256": "92ae6c0ea5f0d0af05e8d54953b180118b5bb94615755fe6d1b8e367c905dea1",
+  "freecad_report_matches_current_assets": true,
+  "manufacturing_qualified": false,
+  "assets": [
+    {
+      "path": "docs/branding/outline/flan36-outline-black.svg",
+      "sha256": "9e456f81f9d9aef6f8c340ae2c2ea29413ae3c14a72a00461e0e8eeec0847d7c"
+    },
+    {
+      "path": "docs/branding/outline/flan36-outline-master.svg",
+      "sha256": "47add933334ae193ceb266732cca63cabbfc1b5bc7632db5f81ac13ef9e4eec8"
+    },
+    {
+      "path": "docs/branding/outline/flan36-outline-symbol-black.svg",
+      "sha256": "67c1007fa58490c324ffa2a7c24e5eb9463c1ffc09d25a992401d8136e20f4f3"
+    },
+    {
+      "path": "docs/branding/outline/flan36-outline-wordmark-black.svg",
+      "sha256": "4c6f678a6d0dcbc26a67d307140de30bfefdc705ae394563bcf3321aec5eb3ec"
+    }
+  ]
+}

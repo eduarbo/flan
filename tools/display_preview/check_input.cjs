@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Exercise physical browser input, real C pixels, idle transitions and layout.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('./firmware_page.cjs').inSpanish(require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright'));
+const out=path.resolve(__dirname,'../../build/display-preview');
+(async()=>{
+ const browser=await chromium.launch(),errors=[];
+ try{
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto((process.env.FLAN36_PREVIEW_URL||'http://127.0.0.1:8770')+'/configure/demo.html?display=ported&keymap=classic&mode=adjust&view=displays&left=0&right=10&polarity=dark');
+  await page.waitForFunction(()=>window.flanPorted?.inspect().frames?.left);
+  await page.evaluate(()=>flanDemo.restart(false));await page.locator('#typing').focus();
+  const state=()=>page.evaluate(()=>({demo:flanDemo.inspect(),ported:flanPorted.inspect()}));
+  assert.equal(await page.locator('#demo-output,textarea').count(),0);
+  await page.keyboard.down('ShiftLeft');await page.keyboard.down('ControlLeft');
+  await page.waitForFunction(()=>flanPorted.inspect().state.left.modifiers===3);
+  await page.waitForTimeout(150);const modified=(await state()).ported.frames.left.frame;
+  await page.keyboard.press('KeyC');assert.match((await state()).demo.action,/LCTRL.*C/);
+  await page.screenshot({path:path.join(out,'input-modifiers.png')});
+  await page.keyboard.up('ControlLeft');await page.keyboard.up('ShiftLeft');
+  await page.waitForFunction(frame=>flanPorted.inspect().state.left.modifiers===0&&flanPorted.inspect().frames.left.frame!==frame,modified);
+  await page.keyboard.down('Space');await page.waitForFunction(()=>flanDemo.inspect().modifierMask===2);
+  await page.keyboard.down('ShiftLeft');await page.keyboard.up('Space');assert.equal((await state()).demo.modifierMask,2);
+  await page.keyboard.up('ShiftLeft');assert.equal((await state()).demo.modifierMask,0);
+  await page.keyboard.down('Digit1');assert.equal((await state()).demo.layer,1);
+  await page.keyboard.press('KeyQ');assert.equal((await state()).demo.action,'N1');await page.keyboard.up('Digit1');
+  await page.keyboard.down('Digit2');await page.keyboard.press('KeyQ');assert.equal((await state()).demo.layer,2);
+  await page.keyboard.down('Digit1');assert.equal((await state()).demo.layer,3);
+  await page.keyboard.press('KeyW');assert.equal((await state()).ported.state.left.profile,1);
+  await page.keyboard.press('KeyI');assert.equal((await state()).ported.state.left.ble,0);
+  await page.keyboard.up('Digit1');await page.keyboard.up('Digit2');assert.equal((await state()).demo.layer,0);
+  await page.keyboard.down('AltLeft');await page.keyboard.down('KeyA');await page.keyboard.press('Tab');
+  assert.deepEqual((await state()).demo.pressed,[]);assert.equal((await state()).demo.modifierMask,0);
+  await page.keyboard.up('KeyA');await page.keyboard.up('AltLeft');
+  await page.locator('#typing').focus();await page.keyboard.press('KeyJ');
+  await page.waitForTimeout(9000);
+  await page.waitForFunction(()=>flanPorted.inspect().frames.right.metrics.activity===1);
+  const eco=(await state()).ported.frames.right;await page.waitForTimeout(1000);
+  assert.notEqual((await state()).ported.frames.right.frame,eco.frame,'Aquarium still moves in eco');
+  assert.ok((await state()).ported.frames.right.metrics.next_ms<=250);
+  await page.screenshot({path:path.join(out,'input-eco.png')});
+  await page.waitForFunction(()=>flanPorted.inspect().frames.right.metrics.activity===2&&flanPorted.inspect().frames.right.metrics.next_ms===0,null,{timeout:25000});
+  const idle=(await state()).ported.frames.right.metrics.renders;await page.waitForTimeout(1000);
+  assert.equal((await state()).ported.frames.right.metrics.renders,idle,'Standby has no redraw');
+  await page.keyboard.press('KeyJ');await page.waitForFunction(()=>flanPorted.inspect().frames.right.metrics.activity===0);
+  assert.equal('output' in (await state()).demo,false);
+  assert.equal(await page.getByRole('switch').count(),0);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight),false);
+  await page.locator('#show-keyboard').click();await page.waitForFunction(()=>flanPorted.inspect().modelReady);
+  await page.locator('#typing').focus();await page.keyboard.down('Digit2');
+  await page.waitForFunction(()=>flanDemo.inspect().keys.some(k=>k.pressed&&k.depth>1));
+  await page.screenshot({path:path.join(out,'input-keyboard.png')});await page.keyboard.up('Digit2');
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.screenshot({path:path.join(out,'input-mobile.png'),fullPage:true});
+  await page.setViewportSize({width:1440,height:900});await page.locator('#scenario').selectOption('typing');
+  await page.locator('#demo-speed').selectOption('1.5');await page.locator('#play-demo').click();
+  await page.waitForFunction(()=>flanDemo.inspect().index>45);
+  await page.waitForFunction(()=>flanDemo.inspect().index<20&&flanDemo.inspect().running);
+  assert.deepEqual(errors,[]);
+  fs.writeFileSync(path.join(out,'input-check.json'),JSON.stringify({pass:true,checks:['No typed-text buffer','Direct modifiers and solitary hold-tap','Overlapping modifier owners','Numbers, Symbols, Settings, profiles and USB by keys','Blur releases all probes','Aquarium animates in eco after 9 seconds','Standby has zero redraw; input wakes it','Actual 3D key travel','No page theme switch; desktop/mobile layout','Scenario loops'],errors},null,2)+'\n');
+  console.log('PASS: manual keys, C modifier pixels, gradual activity, no text retention and layouts');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exit(1);});

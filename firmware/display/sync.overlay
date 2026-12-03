@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The behavior that carries what the two displays share (sync_zmk.c). No key is bound to it: the
+ * left half names it and the split runs it on the right. Its name travels in every message, and
+ * the split gives a name eight characters. */
+/ {
+    behaviors {
+        dsync: dsync {
+            compatible = "flan,display-sync";
+            #binding-cells = <2>;
+        };
+    };
+};

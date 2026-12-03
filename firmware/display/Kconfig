@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+config FLAN_DISPLAY
+    bool "Flan shared monochrome display renderer"
+    depends on ZMK_DISPLAY
+    select ZMK_WPM if ZMK_SPLIT_ROLE_CENTRAL
+    # The lock lights the right display shows: only the computer knows them.
+    select ZMK_HID_INDICATORS if ZMK_SPLIT_ROLE_CENTRAL
+
+config FLAN_DISPLAY_DARK
+    bool "Character-aware dark display theme"
+    depends on FLAN_DISPLAY
+    default y
+
+config FLAN_DISPLAY_BATTERY_PERCENT
+    bool "Print this half's battery level beside its segments"
+    depends on FLAN_DISPLAY
+    default y
+    help
+      The header shows the level as five segments either way; this adds
+      the percentage. Hidden, nothing else in the header moves.
+
+config FLAN_DISPLAY_GUI_WINDOWS
+    bool "The keys in effect show the Windows key for GUI instead of Command"
+    depends on FLAN_DISPLAY
+    help
+      Nothing tells the keyboard which system the computer runs, so the
+      build says it. The eduarbo layout ignores this: its macOS and
+      Winux layers say it.
+
+config FLAN_DISPLAY_BOOT
+    int "Boot treatment: 0 none, 1 seal, 2 flash, 3 meeting"
+    depends on FLAN_DISPLAY
+    range 0 3
+    default 0
+    help
+      The Flan mark has the display from its first frame until the half
+      knows how its keys travel: USB or its profile's computer on the
+      left, the left half on the right. It lasts 0.9 s at most, and a
+      half that is ready at once never shows it.
+
+config FLAN_DISPLAY_THEME_TOGGLE
+    bool "Keymap behavior that toggles the theme at runtime"
+    default y
+    depends on FLAN_DISPLAY && SETTINGS && DT_HAS_FLAN_DISPLAY_THEME_ENABLED
+    help
+      Compiled only when the keymap defines a flan,display-theme node, so
+      keymaps without the shortcut keep their size.
+
+config FLAN_DISPLAY_DESIGN_KEY
+    bool "Keymap behavior that moves to the next design at runtime"
+    default y
+    depends on FLAN_DISPLAY && SETTINGS && DT_HAS_FLAN_DISPLAY_DESIGN_ENABLED
+    help
+      Compiled only when the keymap defines a flan,display-design node, so
+      keymaps without the key keep their size.
+
+config FLAN_DISPLAY_CYCLE_MASK
+    hex "Designs selected for this half's previous/next shortcut"
+    default 0x7ff9fdff
+    range 0x1 0x7fffffff
+    depends on FLAN_DISPLAY
+
+config FLAN_DISPLAY_PEER_CYCLE_MASK
+    hex "Designs selected for the other half's shortcut"
+    default 0x7ff9fdff
+    range 0x1 0x7fffffff
+    depends on FLAN_DISPLAY
+
+config FLAN_DISPLAY_SYNC
+    bool "The left half tells the right what the two displays share"
+    default y
+    depends on FLAN_DISPLAY && ZMK_SPLIT && DT_HAS_FLAN_DISPLAY_SYNC_ENABLED
+    help
+      Hands, layer and a shared clock, as the parameters of a behavior the
+      split runs on the right half. The eyes, the balance and the scenes
+      that cross from one display to the other use it.
+
+config FLAN_DISPLAY_LIFE_KEPT
+    bool "Keep the automaton's world in flash"
+    default y
+    depends on FLAN_DISPLAY && SETTINGS
+    help
+      225 bytes, written when the keyboard comes to rest, every five
+      minutes of use and as the cell gets low, and only when the world
+      has lived since it was last kept.
+
+config FLAN_DISPLAY_PET_KEPT
+    bool "Keep Nutria's accumulated growth"
+    default y
+    depends on FLAN_DISPLAY && SETTINGS
+    help
+      Nine bytes, versioned separately from the automaton. Save on rest,
+      sleep, low battery and every five minutes, only when changed.
+      Power-off time is unknown without a persistent clock and is not added.
+
+config FLAN_DISPLAY_TOSS_KEY
+    bool "Keymap behavior that throws a stick for the shared pet"
+    default y
+    depends on FLAN_DISPLAY_SYNC && ZMK_SPLIT_ROLE_CENTRAL && DT_HAS_FLAN_DISPLAY_TOSS_ENABLED
+    help
+      Compiled only when the keymap defines a flan,display-toss node.
+
+config FLAN_DISPLAY_DESIGN
+    int "Display design (catalog index 0-30)"
+    depends on FLAN_DISPLAY
+    range 0 30
+    default 0 if ZMK_SPLIT_ROLE_CENTRAL
+    default 10
+    help
+      0 Bongo Cat, 1 Ramiel, 2 Luna, 3 MAGI, 4 Bunny, 5 Automaton,
+      6 Ninja Frog, 7 Sonar, 8 Topography, 9 Otter, 10 Aquarium, 11 Plasma,
+      12 Eyes, 13 Balance, 14 Heat map, 15 City, 16 3D, 17 Otter portrait, 18 Otter with pup.
+      19 Orbit, 20 Forest, 21 Express, 22 Abyss, 23 Nutria, 24 Canals, 25 Paradise, 26 Snake, 27 Rebound, 28 Pong, 29 Alley, 30 Bike ride.
+      The local simulator selects the same compiled scenes at runtime.
+
+config FLAN_DISPLAY_LAYER_NAMES
+    string "Short names of the layers, comma-separated"
+    depends on FLAN_DISPLAY
+    default ""
+    help
+      Up to eight names of up to five characters, in layer order, as the
+      configurator writes them for both halves. Empty: the layout's own.
+
+config FLAN_DISPLAY_PEER_DESIGN
+    int "Design of the other half's display, as built"
+    depends on FLAN_DISPLAY
+    range 0 30
+    default 10 if ZMK_SPLIT_ROLE_CENTRAL
+    default 0
+    help
+      The right half sends nothing about its display. The left half takes it
+      to show this design, and a scene spans both displays when the two
+      show the same one.

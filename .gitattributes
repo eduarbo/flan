@@ -1,0 +1,12 @@
+* text=auto
+*.png binary
+*.svg text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+
+# Preserve upstream STEP bytes exactly for pinned source hashes.
+components/sources/*.step -text
+
+# Content-addressed build downloads must preserve exact source bytes.
+docs/explore/assets/build/* -text

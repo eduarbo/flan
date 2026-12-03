@@ -1,0 +1,306 @@
+{
+  "source": "docs/parts.md",
+  "items": [
+    {
+      "id": "nano",
+      "supplier": "Typeractive",
+      "name": {
+        "en": "nice!nano v2 controller",
+        "es": "Controlador nice!nano v2"
+      },
+      "quantity": 2,
+      "url": "https://typeractive.xyz/products/nice-nano",
+      "note": {
+        "en": "One genuine nice!nano v2 per half. The Seeed XIAO nRF52840 has a different footprint and pinout.",
+        "es": "Un nice!nano v2 original por mitad. El Seeed XIAO nRF52840 tiene otra huella y otra distribución de pines."
+      }
+    },
+    {
+      "id": "view",
+      "supplier": "Typeractive",
+      "name": {
+        "en": "nice!view display",
+        "es": "Pantalla nice!view"
+      },
+      "quantity": 2,
+      "url": "https://typeractive.xyz/products/nice-view",
+      "note": {
+        "en": "Shows ZMK status. The right display reports its own half. Each includes a 5-pin socket and header. For a left display only, order one and flash the right-side UF2 marked “no display”.",
+        "es": "Muestra el estado de ZMK. La pantalla derecha informa sobre su propia mitad. Cada una incluye zócalo y conector de 5 pines. Si solo quieres la izquierda, pide una y usa el UF2 derecho sin pantalla."
+      }
+    },
+    {
+      "id": "switch",
+      "supplier": "Typeractive",
+      "name": {
+        "en": "Kailh Choc v1 switches",
+        "es": "Switches Kailh Choc v1"
+      },
+      "quantity": "keys",
+      "url": "https://typeractive.xyz/products/choc-switches?variant=46024772387047",
+      "note": {
+        "en": "Choose Choc v1 (PG1350). Pro Red is the reference switch. The PCB and printable keycaps are designed for v1. Choc v2 requires different hardware.",
+        "es": "Elige Choc v1 (PG1350). Pro Red es el switch de referencia. La PCB y las teclas imprimibles están diseñadas para v1. Choc v2 requiere otro montaje."
+      },
+      "pack": 10
+    },
+    {
+      "id": "socket",
+      "supplier": "Typeractive",
+      "name": {
+        "en": "Kailh Choc hot-swap sockets",
+        "es": "Zócalos hot-swap Kailh Choc"
+      },
+      "quantity": "keys",
+      "url": "https://typeractive.xyz/products/hotswap-sockets?variant=45742200324327",
+      "note": {
+        "en": "Select Choc (CPG135001S30). MX does not fit.",
+        "es": "Elige Choc (CPG135001S30). MX no es compatible."
+      },
+      "pack": 10
+    },
+    {
+      "id": "diode",
+      "supplier": "Typeractive",
+      "name": {
+        "en": "1N4148W SOD-123 diodes",
+        "es": "Diodos 1N4148W SOD-123"
+      },
+      "quantity": "keys",
+      "url": "https://typeractive.xyz/products/smd-diodes",
+      "note": {
+        "en": "Use a surface-mount 1N4148W in SOD-123. Align the cathode band with the band on the PCB. Typeractive supplies Semtech diodes in packs of 10.",
+        "es": "Usa el 1N4148W de montaje superficial en SOD-123. Alinea la banda del cátodo con la marca de la PCB. Typeractive vende diodos Semtech en paquetes de 10."
+      },
+      "pack": 10,
+      "alternative": {
+        "supplier": "DigiKey",
+        "reference": "SMC Diode Solutions · 1655-1N4148WCT-ND",
+        "url": "https://www.digikey.com/en/products/detail/smc-diode-solutions/1N4148W/6022450",
+        "packaging": {
+          "en": "Cut Tape",
+          "es": "Cinta cortada (Cut Tape)"
+        }
+      }
+    },
+    {
+      "id": "jack",
+      "supplier": "Typeractive",
+      "name": {
+        "en": "White PH 2.0 mm battery jack",
+        "es": "Conector de batería PH 2.0 mm blanco"
+      },
+      "quantity": 2,
+      "url": "https://typeractive.xyz/products/battery-jack?variant=45597492707559",
+      "note": {
+        "en": "Select white, side entry; reference JST S2B-PH-K-S.",
+        "es": "Elige blanco, de entrada lateral; referencia JST S2B-PH-K-S."
+      },
+      "pack": 2
+    },
+    {
+      "id": "301230",
+      "supplier": "Typeractive",
+      "name": {
+        "en": "301230 · 110 mAh battery",
+        "es": "Batería 301230 · 110 mAh"
+      },
+      "quantity": "battery:301230",
+      "url": "https://typeractive.xyz/products/lithium-battery-110mah?variant=43294731665639",
+      "note": {
+        "en": "Select WHT PH 2.0mm. Some units arrive with the plug reversed for this board: measure it and, if needed, swap the two wires in the plug before connecting. The loose wired jack supplied with white is not the PCB jack.",
+        "es": "Elige WHT PH 2.0mm. Algunas unidades llegan con el enchufe invertido para esta PCB: mídelo y, si hace falta, intercambia los dos cables en el enchufe antes de conectarla. El jack con cable de la versión blanca no sustituye el de PCB."
+      }
+    },
+    {
+      "id": "adafruit-1570",
+      "supplier": "DigiKey",
+      "name": {
+        "en": "Adafruit 1570 · 100 mAh battery",
+        "es": "Batería Adafruit 1570 · 100 mAh"
+      },
+      "quantity": "battery:adafruit-1570",
+      "url": "https://www.digikey.com/en/products/detail/adafruit-industries-llc/1570/5054546",
+      "note": {
+        "en": "Protected 1S LiPo. Confirm pack polarity and charge limit; keep BOOST open.",
+        "es": "LiPo 1S protegida. Confirma polaridad y límite de carga; deja BOOST abierto."
+      }
+    },
+    {
+      "id": "power",
+      "supplier": "DigiKey",
+      "name": {
+        "en": "C&K PCM12SMTR power switch",
+        "es": "Interruptor C&K PCM12SMTR"
+      },
+      "quantity": 2,
+      "url": "https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112",
+      "note": {
+        "en": "Exact footprint. Obsolete part: confirm stock; substitutes require a fit check.",
+        "es": "Huella exacta. Pieza obsoleta: confirma stock; los sustitutos requieren verificar compatibilidad."
+      }
+    },
+    {
+      "id": "reset",
+      "supplier": "DigiKey",
+      "name": {
+        "en": "E-Switch TL3342F160QG/TR reset",
+        "es": "Reset E-Switch TL3342F160QG/TR"
+      },
+      "quantity": 2,
+      "url": "https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003",
+      "note": {
+        "en": "Cut tape; underside reset button.",
+        "es": "Cinta cortada; botón de reset en la cara inferior."
+      }
+    },
+    {
+      "id": "strip",
+      "supplier": "DigiKey",
+      "name": {
+        "en": "Mill-Max 315-43-164-41-003000",
+        "es": "Mill-Max 315-43-164-41-003000"
+      },
+      "quantity": 1,
+      "url": "https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/315-43-164-41-003000/1212143",
+      "note": {
+        "en": "One 64-contact strip. Cut four 12-contact strips; allow sacrificial contacts.",
+        "es": "Una tira de 64 contactos. Corta cuatro tiras de 12; reserva contactos para los cortes."
+      }
+    },
+    {
+      "id": "pins",
+      "supplier": "DigiKey",
+      "name": {
+        "en": "Mill-Max 3320-0-00-15-00-00-03-0 pins",
+        "es": "Pines Mill-Max 3320-0-00-15-00-00-03-0"
+      },
+      "quantity": 48,
+      "url": "https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/3320-0-00-15-00-00-03-0/4147392",
+      "note": {
+        "en": "Round pins. Buy 50: 48 installed, two spares.",
+        "es": "Pines redondos. Compra 50: se usan 48 y quedan dos repuestos."
+      },
+      "buy": 50
+    },
+    {
+      "id": "feet",
+      "supplier": "DigiKey",
+      "name": {
+        "en": "Essentra RBS-5BK feet",
+        "es": "Patas Essentra RBS-5BK"
+      },
+      "quantity": 8,
+      "url": "https://www.digikey.com/en/products/detail/essentra-components/RBS-5BK/1878940",
+      "note": {
+        "en": "Adhesive, Ø12.7 × 1.6 mm; four per half.",
+        "es": "Adhesivas, Ø12.7 × 1.6 mm; cuatro por mitad."
+      }
+    },
+    {
+      "id": "m6",
+      "supplier": "NBK",
+      "name": {
+        "en": "SLH-M2-6 low-head screws",
+        "es": "Tornillos de cabeza baja SLH-M2-6"
+      },
+      "quantity": "m6",
+      "url": "https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SLH/SLH-M2/SLH-M2-6/?SelectedLanguage=en-US",
+      "note": {
+        "en": "SLH-M2-6, head Ø3.8 × 1.3 mm. NBK’s catalog lists 50 screws per pack.",
+        "es": "SLH-M2-6, cabeza Ø3.8 × 1.3 mm. El catálogo de NBK indica 50 tornillos por paquete."
+      },
+      "fasteners": "low-head",
+      "pack": 50
+    },
+    {
+      "id": "m4",
+      "supplier": "NBK",
+      "name": {
+        "en": "SSH-M2-4 ultra-low-head screws",
+        "es": "Tornillos de cabeza ultrabaja SSH-M2-4"
+      },
+      "quantity": 4,
+      "url": "https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/ornament/SSH/SSH-M2/SSH-M2-4/?SelectedLanguage=en-US",
+      "note": {
+        "en": "SSH-M2-4, head Ø4 × 1.1 mm. NBK’s catalog lists 10 screws per pack.",
+        "es": "SSH-M2-4, cabeza Ø4 × 1.1 mm. El catálogo de NBK indica 10 tornillos por paquete."
+      },
+      "fasteners": "low-head",
+      "pack": 10
+    },
+    {
+      "id": "m6-common",
+      "supplier": "Bolt Depot",
+      "name": {
+        "en": "M2 × 6 socket-cap screws",
+        "es": "Tornillos Allen M2 × 6"
+      },
+      "quantity": "m6",
+      "fasteners": "common-m2",
+      "url": "https://boltdepot.com/Product-Details?product=6363",
+      "note": {
+        "en": "DIN 912 / ISO 4762, pitch 0.4 mm, stainless; head up to Ø4 × 2 mm, 1.5 mm hex key. The variant is modeled for any M2 × 6 machine screw within that head size.",
+        "es": "DIN 912 / ISO 4762, paso 0.4 mm, inoxidable; cabeza de hasta Ø4 × 2 mm, llave Allen de 1.5 mm. La variante está modelada para cualquier tornillo de máquina M2 × 6 con esa cabeza."
+      }
+    },
+    {
+      "id": "m4-common",
+      "supplier": "Bolt Depot",
+      "name": {
+        "en": "M2 × 4 socket-cap screws",
+        "es": "Tornillos Allen M2 × 4"
+      },
+      "quantity": 4,
+      "fasteners": "common-m2",
+      "url": "https://boltdepot.com/Product-Details?product=6358",
+      "note": {
+        "en": "DIN 912 / ISO 4762, pitch 0.4 mm, stainless; head up to Ø4 × 2 mm, 1.5 mm hex key. No countersunk, longer or self-tapping screws.",
+        "es": "DIN 912 / ISO 4762, paso 0.4 mm, inoxidable; cabeza de hasta Ø4 × 2 mm, llave Allen de 1.5 mm. No uses tornillos avellanados, más largos ni autorroscantes."
+      }
+    },
+    {
+      "id": "solder-tools",
+      "supplier": "workbench",
+      "name": {
+        "en": "Soldering and inspection tools",
+        "es": "Herramientas de soldadura e inspección"
+      },
+      "quantity": 1,
+      "url": "",
+      "note": {
+        "en": "Fine-tip iron, solder, flux, tweezers, cutters, multimeter and calipers.",
+        "es": "Cautín de punta fina, estaño, flux, pinzas, cortadores, multímetro y calibrador."
+      }
+    },
+    {
+      "id": "print-tools",
+      "supplier": "workbench",
+      "name": {
+        "en": "Printing and assembly tools",
+        "es": "Herramientas de impresión y ensamble"
+      },
+      "quantity": 1,
+      "url": "",
+      "note": {
+        "en": "3D printer, filament and matching hex drivers. Print the M2 sample first and check that the screw grips.",
+        "es": "Impresora 3D, filamento y llaves hexagonales. Imprime primero la muestra M2 y comprueba que el tornillo agarre."
+      }
+    },
+    {
+      "id": "cable",
+      "supplier": "workbench",
+      "name": {
+        "en": "Any USB-C data cable",
+        "es": "Cualquier cable USB-C de datos"
+      },
+      "quantity": 1,
+      "url": "",
+      "note": {
+        "en": "To flash and charge each half in turn. It must carry data, not only charge.",
+        "es": "Para cargar el firmware y la batería de cada mitad por turnos. Debe transmitir datos, no solo cargar."
+      }
+    }
+  ],
+  "variant_links_checked": "2026-11-11"
+}

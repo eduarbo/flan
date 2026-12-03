@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description: Move a nice!view to the next display design (0 left, 1 right, 2 both)
+compatible: "flan,display-design"
+include: one_param.yaml

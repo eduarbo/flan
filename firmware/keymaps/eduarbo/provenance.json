@@ -1,0 +1,44 @@
+{
+  "userspace": {
+    "repository": "https://github.com/eduarbo/qmk_userspace",
+    "revision": "a420780e81260eea9ad94ffc32829d1efd2f5a1e"
+  },
+  "qmk": {
+    "repository": "https://github.com/qmk/qmk_firmware",
+    "revision": "180f394b489c238cb231c2bf8b080262155e03c0"
+  },
+  "files": {
+    "upstream/eduarbo.h": {
+      "source": "users/eduarbo/eduarbo.h",
+      "sha256": "39d2aab395b5c272fcea27f04354f68e6aa08209e9c169109df8b16367845f18"
+    },
+    "upstream/eduarbo.c": {
+      "source": "users/eduarbo/eduarbo.c",
+      "sha256": "0d09f13a643aee11591244b0d1715d2603bc5b6d2d08659dbe74381018dfb5d4"
+    },
+    "upstream/process_records.h": {
+      "source": "users/eduarbo/process_records.h",
+      "sha256": "4ab80e8225d3f5e3fe72c8a6f1b6538fe6fe3edd71ca6b0b7a5c21f36b50fead"
+    },
+    "upstream/process_records.c": {
+      "source": "users/eduarbo/process_records.c",
+      "sha256": "1a76ae43d098e381479aa327bf67fd421ad1fae816e55a4eba180f2ff41ae74f"
+    },
+    "upstream/wrappers.h": {
+      "source": "users/eduarbo/wrappers.h",
+      "sha256": "ee26b0b83764b5ba7bf93b5a60cd7efe6ab6c27e4585ef2072ef827f8275282c"
+    },
+    "qmk/keycodes.h": {
+      "source": "quantum/keycodes.h",
+      "sha256": "baec2a05fb56ad0195350127846b23e42799593635186c464c1a46ddaf631891"
+    },
+    "qmk/modifiers.h": {
+      "source": "quantum/modifiers.h",
+      "sha256": "3bce36626836372e312b85f3d0f9f913f639e5c024dd4bda6b63f1ee1bd8ffb5"
+    },
+    "upstream/config.h": {
+      "source": "users/eduarbo/config.h",
+      "sha256": "c76fa73746917f07e8a20d43da1bf1c2d2c2d6bbae527d0fcffdc4617cb973fc"
+    }
+  }
+}

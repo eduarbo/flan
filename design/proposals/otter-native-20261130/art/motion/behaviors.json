@@ -1,0 +1,20 @@
+{
+  "source": "design/proposals/otter-native-20261130/art/motion/behaviors.png",
+  "sha256": "77833ec0946cbc643a7b9550cd4023658ddc48661f1f11ffe62ebf12e5bdd1ee",
+  "source_crop": [
+    67,
+    23,
+    319,
+    409
+  ],
+  "native": [
+    48,
+    62
+  ],
+  "frames": 4,
+  "bytes": 2976,
+  "method": "common crop and box coverage; alpha>=64 fauna or110 feeding; covered luminance>=128; fixed registration",
+  "generator": "OpenAI built-in image_gen; prompt alongside source",
+  "native_retouch": "none",
+  "superseded_frames": "source frames 4-7 (mother and pup on another adult) are not packed; art/care/poses.json redraws them on the feeding adult"
+}

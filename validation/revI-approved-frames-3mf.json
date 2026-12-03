@@ -1,0 +1,689 @@
+{
+  "passed": true,
+  "registered_assemblies": [
+    {
+      "id": "left-frame-flan",
+      "sha256": "af4dcdfb9ac7a1e46b403a6d4eeecacff6f3d0d6cab7dabfdb6f3888c312c5c1",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 4992,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 888,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 1624,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 92,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-tape",
+      "sha256": "0b0bec40057188726d9f7dfc0b490bc56a99974e2e13c83cda79dee602f16012",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 7444,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 3116,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 456,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 1660,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-orbit",
+      "sha256": "1bde73943b0fc536c5ee27d81bd5ba94047c9c8813628127a9e2a0ab7662a629",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 5012,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 1644,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 1254,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 416,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-manga",
+      "sha256": "43126797c2b6c727fbbdcc8208b1213b04bd6332cbd93b8d9ee07dd28cd3e401",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 6696,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 2484,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 12,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 12,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-talavera",
+      "sha256": "bbb71c85c4d9586d5eaffdbaf11c8b2aa48fc569be23feb30cb0f9db05f24d01",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 6456,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 504,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 268,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 1520,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-gameboy",
+      "sha256": "4d6162c01eda3c4a5dd6b44c3ed34caf295371aa652651dd209ec2dc0a15cd9f",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 6032,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 548,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 840,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 472,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-nes",
+      "sha256": "f9e41941f03c595d6acd16eb85c98e1beb0ad8d54f2ab786d1db9db232855158",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 5544,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 2688,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 844,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 488,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-snes",
+      "sha256": "59f92a0891eb701c18e8e6c25c58bd323b3215cb74493ee61ef98b27e8eaee0a",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 7712,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 548,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 1276,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 1712,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-phone",
+      "sha256": "6c7e34f12dd1a385ea6d3bf18fb7be41b075b9a366d2d3c2fb0a3c19cc47791c",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 10440,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 5372,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 436,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 436,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-walkman",
+      "sha256": "740293a10a7b19a698e97bc5353cae7307b1144fec8fcc4709ca3019ddcf2f81",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 7736,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 3528,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 1356,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 452,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "left-frame-ipod",
+      "sha256": "963d8e24e367e1d7f453d35896eb3745f03aa7584858c54217c251f1df3c568d",
+      "shared_translation_mm": [
+        -101.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 6360,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 504,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 848,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 856,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-flan",
+      "sha256": "6aaadbe3a645fe78cecd5129a7ee655e0415b476ed0279deee389f1c33d1a5dc",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 4992,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 888,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 1624,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 92,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-tape",
+      "sha256": "0b61abb43914afb732ffdec3b6add95547e81978b0e58cfaa05c0dcca4a02520",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 7444,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 3116,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 456,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 1660,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-orbit",
+      "sha256": "94f54c95679eda99d351ee1d061facc04022d3cc2ad9a47a941e324efc611245",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 5012,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 1644,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 1254,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 416,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-manga",
+      "sha256": "abfa513a821c92580c5fd747b1fe5aec4efa4e360acd47f410ab9a69d01f3462",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 6696,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 2484,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 12,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 12,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-talavera",
+      "sha256": "af79bd9f9bf6848322a8c440fda8911b7570c7ca413298283c22cc70ae37b2ab",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 6456,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 504,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 268,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 1520,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-gameboy",
+      "sha256": "302209de4a5a9de8c15269ca166482efa843f31e8556a86bd82813b0f0386c14",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 6032,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 548,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 840,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 472,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-nes",
+      "sha256": "54d4cf8bb8d6a3d8beb52c85f46ca5e0a314d45a871ca3df0aa9b2ef01bb7801",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 5544,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 2688,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 844,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 488,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-snes",
+      "sha256": "d778291bb2c8807451b8ee05741916b2a3ec4313d9f76ba0877cc17f58be5108",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 7712,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 548,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 1276,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 1712,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-phone",
+      "sha256": "5d11324600bb1cc9af41dc07d1e93683b9205ce49bc916ba0a5067f7dd609a7c",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 10440,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 5372,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 436,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 436,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-walkman",
+      "sha256": "199ef3170ad0363b66cc9487c84bcc13e06266d26ab43f1be70e3e0c17e38667",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 7736,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 3528,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 1356,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 452,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "right-frame-ipod",
+      "sha256": "5d3c980e0db0007f39692078f95ded39b90b62c5e8b4e7842fad1d07d2e6d3f6",
+      "shared_translation_mm": [
+        -15.0,
+        77.0,
+        -6.300000190734863
+      ],
+      "materials": [
+        {
+          "role": "body",
+          "triangles": 6360,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "detail",
+          "triangles": 504,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "accent",
+          "triangles": 848,
+          "maximum_coordinate_error_mm": 0
+        },
+        {
+          "role": "secondary",
+          "triangles": 856,
+          "maximum_coordinate_error_mm": 0
+        }
+      ]
+    }
+  ],
+  "checker_sha256": "324d85ab8ebcb7f5527a8ba714ee4c3904513a41323a5264d351a5f150a061b0",
+  "physical_acceptance": false
+}

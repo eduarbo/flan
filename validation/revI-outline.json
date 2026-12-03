@@ -1,0 +1,1974 @@
+{
+  "scope": "LCD-aligned flank and smooth thumb curve; actual copper and nominal fit; physical acceptance remains open",
+  "halves": {
+    "left": {
+      "case_size_mm": [
+        116.75,
+        94.573
+      ],
+      "case_plan_area_mm2": 8343.908,
+      "intentional_corners": 21,
+      "exposed_rim_mm": 4.75,
+      "thumb_recess_rim_mm": 4.75,
+      "normal_samples": [
+        {
+          "key": "K01",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K02",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K03",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K04",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K05",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K01",
+          "face": "west",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K11",
+          "face": "west",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K21",
+          "face": "west",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K21",
+          "face": "east",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            4,
+            6
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K21",
+          "face": "south",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K22",
+          "face": "south",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -2,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K30",
+          "face": "west",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.749999999999993,
+          "maximum_mm": 4.749999999999993
+        }
+      ],
+      "fastener_clearances": [
+        {
+          "id": "H1",
+          "post_to_cut_mm": 0.16715680975092884,
+          "head_to_cut_mm": 0.367156809750929
+        },
+        {
+          "id": "H2",
+          "post_to_cut_mm": 0.19999999999999996,
+          "head_to_cut_mm": 0.10000000000000009
+        },
+        {
+          "id": "H3",
+          "post_to_cut_mm": 0.9999999999999973,
+          "head_to_cut_mm": 1.3999999999999972
+        },
+        {
+          "id": "H4",
+          "post_to_cut_mm": 6.769672175964796,
+          "head_to_cut_mm": 6.869672175964796
+        },
+        {
+          "id": "H5",
+          "post_to_cut_mm": 3.5903491712186546,
+          "head_to_cut_mm": 3.6903491712186547
+        }
+      ],
+      "corner_strategy": "Locally bounded tangent arcs",
+      "nominal_wall_mm": 1.3,
+      "pcb_to_cavity_mm": 0.35,
+      "minimum_copper_to_edge_mm": 0.523952,
+      "copper_clearances": [
+        {
+          "ref": "J1",
+          "pad": "1",
+          "clearance_mm": 5.219497
+        },
+        {
+          "ref": "J1",
+          "pad": "2",
+          "clearance_mm": 3.3414
+        },
+        {
+          "ref": "SW1",
+          "pad": "",
+          "clearance_mm": 2.83
+        },
+        {
+          "ref": "SW1",
+          "pad": "",
+          "clearance_mm": 0.62
+        },
+        {
+          "ref": "SW1",
+          "pad": "",
+          "clearance_mm": 1.616218
+        },
+        {
+          "ref": "SW1",
+          "pad": "",
+          "clearance_mm": 0.62
+        },
+        {
+          "ref": "SW1",
+          "pad": "1",
+          "clearance_mm": 3.13
+        },
+        {
+          "ref": "SW1",
+          "pad": "2",
+          "clearance_mm": 3.13
+        },
+        {
+          "ref": "SW1",
+          "pad": "3",
+          "clearance_mm": 3.028639
+        },
+        {
+          "ref": "K22",
+          "pad": "1",
+          "clearance_mm": 14.75
+        },
+        {
+          "ref": "K22",
+          "pad": "1",
+          "clearance_mm": 3.188892
+        },
+        {
+          "ref": "K22",
+          "pad": "2",
+          "clearance_mm": 5.600118
+        },
+        {
+          "ref": "K22",
+          "pad": "2",
+          "clearance_mm": 12.55
+        },
+        {
+          "ref": "K21",
+          "pad": "1",
+          "clearance_mm": 5.525
+        },
+        {
+          "ref": "K21",
+          "pad": "1",
+          "clearance_mm": 3.188892
+        },
+        {
+          "ref": "K21",
+          "pad": "2",
+          "clearance_mm": 4.088892
+        },
+        {
+          "ref": "K21",
+          "pad": "2",
+          "clearance_mm": 3.098507
+        },
+        {
+          "ref": "K05",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K05",
+          "pad": "1",
+          "clearance_mm": 13.538892
+        },
+        {
+          "ref": "K05",
+          "pad": "2",
+          "clearance_mm": 12.888892
+        },
+        {
+          "ref": "K05",
+          "pad": "2",
+          "clearance_mm": 2.537841
+        },
+        {
+          "ref": "K13",
+          "pad": "1",
+          "clearance_mm": 16.766105
+        },
+        {
+          "ref": "K13",
+          "pad": "1",
+          "clearance_mm": 25.272924
+        },
+        {
+          "ref": "K13",
+          "pad": "2",
+          "clearance_mm": 25.985205
+        },
+        {
+          "ref": "K13",
+          "pad": "2",
+          "clearance_mm": 17.348677
+        },
+        {
+          "ref": "K01",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K01",
+          "pad": "1",
+          "clearance_mm": 9.088892
+        },
+        {
+          "ref": "K01",
+          "pad": "2",
+          "clearance_mm": 4.088892
+        },
+        {
+          "ref": "K01",
+          "pad": "2",
+          "clearance_mm": 5.303851
+        },
+        {
+          "ref": "K24",
+          "pad": "1",
+          "clearance_mm": 20.357679
+        },
+        {
+          "ref": "K24",
+          "pad": "1",
+          "clearance_mm": 16.534357
+        },
+        {
+          "ref": "K24",
+          "pad": "2",
+          "clearance_mm": 13.195065
+        },
+        {
+          "ref": "K24",
+          "pad": "2",
+          "clearance_mm": 17.834909
+        },
+        {
+          "ref": "K25",
+          "pad": "1",
+          "clearance_mm": 11.667102
+        },
+        {
+          "ref": "K25",
+          "pad": "1",
+          "clearance_mm": 9.51264
+        },
+        {
+          "ref": "K25",
+          "pad": "2",
+          "clearance_mm": 13.427768
+        },
+        {
+          "ref": "K25",
+          "pad": "2",
+          "clearance_mm": 0.61391
+        },
+        {
+          "ref": "U1",
+          "pad": "D0",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D1",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D2",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D3",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D4",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D5",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D6",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D7",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D8",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D9",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D10",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D14",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D15",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D16",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D18",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D19",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D20",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D21",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "GND1",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "GND2",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "GND3",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "RAW",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "RST",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "VCC",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "K23",
+          "pad": "1",
+          "clearance_mm": 19.75
+        },
+        {
+          "ref": "K23",
+          "pad": "1",
+          "clearance_mm": 8.38389
+        },
+        {
+          "ref": "K23",
+          "pad": "2",
+          "clearance_mm": 10.288892
+        },
+        {
+          "ref": "K23",
+          "pad": "2",
+          "clearance_mm": 19.430476
+        },
+        {
+          "ref": "K30",
+          "pad": "1",
+          "clearance_mm": 5.525
+        },
+        {
+          "ref": "K30",
+          "pad": "1",
+          "clearance_mm": 3.18406
+        },
+        {
+          "ref": "K30",
+          "pad": "2",
+          "clearance_mm": 4.08406
+        },
+        {
+          "ref": "K30",
+          "pad": "2",
+          "clearance_mm": 12.598935
+        },
+        {
+          "ref": "SW2",
+          "pad": "1",
+          "clearance_mm": 4.662123
+        },
+        {
+          "ref": "SW2",
+          "pad": "1",
+          "clearance_mm": 0.75
+        },
+        {
+          "ref": "SW2",
+          "pad": "2",
+          "clearance_mm": 2.692437
+        },
+        {
+          "ref": "SW2",
+          "pad": "2",
+          "clearance_mm": 4.55
+        },
+        {
+          "ref": "K11",
+          "pad": "1",
+          "clearance_mm": 5.525
+        },
+        {
+          "ref": "K11",
+          "pad": "1",
+          "clearance_mm": 9.088892
+        },
+        {
+          "ref": "K11",
+          "pad": "2",
+          "clearance_mm": 4.088892
+        },
+        {
+          "ref": "K11",
+          "pad": "2",
+          "clearance_mm": 17.075
+        },
+        {
+          "ref": "K12",
+          "pad": "1",
+          "clearance_mm": 10.777188
+        },
+        {
+          "ref": "K12",
+          "pad": "1",
+          "clearance_mm": 20.188892
+        },
+        {
+          "ref": "K12",
+          "pad": "2",
+          "clearance_mm": 19.321885
+        },
+        {
+          "ref": "K12",
+          "pad": "2",
+          "clearance_mm": 20.922991
+        },
+        {
+          "ref": "K15",
+          "pad": "1",
+          "clearance_mm": 16.525
+        },
+        {
+          "ref": "K15",
+          "pad": "1",
+          "clearance_mm": 12.42453
+        },
+        {
+          "ref": "K15",
+          "pad": "2",
+          "clearance_mm": 17.549571
+        },
+        {
+          "ref": "K15",
+          "pad": "2",
+          "clearance_mm": 4.975
+        },
+        {
+          "ref": "K32",
+          "pad": "1",
+          "clearance_mm": 5.002291
+        },
+        {
+          "ref": "K32",
+          "pad": "1",
+          "clearance_mm": 3.185511
+        },
+        {
+          "ref": "K32",
+          "pad": "2",
+          "clearance_mm": 5.285511
+        },
+        {
+          "ref": "K32",
+          "pad": "2",
+          "clearance_mm": 0.523952
+        },
+        {
+          "ref": "K02",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K02",
+          "pad": "1",
+          "clearance_mm": 10.817313
+        },
+        {
+          "ref": "K02",
+          "pad": "2",
+          "clearance_mm": 5.434903
+        },
+        {
+          "ref": "K02",
+          "pad": "2",
+          "clearance_mm": 5.303851
+        },
+        {
+          "ref": "K14",
+          "pad": "1",
+          "clearance_mm": 19.85
+        },
+        {
+          "ref": "K14",
+          "pad": "1",
+          "clearance_mm": 27.234213
+        },
+        {
+          "ref": "K14",
+          "pad": "2",
+          "clearance_mm": 26.225685
+        },
+        {
+          "ref": "K14",
+          "pad": "2",
+          "clearance_mm": 20.231078
+        },
+        {
+          "ref": "K03",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K03",
+          "pad": "1",
+          "clearance_mm": 14.988892
+        },
+        {
+          "ref": "K03",
+          "pad": "2",
+          "clearance_mm": 10.362162
+        },
+        {
+          "ref": "K03",
+          "pad": "2",
+          "clearance_mm": 1.641048
+        },
+        {
+          "ref": "J2",
+          "pad": "1",
+          "clearance_mm": 0.554093
+        },
+        {
+          "ref": "J2",
+          "pad": "2",
+          "clearance_mm": 0.608896
+        },
+        {
+          "ref": "J2",
+          "pad": "3",
+          "clearance_mm": 2.354093
+        },
+        {
+          "ref": "J2",
+          "pad": "4",
+          "clearance_mm": 2.354093
+        },
+        {
+          "ref": "J2",
+          "pad": "5",
+          "clearance_mm": 2.354093
+        },
+        {
+          "ref": "K31",
+          "pad": "1",
+          "clearance_mm": 14.75
+        },
+        {
+          "ref": "K31",
+          "pad": "1",
+          "clearance_mm": 3.18696
+        },
+        {
+          "ref": "K31",
+          "pad": "2",
+          "clearance_mm": 5.28696
+        },
+        {
+          "ref": "K31",
+          "pad": "2",
+          "clearance_mm": 10.480139
+        },
+        {
+          "ref": "K04",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K04",
+          "pad": "1",
+          "clearance_mm": 14.988892
+        },
+        {
+          "ref": "K04",
+          "pad": "2",
+          "clearance_mm": 12.888892
+        },
+        {
+          "ref": "K04",
+          "pad": "2",
+          "clearance_mm": 3.760433
+        },
+        {
+          "ref": "D02",
+          "pad": "1",
+          "clearance_mm": 8.620691
+        },
+        {
+          "ref": "D02",
+          "pad": "2",
+          "clearance_mm": 11.787454
+        },
+        {
+          "ref": "D05",
+          "pad": "1",
+          "clearance_mm": 12.6
+        },
+        {
+          "ref": "D05",
+          "pad": "2",
+          "clearance_mm": 12.45
+        },
+        {
+          "ref": "D01",
+          "pad": "1",
+          "clearance_mm": 8.0
+        },
+        {
+          "ref": "D01",
+          "pad": "2",
+          "clearance_mm": 11.3
+        },
+        {
+          "ref": "D21",
+          "pad": "1",
+          "clearance_mm": 6.400001
+        },
+        {
+          "ref": "D21",
+          "pad": "2",
+          "clearance_mm": 6.400001
+        },
+        {
+          "ref": "D13",
+          "pad": "1",
+          "clearance_mm": 26.761986
+        },
+        {
+          "ref": "D13",
+          "pad": "2",
+          "clearance_mm": 26.761986
+        },
+        {
+          "ref": "D03",
+          "pad": "1",
+          "clearance_mm": 12.347244
+        },
+        {
+          "ref": "D03",
+          "pad": "2",
+          "clearance_mm": 12.347244
+        },
+        {
+          "ref": "D30",
+          "pad": "1",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D30",
+          "pad": "2",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D22",
+          "pad": "1",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D22",
+          "pad": "2",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D23",
+          "pad": "1",
+          "clearance_mm": 11.408484
+        },
+        {
+          "ref": "D23",
+          "pad": "2",
+          "clearance_mm": 11.838798
+        },
+        {
+          "ref": "D25",
+          "pad": "1",
+          "clearance_mm": 10.492987
+        },
+        {
+          "ref": "D25",
+          "pad": "2",
+          "clearance_mm": 7.30837
+        },
+        {
+          "ref": "D14",
+          "pad": "1",
+          "clearance_mm": 28.906133
+        },
+        {
+          "ref": "D14",
+          "pad": "2",
+          "clearance_mm": 28.882084
+        },
+        {
+          "ref": "D15",
+          "pad": "1",
+          "clearance_mm": 15.75
+        },
+        {
+          "ref": "D15",
+          "pad": "2",
+          "clearance_mm": 12.45
+        },
+        {
+          "ref": "D12",
+          "pad": "1",
+          "clearance_mm": 20.41404
+        },
+        {
+          "ref": "D12",
+          "pad": "2",
+          "clearance_mm": 22.147559
+        },
+        {
+          "ref": "D11",
+          "pad": "1",
+          "clearance_mm": 8.0
+        },
+        {
+          "ref": "D11",
+          "pad": "2",
+          "clearance_mm": 11.3
+        },
+        {
+          "ref": "D32",
+          "pad": "1",
+          "clearance_mm": 6.399999
+        },
+        {
+          "ref": "D32",
+          "pad": "2",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D24",
+          "pad": "1",
+          "clearance_mm": 16.772383
+        },
+        {
+          "ref": "D24",
+          "pad": "2",
+          "clearance_mm": 19.648967
+        },
+        {
+          "ref": "D31",
+          "pad": "1",
+          "clearance_mm": 6.399999
+        },
+        {
+          "ref": "D31",
+          "pad": "2",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D04",
+          "pad": "1",
+          "clearance_mm": 12.6
+        },
+        {
+          "ref": "D04",
+          "pad": "2",
+          "clearance_mm": 12.6
+        }
+      ],
+      "all_fasteners_inside_silhouette": true,
+      "switch_cut_to_outer_mm": {
+        "K01": 4.75,
+        "K02": 4.75,
+        "K03": 4.75,
+        "K04": 4.75,
+        "K05": 4.75,
+        "K11": 4.75,
+        "K12": 11.29789,
+        "K13": 17.73752,
+        "K14": 20.46087,
+        "K15": 18.92609,
+        "K21": 4.75,
+        "K22": 4.75,
+        "K23": 9.75,
+        "K24": 12.44037,
+        "K25": 23.59122,
+        "K30": 4.75,
+        "K31": 4.75,
+        "K32": 3.69752
+      },
+      "batteries": {
+        "adafruit-1570": {
+          "nominal_dimensions_mm": [
+            11.5,
+            31,
+            3.8
+          ],
+          "aperture_lateral_gap_per_side_mm": 0.5,
+          "cage_roof_clearance_mm": 0.40000000000000036
+        },
+        "301230": {
+          "nominal_dimensions_mm": [
+            12,
+            30,
+            3
+          ],
+          "aperture_lateral_gap_per_side_mm": 0.25,
+          "cage_roof_clearance_mm": 1.2000000000000002
+        }
+      }
+    },
+    "right": {
+      "case_size_mm": [
+        116.75,
+        94.573
+      ],
+      "case_plan_area_mm2": 8343.908,
+      "intentional_corners": 21,
+      "exposed_rim_mm": 4.75,
+      "thumb_recess_rim_mm": 4.75,
+      "normal_samples": [
+        {
+          "key": "K01",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K02",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K03",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K04",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K05",
+          "face": "north",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K01",
+          "face": "west",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K11",
+          "face": "west",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K21",
+          "face": "west",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K21",
+          "face": "east",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            4,
+            6
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K21",
+          "face": "south",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K22",
+          "face": "south",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -2,
+            4
+          ],
+          "minimum_mm": 4.75,
+          "maximum_mm": 4.75
+        },
+        {
+          "key": "K30",
+          "face": "west",
+          "sample_count": 9,
+          "face_local_range_mm": [
+            -4,
+            4
+          ],
+          "minimum_mm": 4.749999999999993,
+          "maximum_mm": 4.749999999999993
+        }
+      ],
+      "fastener_clearances": [
+        {
+          "id": "H1",
+          "post_to_cut_mm": 0.16715680975092884,
+          "head_to_cut_mm": 0.367156809750929
+        },
+        {
+          "id": "H2",
+          "post_to_cut_mm": 0.19999999999999996,
+          "head_to_cut_mm": 0.10000000000000009
+        },
+        {
+          "id": "H3",
+          "post_to_cut_mm": 0.9999999999999973,
+          "head_to_cut_mm": 1.3999999999999972
+        },
+        {
+          "id": "H4",
+          "post_to_cut_mm": 6.769672175964793,
+          "head_to_cut_mm": 6.8696721759647925
+        },
+        {
+          "id": "H5",
+          "post_to_cut_mm": 3.590349171218643,
+          "head_to_cut_mm": 3.690349171218643
+        }
+      ],
+      "corner_strategy": "Locally bounded tangent arcs",
+      "nominal_wall_mm": 1.3,
+      "pcb_to_cavity_mm": 0.35,
+      "minimum_copper_to_edge_mm": 0.524093,
+      "copper_clearances": [
+        {
+          "ref": "K12",
+          "pad": "1",
+          "clearance_mm": 15.553862
+        },
+        {
+          "ref": "K12",
+          "pad": "1",
+          "clearance_mm": 20.188892
+        },
+        {
+          "ref": "K12",
+          "pad": "2",
+          "clearance_mm": 22.288892
+        },
+        {
+          "ref": "K12",
+          "pad": "2",
+          "clearance_mm": 10.506544
+        },
+        {
+          "ref": "J1",
+          "pad": "1",
+          "clearance_mm": 3.3414
+        },
+        {
+          "ref": "J1",
+          "pad": "2",
+          "clearance_mm": 5.219497
+        },
+        {
+          "ref": "SW1",
+          "pad": "",
+          "clearance_mm": 1.616218
+        },
+        {
+          "ref": "SW1",
+          "pad": "",
+          "clearance_mm": 0.62
+        },
+        {
+          "ref": "SW1",
+          "pad": "",
+          "clearance_mm": 2.83
+        },
+        {
+          "ref": "SW1",
+          "pad": "",
+          "clearance_mm": 0.62
+        },
+        {
+          "ref": "SW1",
+          "pad": "1",
+          "clearance_mm": 3.028639
+        },
+        {
+          "ref": "SW1",
+          "pad": "2",
+          "clearance_mm": 3.13
+        },
+        {
+          "ref": "SW1",
+          "pad": "3",
+          "clearance_mm": 3.13
+        },
+        {
+          "ref": "K13",
+          "pad": "1",
+          "clearance_mm": 16.766105
+        },
+        {
+          "ref": "K13",
+          "pad": "1",
+          "clearance_mm": 25.272924
+        },
+        {
+          "ref": "K13",
+          "pad": "2",
+          "clearance_mm": 25.985205
+        },
+        {
+          "ref": "K13",
+          "pad": "2",
+          "clearance_mm": 17.348677
+        },
+        {
+          "ref": "K25",
+          "pad": "1",
+          "clearance_mm": 5.765957
+        },
+        {
+          "ref": "K25",
+          "pad": "1",
+          "clearance_mm": 9.51264
+        },
+        {
+          "ref": "K25",
+          "pad": "2",
+          "clearance_mm": 4.149991
+        },
+        {
+          "ref": "K25",
+          "pad": "2",
+          "clearance_mm": 16.065861
+        },
+        {
+          "ref": "K04",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K04",
+          "pad": "1",
+          "clearance_mm": 14.988892
+        },
+        {
+          "ref": "K04",
+          "pad": "2",
+          "clearance_mm": 12.706965
+        },
+        {
+          "ref": "K04",
+          "pad": "2",
+          "clearance_mm": 5.303851
+        },
+        {
+          "ref": "J2",
+          "pad": "1",
+          "clearance_mm": 2.354093
+        },
+        {
+          "ref": "J2",
+          "pad": "2",
+          "clearance_mm": 2.354093
+        },
+        {
+          "ref": "J2",
+          "pad": "3",
+          "clearance_mm": 2.354093
+        },
+        {
+          "ref": "J2",
+          "pad": "4",
+          "clearance_mm": 0.608896
+        },
+        {
+          "ref": "J2",
+          "pad": "5",
+          "clearance_mm": 0.554093
+        },
+        {
+          "ref": "K02",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K02",
+          "pad": "1",
+          "clearance_mm": 10.817313
+        },
+        {
+          "ref": "K02",
+          "pad": "2",
+          "clearance_mm": 12.888892
+        },
+        {
+          "ref": "K02",
+          "pad": "2",
+          "clearance_mm": 0.525
+        },
+        {
+          "ref": "K05",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K05",
+          "pad": "1",
+          "clearance_mm": 13.538892
+        },
+        {
+          "ref": "K05",
+          "pad": "2",
+          "clearance_mm": 8.538892
+        },
+        {
+          "ref": "K05",
+          "pad": "2",
+          "clearance_mm": 5.181532
+        },
+        {
+          "ref": "K21",
+          "pad": "1",
+          "clearance_mm": 8.334536
+        },
+        {
+          "ref": "K21",
+          "pad": "1",
+          "clearance_mm": 3.188892
+        },
+        {
+          "ref": "K21",
+          "pad": "2",
+          "clearance_mm": 4.088892
+        },
+        {
+          "ref": "K21",
+          "pad": "2",
+          "clearance_mm": 0.525
+        },
+        {
+          "ref": "K31",
+          "pad": "1",
+          "clearance_mm": 13.143568
+        },
+        {
+          "ref": "K31",
+          "pad": "1",
+          "clearance_mm": 3.18696
+        },
+        {
+          "ref": "K31",
+          "pad": "2",
+          "clearance_mm": 5.310639
+        },
+        {
+          "ref": "K31",
+          "pad": "2",
+          "clearance_mm": 12.586584
+        },
+        {
+          "ref": "K32",
+          "pad": "1",
+          "clearance_mm": 4.139659
+        },
+        {
+          "ref": "K32",
+          "pad": "1",
+          "clearance_mm": 3.185511
+        },
+        {
+          "ref": "K32",
+          "pad": "2",
+          "clearance_mm": 4.08551
+        },
+        {
+          "ref": "K32",
+          "pad": "2",
+          "clearance_mm": 7.187859
+        },
+        {
+          "ref": "K01",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K01",
+          "pad": "1",
+          "clearance_mm": 9.088892
+        },
+        {
+          "ref": "K01",
+          "pad": "2",
+          "clearance_mm": 12.888892
+        },
+        {
+          "ref": "K01",
+          "pad": "2",
+          "clearance_mm": 0.525
+        },
+        {
+          "ref": "K30",
+          "pad": "1",
+          "clearance_mm": 12.075
+        },
+        {
+          "ref": "K30",
+          "pad": "1",
+          "clearance_mm": 3.18406
+        },
+        {
+          "ref": "K30",
+          "pad": "2",
+          "clearance_mm": 5.28555
+        },
+        {
+          "ref": "K30",
+          "pad": "2",
+          "clearance_mm": 0.525
+        },
+        {
+          "ref": "K22",
+          "pad": "1",
+          "clearance_mm": 14.75
+        },
+        {
+          "ref": "K22",
+          "pad": "1",
+          "clearance_mm": 3.188892
+        },
+        {
+          "ref": "K22",
+          "pad": "2",
+          "clearance_mm": 5.288892
+        },
+        {
+          "ref": "K22",
+          "pad": "2",
+          "clearance_mm": 13.157468
+        },
+        {
+          "ref": "K23",
+          "pad": "1",
+          "clearance_mm": 20.129402
+        },
+        {
+          "ref": "K23",
+          "pad": "1",
+          "clearance_mm": 8.38389
+        },
+        {
+          "ref": "K23",
+          "pad": "2",
+          "clearance_mm": 11.901421
+        },
+        {
+          "ref": "K23",
+          "pad": "2",
+          "clearance_mm": 17.55
+        },
+        {
+          "ref": "K11",
+          "pad": "1",
+          "clearance_mm": 12.075
+        },
+        {
+          "ref": "K11",
+          "pad": "1",
+          "clearance_mm": 9.088892
+        },
+        {
+          "ref": "K11",
+          "pad": "2",
+          "clearance_mm": 13.408051
+        },
+        {
+          "ref": "K11",
+          "pad": "2",
+          "clearance_mm": 0.525
+        },
+        {
+          "ref": "K14",
+          "pad": "1",
+          "clearance_mm": 19.324992
+        },
+        {
+          "ref": "K14",
+          "pad": "1",
+          "clearance_mm": 27.234213
+        },
+        {
+          "ref": "K14",
+          "pad": "2",
+          "clearance_mm": 25.238855
+        },
+        {
+          "ref": "K14",
+          "pad": "2",
+          "clearance_mm": 22.130392
+        },
+        {
+          "ref": "SW2",
+          "pad": "1",
+          "clearance_mm": 0.75
+        },
+        {
+          "ref": "SW2",
+          "pad": "1",
+          "clearance_mm": 4.662123
+        },
+        {
+          "ref": "SW2",
+          "pad": "2",
+          "clearance_mm": 4.55
+        },
+        {
+          "ref": "SW2",
+          "pad": "2",
+          "clearance_mm": 2.692437
+        },
+        {
+          "ref": "U1",
+          "pad": "D0",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D1",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D2",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D3",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D4",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D5",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D6",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D7",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D8",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D9",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D10",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D14",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D15",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D16",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D18",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D19",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D20",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "D21",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "GND1",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "GND2",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "GND3",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "RAW",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "RST",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "U1",
+          "pad": "VCC",
+          "clearance_mm": 0.524093
+        },
+        {
+          "ref": "K03",
+          "pad": "1",
+          "clearance_mm": 2.85
+        },
+        {
+          "ref": "K03",
+          "pad": "1",
+          "clearance_mm": 14.988892
+        },
+        {
+          "ref": "K03",
+          "pad": "2",
+          "clearance_mm": 10.362162
+        },
+        {
+          "ref": "K03",
+          "pad": "2",
+          "clearance_mm": 1.641048
+        },
+        {
+          "ref": "K24",
+          "pad": "1",
+          "clearance_mm": 23.212468
+        },
+        {
+          "ref": "K24",
+          "pad": "1",
+          "clearance_mm": 16.534357
+        },
+        {
+          "ref": "K24",
+          "pad": "2",
+          "clearance_mm": 21.017586
+        },
+        {
+          "ref": "K24",
+          "pad": "2",
+          "clearance_mm": 15.646252
+        },
+        {
+          "ref": "K15",
+          "pad": "1",
+          "clearance_mm": 9.975
+        },
+        {
+          "ref": "K15",
+          "pad": "1",
+          "clearance_mm": 12.42453
+        },
+        {
+          "ref": "K15",
+          "pad": "2",
+          "clearance_mm": 8.538892
+        },
+        {
+          "ref": "K15",
+          "pad": "2",
+          "clearance_mm": 21.525
+        },
+        {
+          "ref": "D15",
+          "pad": "1",
+          "clearance_mm": 12.45
+        },
+        {
+          "ref": "D15",
+          "pad": "2",
+          "clearance_mm": 15.75
+        },
+        {
+          "ref": "D32",
+          "pad": "1",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D32",
+          "pad": "2",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D05",
+          "pad": "1",
+          "clearance_mm": 12.45
+        },
+        {
+          "ref": "D05",
+          "pad": "2",
+          "clearance_mm": 12.6
+        },
+        {
+          "ref": "D31",
+          "pad": "1",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D31",
+          "pad": "2",
+          "clearance_mm": 6.399999
+        },
+        {
+          "ref": "D12",
+          "pad": "1",
+          "clearance_mm": 22.147559
+        },
+        {
+          "ref": "D12",
+          "pad": "2",
+          "clearance_mm": 20.41404
+        },
+        {
+          "ref": "D03",
+          "pad": "1",
+          "clearance_mm": 12.347244
+        },
+        {
+          "ref": "D03",
+          "pad": "2",
+          "clearance_mm": 12.347244
+        },
+        {
+          "ref": "D22",
+          "pad": "1",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D22",
+          "pad": "2",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D13",
+          "pad": "1",
+          "clearance_mm": 26.761986
+        },
+        {
+          "ref": "D13",
+          "pad": "2",
+          "clearance_mm": 26.761986
+        },
+        {
+          "ref": "D14",
+          "pad": "1",
+          "clearance_mm": 28.882084
+        },
+        {
+          "ref": "D14",
+          "pad": "2",
+          "clearance_mm": 28.906133
+        },
+        {
+          "ref": "D04",
+          "pad": "1",
+          "clearance_mm": 12.6
+        },
+        {
+          "ref": "D04",
+          "pad": "2",
+          "clearance_mm": 12.6
+        },
+        {
+          "ref": "D21",
+          "pad": "1",
+          "clearance_mm": 6.400001
+        },
+        {
+          "ref": "D21",
+          "pad": "2",
+          "clearance_mm": 6.400001
+        },
+        {
+          "ref": "D23",
+          "pad": "1",
+          "clearance_mm": 11.838798
+        },
+        {
+          "ref": "D23",
+          "pad": "2",
+          "clearance_mm": 11.408484
+        },
+        {
+          "ref": "D25",
+          "pad": "1",
+          "clearance_mm": 7.30837
+        },
+        {
+          "ref": "D25",
+          "pad": "2",
+          "clearance_mm": 10.492987
+        },
+        {
+          "ref": "D01",
+          "pad": "1",
+          "clearance_mm": 11.3
+        },
+        {
+          "ref": "D01",
+          "pad": "2",
+          "clearance_mm": 8.0
+        },
+        {
+          "ref": "D02",
+          "pad": "1",
+          "clearance_mm": 11.787454
+        },
+        {
+          "ref": "D02",
+          "pad": "2",
+          "clearance_mm": 8.620691
+        },
+        {
+          "ref": "D24",
+          "pad": "1",
+          "clearance_mm": 19.648967
+        },
+        {
+          "ref": "D24",
+          "pad": "2",
+          "clearance_mm": 16.772383
+        },
+        {
+          "ref": "D11",
+          "pad": "1",
+          "clearance_mm": 11.3
+        },
+        {
+          "ref": "D11",
+          "pad": "2",
+          "clearance_mm": 8.0
+        },
+        {
+          "ref": "D30",
+          "pad": "1",
+          "clearance_mm": 6.4
+        },
+        {
+          "ref": "D30",
+          "pad": "2",
+          "clearance_mm": 6.4
+        }
+      ],
+      "all_fasteners_inside_silhouette": true,
+      "switch_cut_to_outer_mm": {
+        "K01": 4.75,
+        "K02": 4.75,
+        "K03": 4.75,
+        "K04": 4.75,
+        "K05": 4.75,
+        "K11": 4.75,
+        "K12": 11.29789,
+        "K13": 17.73752,
+        "K14": 20.46087,
+        "K15": 18.92609,
+        "K21": 4.75,
+        "K22": 4.75,
+        "K23": 9.75,
+        "K24": 12.44037,
+        "K25": 23.59122,
+        "K30": 4.75,
+        "K31": 4.75,
+        "K32": 3.69752
+      },
+      "batteries": {
+        "adafruit-1570": {
+          "nominal_dimensions_mm": [
+            11.5,
+            31,
+            3.8
+          ],
+          "aperture_lateral_gap_per_side_mm": 0.5,
+          "cage_roof_clearance_mm": 0.40000000000000036
+        },
+        "301230": {
+          "nominal_dimensions_mm": [
+            12,
+            30,
+            3
+          ],
+          "aperture_lateral_gap_per_side_mm": 0.25,
+          "cage_roof_clearance_mm": 1.2000000000000002
+        }
+      }
+    }
+  },
+  "physical_acceptance": false,
+  "mirror_max_error_mm": 0.0,
+  "lcd_flank_protrusion_mm": 0.0,
+  "thumb_curve_tangent_continuity": true,
+  "pinky_backbone_angles_degrees": [
+    90.0,
+    90.0
+  ],
+  "regression_angular_protruding_outline_rejected": true,
+  "regression_previous_outline_rejected": true,
+  "regression_spanning_thumb_curve_rejected": true,
+  "exceptions": [
+    "Interior bridges between key groups",
+    "Frame-to-plate service joint",
+    "Thumb and recess faces retain 4.75 mm for the existing pads",
+    "Locally bounded tangent rounds; 4.75 mm finger faces"
+  ],
+  "inputs": {
+    "design/layout.json": "7c250ff02fb09d913379783bce71d7fc18e037e93ae33a8006cf40280c4d6af3",
+    "design/revI-profiles.json": "1320cd0423afc35282d9335610abc0d7cab12351e9e626a31c70808b01af4d73",
+    "design/revI-mounts.json": "ee6a61232b1a8c308748af1174793664c41238a6c36cd166209e6d011d5592bd",
+    "design/batteries.json": "1c4d2037b6fb04ea7aab6ba1d2f780eda9d886ebf8dd1c403c2721743d0424ff",
+    "tools/check_revI_outline.py": "efc961a99b0463879dfb507648e9048494b9535fb23e5175d296edb0ac896edc",
+    "tools/build_revI_profiles.py": "03bc9d9add88cbb959cc3fa3530bd485071ce867aae697a69b1f7afc3a2bf9bd",
+    "design/revI-rim-baseline.json": "22098506a8528c77043b604dbac6c1437bf44970aa15eb780515b9b40c5d2599",
+    "design/revI-lcd-curve-baseline.json": "05281860afcfd053e811651f93af733e7c5bb994f9c8889f8a75f535a47ebffc",
+    "design/revI-local-curves-baseline.json": "0aa8a3745adb7baefc40a7817ce79aa179aed94f1a6baafa93d77e3612357aac",
+    "validation/revI-electrical.json": "055ad3004c8844f65fca7aeef9bd749413558ee7de431ffef8b316df657a9095",
+    "hardware/revI/flan36-left.kicad_pcb": "d9227ea364eb2c6fa229a68fb802c291700d9eb4cbd0d6db0e99595af8b321e3",
+    "hardware/revI/flan36-right.kicad_pcb": "dc71d07b61b01b7d1a4b8680f66f0ee17e075bf614d5ed7cc8f2d8ed98ebf290",
+    "build/revI/pads-left.json": "4182e88c3fc26d6e4efb21c6ff88f4735d4265e9f6ea8ccab4848c8a06c8afa2",
+    "build/revI/pads-right.json": "3e2d4ce1061ef390edf5d4fdd3154688a6fe75bfa51ace5cd809ac26cdaca8b8"
+  }
+}

@@ -1,0 +1,520 @@
+{
+  "schema": "flan-configurator-release-1",
+  "base_commit": "b2521cdcac1f9390ce97a1bf17beb2ddf12d1b5a",
+  "files": [
+    {
+      "path": "configure/configure.css",
+      "sha256": "da6a1cb8df57bc3df40f8253f80d8e8056232c52b044b0ef1d5cfd6c0c23bf42"
+    },
+    {
+      "path": "configure/configure.js",
+      "sha256": "1e47810524ce624655167a0c69201bea7aba3bca1f744c73188975ca1e2c55a2"
+    },
+    {
+      "path": "configure/demo.html",
+      "sha256": "a7cd8443c09ed07b0af808eb60f0a5b5fc122d55be1bb7ae2db93d2a8f73baaa"
+    },
+    {
+      "path": "configure/index.html",
+      "sha256": "78304d069f87b68b5d4f3aadf2c2c8e40f26fd0e1bde649c2282ae787005f3ae"
+    },
+    {
+      "path": "configure/offline-worker.js",
+      "sha256": "ff5ce82ce8aa5172acfdb9729ad42e6fb04c732d6cefdd87ffe0f2306ea96a5b"
+    },
+    {
+      "path": "configure/site.css",
+      "sha256": "90c1e61a16bbce19c45ccff39999bab613cad92e1e2dd08d21918e404c04f61a"
+    },
+    {
+      "path": "configure/wasm-worker.js",
+      "sha256": "07b44dcdef414914bfa32c183a336923c419e381a521aa69ae1d3ba7bde9573b"
+    },
+    {
+      "path": "configure/wasm/companions-left.mjs",
+      "sha256": "60b2578fb230516a2db1f2b84060ccefece21f175c2f611f1587e46dc9cf9ac3"
+    },
+    {
+      "path": "configure/wasm/companions-left.wasm",
+      "sha256": "7af8bf13dd1a5d91700cf3e225131ff783192821475949a6da03fe7ddc8a8b38"
+    },
+    {
+      "path": "configure/wasm/companions-right.mjs",
+      "sha256": "3bb0e92e7ccd18dbf5b9d51114a5baf6705297c15a3f3a998697e7d0fa819ce7"
+    },
+    {
+      "path": "configure/wasm/companions-right.wasm",
+      "sha256": "21e4809fc97544b2bf3b073e1e7658a3a66fe889eff85f6ab2150be6af791ab7"
+    },
+    {
+      "path": "configure/wasm/keymap-eduarbo.mjs",
+      "sha256": "60ec5e4011d4c608639e6cd9760cb23678686fbc413c14475f90775b6af5715d"
+    },
+    {
+      "path": "configure/wasm/keymap-eduarbo.wasm",
+      "sha256": "45f89ae63231dc825ba98cafbea8bedbd9df9f6362206960c4d1b1d21a52cc42"
+    },
+    {
+      "path": "previews/0-left-dark.png",
+      "sha256": "f2729e6f937eafb49fdff4d9237c52a5e57f4e7c6907dd9832b1bee394217a32"
+    },
+    {
+      "path": "previews/0-left-light.png",
+      "sha256": "c882d8cca6e719c9c284b88d3f9239ba2bf7da577800ec4984ccdbd2282f83dd"
+    },
+    {
+      "path": "previews/0-right-dark.png",
+      "sha256": "ed91ddc37a2aeaf8fe1e65aa8d1b27222f7d3b4be10bc49ec88836be62b9aa49"
+    },
+    {
+      "path": "previews/0-right-light.png",
+      "sha256": "effe7fff07065e768b74f2df11d25bed07ee765c7ca9d3692a496d54d841cd8e"
+    },
+    {
+      "path": "previews/1-left-dark.png",
+      "sha256": "e646be20aba4624d58162f017990dfb9979d5c90c8ef04edd40020917afbe0ec"
+    },
+    {
+      "path": "previews/1-left-light.png",
+      "sha256": "eff014c6c15b3f1a16a20663ad4cf8badc9d0ab4a23285a8f50c7f6b5e15c3b4"
+    },
+    {
+      "path": "previews/1-right-dark.png",
+      "sha256": "657d22f87cc4ddce2e5e5c3da181d2659125d81336207ffc20e75065e37bfc74"
+    },
+    {
+      "path": "previews/1-right-light.png",
+      "sha256": "ba299cba28136b6f681c8afa0256ee21abdd78b702092f9756160f036b7dd4e5"
+    },
+    {
+      "path": "previews/10-left-dark.png",
+      "sha256": "98018a3d657d73ebaaa26c6a5a5167f5d5194ee33c1a40276c2123862d5736ce"
+    },
+    {
+      "path": "previews/10-left-light.png",
+      "sha256": "caa5e13d2bff29f612fa43ef48fc78a6b028d963cc66bbbca5425917f1d6c17c"
+    },
+    {
+      "path": "previews/10-right-dark.png",
+      "sha256": "66e6dc0e93abf7d213d0e306a2369e1d393038b8f88ae3a33d0b5947ad3fa14e"
+    },
+    {
+      "path": "previews/10-right-light.png",
+      "sha256": "b1b3be9f2af3b5807ba22193c89cca0d124a7680157d36995979ac404c5e33cb"
+    },
+    {
+      "path": "previews/11-left-dark.png",
+      "sha256": "74e4382028900e6e8bf705db125168c01135efbcd2e05822881d0f3d92c7ef6c"
+    },
+    {
+      "path": "previews/11-left-light.png",
+      "sha256": "d7d08d8d636c18a5645abe4e474b56784824386b79a31b0c2ff61232ff89dc7f"
+    },
+    {
+      "path": "previews/11-right-dark.png",
+      "sha256": "553b9c9626798d78ce27c5eefdbe5db09b840eee99cd3a6b1b8bc6375ca5c840"
+    },
+    {
+      "path": "previews/11-right-light.png",
+      "sha256": "3464fff42399ad60f262ca969d9302e44e946f4400c126f0d3efae2efbd5fe3f"
+    },
+    {
+      "path": "previews/12-left-dark.png",
+      "sha256": "c9480b21d619f1a6f166404a7685c230dca2117dbd923b64b0aee451bcca5a7e"
+    },
+    {
+      "path": "previews/12-left-light.png",
+      "sha256": "f43cc6b794c85b2ecccf0ad3210499924c11f5b381d0ed68438b5496f8e16fbf"
+    },
+    {
+      "path": "previews/12-right-dark.png",
+      "sha256": "b1345e8d4416d4e4b3ed71cded2e700d0f29d430db6feb6b5dde588e4a87d961"
+    },
+    {
+      "path": "previews/12-right-light.png",
+      "sha256": "972016a9d7e1f96d16c7fa7b0fe13a6d31eb9314b005e30389a3ad7eb8b2f864"
+    },
+    {
+      "path": "previews/13-left-dark.png",
+      "sha256": "ae020c0edd808d191a00e804d2739d42fede46b9c95352f136a799c6056ee074"
+    },
+    {
+      "path": "previews/13-left-light.png",
+      "sha256": "f908af6c5af6b3b64686a8a6d91d4944f392943d052f8f101201ad84004beead"
+    },
+    {
+      "path": "previews/13-right-dark.png",
+      "sha256": "559d65fe8830722185014e5a7946f4aedf2459f3b75aebd308d8ad093ca2a31a"
+    },
+    {
+      "path": "previews/13-right-light.png",
+      "sha256": "365f424b705ea6e99a1df8462b0c28f100db16ac717b6b1aa98f860a4dcb85f1"
+    },
+    {
+      "path": "previews/14-left-dark.png",
+      "sha256": "92adfa59790816df4283f60077acf0d22d69dc7a017a94e8b92d3fecb3375683"
+    },
+    {
+      "path": "previews/14-left-light.png",
+      "sha256": "8aadb68f0887948ef97cbf0127703deac0a49d55d34ab682f7de9ec6476e2780"
+    },
+    {
+      "path": "previews/14-right-dark.png",
+      "sha256": "9d4348ec26ff14459276d26a87f520530dda8b76c916db130cd3b5b651b30826"
+    },
+    {
+      "path": "previews/14-right-light.png",
+      "sha256": "a5c2087da35e554f433491696ae2459f1f32f78ccda3d1169f96500eed5ae50e"
+    },
+    {
+      "path": "previews/15-left-dark.png",
+      "sha256": "73cf1e761e2bb40ea7f5f0ab22ff06e8b23a5b433fce18e779c2bc81cfd51902"
+    },
+    {
+      "path": "previews/15-left-light.png",
+      "sha256": "43ba48952eba5ac05e6679496b2c0f33750e9dc8375ee3dcf9b1f9ef5a53eeb4"
+    },
+    {
+      "path": "previews/15-right-dark.png",
+      "sha256": "df6b1ef20735a17359ebd9199109e50030cfd2089405c136a11511c5e410988c"
+    },
+    {
+      "path": "previews/15-right-light.png",
+      "sha256": "5f1c8a558ff3680462c79bea888b1092a4d8a93cf09a6cd616a34269f3e8183f"
+    },
+    {
+      "path": "previews/16-left-dark.png",
+      "sha256": "bc1027c995afd704b55ee3ff463be70791d38526fc7873f8ce50d1c9a95000bd"
+    },
+    {
+      "path": "previews/16-left-light.png",
+      "sha256": "c53e3fae48d52d67bc2491667639472bb3402554e4960338983413af4ec9988e"
+    },
+    {
+      "path": "previews/16-right-dark.png",
+      "sha256": "28a040a0a9ff85b33a8e43aa5c95ef89b4ca4f14854b0a801731c7d3889cfb4c"
+    },
+    {
+      "path": "previews/16-right-light.png",
+      "sha256": "b3751ae703a252d4112883d26161bc59fbb9d2a5d14c09ac255a9082e59f24a8"
+    },
+    {
+      "path": "previews/19-left-dark.png",
+      "sha256": "97bd2c18b19d412dc7e697dc610e6bdc8878bfdb3547d12d7385ade8fcfff090"
+    },
+    {
+      "path": "previews/19-left-light.png",
+      "sha256": "ba2bfdad3df1640d60ec28af9af773de57ad4cb4353dc72aa9623f02f872cff6"
+    },
+    {
+      "path": "previews/19-right-dark.png",
+      "sha256": "ebd8f33e062c16136979bffe36636b7d109909d7607997bf11a48a46b678df54"
+    },
+    {
+      "path": "previews/19-right-light.png",
+      "sha256": "c4f7017c1cd2314acdb577e3b710293f776b5cb38904534630b02cd2eadfd1b3"
+    },
+    {
+      "path": "previews/2-left-dark.png",
+      "sha256": "46fe33fb2ef92f9fb1737facf05232563777a10a61461ce9ce36d9939f728594"
+    },
+    {
+      "path": "previews/2-left-light.png",
+      "sha256": "52c8f7e579ece673b1251fcbaf18b7e0efdaceaf075fec66c517f3df29fe202e"
+    },
+    {
+      "path": "previews/2-right-dark.png",
+      "sha256": "a47a303b89d7dfcc9fcc76a0a21551eb694960870dc8f7a33308f2673d0cb101"
+    },
+    {
+      "path": "previews/2-right-light.png",
+      "sha256": "66344f4c6e41bf0d028d73b11fc4a4a8395244997c6d218df4a9f5522944ba0e"
+    },
+    {
+      "path": "previews/20-left-dark.png",
+      "sha256": "0427bf60de25f6a9e183d6d11573ddec0a68428ec2d78ef31f6f7ade6b6b7c3e"
+    },
+    {
+      "path": "previews/20-left-light.png",
+      "sha256": "50c5e6ab8296a60599679d9e9ffeb2c6ec41b3e9aebcad262130593409bc7b48"
+    },
+    {
+      "path": "previews/20-right-dark.png",
+      "sha256": "fa1aa76eb0eda2e67c1f9239c8c036ca3e2880eb6ede4560a10ca34d945360be"
+    },
+    {
+      "path": "previews/20-right-light.png",
+      "sha256": "b6e4d1b4159b1ddde92530f977256b559be33bcf743375ca1bcded70e681c3d8"
+    },
+    {
+      "path": "previews/21-left-dark.png",
+      "sha256": "9dd06c49c78296b44c31f4362cf08ae333c06198069a33c0e658a7c43126db68"
+    },
+    {
+      "path": "previews/21-left-light.png",
+      "sha256": "b9a648aafebefa6044498f3b76cf4c03f943f23f52ff8c4cb04b6650b3faa4b0"
+    },
+    {
+      "path": "previews/21-right-dark.png",
+      "sha256": "65e4eb3b66862641edcb55097745b989551d16e0b26f54f77516f466076c416e"
+    },
+    {
+      "path": "previews/21-right-light.png",
+      "sha256": "bde3e2883de12b0761ea3d4e6a5b15a877bd500ca311b379e22a7ba16f6d5d5c"
+    },
+    {
+      "path": "previews/22-left-dark.png",
+      "sha256": "61a105292b85dff6392cd02eee6d3148d92ec7350b91bbdca0cb4fbcf28ef917"
+    },
+    {
+      "path": "previews/22-left-light.png",
+      "sha256": "53ea70255d79105d3c1dc160dd1bacb5a710d5e5b7c19ef44bdded57a23b3b94"
+    },
+    {
+      "path": "previews/22-right-dark.png",
+      "sha256": "9242911b3635d1654393612f10333c3f73ccd92f881212a6de2219358fa4f59f"
+    },
+    {
+      "path": "previews/22-right-light.png",
+      "sha256": "709dc244f324eddcfe2c857ed19feaef1dce663dc94f5be67af9c59ac8a937ca"
+    },
+    {
+      "path": "previews/23-left-dark.png",
+      "sha256": "6e1bb87f9342a81d1fb1a4d78c4cb9cb129bc6053746187eb24c6ad226c58b38"
+    },
+    {
+      "path": "previews/23-left-light.png",
+      "sha256": "3df6924e9250d0fb95a66202637bd5da717af2770efca4f444d4062821317588"
+    },
+    {
+      "path": "previews/23-right-dark.png",
+      "sha256": "d04234486c0b25b54747cd660fd02ba968a6084ee29aae82a3b643d5426ccc11"
+    },
+    {
+      "path": "previews/23-right-light.png",
+      "sha256": "7e7c350d0d80888044a192e41abae0d0a923236abca5f14df0a924b81aab95ec"
+    },
+    {
+      "path": "previews/24-left-dark.png",
+      "sha256": "30ad7621bccd3bd9fef5dec95501a928772195f5625a7403840aca37e5bbbc3d"
+    },
+    {
+      "path": "previews/24-left-light.png",
+      "sha256": "d2b2723793ed4ef22eb09f039f6c69ee53bae698ac7ea1aaa110e04870f2b806"
+    },
+    {
+      "path": "previews/24-right-dark.png",
+      "sha256": "3ce8ad859cb6ad2710ca546d52b45e0f1e713dd03e10d74eece32cb5c6793d79"
+    },
+    {
+      "path": "previews/24-right-light.png",
+      "sha256": "b0e8be56ec14bfa0ffe613c4328e637790947ecc33d157bd2efba851141ae486"
+    },
+    {
+      "path": "previews/25-left-dark.png",
+      "sha256": "e043ab35ec565b8d4c75a92ea1188ffb9f35edd358574ba0b8df7fc294ff87b6"
+    },
+    {
+      "path": "previews/25-left-light.png",
+      "sha256": "2dc34ecc6dbbc5709cdc33e2c140cc952e9beeaa0afed25e3bcd498927421927"
+    },
+    {
+      "path": "previews/25-right-dark.png",
+      "sha256": "4da34735cf5a95310e2152bdc0a1bd9dd79c7d5d1c1545e6c41428d9263bfb86"
+    },
+    {
+      "path": "previews/25-right-light.png",
+      "sha256": "fe420ffb82e594a6ea91c6c8157c7f27a484f321e0ea12d4199184a048756ebe"
+    },
+    {
+      "path": "previews/26-left-dark.png",
+      "sha256": "d143c39b7930cde19c3340f86ba0296b5486f80ea85e733dd6cbd31e39a06f58"
+    },
+    {
+      "path": "previews/26-left-light.png",
+      "sha256": "ad4f32827e86640e1094da1532a408c7d2283cf9a8b9a0ce115b25f05afdcd88"
+    },
+    {
+      "path": "previews/26-right-dark.png",
+      "sha256": "0f35c095bcda24a737b68d37e7945e1d3690c4bd341914b42d621214f0b9d27b"
+    },
+    {
+      "path": "previews/26-right-light.png",
+      "sha256": "791927f349be17322567a607f7f9c43b463af970e8bf5b3c7acab8213aa339fc"
+    },
+    {
+      "path": "previews/27-left-dark.png",
+      "sha256": "6cbd167427bc359ca9c58cf077595284256235be8a7552e268d5970402d4dc2e"
+    },
+    {
+      "path": "previews/27-left-light.png",
+      "sha256": "b1e520b2d1ed8e577b0043099e18d8715f68c7cd1929f4e0ccf2cb95192e7b04"
+    },
+    {
+      "path": "previews/27-right-dark.png",
+      "sha256": "1d280bf360449d39b1bb27412e6ffcfe134345e84425b0981104f290935be9f9"
+    },
+    {
+      "path": "previews/27-right-light.png",
+      "sha256": "f7668f62d5538297f2838e212fc07b12633891fc3dbc2226f54e4a0aadc9156d"
+    },
+    {
+      "path": "previews/28-left-dark.png",
+      "sha256": "6d0f9e1bf5a9d8a4613a93544835562bb1875f8d3d6c8bdb6eaff413e4df6c81"
+    },
+    {
+      "path": "previews/28-left-light.png",
+      "sha256": "142d103bdc688c4e3de8b3be53399523d5b532dc264cfb1d6dadd7d9af0b54e3"
+    },
+    {
+      "path": "previews/28-right-dark.png",
+      "sha256": "85b83e45dcedf74105ddcdc382e5612f93667dc0e1017f1554ba31baf59f051b"
+    },
+    {
+      "path": "previews/28-right-light.png",
+      "sha256": "a0e4b7aebfc9a1ec5c8ca7081e8e460fade664834ff8a59b093044c697dee6cf"
+    },
+    {
+      "path": "previews/29-left-dark.png",
+      "sha256": "60b8f6927b1ebf4af67e3ca7ba0b3d8d8825d55f56d141eedc0eafbfbd4d2f9b"
+    },
+    {
+      "path": "previews/29-left-light.png",
+      "sha256": "2aebf48af4976d659619bea957cc735573f315f6fb5f8a7ac2008a58238d2bd4"
+    },
+    {
+      "path": "previews/29-right-dark.png",
+      "sha256": "496829ddfb273d347d122f953405aaae316fe8f84423d990c8b04e08d24db5eb"
+    },
+    {
+      "path": "previews/29-right-light.png",
+      "sha256": "de91a3db1c98873511d638e87bfd92e1fe8efa4b0668b705c026080c8a1aa5e7"
+    },
+    {
+      "path": "previews/3-left-dark.png",
+      "sha256": "a2b79d0414851addc2f64325dafd5c0c454fa7bf860562771c73ba395690c4aa"
+    },
+    {
+      "path": "previews/3-left-light.png",
+      "sha256": "d52661fe31e08f62f01867dcbdeb0ea0feb42e60a096ff4b1419a406a47ccce8"
+    },
+    {
+      "path": "previews/3-right-dark.png",
+      "sha256": "056aa4cc9cb5476a7e3f2a56f73312e53711187e130d0b037b0156d173687e56"
+    },
+    {
+      "path": "previews/3-right-light.png",
+      "sha256": "8d3454a30246e8908f723ffb1820051ca42c58c3f5b0cea100a81b1f04b1a57c"
+    },
+    {
+      "path": "previews/30-left-dark.png",
+      "sha256": "7db7012506113985a1b17c97c9219945f984e2b07213d91aca0afacc5e3c5c42"
+    },
+    {
+      "path": "previews/30-left-light.png",
+      "sha256": "36048bfd833270db4a01fb7716cf299b8c216c538ba3032a2dfae6a37db31dca"
+    },
+    {
+      "path": "previews/30-right-dark.png",
+      "sha256": "f447442d925ab16ce6871bac171c15067c2175fb58055012faecf63527afd48e"
+    },
+    {
+      "path": "previews/30-right-light.png",
+      "sha256": "37c671a963f767c80faeeb81ebdfed11f90549720cff2d60c086eafea04c2628"
+    },
+    {
+      "path": "previews/4-left-dark.png",
+      "sha256": "e046d92816b58a39db164d61f6ccb6d7d8d5006ce267d40cc107996c6afa144b"
+    },
+    {
+      "path": "previews/4-left-light.png",
+      "sha256": "f291f147545e5cf7054928861fdf30c99a9fb5e319979b11aadb199dca3c6e30"
+    },
+    {
+      "path": "previews/4-right-dark.png",
+      "sha256": "56f2c4734e35fc8118492d6f84bc4a24cec4a55a36d628ee9c3c117f656b4dee"
+    },
+    {
+      "path": "previews/4-right-light.png",
+      "sha256": "2d513c623b088f60f3c88615af9a1f727a611f011fc2fca813853903b7933861"
+    },
+    {
+      "path": "previews/5-left-dark.png",
+      "sha256": "0f0ae4859279ccfa4f536b4f478983d46cab67fc90d2e927cf232f2f9b0ee65b"
+    },
+    {
+      "path": "previews/5-left-light.png",
+      "sha256": "d9fa3a98e94e3408acfca4cdfe0ca197daddf0e4d5fd7ae14d354b726147455a"
+    },
+    {
+      "path": "previews/5-right-dark.png",
+      "sha256": "770e5e1165ae417b5a09ef6987e61dd98c4950a7040d20e6ff7f7b2295f0efec"
+    },
+    {
+      "path": "previews/5-right-light.png",
+      "sha256": "aa89f68e7c8ef0c9c587ee22acbdb52d16b052158b3a55d9d721257247e9cbd3"
+    },
+    {
+      "path": "previews/6-left-dark.png",
+      "sha256": "e45b0d800555f2176487f859bae50b6c4b9d5934b54cb9eec13b3e317b418235"
+    },
+    {
+      "path": "previews/6-left-light.png",
+      "sha256": "cacb61570c420a74c3b826f57b6c8ce24e796549365af1bbbebe6972693372a5"
+    },
+    {
+      "path": "previews/6-right-dark.png",
+      "sha256": "16ee15783d7d7dce893c2571f8a9526263e2b4166d355ce08b994fc739024843"
+    },
+    {
+      "path": "previews/6-right-light.png",
+      "sha256": "6392ec3f34803517799238323ccb20e842eb2fbdb9ef7f1df926fd10334b4241"
+    },
+    {
+      "path": "previews/7-left-dark.png",
+      "sha256": "a8d4842009e029af4bee17193a31ff35c9bb6c543cf97195c7e018e24cea9377"
+    },
+    {
+      "path": "previews/7-left-light.png",
+      "sha256": "8d9f88fb67998da4cbb88b542d43a5c61abc39bd185f85f15ed3dc357052ea12"
+    },
+    {
+      "path": "previews/7-right-dark.png",
+      "sha256": "150f4525721af6fdd7e6ecb943ac9ca0af1cfd78ab27bb840424dc2cb4967133"
+    },
+    {
+      "path": "previews/7-right-light.png",
+      "sha256": "6ecf105e5c409bac3d856ad5d09e55709152efb212a71631aa142088621f724d"
+    },
+    {
+      "path": "previews/8-left-dark.png",
+      "sha256": "956476a232e0eda6d4a7eaa6acb9abed5bfa38be523b85f13a6f14574809ed52"
+    },
+    {
+      "path": "previews/8-left-light.png",
+      "sha256": "90908c756ebbd48ae1572a26584106395abd721569b977daf8a5dad4083a9fc1"
+    },
+    {
+      "path": "previews/8-right-dark.png",
+      "sha256": "a93c7e33cbaae022f76c317bdfbf196be04b12a394e4e8659a42962685db65c5"
+    },
+    {
+      "path": "previews/8-right-light.png",
+      "sha256": "43bb39bf8f3aec192b263a847700373254d07aa7ddca8585a0e58530457ec8af"
+    }
+  ],
+  "bytes": 1358883,
+  "unchanged_site_files": 412,
+  "removed": [],
+  "firmware_uf2_sha256": {
+    "left": "a2367d46ef16234cd127d696ad1f2d21eb1db3a601879cec2a394569ab506609",
+    "right": "ea6ec392d4c2be3342f5b5d600926a312200f03dc5f325496d872eb90f3d3e71"
+  },
+  "candidate": {
+    "path": "build/release-site.json",
+    "sha256": "6527e95911884cac2fdff3166608dccaa3c0ed95887a6933945934a50120d067",
+    "physical_acceptance": false,
+    "configuration_build": "local companion required; simulation is browser-only"
+  },
+  "command": "python3 tools/publish_configurator.py"
+}

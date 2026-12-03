@@ -1,0 +1,167 @@
+{
+  "viewer_sha256": "be87772bbdcb24265939c6883bbca5a35bb03c2955c3059e7cd51350734ab533",
+  "scene_sha256": "96bd5cffefd487725e2b99d0c2e58518538dde9409f384b136099b925162c2d4",
+  "checker_sha256": "4b616f43a0255146e0cac33878251ecd1d2be9192373ab83d621d669efa4ed93",
+  "original_vertices_normals_and_triangles": true,
+  "flush_feature_probes": true,
+  "exact_native_material_volumes": true,
+  "no_raised_relief": true,
+  "max_material_groups": 4,
+  "geometry_cached": true,
+  "checked": [
+    {
+      "side": "left",
+      "style": "flan",
+      "triangles": 7276,
+      "groups": 4,
+      "feature_probes": 2
+    },
+    {
+      "side": "right",
+      "style": "flan",
+      "triangles": 7276,
+      "groups": 4,
+      "feature_probes": 2
+    },
+    {
+      "side": "left",
+      "style": "tape",
+      "triangles": 10816,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "right",
+      "style": "tape",
+      "triangles": 10816,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "left",
+      "style": "orbit",
+      "triangles": 8932,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "right",
+      "style": "orbit",
+      "triangles": 8932,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "left",
+      "style": "manga",
+      "triangles": 8982,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "right",
+      "style": "manga",
+      "triangles": 8990,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "left",
+      "style": "talavera",
+      "triangles": 9928,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "right",
+      "style": "talavera",
+      "triangles": 9928,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "left",
+      "style": "gameboy",
+      "triangles": 10792,
+      "groups": 4,
+      "feature_probes": 2
+    },
+    {
+      "side": "right",
+      "style": "gameboy",
+      "triangles": 10792,
+      "groups": 4,
+      "feature_probes": 2
+    },
+    {
+      "side": "left",
+      "style": "nes",
+      "triangles": 7896,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "right",
+      "style": "nes",
+      "triangles": 7896,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "left",
+      "style": "snes",
+      "triangles": 10648,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "right",
+      "style": "snes",
+      "triangles": 10648,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "left",
+      "style": "phone",
+      "triangles": 15572,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "right",
+      "style": "phone",
+      "triangles": 15572,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "left",
+      "style": "walkman",
+      "triangles": 12156,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "right",
+      "style": "walkman",
+      "triangles": 12156,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "left",
+      "style": "ipod",
+      "triangles": 8136,
+      "groups": 4,
+      "feature_probes": 1
+    },
+    {
+      "side": "right",
+      "style": "ipod",
+      "triangles": 8136,
+      "groups": 4,
+      "feature_probes": 1
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+{
+  "schema": "flan-common-fasteners-delivery-1",
+  "physical_acceptance": false,
+  "status": "Digital checks only: printed fit, thread strength, seating and driver use are untested.",
+  "spec": {
+    "path": "design/common-fasteners.json",
+    "sha256": "f13994a306d33c4060553898c0118a98200ea205a26638613c169b06cf0f87d7"
+  },
+  "native": {
+    "source_sha256": "2a909c521822fe78deb1755decb3297ae771733db62cbe3774370d169488dc41",
+    "installer_sha256": "6cebd97a1451d1cc73e690c22935f335fec7a74a9bdf4f1ae3502ec5ac60a46e",
+    "candidate_sha256": "e41af268d42d44589c3045c53801f28452c05ac4760927818d1de7c757b1310b",
+    "saved_reopened": true,
+    "unaffected_parts_preserved": true,
+    "pockets": {
+      "L_Frame_smooth_HeadTool4": {
+        "height_mm": 2.4000000000000004,
+        "radius_mm": 2.3
+      },
+      "L_Frame_smooth_HeadTool5": {
+        "height_mm": 2.4000000000000004,
+        "radius_mm": 2.3
+      },
+      "L_PlateHeadTool4": {
+        "height_mm": 2.4000000000000004,
+        "radius_mm": 2.3
+      },
+      "L_PlateHeadTool5": {
+        "height_mm": 2.4000000000000004,
+        "radius_mm": 2.3
+      },
+      "R_Frame_smooth_HeadTool4": {
+        "height_mm": 2.4000000000000004,
+        "radius_mm": 2.3
+      },
+      "R_Frame_smooth_HeadTool5": {
+        "height_mm": 2.4000000000000004,
+        "radius_mm": 2.3
+      },
+      "R_PlateHeadTool4": {
+        "height_mm": 2.4000000000000004,
+        "radius_mm": 2.3
+      },
+      "R_PlateHeadTool5": {
+        "height_mm": 2.4000000000000004,
+        "radius_mm": 2.3
+      }
+    },
+    "heads": {
+      "left": [
+        {
+          "mount": "H1",
+          "short_head_clearances_mm": {}
+        },
+        {
+          "mount": "H2",
+          "short_head_clearances_mm": {}
+        },
+        {
+          "mount": "H3",
+          "short_head_clearances_mm": {}
+        },
+        {
+          "mount": "H4",
+          "short_head_clearances_mm": {
+            "L_Case_solid_plate": 0.3,
+            "L_Case_rim_plate": 0.3,
+            "L_Case_level_plate": 0.3,
+            "L_FlushFrame_flan_Final": 0.3,
+            "L_FlushFrame_tape_Final": 0.3,
+            "L_FlushFrame_orbit_Final": 0.3,
+            "L_FlushFrame_manga_Final": 0.3,
+            "L_FlushFrame_talavera_Final": 0.3,
+            "L_FlushFrame_gameboy_Final": 0.3,
+            "L_FlushFrame_nes_Final": 0.3,
+            "L_FlushFrame_snes_Final": 0.3,
+            "L_FlushFrame_phone_Final": 0.3,
+            "L_FlushFrame_walkman_Final": 0.3,
+            "L_FlushFrame_ipod_Final": 0.3,
+            "L_FlushFrame_hanafuda_Final": 0.3,
+            "L_RimFrame_talavera": 0.3,
+            "L_RimFrame_gameboy": 0.3,
+            "L_RimFrame_snes": 0.3,
+            "L_RimFrame_phone": 0.3,
+            "L_RimFrame_ipod": 0.3,
+            "L_RimFrame_hanafuda": 0.3
+          }
+        },
+        {
+          "mount": "H5",
+          "short_head_clearances_mm": {
+            "L_Case_solid_plate": 0.3,
+            "L_Case_rim_plate": 0.3,
+            "L_Case_level_plate": 0.3,
+            "L_FlushFrame_flan_Final": 0.3,
+            "L_FlushFrame_tape_Final": 0.3,
+            "L_FlushFrame_orbit_Final": 0.3,
+            "L_FlushFrame_manga_Final": 0.3,
+            "L_FlushFrame_talavera_Final": 0.3,
+            "L_FlushFrame_gameboy_Final": 0.3,
+            "L_FlushFrame_nes_Final": 0.3,
+            "L_FlushFrame_snes_Final": 0.3,
+            "L_FlushFrame_phone_Final": 0.3,
+            "L_FlushFrame_walkman_Final": 0.3,
+            "L_FlushFrame_ipod_Final": 0.3,
+            "L_FlushFrame_hanafuda_Final": 0.3,
+            "L_RimFrame_talavera": 0.3,
+            "L_RimFrame_gameboy": 0.3,
+            "L_RimFrame_snes": 0.3,
+            "L_RimFrame_phone": 0.3,
+            "L_RimFrame_ipod": 0.3,
+            "L_RimFrame_hanafuda": 0.3
+          }
+        }
+      ],
+      "right": [
+        {
+          "mount": "H1",
+          "short_head_clearances_mm": {}
+        },
+        {
+          "mount": "H2",
+          "short_head_clearances_mm": {}
+        },
+        {
+          "mount": "H3",
+          "short_head_clearances_mm": {}
+        },
+        {
+          "mount": "H4",
+          "short_head_clearances_mm": {
+            "R_Case_solid_plate": 0.3,
+            "R_Case_rim_plate": 0.3,
+            "R_Case_level_plate": 0.3,
+            "R_FlushFrame_flan_Final": 0.3,
+            "R_FlushFrame_tape_Final": 0.3,
+            "R_FlushFrame_orbit_Final": 0.3,
+            "R_FlushFrame_manga_Final": 0.3,
+            "R_FlushFrame_talavera_Final": 0.3,
+            "R_FlushFrame_gameboy_Final": 0.3,
+            "R_FlushFrame_nes_Final": 0.3,
+            "R_FlushFrame_snes_Final": 0.3,
+            "R_FlushFrame_phone_Final": 0.3,
+            "R_FlushFrame_walkman_Final": 0.3,
+            "R_FlushFrame_ipod_Final": 0.3,
+            "R_FlushFrame_hanafuda_Final": 0.3,
+            "R_RimFrame_talavera": 0.3,
+            "R_RimFrame_gameboy": 0.3,
+            "R_RimFrame_snes": 0.3,
+            "R_RimFrame_phone": 0.3,
+            "R_RimFrame_ipod": 0.3,
+            "R_RimFrame_hanafuda": 0.3
+          }
+        },
+        {
+          "mount": "H5",
+          "short_head_clearances_mm": {
+            "R_Case_solid_plate": 0.3,
+            "R_Case_rim_plate": 0.3,
+            "R_Case_level_plate": 0.3,
+            "R_FlushFrame_flan_Final": 0.3,
+            "R_FlushFrame_tape_Final": 0.3,
+            "R_FlushFrame_orbit_Final": 0.3,
+            "R_FlushFrame_manga_Final": 0.3,
+            "R_FlushFrame_talavera_Final": 0.3,
+            "R_FlushFrame_gameboy_Final": 0.3,
+            "R_FlushFrame_nes_Final": 0.3,
+            "R_FlushFrame_snes_Final": 0.3,
+            "R_FlushFrame_phone_Final": 0.3,
+            "R_FlushFrame_walkman_Final": 0.3,
+            "R_FlushFrame_ipod_Final": 0.3,
+            "R_FlushFrame_hanafuda_Final": 0.3,
+            "R_RimFrame_talavera": 0.3,
+            "R_RimFrame_gameboy": 0.3,
+            "R_RimFrame_snes": 0.3,
+            "R_RimFrame_phone": 0.3,
+            "R_RimFrame_ipod": 0.3,
+            "R_RimFrame_hanafuda": 0.3
+          }
+        }
+      ]
+    }
+  },
+  "cap_travel": {
+    "scope": "Conservative full 3.5 mm vertical KLP travel versus actual nominal screw heads; physical seating remains untested",
+    "checked_reference_choice_head_pairs": 2268,
+    "minimum_xy_clearance_mm": 3.9830982081383386,
+    "limiting": {
+      "variant": "choc_stem_choc_size_normal_homing",
+      "choice": {
+        "side": "left",
+        "key": "K02",
+        "rotation_deg": 180,
+        "clearance_mm": 0.51016
+      },
+      "mount": "H2"
+    }
+  },
+  "long_heads": {
+    "scope": "Horizontal gap in mm between the head envelope on its plate seat and the plate, from seat to head top, smaller of both halves; null means no wall within 6 mm. Not enforced: a printed fit can differ.",
+    "head_mm": {
+      "diameter": 4.0,
+      "height": 2.0
+    },
+    "gap_mm": {
+      "solid": {
+        "H1": null,
+        "H2": null,
+        "H3": null
+      },
+      "rim": {
+        "H1": null,
+        "H2": null,
+        "H3": null
+      },
+      "level": {
+        "H1": null,
+        "H2": null,
+        "H3": 0.099
+      }
+    }
+  },
+  "driver_access": {
+    "solid": {
+      "passed": true,
+      "mounts_checked": 10,
+      "driver_envelope": "Continuous vertical cylinder diameter3mm, length25mm above head; frame/caps removed, plate additionally removed for H4/H5.",
+      "checker_sha256": "dcc688cdf1d90ef1b3d305e887a505da8be37cc501329fc478d473186f1ccb50"
+    },
+    "rim": {
+      "passed": true,
+      "mounts_checked": 10,
+      "driver_envelope": "Continuous vertical cylinder diameter3mm, length25mm above head; frame/caps removed, plate additionally removed for H4/H5.",
+      "checker_sha256": "dcc688cdf1d90ef1b3d305e887a505da8be37cc501329fc478d473186f1ccb50"
+    },
+    "level": {
+      "passed": true,
+      "mounts_checked": 10,
+      "driver_envelope": "Continuous vertical cylinder diameter3mm, length25mm above head; frame/caps removed, plate additionally removed for H4/H5.",
+      "checker_sha256": "dcc688cdf1d90ef1b3d305e887a505da8be37cc501329fc478d473186f1ccb50"
+    }
+  },
+  "frames": [
+    "talavera",
+    "gameboy",
+    "snes",
+    "phone",
+    "ipod",
+    "hanafuda"
+  ],
+  "files": {
+    "mechanical/revI/common-m2/left-case-level-plate.stl": "5160f22d73784901cd3753545884ab7bdaa481d9e7bd8a034f4ae677be567bf8",
+    "mechanical/revI/common-m2/left-case-rim-plate.stl": "19fa0c6dc9e3d8d43252dec786eb0de778399efead6cfce221cc4102042ff832",
+    "mechanical/revI/common-m2/left-case-solid-plate.stl": "f2083861da725b8be0f0ab0d6f9a01bacd1b4d8f382b8a5eb4308d323e1422f1",
+    "mechanical/revI/common-m2/left-frame-gameboy-body.stl": "893436f7ce865b9fbdae6b3fb2d8c1e4c795c3032570aea4a0c37e1ffaff757a",
+    "mechanical/revI/common-m2/left-frame-gameboy-rim-body.stl": "dbab9d7b3a55299978366a41877c02d1d3686e6fad08a08b6f5f747ddbd1437b",
+    "mechanical/revI/common-m2/left-frame-gameboy-rim-detail.stl": "f7953c34064e12d0095e2d763f7a6e7da175407c6e77c18128b628d17a57aa08",
+    "mechanical/revI/common-m2/left-frame-gameboy-rim.stl": "c79ac33d7e45c043ccafdf79afc9a0e4eed40897037ef0e91027df1fbb1080af",
+    "mechanical/revI/common-m2/left-frame-gameboy.stl": "57dad34cda9efaeefe5df5c0ea1257d321192e449fdc58bbfdfe92c670e91e14",
+    "mechanical/revI/common-m2/left-frame-hanafuda-body.stl": "b5ca8e2a451950216574bf8f505950f1187876b68e994184c274545e3c28be3b",
+    "mechanical/revI/common-m2/left-frame-hanafuda-rim-accent.stl": "758cc4212e9ae21a65d45681bcfc3f1c888d4d90901e213b688517d7e07ab223",
+    "mechanical/revI/common-m2/left-frame-hanafuda-rim-body.stl": "8a6b26ae0ca4a540cc2948d6661663b984be17add46812884e1dad8033c52fcf",
+    "mechanical/revI/common-m2/left-frame-hanafuda-rim-detail.stl": "7f12b08287c70479b5bec6e68bda4894dc13cc11f3234656db2aa3ff72d915d1",
+    "mechanical/revI/common-m2/left-frame-hanafuda-rim.stl": "505eab226e393217bb10d25f42d239970642ee429ca9d96a43e581e84cd4e615",
+    "mechanical/revI/common-m2/left-frame-hanafuda.stl": "ff13b026e67d0bb1bea16aa3f0e651a94639319dd2673ea11e4d7a735903814c",
+    "mechanical/revI/common-m2/left-frame-ipod-body.stl": "d46f1810080fae2ed5f0f893b4d4de391dd9c1f34d1fd4e4c29baa18034a4096",
+    "mechanical/revI/common-m2/left-frame-ipod-rim-body.stl": "5cacc2fa46e5c05a6a9879e6158d94dc7e7607cb28f376d8a34fed927a589893",
+    "mechanical/revI/common-m2/left-frame-ipod-rim-detail.stl": "2a25ccbbd5025e7e2d70f08c2a9f8f1ced1ff6b08882e5ae031c3f97f7164e5c",
+    "mechanical/revI/common-m2/left-frame-ipod-rim-secondary.stl": "4e5a467f16dee4ea142f3cda945d25927702aea523785e87336139f43431a7e6",
+    "mechanical/revI/common-m2/left-frame-ipod-rim.stl": "87fe5db1ab5a7ee8235a125a5c27bf972c2b95ef5acce92a6e3b354bde235a58",
+    "mechanical/revI/common-m2/left-frame-ipod.stl": "e45c220e3fbf8a8ade248e57f5f48beccfde088ebfea062108db425322668499",
+    "mechanical/revI/common-m2/left-frame-phone-body.stl": "af056916858030a6b35850d5376bbc8e23b78528937a79278d9a675c0e4f01f7",
+    "mechanical/revI/common-m2/left-frame-phone-rim-body.stl": "9449926046a26269ea057dd3d7034cb4248a91465115e6d9c8f4df37c0a43078",
+    "mechanical/revI/common-m2/left-frame-phone-rim-detail.stl": "aeaee2dd280efd4f505cccb406cd47be429e21f29800f1aa687d4f3aeece61b2",
+    "mechanical/revI/common-m2/left-frame-phone-rim-secondary.stl": "a0cc186ce93c8fb99fd88baaae22902cf1b8786cbdafe91678298256fe695a36",
+    "mechanical/revI/common-m2/left-frame-phone-rim.stl": "90854db9864b112c9272ed9dfa4ed136c539f72de6d05cbcf7af0cad943fb55b",
+    "mechanical/revI/common-m2/left-frame-phone.stl": "ff2dfb9f6034157cf4e60316ab7dca18c798ff10998d43b305f4817321f1f6ba",
+    "mechanical/revI/common-m2/left-frame-snes-body.stl": "416aabbc3490ffbc2f1974e77ce81506edb9439b433b8048f15d1087c420991f",
+    "mechanical/revI/common-m2/left-frame-snes-rim-body.stl": "f113487c84735b6e5d8d4c30276fcf30742f002297c6e328514e8361048d463f",
+    "mechanical/revI/common-m2/left-frame-snes-rim-detail.stl": "6adb2e112cb47ef6edde9319b8b4ce605d4f1c3a669f1864d103f3dd3b5e2831",
+    "mechanical/revI/common-m2/left-frame-snes-rim.stl": "e9fae8f23ccc3470846cf00f1c87687d115e0a97a00b41d3f6aa2cca0e2c5bdd",
+    "mechanical/revI/common-m2/left-frame-snes.stl": "9f9a7e446456868b90df52dc459a65f19e6824b15801304c8be8101cb8b46dbc",
+    "mechanical/revI/common-m2/left-frame-talavera-body.stl": "85efa4a39baca4f2038ff18ecfc582cb6277382a0a472900558b7c7a561e4723",
+    "mechanical/revI/common-m2/left-frame-talavera-rim-body.stl": "8151c7684f602f849848292fa6d21f3391ea708d06e989b1458b3089c3a9d0ba",
+    "mechanical/revI/common-m2/left-frame-talavera-rim-detail.stl": "2a25ccbbd5025e7e2d70f08c2a9f8f1ced1ff6b08882e5ae031c3f97f7164e5c",
+    "mechanical/revI/common-m2/left-frame-talavera-rim.stl": "6ee7f120158f592d36c70d5d43fd5c58b19fe5e5ccb8941635162b659d2d61ee",
+    "mechanical/revI/common-m2/left-frame-talavera.stl": "f0c5116494f5f315a43e07ee020f7c3426c722a473ea87977329f47838bea175",
+    "mechanical/revI/common-m2/right-case-level-plate.stl": "1be99f0415f341d5e1e201a72b9d49d174b844bfc4deb6654a4f3c6126689161",
+    "mechanical/revI/common-m2/right-case-rim-plate.stl": "0524cff1f7a43440cf86de9ee4264ca69e211ebae9273396e2c00468d55ca4d5",
+    "mechanical/revI/common-m2/right-case-solid-plate.stl": "2ce21942526b66731d6a2d2314ee1360bcfe4270fcb817a5a90991553e999000",
+    "mechanical/revI/common-m2/right-frame-gameboy-body.stl": "4cbda0cc8f124c7efa51bb712be6feb316772d4f8853f2abcdb147114bfe0eb9",
+    "mechanical/revI/common-m2/right-frame-gameboy-rim-body.stl": "82c3f9ad004732ceb7580e8b1746ddba594b268da002f0708206368467d97b46",
+    "mechanical/revI/common-m2/right-frame-gameboy-rim-detail.stl": "1ad3a690f28fe8d36c5ea6006a4b731865755ec311af3cd74097b4a40064a3d6",
+    "mechanical/revI/common-m2/right-frame-gameboy-rim.stl": "00797229971812acd7595501f9f76220557d507ce841ac815b98488bec970cf2",
+    "mechanical/revI/common-m2/right-frame-gameboy.stl": "1abd44b9bdf2be07d55af1b3899cb52728273ff4f2de66fb44f169cdac0ca07c",
+    "mechanical/revI/common-m2/right-frame-hanafuda-body.stl": "0743b51eb9bfc02733d3dda26c224b0f30be3c89adabf878db3862770f067c59",
+    "mechanical/revI/common-m2/right-frame-hanafuda-rim-accent.stl": "3d975684e105b99205d2b7f1fe0d3dced8556eda479ec085c35473ec6e4369e9",
+    "mechanical/revI/common-m2/right-frame-hanafuda-rim-body.stl": "2248be75c1ef0fcfd0302a8f3c13b587056d906c53e018ca16895e95a156d7e8",
+    "mechanical/revI/common-m2/right-frame-hanafuda-rim-detail.stl": "81dc12ecb4eb05ab54e5a169a26a8b19378bcf9ce85ae5f9f1dd4adb3ea81545",
+    "mechanical/revI/common-m2/right-frame-hanafuda-rim.stl": "f4e367b39c4da113e5ac04f922b29547f5e2f60f6622aff4b9b8daa90ac594ee",
+    "mechanical/revI/common-m2/right-frame-hanafuda.stl": "41fd80e1f3a1f67d7b2318d971a9340555f4d73de4acfc1327bfa28947d47431",
+    "mechanical/revI/common-m2/right-frame-ipod-body.stl": "8ad93f292b5696834b675461dfac12bac36b7eb56eb2c8a6e4fc28a832a7a575",
+    "mechanical/revI/common-m2/right-frame-ipod-rim-body.stl": "00accdd84759ef592d98f834b396441dc4efbca4783043d82375846251ca4b44",
+    "mechanical/revI/common-m2/right-frame-ipod-rim-detail.stl": "9e8e817a75bf5506dc37078d6bf960b9c8f1a81b092b090ef2727b08e5687e81",
+    "mechanical/revI/common-m2/right-frame-ipod-rim.stl": "372f179cad023a7759ea7b0ec2c5635b8c5a6c4f5e9bd16f1d122bd40957364d",
+    "mechanical/revI/common-m2/right-frame-ipod.stl": "0b1a744ba3a1fc642d9a1e54f3f56ac59a67087c94d3d9bada7cb218cc16141a",
+    "mechanical/revI/common-m2/right-frame-phone-body.stl": "8efe6d934c50ea3570bf6b70428c56739f6754fc1f88ba2cef03a0e679498a23",
+    "mechanical/revI/common-m2/right-frame-phone-rim-accent.stl": "ad6ec878d5b9c8a1cb8b9bd5897617be5372e23d5e94f5d61d1ebb0caeb0f356",
+    "mechanical/revI/common-m2/right-frame-phone-rim-body.stl": "3f979a0a2bb2d3bc10bd5916908e82dd9381b26ec1132532de326987061763c8",
+    "mechanical/revI/common-m2/right-frame-phone-rim-detail.stl": "90dc09155d7b007974c92ae3c4e12c6a0c4106c05674925d7e6e6404b66a6ef0",
+    "mechanical/revI/common-m2/right-frame-phone-rim-secondary.stl": "11d4a0b6418521347ba1d3c1339bb20409eeefac0291960887bfea33186c2844",
+    "mechanical/revI/common-m2/right-frame-phone-rim.stl": "42931ab92d66a18262574b14a97c48e6da344fafe537acec1c25c0ec81f74011",
+    "mechanical/revI/common-m2/right-frame-phone.stl": "9c8734cfaf9fd55bfb7cc19e8e9fd388a272815af4550c97f7fba26b2b3f5e7c",
+    "mechanical/revI/common-m2/right-frame-snes-body.stl": "3d8460c3a22c2999c58aff22185bf5d1aca48e4dddd4cefb03d73b453e9f0fc8",
+    "mechanical/revI/common-m2/right-frame-snes-rim-body.stl": "bc6af3695546768078c3673891a763afb04358c2e021b035d7a71c5ad5c6dd4c",
+    "mechanical/revI/common-m2/right-frame-snes-rim-detail.stl": "fbe7305cb6d5274b6135db648920757d281029b09ef100285c06e8e6e35c5d79",
+    "mechanical/revI/common-m2/right-frame-snes-rim.stl": "e18b5e852ffffb185f2b09edf38e2a67d248b9f571bebc2b924c4f3ce9e9fe58",
+    "mechanical/revI/common-m2/right-frame-snes.stl": "99059f1654841518a071b3d1ea1f61c5ef81414808c2259fdeec894a36540e01",
+    "mechanical/revI/common-m2/right-frame-talavera-body.stl": "06224b0cff6a75aa518d1cfe740b9dac7fe4ca163e81f75a667ff39562885380",
+    "mechanical/revI/common-m2/right-frame-talavera-rim-body.stl": "2960c650cc289dfb49129a3bb802483c637dce166f59ca77148a7fd8a623cc8f",
+    "mechanical/revI/common-m2/right-frame-talavera-rim-detail.stl": "9e8e817a75bf5506dc37078d6bf960b9c8f1a81b092b090ef2727b08e5687e81",
+    "mechanical/revI/common-m2/right-frame-talavera-rim.stl": "726a8fa19108d3ad5343cfe21ee1e12ca293745f3c94892ab4bd42d987c2a9b0",
+    "mechanical/revI/common-m2/right-frame-talavera.stl": "2ddca0b0049912f98a0a771d25c75418b14160e8373c1ee0310a4de9d25d605d"
+  },
+  "unchanged": {
+    "left-frame-gameboy-accent": "15640570b996a7e673b787c2fc4c131c7401d9221bb76aef407120f4065e776b",
+    "left-frame-gameboy-detail": "2df129d3fead516e42292a5bd79ed9a07e53f8ee6ebf8619f04e48e4368b2757",
+    "left-frame-gameboy-rim-accent": "b932f037342cc6b145ec629db6bd3ec4583584d3148dfc1b808d788362e73fb6",
+    "left-frame-gameboy-rim-secondary": "0bd9dda3fc71dd93aae66635fad068028c926c130c836cdf38bd9daf7dc73327",
+    "left-frame-gameboy-secondary": "babdb9ccff747ab0d77baf4fb0cafca694b0d42423d017a4749a9387ef89d392",
+    "left-frame-hanafuda-accent": "8b0402c97dc83d3e0ce0a311f33f54505d89f71233e66114ece5f6ddcc87a908",
+    "left-frame-hanafuda-detail": "32917da6cf3f196c990e98ccdad6cf7589b16d9534aa198ebb3696b617f199e7",
+    "left-frame-hanafuda-rim-secondary": "415520e605f0d168ebf60e0bf192c984b0fcb930793a6f4d3530fb645e7e3e28",
+    "left-frame-hanafuda-secondary": "863c230f32cc46605eeb528a6a9484c1bbc1263b8feedc82432fdca4c8117b60",
+    "left-frame-ipod-accent": "bea589cba838a16cc85959ef46cc4164f62a0c286445ad2fe3f8a14d43791f48",
+    "left-frame-ipod-detail": "68b106273382d5fed6ddbf90a5bbab4af97130ff6dbc0b22c13ee4800ff7bfc1",
+    "left-frame-ipod-rim-accent": "5a32c7caa1d1feab7dacd66464978a75427ee3cf41fb247993f650a30f537445",
+    "left-frame-ipod-secondary": "aa7408a8f1f24644cae8409dfcfa6d7288462eaf540cc41068874e821f2f9462",
+    "left-frame-phone-accent": "e9ed2f9db22ba16af4f5a0840f0ed077a581990fca82fd17e882ed70d9032685",
+    "left-frame-phone-detail": "cb44a3fc338f8868f692a18f7c0534e9212c31f107397f07e9cdb73e223cb24e",
+    "left-frame-phone-rim-accent": "1b664f2be13941cae29aa9b6b00e23410b4eec11c6d9e08ae37c5389ab6afad9",
+    "left-frame-phone-secondary": "98ce730de3a922edd0eb748f38431baa26f0f1ec446b212824abeb581e493af0",
+    "left-frame-snes-accent": "178e333aa823be417b293f6f5390fcc0b620540f73ee20ff28ff2cbe9f2b1135",
+    "left-frame-snes-detail": "234dbdc7a0f6525a20769fbe2d5ed869220c12141d1cf7856d3321a828479124",
+    "left-frame-snes-rim-accent": "b343ba4e74f4c2b1a6e03562414da872a6c5f2cb4444a62a3f863cbe19c2e270",
+    "left-frame-snes-rim-secondary": "ff5223eb4c3680a3a722e7cad8217942896826a8fcfa1917447bd4a021862fc3",
+    "left-frame-snes-secondary": "2eea909a3ed31699a4cde7504eebfd204249f5add15b3e7b39d660749600ccb7",
+    "left-frame-talavera-accent": "e7a14662ffc054589844b8afb7d7929e74f77111ab069c556928f0f2a4bafa4a",
+    "left-frame-talavera-detail": "68b106273382d5fed6ddbf90a5bbab4af97130ff6dbc0b22c13ee4800ff7bfc1",
+    "left-frame-talavera-rim-accent": "32699bb8c47494c55b2ee61d2f8f172c87203db3f55104517da91c27f8008230",
+    "left-frame-talavera-rim-secondary": "cf017dfe55742578e7fca46b361a3aff74e7dbe7fc1ebdd62801e3e7f44b9e96",
+    "left-frame-talavera-secondary": "a9e6edb2c3c78c11bdd9998bffef876e7c6313395fa628cabe11f50be9c6297b",
+    "right-frame-gameboy-accent": "50f71fd84e2a9233f57e7fe9ffcf3cf5591caac8fe216b345760453dbcd1c0ad",
+    "right-frame-gameboy-detail": "4652731b85874d1551b90da990ffad777512fe2f8b350012c1e5ea69ecbdccfe",
+    "right-frame-gameboy-rim-accent": "6c822c0c8775e8269edcacf45ca5c5e9e181576df0bcf1d6eb241097b11bfd55",
+    "right-frame-gameboy-rim-secondary": "cf7a605916a48510a0f25c129aaa45409b63109414ff768421782b89f937943c",
+    "right-frame-gameboy-secondary": "aa53cafe2fe7b371eea4c49a341d34d3b82a507cc32ddd0f3b2b91019346f1c4",
+    "right-frame-hanafuda-accent": "45837c41f523e5bbb1597ff865ff99f873cc3160643e84e69c62f4f49a4ec0f2",
+    "right-frame-hanafuda-detail": "3bf05c44a796458c5cf8c04e87c04d0dcddbf880d403b8d386e0a661e007eceb",
+    "right-frame-hanafuda-rim-secondary": "db4917574b9c05ac7c84cb71ad4b870a5ab51f422f026007f5e70099fc69dfe9",
+    "right-frame-hanafuda-secondary": "3b3cb489ff3e742a6e9eb28d1883c302bd5dc861fdfc39d70085582e56f69e33",
+    "right-frame-ipod-accent": "286b6c27494d874a1ca36be927f814e02810978efab1ac4334ba13be6157c91b",
+    "right-frame-ipod-detail": "065d427d848c1efe55826d48b45232e6724f04e0e0b70633122699e1930859ff",
+    "right-frame-ipod-rim-accent": "07e053022fa69a1e5251db67270a145ae017c1e820b8ac98dee7d94e264dd08b",
+    "right-frame-ipod-rim-secondary": "1fcdfe62ad6bb6810cdcf51d4c2b6137fff42410c05d532b913ec8aea0bbc823",
+    "right-frame-ipod-secondary": "9bec3f0e0bdf5098a644a72b8ea2a9ab2ef179b403f8614029cc17dfb5b5abb1",
+    "right-frame-phone-accent": "c2a75cce8f73a0c22f16add540049f060dde425f1a449bb4126f3df88bba6a97",
+    "right-frame-phone-detail": "1e34fea4244a859e3fdc5b50b4b7f3cc667b97856a0792e9092b39541b62c7c6",
+    "right-frame-phone-secondary": "6093e4896f624a9c58e5f7319ef017061350a0675015f3271113af7e3ba979d4",
+    "right-frame-snes-accent": "eb03cb91d21e23e9b6baad0267bf0903355bcd54ddf0d34d42f5eda7568d227e",
+    "right-frame-snes-detail": "ee9561b82b1f948f17f6da0bdf2167da463a1110a5d9b1badc59dbd5660b4317",
+    "right-frame-snes-rim-accent": "67270e6fc04fae129ec4d90e0f3c417a122430e4b72d006e2b23366f3bbf59db",
+    "right-frame-snes-rim-secondary": "6598ee02db176743bfea42beda4b973ebba4d2bcbce3b0030bb25d0e03989f92",
+    "right-frame-snes-secondary": "f5724455badad27e17e232231756b7be2dac834dc4bdac60388d46b7a7cf6706",
+    "right-frame-talavera-accent": "2cfebb803a4e59daa20f701038c86ef09ba7c51970e70c27aa133a1c8530a2ae",
+    "right-frame-talavera-detail": "065d427d848c1efe55826d48b45232e6724f04e0e0b70633122699e1930859ff",
+    "right-frame-talavera-rim-accent": "090477280c870c027a9c439efbd86eeee35b803e560e30faea6a80d339a52f86",
+    "right-frame-talavera-rim-secondary": "414c2b5de3703e9f99ed53b19c8e0bf79788d1e1b094e95a900a1f887950063e",
+    "right-frame-talavera-secondary": "145119dc1a47685375b1a5ef066a7618e3e53308a5276bdcd36c3c8e5f8aae48"
+  }
+}

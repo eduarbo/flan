@@ -1,0 +1,31 @@
+{
+  "checker_sha256": "9df6655c37595e21f0cadb010867c961c2c999b634251debfa551152810234dd",
+  "viewer_sha256": "31eb89f14b7b1257b87424b60a4b78e6f6bbdbd743cda6054a4c6ea662520d37",
+  "target": "local file",
+  "themes": 16,
+  "preview_images_distinct": 16,
+  "linked_colors_bidirectional": true,
+  "mixed_halves": true,
+  "preserve_shapes_cover_and_keycap_geometry": true,
+  "global_keycap_colors": true,
+  "json_and_reload_roundtrip": true,
+  "invalid_import_atomic": true,
+  "storage_failure_recoverable": true,
+  "keyboard_and_reduced_motion": true,
+  "mobile_widths": [
+    390,
+    320
+  ],
+  "individual_selection_ignored_by_printkit": true,
+  "custom_case_and_four_frame_colors_in_glb": true,
+  "new_frame_print_kits": [
+    "handheld",
+    "tv",
+    "cyberpunk",
+    "cartridge",
+    "arcade",
+    "mecha",
+    "kintsugi"
+  ],
+  "runtime_errors": []
+}

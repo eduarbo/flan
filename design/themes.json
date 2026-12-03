@@ -1,0 +1,658 @@
+{
+  "schema": 1,
+  "description": "Coordinated case, frame and keycap colors. Finger columns share a base; thumbs lists K30, K31 and K32, mirrored by key reference on both halves. Geometry, rotation and joining interfaces are preserved.",
+  "themes": [
+    {
+      "id": "flan",
+      "name": "Flan",
+      "recommended_frame": "flan",
+      "base": "#f2dfaf",
+      "plate": "#68422f",
+      "frame": {
+        "body": "#f2dfaf",
+        "detail": "#68422f",
+        "accent": "#b96732",
+        "secondary": "#dfab50"
+      },
+      "keycaps": {
+        "base": "#f2dfaf",
+        "thumbs": [
+          "#68422f",
+          "#b96732",
+          "#dfab50"
+        ]
+      }
+    },
+    {
+      "id": "tape",
+      "name": "Tape",
+      "recommended_frame": "tape",
+      "base": "#d2cec1",
+      "plate": "#303738",
+      "frame": {
+        "body": "#d2cec1",
+        "detail": "#303738",
+        "accent": "#e27136",
+        "secondary": "#a9a391"
+      },
+      "keycaps": {
+        "base": "#d2cec1",
+        "thumbs": [
+          "#303738",
+          "#e27136",
+          "#f0e9d6"
+        ]
+      }
+    },
+    {
+      "id": "orbit",
+      "name": "Orbit",
+      "recommended_frame": "orbit",
+      "base": "#eee5cd",
+      "plate": "#315c4e",
+      "frame": {
+        "body": "#eee5cd",
+        "detail": "#315c4e",
+        "accent": "#df7339",
+        "secondary": "#bfb69f"
+      },
+      "keycaps": {
+        "base": "#eee5cd",
+        "thumbs": [
+          "#315c4e",
+          "#df7339",
+          "#eee5cd"
+        ]
+      }
+    },
+    {
+      "id": "manga",
+      "name": "Manga",
+      "recommended_frame": "manga",
+      "base": "#f0eadb",
+      "plate": "#27282e",
+      "frame": {
+        "body": "#f0eadb",
+        "detail": "#27282e",
+        "accent": "#da453d",
+        "secondary": "#bfb9ab"
+      },
+      "keycaps": {
+        "base": "#f0eadb",
+        "thumbs": [
+          "#27282e",
+          "#da453d",
+          "#f0eadb"
+        ]
+      }
+    },
+    {
+      "id": "talavera",
+      "name": "Talavera",
+      "recommended_frame": "talavera",
+      "base": "#f1e6ca",
+      "plate": "#244e91",
+      "frame": {
+        "body": "#f1e6ca",
+        "detail": "#244e91",
+        "accent": "#c36443",
+        "secondary": "#244e91"
+      },
+      "keycaps": {
+        "base": "#f1e6ca",
+        "thumbs": [
+          "#244e91",
+          "#c36443",
+          "#244e91"
+        ]
+      }
+    },
+    {
+      "id": "gameboy",
+      "name": "Game Boy",
+      "recommended_frame": "gameboy",
+      "base": "#dcd6ba",
+      "plate": "#42454d",
+      "frame": {
+        "body": "#dcd6ba",
+        "detail": "#42454d",
+        "accent": "#973c60",
+        "secondary": "#a6a392"
+      },
+      "keycaps": {
+        "base": "#dcd6ba",
+        "thumbs": [
+          "#42454d",
+          "#973c60",
+          "#a6a392"
+        ]
+      }
+    },
+    {
+      "id": "nes",
+      "name": "NES",
+      "recommended_frame": "nes",
+      "base": "#c6c7be",
+      "plate": "#32363b",
+      "frame": {
+        "body": "#c6c7be",
+        "detail": "#32363b",
+        "accent": "#c94b3e",
+        "secondary": "#8a8d8d"
+      },
+      "keycaps": {
+        "base": "#c6c7be",
+        "thumbs": [
+          "#32363b",
+          "#c94b3e",
+          "#8a8d8d"
+        ]
+      }
+    },
+    {
+      "id": "snes",
+      "name": "SNES",
+      "recommended_frame": "snes",
+      "base": "#d1d0c9",
+      "plate": "#464751",
+      "frame": {
+        "body": "#d1d0c9",
+        "detail": "#464751",
+        "accent": "#746198",
+        "secondary": "#aca0c2"
+      },
+      "keycaps": {
+        "base": "#d1d0c9",
+        "thumbs": [
+          "#464751",
+          "#746198",
+          "#aca0c2"
+        ]
+      }
+    },
+    {
+      "id": "kokiri-forest",
+      "name": "Kokiri Forest",
+      "name_es": "Bosque Kokiri",
+      "base": "#60ad70",
+      "plate": "#22624f",
+      "frame": {
+        "body": "#60ad70",
+        "detail": "#22624f",
+        "accent": "#5472d0",
+        "secondary": "#e4bd68"
+      },
+      "keycaps": {
+        "base": "#60ad70",
+        "thumbs": [
+          "#22624f",
+          "#5472d0",
+          "#e4bd68"
+        ]
+      }
+    },
+    {
+      "id": "phone",
+      "name": "2000s Phone",
+      "recommended_frame": "phone",
+      "base": "#263c55",
+      "plate": "#b8bbb5",
+      "frame": {
+        "body": "#263c55",
+        "detail": "#b8bbb5",
+        "accent": "#87ad67",
+        "secondary": "#4a5a6f"
+      },
+      "keycaps": {
+        "base": "#263c55",
+        "thumbs": [
+          "#b8bbb5",
+          "#87ad67",
+          "#455469"
+        ]
+      }
+    },
+    {
+      "id": "walkman",
+      "name": "Walkman",
+      "recommended_frame": "walkman",
+      "base": "#275273",
+      "plate": "#192d3b",
+      "frame": {
+        "body": "#275273",
+        "detail": "#192d3b",
+        "accent": "#e4b54b",
+        "secondary": "#acbcc0"
+      },
+      "keycaps": {
+        "base": "#275273",
+        "thumbs": [
+          "#192d3b",
+          "#e4b54b",
+          "#acbcc0"
+        ]
+      }
+    },
+    {
+      "id": "ipod",
+      "name": "iPod",
+      "recommended_frame": "ipod",
+      "base": "#f0eee5",
+      "plate": "#656f79",
+      "frame": {
+        "body": "#f0eee5",
+        "detail": "#656f79",
+        "accent": "#afb4b1",
+        "secondary": "#bdbeb7"
+      },
+      "keycaps": {
+        "base": "#f0eee5",
+        "thumbs": [
+          "#656f79",
+          "#afb4b1",
+          "#d8d9d2"
+        ]
+      }
+    },
+    {
+      "id": "hanafuda",
+      "name": "Hanafuda",
+      "base": "#f1e7d2",
+      "plate": "#252b2e",
+      "frame": {
+        "body": "#f1e7d2",
+        "detail": "#252b2e",
+        "accent": "#d84932",
+        "secondary": "#456348"
+      },
+      "keycaps": {
+        "base": "#f1e7d2",
+        "thumbs": [
+          "#252b2e",
+          "#d84932",
+          "#456348"
+        ]
+      }
+    },
+    {
+      "id": "piantor-red",
+      "name": "Piantor Red",
+      "base": "#d93957",
+      "plate": "#24292b",
+      "frame": {
+        "body": "#d93957",
+        "detail": "#161c25",
+        "accent": "#f3deab",
+        "secondary": "#909f9a"
+      },
+      "keycaps": {
+        "base": "#e9dfc6",
+        "thumbs": [
+          "#353741",
+          "#d93957",
+          "#f3deab"
+        ]
+      }
+    },
+    {
+      "id": "pocket",
+      "name": "Pocket Classic",
+      "base": "#d8d3bd",
+      "plate": "#33343e",
+      "frame": {
+        "body": "#d8d3bd",
+        "detail": "#33343e",
+        "accent": "#9b3056",
+        "secondary": "#777780"
+      },
+      "keycaps": {
+        "base": "#e9dfc6",
+        "thumbs": [
+          "#353741",
+          "#9b3056",
+          "#777780"
+        ]
+      }
+    },
+    {
+      "id": "eva-00",
+      "name": "EVA-00",
+      "base": "#e6a02d",
+      "plate": "#2f3640",
+      "frame": {
+        "body": "#e6a02d",
+        "detail": "#f1ede3",
+        "accent": "#cf3f33",
+        "secondary": "#5f7186"
+      },
+      "keycaps": {
+        "base": "#f1ede3",
+        "thumbs": [
+          "#5f7186",
+          "#cf3f33",
+          "#e6a02d"
+        ]
+      }
+    },
+    {
+      "id": "eva-01",
+      "name": "EVA-01",
+      "base": "#5b3f93",
+      "plate": "#1d1a2a",
+      "frame": {
+        "body": "#5b3f93",
+        "detail": "#8fd43a",
+        "accent": "#f28f1f",
+        "secondary": "#35285c"
+      },
+      "keycaps": {
+        "base": "#5b3f93",
+        "thumbs": [
+          "#8fd43a",
+          "#f28f1f",
+          "#8fd43a"
+        ]
+      }
+    },
+    {
+      "id": "eva-02",
+      "name": "EVA-02",
+      "base": "#c5262e",
+      "plate": "#2a2226",
+      "frame": {
+        "body": "#c5262e",
+        "detail": "#f2ead8",
+        "accent": "#f29a1f",
+        "secondary": "#4f9e62"
+      },
+      "keycaps": {
+        "base": "#c5262e",
+        "thumbs": [
+          "#f2ead8",
+          "#f29a1f",
+          "#4f9e62"
+        ]
+      }
+    },
+    {
+      "id": "matcha",
+      "name": "Matcha",
+      "base": "#9baa83",
+      "plate": "#344b40",
+      "frame": {
+        "body": "#9baa83",
+        "detail": "#365c44",
+        "accent": "#ead5a2",
+        "secondary": "#70876c"
+      },
+      "keycaps": {
+        "base": "#e5e8cf",
+        "thumbs": [
+          "#7a9567",
+          "#ead5a2",
+          "#385444"
+        ]
+      }
+    },
+    {
+      "id": "sakura",
+      "name": "Sakura",
+      "base": "#dca4b4",
+      "plate": "#453c51",
+      "frame": {
+        "body": "#dca4b4",
+        "detail": "#74536d",
+        "accent": "#fff0d9",
+        "secondary": "#b87797"
+      },
+      "keycaps": {
+        "base": "#f5e6eb",
+        "thumbs": [
+          "#cc8da5",
+          "#fff0d9",
+          "#724b70"
+        ]
+      }
+    },
+    {
+      "id": "arctic",
+      "name": "Arctic",
+      "base": "#d9e7e9",
+      "plate": "#325365",
+      "frame": {
+        "body": "#d9e7e9",
+        "detail": "#4a7d95",
+        "accent": "#d7b15f",
+        "secondary": "#94b9c2"
+      },
+      "keycaps": {
+        "base": "#f0c977",
+        "thumbs": [
+          "#4a7d95",
+          "#94b9c2",
+          "#d9e7e9"
+        ]
+      }
+    },
+    {
+      "id": "papaya",
+      "name": "Papaya",
+      "base": "#ea9563",
+      "plate": "#423a3d",
+      "frame": {
+        "body": "#ea9563",
+        "detail": "#4b6553",
+        "accent": "#e8d9a8",
+        "secondary": "#b65445"
+      },
+      "keycaps": {
+        "base": "#e8d9a8",
+        "thumbs": [
+          "#4b6553",
+          "#ea9563",
+          "#b65445"
+        ]
+      }
+    },
+    {
+      "id": "tidal",
+      "name": "Tidal",
+      "base": "#447e90",
+      "plate": "#172e3e",
+      "frame": {
+        "body": "#447e90",
+        "detail": "#b3d3cb",
+        "accent": "#e7b976",
+        "secondary": "#235f5d"
+      },
+      "keycaps": {
+        "base": "#e7b976",
+        "thumbs": [
+          "#b3d3cb",
+          "#447e90",
+          "#427c7a"
+        ]
+      }
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "base": "#343946",
+      "plate": "#181d26",
+      "frame": {
+        "body": "#343946",
+        "detail": "#77818e",
+        "accent": "#bbc8c9",
+        "secondary": "#576778"
+      },
+      "keycaps": {
+        "base": "#bbc8c9",
+        "thumbs": [
+          "#77818e",
+          "#343946",
+          "#576778"
+        ]
+      }
+    },
+    {
+      "id": "cyber-mint",
+      "name": "Cyber Mint",
+      "base": "#24444b",
+      "plate": "#19272f",
+      "frame": {
+        "body": "#24444b",
+        "detail": "#5e7d85",
+        "accent": "#42e3ba",
+        "secondary": "#e098bf"
+      },
+      "keycaps": {
+        "base": "#42e3ba",
+        "thumbs": [
+          "#5e7d85",
+          "#e098bf",
+          "#24444b"
+        ]
+      }
+    },
+    {
+      "id": "neon-night",
+      "name": "Neon Night",
+      "base": "#514269",
+      "plate": "#252235",
+      "frame": {
+        "body": "#514269",
+        "detail": "#827d9e",
+        "accent": "#60d5d7",
+        "secondary": "#ee6aa4"
+      },
+      "keycaps": {
+        "base": "#60d5d7",
+        "thumbs": [
+          "#827d9e",
+          "#ee6aa4",
+          "#514269"
+        ]
+      }
+    },
+    {
+      "id": "walnut",
+      "name": "Walnut",
+      "base": "#976044",
+      "plate": "#2f3234",
+      "frame": {
+        "body": "#976044",
+        "detail": "#e2d5ae",
+        "accent": "#c69543",
+        "secondary": "#34373b"
+      },
+      "keycaps": {
+        "base": "#c69543",
+        "thumbs": [
+          "#e2d5ae",
+          "#976044",
+          "#34373b"
+        ]
+      }
+    },
+    {
+      "id": "cream-soda",
+      "name": "Cream Soda",
+      "base": "#e4d5b4",
+      "plate": "#76675b",
+      "frame": {
+        "body": "#e4d5b4",
+        "detail": "#8d9d7c",
+        "accent": "#d28d72",
+        "secondary": "#b9aa83"
+      },
+      "keycaps": {
+        "base": "#d28d72",
+        "thumbs": [
+          "#8d9d7c",
+          "#e4d5b4",
+          "#b9aa83"
+        ]
+      }
+    },
+    {
+      "id": "desert",
+      "name": "Desert",
+      "base": "#c9ab86",
+      "plate": "#635649",
+      "frame": {
+        "body": "#c9ab86",
+        "detail": "#7a8873",
+        "accent": "#c37753",
+        "secondary": "#efddab"
+      },
+      "keycaps": {
+        "base": "#c37753",
+        "thumbs": [
+          "#7a8873",
+          "#c9ab86",
+          "#dbc998"
+        ]
+      }
+    },
+    {
+      "id": "lilac",
+      "name": "Lilac",
+      "base": "#aaa0ce",
+      "plate": "#423e62",
+      "frame": {
+        "body": "#aaa0ce",
+        "detail": "#676093",
+        "accent": "#fdc7ba",
+        "secondary": "#d5cfeb"
+      },
+      "keycaps": {
+        "base": "#efbaad",
+        "thumbs": [
+          "#676093",
+          "#aaa0ce",
+          "#d5cfeb"
+        ]
+      }
+    },
+    {
+      "id": "mono",
+      "name": "Monochrome",
+      "base": "#e2e3da",
+      "plate": "#292d31",
+      "frame": {
+        "body": "#e2e3da",
+        "detail": "#454b50",
+        "accent": "#939e96",
+        "secondary": "#b4b5a9"
+      },
+      "keycaps": {
+        "base": "#939e96",
+        "thumbs": [
+          "#454b50",
+          "#e2e3da",
+          "#c4c5b9"
+        ]
+      }
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "base": "#d3ae49",
+      "plate": "#30343b",
+      "frame": {
+        "body": "#d3ae49",
+        "detail": "#616e77",
+        "accent": "#e7d9b3",
+        "secondary": "#d25c58"
+      },
+      "keycaps": {
+        "base": "#e7d9b3",
+        "thumbs": [
+          "#616e77",
+          "#d3ae49",
+          "#d25c58"
+        ]
+      }
+    }
+  ]
+}

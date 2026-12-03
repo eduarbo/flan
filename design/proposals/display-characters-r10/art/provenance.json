@@ -1,0 +1,50 @@
+[
+  {
+    "id": "bolita",
+    "path": "bolita-sheet.png",
+    "sha256": "bb22dcd3ee275712cf2f6fdefac69df7d0977622d48c6c23bfd36855f3cb45e4",
+    "bytes": 1308014,
+    "tool": "built-in image_gen",
+    "layout": {
+      "columns": 3,
+      "rows": 2
+    }
+  },
+  {
+    "id": "orejitas",
+    "path": "orejitas-sheet.png",
+    "sha256": "00e603f07246308d1ff55c91b20b0a0d4f8107253a963ba208776287a6bd0637",
+    "bytes": 613143,
+    "tool": "built-in image_gen",
+    "layout": {
+      "columns": 3,
+      "rows": 2
+    },
+    "prior_sha256": "38e1c4f4613ea4f4311b784b62c50b2c94a3717ad30f166396b3e0c50cfb8ffa",
+    "edit": "Corrected atlas spacing with image_gen; prior output remains at tool generation location."
+  },
+  {
+    "id": "calcetines",
+    "path": "calcetines-sheet.png",
+    "sha256": "70e3f11f66039cd2c70eb71007190732f4d9c230c474fdc47411bc901adfc922",
+    "bytes": 564513,
+    "tool": "built-in image_gen",
+    "layout": {
+      "columns": 3,
+      "rows": 2
+    },
+    "prior_sha256": "39029a1024b0f10211f47ada861f478be9744409f27b79d42e1deacbb1ef0e0c",
+    "edit": "Corrected atlas spacing with image_gen; prior output remains at tool generation location."
+  },
+  {
+    "id": "marine",
+    "path": "marine-sheet.png",
+    "sha256": "ae08811743102952e04206134f0fb9e266d512e8b05ce8b427cb91b90bcef00a",
+    "bytes": 933518,
+    "tool": "built-in image_gen",
+    "layout": {
+      "columns": 4,
+      "rows": 2
+    }
+  }
+]

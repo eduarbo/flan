@@ -1,0 +1,31 @@
+{
+  "schema": "flan-screen-art-1",
+  "sides": {
+    "left": {
+      "image": "viewer/screens/left.png",
+      "image_sha256": "f2729e6f937eafb49fdff4d9237c52a5e57f4e7c6907dd9832b1bee394217a32",
+      "design": 0,
+      "name": {
+        "en": "Bongo Cat",
+        "es": "Bongo Cat"
+      },
+      "theme": "dark",
+      "phase_ms": 3750,
+      "firmware_uf2_sha256": "a2367d46ef16234cd127d696ad1f2d21eb1db3a601879cec2a394569ab506609"
+    },
+    "right": {
+      "image": "viewer/screens/right.png",
+      "image_sha256": "66e6dc0e93abf7d213d0e306a2369e1d393038b8f88ae3a33d0b5947ad3fa14e",
+      "design": 10,
+      "name": {
+        "en": "Aquarium",
+        "es": "Acuario"
+      },
+      "theme": "dark",
+      "phase_ms": 7000,
+      "firmware_uf2_sha256": "ea6ec392d4c2be3342f5b5d600926a312200f03dc5f325496d872eb90f3d3e71"
+    }
+  },
+  "source": "native pair rendered by the firmware renderer of the attested companion builds (tools/display_preview/build_thumbnails.py)",
+  "command": "python3 tools/export_screen_art.py"
+}

@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#pragma once
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+struct flan_input;
+/* Phase is Q8 scene milliseconds at the last input, never at the last frame. */
+struct flan_panorama_clock { uint64_t phase; uint32_t at; uint16_t from,target; bool started; };
+struct flan_panorama {
+    struct flan_panorama_clock clocks[8];
+    uint8_t *pixels;
+    int ox, ink, origin, art_bottom, hunt_x, hunt_y, hunt_a;
+};
+/* Ordered inputs use the shared scene clock. Drawing ahead does not commit time.
+ * false: an invalid study or input older than the last accepted change; replay/resync is required. */
+bool flan_panorama_input(struct flan_panorama *,unsigned study,uint32_t event_ms,unsigned wpm,bool active);
+uint32_t flan_panorama_time(const struct flan_panorama *,unsigned study,uint32_t now);
+#define FLAN_PANORAMA_CHECKPOINT_BYTES 20
+bool flan_panorama_checkpoint(const struct flan_panorama *,unsigned study,uint8_t out[FLAN_PANORAMA_CHECKPOINT_BYTES]);
+bool flan_panorama_import(struct flan_panorama *,unsigned study,const uint8_t *,size_t);
+/* Pure query of the input timeline. Caller supplies its framebuffer and status bands. */
+void flan_panorama_draw(struct flan_panorama *,uint8_t *,const struct flan_input *,unsigned study,uint32_t now,uint32_t key_age);

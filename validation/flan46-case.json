@@ -1,0 +1,580 @@
+{
+  "schema": "flan-variant-case-1",
+  "variant": "flan46",
+  "title": "Flan46",
+  "physical_acceptance": false,
+  "source": {
+    "path": "mechanical/revI/Flan36.FCStd",
+    "sha256": "2a909c521822fe78deb1755decb3297ae771733db62cbe3774370d169488dc41"
+  },
+  "halves": {
+    "left": {
+      "keys": {
+        "K41": {
+          "template": "K01",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        },
+        "K42": {
+          "template": "K02",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        },
+        "K43": {
+          "template": "K03",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        },
+        "K44": {
+          "template": "K04",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        },
+        "K45": {
+          "template": "K05",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        }
+      },
+      "fasteners": {
+        "H7": {
+          "xy_mm": [
+            57.0,
+            3.5
+          ],
+          "copy_of": "H2"
+        }
+      },
+      "supports": [
+        [
+          94.0,
+          24.5
+        ],
+        [
+          38.5,
+          53.5
+        ],
+        [
+          73.5,
+          36.0
+        ],
+        [
+          110.0,
+          81.0
+        ],
+        [
+          109.5,
+          43.0
+        ],
+        [
+          73.5,
+          18.5
+        ],
+        [
+          93.5,
+          4.0
+        ],
+        [
+          37.5,
+          18.5
+        ]
+      ],
+      "level_cap_openings": {
+        "pieces": 3,
+        "poses": 1288,
+        "admitted_variants": 28
+      },
+      "rim_case": {
+        "base": {
+          "rim_top_mm": 7.7,
+          "filled_openings": [
+            [
+              112.78,
+              135.0,
+              9.8,
+              68.19,
+              5.0,
+              7.6,
+              148.46
+            ]
+          ],
+          "switch_access": {
+            "switch_body_centre_board_y_mm": 59.65,
+            "window_board_y_mm": [
+              56.55,
+              62.75
+            ],
+            "window_z_mm": [
+              5.3,
+              6.95
+            ],
+            "window_length_mm": 6.2,
+            "relief_x_mm": [
+              133.7,
+              134.4
+            ],
+            "relief_floor_mm": 4.85,
+            "lever_tip_x_mm": 134.03,
+            "operated_with": "a toothpick or a fingernail through the window"
+          },
+          "volume_mm3": 17716.2
+        },
+        "plate": {
+          "from_to_mm": [
+            5.4,
+            7.7
+          ],
+          "native_underside_mm": 6.3,
+          "pockets": [
+            {
+              "part": "L_Screw4",
+              "diameter_mm": 4.6,
+              "head_top_mm": 7.4,
+              "through": true
+            },
+            {
+              "part": "L_Screw5",
+              "diameter_mm": 4.6,
+              "head_top_mm": 7.4,
+              "through": true
+            }
+          ],
+          "south_groove": {
+            "tooth_mm": [
+              119.88,
+              124.88
+            ],
+            "bite_mm": 0.32,
+            "preload_mm": 0.15,
+            "groove_z_mm": [
+              6.2,
+              7.16
+            ],
+            "groove_depth_mm": 0.45,
+            "lift_to_pull_out_mm": 0.17,
+            "plate_edge_y": 67.18,
+            "frame_face_y": 67.0
+          },
+          "volume_mm3": 8314.1
+        }
+      },
+      "cases": {
+        "solid": {
+          "base": {
+            "volume_mm3": 17113.85,
+            "size_mm": [
+              116.75,
+              111.58,
+              6.6
+            ],
+            "stl_sha256": "96e0a94be8f28c95e0bd6523f3cf47543e91c2932e3572067a6ad8c41e34a653"
+          },
+          "plate": {
+            "volume_mm3": 5309.44,
+            "size_mm": [
+              116.75,
+              111.58,
+              1.3
+            ],
+            "stl_sha256": "4a3dec11f08609821e4924e98d05758941a08ee36ff64fae4bd92b92e2c7facf"
+          },
+          "base_plate_overlap_mm3": 0.0
+        },
+        "rim": {
+          "base": {
+            "volume_mm3": 17716.15,
+            "size_mm": [
+              116.75,
+              111.58,
+              7.7
+            ],
+            "stl_sha256": "505c8990fd02f56f888e36885a3b89a29dd2c4f84d484bfbd73892c73af30c77"
+          },
+          "plate": {
+            "volume_mm3": 8314.1,
+            "size_mm": [
+              114.55,
+              109.37,
+              2.3
+            ],
+            "stl_sha256": "74ce2ad7886dbd4d97451f4089d2435fb06f5d849d212892c594e4c9db2ca9a5"
+          },
+          "rim_frame_contact_mm3": {
+            "talavera": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "gameboy": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "snes": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "phone": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "ipod": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "hanafuda": {
+              "base": 0.0342,
+              "plate": 0.0557
+            }
+          },
+          "base_plate_overlap_mm3": 0.0
+        },
+        "level": {
+          "base": {
+            "volume_mm3": 17113.85,
+            "size_mm": [
+              116.75,
+              111.57,
+              6.6
+            ],
+            "stl_sha256": "96e0a94be8f28c95e0bd6523f3cf47543e91c2932e3572067a6ad8c41e34a653"
+          },
+          "plate": {
+            "volume_mm3": 15522.43,
+            "size_mm": [
+              116.75,
+              111.58,
+              8.2
+            ],
+            "stl_sha256": "be3674260c1bc5bf451695e22c68f16c76e364f18586bace81e7b0c53c164f7a"
+          },
+          "cap_envelope_overlap_mm3": 0.0,
+          "base_plate_overlap_mm3": 0.0
+        }
+      },
+      "pcb": {
+        "size_mm": [
+          113.45,
+          108.27
+        ],
+        "added_key_holes": {
+          "keys": 5,
+          "holes_per_key": 7,
+          "radii_mm": [
+            0.635,
+            0.635,
+            0.851,
+            0.851,
+            1.5,
+            1.5,
+            1.714
+          ]
+        },
+        "stl_sha256": "2074b10400c4bdd89c0136c85d3c06bcd54fb68baac44b4b8c5e5b5da0f57be9"
+      },
+      "support_to_nearest_socket_mm": {
+        "S1": 3.202,
+        "S2": 2.385,
+        "S3": 2.535,
+        "S4": 6.746,
+        "S5": 2.535,
+        "S6": 3.025,
+        "S7": 4.313,
+        "S8": 3.025
+      }
+    },
+    "right": {
+      "keys": {
+        "K41": {
+          "template": "K01",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        },
+        "K42": {
+          "template": "K02",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        },
+        "K43": {
+          "template": "K03",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        },
+        "K44": {
+          "template": "K04",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        },
+        "K45": {
+          "template": "K05",
+          "move_mm": [
+            0.0,
+            -17.0
+          ]
+        }
+      },
+      "fasteners": {
+        "H7": {
+          "xy_mm": [
+            103.0,
+            3.5
+          ],
+          "copy_of": "H2"
+        }
+      },
+      "supports": [
+        [
+          66.0,
+          24.5
+        ],
+        [
+          121.5,
+          53.5
+        ],
+        [
+          86.5,
+          36.0
+        ],
+        [
+          50.0,
+          81.0
+        ],
+        [
+          50.5,
+          43.0
+        ],
+        [
+          86.5,
+          18.5
+        ],
+        [
+          66.5,
+          4.0
+        ],
+        [
+          122.5,
+          18.5
+        ]
+      ],
+      "level_cap_openings": {
+        "pieces": 3,
+        "poses": 1288,
+        "admitted_variants": 28
+      },
+      "rim_case": {
+        "base": {
+          "rim_top_mm": 7.7,
+          "filled_openings": [
+            [
+              25.0,
+              47.22,
+              9.8,
+              68.19,
+              5.0,
+              7.6,
+              148.46
+            ]
+          ],
+          "switch_access": {
+            "switch_body_centre_board_y_mm": 59.65,
+            "window_board_y_mm": [
+              56.55,
+              62.75
+            ],
+            "window_z_mm": [
+              5.3,
+              6.95
+            ],
+            "window_length_mm": 6.2,
+            "relief_x_mm": [
+              133.7,
+              134.4
+            ],
+            "relief_floor_mm": 4.85,
+            "lever_tip_x_mm": 134.03,
+            "operated_with": "a toothpick or a fingernail through the window"
+          },
+          "volume_mm3": 17715.8
+        },
+        "plate": {
+          "from_to_mm": [
+            5.4,
+            7.7
+          ],
+          "native_underside_mm": 6.3,
+          "pockets": [
+            {
+              "part": "R_Screw4",
+              "diameter_mm": 4.6,
+              "head_top_mm": 7.4,
+              "through": true
+            },
+            {
+              "part": "R_Screw5",
+              "diameter_mm": 4.6,
+              "head_top_mm": 7.4,
+              "through": true
+            }
+          ],
+          "south_groove": {
+            "tooth_mm": [
+              35.12,
+              40.12
+            ],
+            "bite_mm": 0.32,
+            "preload_mm": 0.15,
+            "groove_z_mm": [
+              6.2,
+              7.16
+            ],
+            "groove_depth_mm": 0.45,
+            "lift_to_pull_out_mm": 0.17,
+            "plate_edge_y": 67.18,
+            "frame_face_y": 67.0
+          },
+          "volume_mm3": 8314.1
+        }
+      },
+      "cases": {
+        "solid": {
+          "base": {
+            "volume_mm3": 17113.5,
+            "size_mm": [
+              116.75,
+              111.58,
+              6.6
+            ],
+            "stl_sha256": "c20cada2c23266ff0d495e4a3d7511b5b62b8e02d518c91cec0089fd5c5f3729"
+          },
+          "plate": {
+            "volume_mm3": 5309.44,
+            "size_mm": [
+              116.75,
+              111.58,
+              1.3
+            ],
+            "stl_sha256": "0a656cc31119434ae4640b4a32f383751441a52ac263fa8317826f401e057bd0"
+          },
+          "base_plate_overlap_mm3": 0.0
+        },
+        "rim": {
+          "base": {
+            "volume_mm3": 17715.8,
+            "size_mm": [
+              116.75,
+              111.58,
+              7.7
+            ],
+            "stl_sha256": "1579a677b7dc1c9b9acb98382fad7ab0fdc0c196480244673ec2379c759c3637"
+          },
+          "plate": {
+            "volume_mm3": 8314.1,
+            "size_mm": [
+              114.55,
+              109.37,
+              2.3
+            ],
+            "stl_sha256": "bf31d73d001104f48c951a98d3fd2f7c7cbebe144e7c31acc3572fa6418abbf4"
+          },
+          "rim_frame_contact_mm3": {
+            "talavera": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "gameboy": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "snes": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "phone": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "ipod": {
+              "base": 0.0342,
+              "plate": 0.0557
+            },
+            "hanafuda": {
+              "base": 0.0342,
+              "plate": 0.0557
+            }
+          },
+          "base_plate_overlap_mm3": 0.0
+        },
+        "level": {
+          "base": {
+            "volume_mm3": 17113.5,
+            "size_mm": [
+              116.75,
+              111.57,
+              6.6
+            ],
+            "stl_sha256": "c20cada2c23266ff0d495e4a3d7511b5b62b8e02d518c91cec0089fd5c5f3729"
+          },
+          "plate": {
+            "volume_mm3": 15522.65,
+            "size_mm": [
+              116.75,
+              111.58,
+              8.2
+            ],
+            "stl_sha256": "fd1bf5422383af1f519c5bacb4a2f290d878f270370bc05e9fc378b57a7a7c72"
+          },
+          "cap_envelope_overlap_mm3": 0.0,
+          "base_plate_overlap_mm3": 0.0
+        }
+      },
+      "pcb": {
+        "size_mm": [
+          113.45,
+          108.27
+        ],
+        "added_key_holes": {
+          "keys": 5,
+          "holes_per_key": 7,
+          "radii_mm": [
+            0.635,
+            0.635,
+            0.851,
+            0.851,
+            1.5,
+            1.5,
+            1.714
+          ]
+        },
+        "stl_sha256": "e26fac9f7e6a8b87256d310140a74f3f0f0e9e1972d78bd21d5908bf57b30a49"
+      },
+      "support_to_nearest_socket_mm": {
+        "S1": 4.109,
+        "S2": 2.94,
+        "S3": 3.086,
+        "S4": 6.502,
+        "S5": 3.193,
+        "S6": 2.719,
+        "S7": 2.096,
+        "S8": 2.719
+      }
+    }
+  },
+  "fcstd": "build/variants/flan46/Flan46.FCStd",
+  "seconds": 2538
+}

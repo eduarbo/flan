@@ -1,0 +1,134 @@
+{
+  "image_sha256": "f9e4d39b5fd15dd5bc6a52df0b6a6599e37b94b32fa91c1a1c84c44b4e479f88",
+  "sources": [
+    {
+      "path": "design/revI.json",
+      "sha256": "9ffa36db112e6838fa12d2205e2c52e7c906db6e33c2dbac4216a07c30a63e66"
+    },
+    {
+      "path": "design/frame-finishes.json",
+      "sha256": "c8cc7621908f3c768a8d7b90d2a59f6df482bb26e97cb439e895f8366ff96c08"
+    },
+    {
+      "path": "tools/frame_finishes.py",
+      "sha256": "826943355f831f1c933de0e02e8082c343f4ea47e482cab0751b48df0844606c"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-body.stl",
+      "sha256": "1e20dc62091730042619a2b908967cb410d0f05da99caa25bb9982249aff89ce"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-detail.stl",
+      "sha256": "f8c0fd77fc6652c0b3780854201b5464d06a00f9ac67e0a10eab86b0f0ddd68a"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-accent.stl",
+      "sha256": "194d65a7346ca6b5cda4454fe39a7d508e00a2edf9ac168eb802a0f96e2b5f2f"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-secondary.stl",
+      "sha256": "d685908fdcffb45d09c128f6d7b06c9ea012a935b91586bd88552acd90c8edcd"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-0.stl",
+      "sha256": "9fb2024ddd9e2692c8f977549e06a5588867f63654e7d54b4deadb97a0104cd4"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-1.stl",
+      "sha256": "7c83864f8513538123f912b6a0661d77824a74b03eee79ecca19100a0a42dd54"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-2.stl",
+      "sha256": "7eb9b1917ccc2ef962829af35420daddfe72b907a4cfaa608e95eb370e2d3e68"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-3.stl",
+      "sha256": "9980f09b9045f8d176e2dad6d9124cfd44dfc2f3a0a6ace0f4b9af4b870ae3d6"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-4.stl",
+      "sha256": "2e6560575d83069984d102c4a3b4a6f0326d583e92cea6da5e6e39ee4593898b"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-5.stl",
+      "sha256": "1263aa016ba2f64dd821a21717aff71c7353ae8dfd213601a26a4382a24b88ec"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-6.stl",
+      "sha256": "e407b79bd42785fb4623579d123f5d3a6b36013e83336eeeac4376ff00f9c6f6"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-body.stl",
+      "sha256": "16095df696317adb100c10ba890c3fa8229c3ef8209b42fd4246d67461da5811"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-detail.stl",
+      "sha256": "29a51c048587d81af48eb7f3aa0a1110d1cc998f64ed20209cfc4757ad26e8b7"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-accent.stl",
+      "sha256": "5f9a219c521923a0f41671accce2293880ed70526ab09d19a7b20afedd4a8732"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-secondary.stl",
+      "sha256": "c2dde498438d394f82ed1c5c9e02a90a2ed30c32222ac993874e2adc6bcbd4c5"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-body.stl",
+      "sha256": "7ba305b71f9f085a1071efc170b135f3328da899b936b2dcc002868ee259aad8"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-detail.stl",
+      "sha256": "fe532f02b87c4ff117231f436e1987ab67716c7f975fa72dea807b0021bf6870"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-accent.stl",
+      "sha256": "b64c2e9e303db594f9d2f48b2d804a0b903e4acd4309a42040ed8db23cef2f62"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-secondary.stl",
+      "sha256": "9bc1000f3098cb15dc0f866b2e2f9e9f945bc47e36930fb65d27a3d891299ac5"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-body.stl",
+      "sha256": "3964fc3dd4ed86d409aae3a8a530655d735c5a0a1deeb7d3ea444669adec1d75"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-detail.stl",
+      "sha256": "a9a1b1606d8b4f284a76278cfdecb4d168ca99dcc9c540eb3f58efee63e7c22f"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-accent.stl",
+      "sha256": "f3cd75372536da69f75a6ed459cd5492fa8232fc7a0a5d1cc51dbb7360e5cbb2"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-secondary.stl",
+      "sha256": "d2d1d9b6e621060a65d7e3ed1924fa0606da987c2e734fa10985eab973fd4266"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-body.stl",
+      "sha256": "7e5545305bff32ff5821d40ea2905ecdbd05c8f8444abeee200d2accd565aa35"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-detail.stl",
+      "sha256": "f8c0fd77fc6652c0b3780854201b5464d06a00f9ac67e0a10eab86b0f0ddd68a"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-accent.stl",
+      "sha256": "e4953445f498f81fe32321c9f797023d78a477ed9bf40786ab5ba3fd722082c5"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-secondary.stl",
+      "sha256": "67d32c96f2a10b252f6b0422fbb382c3d641d2240b8a0c250b1af059d698620e"
+    }
+  ],
+  "renderer_sha256": "6087cc76f6cd7d4e2430121894602792ba7ad490b71be4a2cc936ba6e79d28d8",
+  "geometry_changed": false,
+  "styles": [
+    "talavera",
+    "gameboy",
+    "snes",
+    "phone",
+    "ipod"
+  ]
+}

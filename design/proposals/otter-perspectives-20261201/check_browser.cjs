@@ -1,0 +1,24 @@
+/* Progress persistence and preview controls in an isolated browser context. */
+const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{const browser=await chromium.launch();try{const context=await browser.newContext();const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(()=>{window.testNow=Date.UTC(2026,11,1,2,0,0);Date.now=()=>window.testNow;if(!localStorage.getItem('test.seeded')){localStorage.setItem('flan.otter.growth.v1',JSON.stringify({version:1,age:42600,active:0,at:window.testNow-300000}));localStorage.setItem('test.seeded','yes');}});
+await page.goto('http://127.0.0.1:8770/configure/?mode=adjust&view=displays&left=36&right=0');await page.waitForFunction(()=>window.flanFirmware?.displays().frames?.left&&document.querySelector('[data-pet-progress]')?.textContent);
+assert.match(await page.locator('[data-pet-progress]').textContent(),/11 h 55 min.*Piedra/);
+await page.locator('#study-controls select').selectOption('255');
+await page.evaluate(()=>window.testNow+=301000);await page.waitForTimeout(1100);assert.match(await page.locator('[data-pet-progress]').textContent(),/12 h 0 min.*Exploración/);
+let saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('flan.otter.growth.v1')));assert.equal(saved.age,43201);assert.equal(saved.active,0);
+await page.locator('#study-controls select').selectOption('2');assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('flan.otter.growth.v1')))).age,43201,'Preview cannot manufacture progress');
+await page.locator('#keys-mode [data-mode=test]').click();await page.locator('#typing').focus();await page.keyboard.press('a');await page.evaluate(()=>window.testNow+=3000);await page.waitForTimeout(1100);await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('flan.otter.growth.v1')));assert.equal(saved.active,3);
+await page.evaluate(()=>{window.testNow+=120000;dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));});await page.waitForTimeout(1100);assert.match(await page.locator('[data-pet-progress]').textContent(),/12 h 2 min/);
+await page.evaluate(()=>window.testNow+=61000);await page.waitForTimeout(1100);saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('flan.otter.growth.v1')));assert.equal(saved.age,43385);assert.equal(saved.active,3);
+await page.getByRole('button',{name:'Ver inmersión',exact:true}).click();
+await page.waitForTimeout(1800);await page.screenshot({path:'build/art-review-20261130/n5-dive-browser.png'});
+await page.locator('#display-side [data-side=left]').click();await page.locator('#design-filter').selectOption('nutrias');await page.locator('#designs [data-design="48"]').click();await page.waitForFunction(()=>flanFirmware.displays().shown.left===48);
+assert.equal(await page.locator('#study-controls select option').count(),5,'Both retained pets offer all four stages plus natural growth');
+assert.equal(await page.getByRole('button',{name:'Ver inmersión',exact:true}).count(),1);
+await page.locator('#study-controls select').selectOption('3');await page.waitForTimeout(500);assert.equal((await page.evaluate(()=>JSON.parse(localStorage.getItem('flan.otter.growth.v1')))).age,saved.age);
+await page.locator('#design-filter').selectOption('shortlist');await page.locator('#designs [data-design="19"]').click();await page.waitForTimeout(150);assert.equal(await page.locator('#study-controls select').count(),0);
+assert.deepEqual(errors,[]);fs.writeFileSync('build/art-review-20261130/growth-browser-check.json',JSON.stringify({pass:true,saved,checks:['offline time','natural unlock without typing','preview leaves growth intact','bounded activity','back-forward restore resumes timer','N5 and N7 dive, care and natural stages'],errors},null,2));console.log('PASS: natural progress, activity cap, persisted restore and preview isolation');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

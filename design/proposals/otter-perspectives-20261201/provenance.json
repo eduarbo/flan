@@ -1,0 +1,128 @@
+[
+  {
+    "name": "reference",
+    "source": "design/proposals/display-characters-r8/art/otter-floating-sheet.png",
+    "sha256": "2c6bd8760eb25b19b48b4b8a9b0c4f700073e105676770663df06ba5619e878e",
+    "source_crop": [
+      1,
+      24,
+      387,
+      562
+    ],
+    "native": [
+      52,
+      76
+    ],
+    "frames": 6,
+    "plane_bytes": 988,
+    "method": "nearest pixel centers, common aspect-preserving crop; threshold 65; independent coverage mask, no polarity inversion"
+  },
+  {
+    "name": "dive",
+    "source": "design/proposals/display-characters-r9/art/otter-dive-sheet.png",
+    "sha256": "f977d94a2a68db0b271ccef1ad3efca0de51df40d8570a10d5741630683da417",
+    "source_crop": [
+      73,
+      125,
+      505,
+      455
+    ],
+    "native": [
+      60,
+      54
+    ],
+    "frames": 4,
+    "plane_bytes": 810,
+    "method": "nearest pixel centers, common aspect-preserving crop; threshold 65; independent coverage mask, no polarity inversion"
+  },
+  {
+    "name": "lateral",
+    "source": "design/proposals/otter-perspectives-20261201/art/lateral-v2.png",
+    "sha256": "0b21c04c8fe9393a6e8878c0d6ef79794ffddf4cf4a7ecdf3505ee8e14abdf44",
+    "source_crop": [
+      31,
+      110,
+      690,
+      356
+    ],
+    "native": [
+      60,
+      31
+    ],
+    "frames": 4,
+    "plane_bytes": 466,
+    "method": "nearest pixel centers, common aspect-preserving crop; threshold 128; independent coverage mask, no polarity inversion"
+  },
+  {
+    "name": "quarter",
+    "source": "design/proposals/otter-perspectives-20261201/art/three-quarter.png",
+    "sha256": "9c4f2628c55cf034e4cb2203358358ac90492e94eb232f97cab122081677d337",
+    "source_crop": [
+      49,
+      48,
+      516,
+      550
+    ],
+    "native": [
+      54,
+      58
+    ],
+    "frames": 4,
+    "plane_bytes": 784,
+    "method": "nearest pixel centers, common aspect-preserving crop; threshold 128; independent coverage mask, no polarity inversion"
+  },
+  {
+    "name": "family",
+    "source": "design/proposals/otter-perspectives-20261201/art/family.png",
+    "sha256": "c3c588c94ff6b4e1588071182414f351878e0e36251b7037b1bc375d41175f23",
+    "source_crop": [
+      69,
+      25,
+      358,
+      727
+    ],
+    "native": [
+      39,
+      80
+    ],
+    "frames": 4,
+    "plane_bytes": 780,
+    "method": "nearest pixel centers, common aspect-preserving crop; threshold 128; independent coverage mask, no polarity inversion"
+  },
+  {
+    "name": "pup",
+    "source": "design/proposals/otter-perspectives-20261201/art/pup.png",
+    "sha256": "9435255689441d50cb1f4db81c7f1648ae9fea5ca654a13b5051f649513e7109",
+    "source_crop": [
+      51,
+      99,
+      521,
+      403
+    ],
+    "native": [
+      28,
+      22
+    ],
+    "frames": 4,
+    "plane_bytes": 154,
+    "method": "nearest pixel centers, common aspect-preserving crop; threshold 128; independent coverage mask, no polarity inversion"
+  },
+  {
+    "name": "native",
+    "source": "design/proposals/otter-native-20261130/art/native-v2.png",
+    "sha256": "45dcdd0a1a68cfd31d203469d16ab28e88f4461e2e7d6cbf461147d48add99cc",
+    "source_crop": [
+      0,
+      152,
+      341,
+      500
+    ],
+    "native": [
+      48,
+      70
+    ],
+    "frames": 6,
+    "plane_bytes": 840,
+    "method": "nearest pixel centers, common aspect-preserving crop; threshold 128; independent coverage mask, no polarity inversion"
+  }
+]

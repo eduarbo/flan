@@ -1,0 +1,1466 @@
+{
+  "id": "eduarbo",
+  "name": "eduarbo",
+  "layers": [
+    {
+      "name": "macOS",
+      "id": "macos",
+      "bindings": [
+        {
+          "behavior": "ek",
+          "args": [
+            "20"
+          ],
+          "qmk": 20
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "26"
+          ],
+          "qmk": 26
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "8"
+          ],
+          "qmk": 8
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "21"
+          ],
+          "qmk": 21
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "23"
+          ],
+          "qmk": 23
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "28"
+          ],
+          "qmk": 28
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "24"
+          ],
+          "qmk": 24
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "12"
+          ],
+          "qmk": 12
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "18"
+          ],
+          "qmk": 18
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "19"
+          ],
+          "qmk": 19
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "4"
+          ],
+          "qmk": 4
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "22"
+          ],
+          "qmk": 22
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "7"
+          ],
+          "qmk": 7
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "9"
+          ],
+          "qmk": 9
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "10"
+          ],
+          "qmk": 10
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "11"
+          ],
+          "qmk": 11
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "13"
+          ],
+          "qmk": 13
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "14"
+          ],
+          "qmk": 14
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "15"
+          ],
+          "qmk": 15
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "51"
+          ],
+          "qmk": 51
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "29"
+          ],
+          "qmk": 29
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "27"
+          ],
+          "qmk": 27
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "6"
+          ],
+          "qmk": 6
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "25"
+          ],
+          "qmk": 25
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "5"
+          ],
+          "qmk": 5
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "17"
+          ],
+          "qmk": 17
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "16"
+          ],
+          "qmk": 16
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "54"
+          ],
+          "qmk": 54
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "55"
+          ],
+          "qmk": 55
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "42"
+          ],
+          "qmk": 42
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "11561",
+            "11561"
+          ],
+          "qmk": 11561
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "8748",
+            "8748"
+          ],
+          "qmk": 8748
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "14376",
+            "14376"
+          ],
+          "qmk": 14376
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "14376",
+            "14376"
+          ],
+          "qmk": 14376
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "17451",
+            "17451"
+          ],
+          "qmk": 17451
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "12651",
+            "12651"
+          ],
+          "qmk": 12651
+        }
+      ]
+    },
+    {
+      "name": "Winux",
+      "id": "winux",
+      "bindings": [
+        {
+          "behavior": "ek",
+          "args": [
+            "20"
+          ],
+          "qmk": 20
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "26"
+          ],
+          "qmk": 26
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "8"
+          ],
+          "qmk": 8
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "21"
+          ],
+          "qmk": 21
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "23"
+          ],
+          "qmk": 23
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "28"
+          ],
+          "qmk": 28
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "24"
+          ],
+          "qmk": 24
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "12"
+          ],
+          "qmk": 12
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "18"
+          ],
+          "qmk": 18
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "19"
+          ],
+          "qmk": 19
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "4"
+          ],
+          "qmk": 4
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "22"
+          ],
+          "qmk": 22
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "7"
+          ],
+          "qmk": 7
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "9"
+          ],
+          "qmk": 9
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "10"
+          ],
+          "qmk": 10
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "11"
+          ],
+          "qmk": 11
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "13"
+          ],
+          "qmk": 13
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "14"
+          ],
+          "qmk": 14
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "15"
+          ],
+          "qmk": 15
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "51"
+          ],
+          "qmk": 51
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "29"
+          ],
+          "qmk": 29
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "27"
+          ],
+          "qmk": 27
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "6"
+          ],
+          "qmk": 6
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "25"
+          ],
+          "qmk": 25
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "5"
+          ],
+          "qmk": 5
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "17"
+          ],
+          "qmk": 17
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "16"
+          ],
+          "qmk": 16
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "54"
+          ],
+          "qmk": 54
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "55"
+          ],
+          "qmk": 55
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "42"
+          ],
+          "qmk": 42
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "11561",
+            "11561"
+          ],
+          "qmk": 11561
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "8748",
+            "8748"
+          ],
+          "qmk": 8748
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "12584",
+            "12584"
+          ],
+          "qmk": 12584
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "12584",
+            "12584"
+          ],
+          "qmk": 12584
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "17451",
+            "17451"
+          ],
+          "qmk": 17451
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "14443",
+            "14443"
+          ],
+          "qmk": 14443
+        }
+      ]
+    },
+    {
+      "name": "F-Keys",
+      "id": "fkeys",
+      "bindings": [
+        {
+          "behavior": "ek",
+          "args": [
+            "69"
+          ],
+          "qmk": 69
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "64"
+          ],
+          "qmk": 64
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "65"
+          ],
+          "qmk": 65
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "66"
+          ],
+          "qmk": 66
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "70"
+          ],
+          "qmk": 70
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "169"
+          ],
+          "qmk": 169
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "188"
+          ],
+          "qmk": 188
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "174"
+          ],
+          "qmk": 174
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "187"
+          ],
+          "qmk": 187
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "70"
+          ],
+          "qmk": 70
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "68"
+          ],
+          "qmk": 68
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "61"
+          ],
+          "qmk": 61
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "62"
+          ],
+          "qmk": 62
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "63"
+          ],
+          "qmk": 63
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "71"
+          ],
+          "qmk": 71
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "170"
+          ],
+          "qmk": 170
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "170"
+          ],
+          "qmk": 170
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "168"
+          ],
+          "qmk": 168
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "169"
+          ],
+          "qmk": 169
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "71"
+          ],
+          "qmk": 71
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "67"
+          ],
+          "qmk": 67
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "58"
+          ],
+          "qmk": 58
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "59"
+          ],
+          "qmk": 59
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "60"
+          ],
+          "qmk": 60
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "72"
+          ],
+          "qmk": 72
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "168"
+          ],
+          "qmk": 168
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "190"
+          ],
+          "qmk": 190
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "189"
+          ],
+          "qmk": 189
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "193"
+          ],
+          "qmk": 193
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "72"
+          ],
+          "qmk": 72
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "225"
+          ],
+          "qmk": 225
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "229"
+          ],
+          "qmk": 229
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        }
+      ]
+    },
+    {
+      "name": "Ajustes",
+      "id": "adjust",
+      "bindings": [
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 31746
+        },
+        {
+          "behavior": "sys_reset",
+          "args": [],
+          "qmk": 31745
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 31747
+        },
+        {
+          "behavior": "bootloader",
+          "args": [],
+          "qmk": 31744
+        },
+        {
+          "behavior": "bt",
+          "args": [
+            "BT_SEL",
+            "0"
+          ],
+          "qmk": 0
+        },
+        {
+          "behavior": "bt",
+          "args": [
+            "BT_SEL",
+            "1"
+          ],
+          "qmk": 0
+        },
+        {
+          "behavior": "bt",
+          "args": [
+            "BT_SEL",
+            "2"
+          ],
+          "qmk": 0
+        },
+        {
+          "behavior": "bt",
+          "args": [
+            "BT_SEL",
+            "3"
+          ],
+          "qmk": 0
+        },
+        {
+          "behavior": "bt",
+          "args": [
+            "BT_SEL",
+            "4"
+          ],
+          "qmk": 0
+        },
+        {
+          "behavior": "out",
+          "args": [
+            "OUT_BLE"
+          ],
+          "qmk": 0
+        },
+        {
+          "behavior": "out",
+          "args": [
+            "OUT_USB"
+          ],
+          "qmk": 0
+        },
+        {
+          "behavior": "bt",
+          "args": [
+            "BT_CLR"
+          ],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "21093"
+          ],
+          "qmk": 21093
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "32320"
+          ],
+          "qmk": 32320
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "none",
+          "args": [],
+          "qmk": 0
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        }
+      ]
+    },
+    {
+      "name": "Símbolos",
+      "id": "symbols",
+      "bindings": [
+        {
+          "behavior": "ek",
+          "args": [
+            "75"
+          ],
+          "qmk": 75
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "36"
+          ],
+          "qmk": 36
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "37"
+          ],
+          "qmk": 37
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "38"
+          ],
+          "qmk": 38
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "39"
+          ],
+          "qmk": 39
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "49"
+          ],
+          "qmk": 49
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "47"
+          ],
+          "qmk": 47
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "48"
+          ],
+          "qmk": 48
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "56"
+          ],
+          "qmk": 56
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "78"
+          ],
+          "qmk": 78
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "8712",
+            "8712"
+          ],
+          "qmk": 8712
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "33"
+          ],
+          "qmk": 33
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "34"
+          ],
+          "qmk": 34
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "35"
+          ],
+          "qmk": 35
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "46"
+          ],
+          "qmk": 46
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "80"
+          ],
+          "qmk": 80
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "81"
+          ],
+          "qmk": 81
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "82"
+          ],
+          "qmk": 82
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "79"
+          ],
+          "qmk": 79
+        },
+        {
+          "behavior": "et",
+          "args": [
+            "8721",
+            "8721"
+          ],
+          "qmk": 8721
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "31859"
+          ],
+          "qmk": 31859
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "30"
+          ],
+          "qmk": 30
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "31"
+          ],
+          "qmk": 31
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "32"
+          ],
+          "qmk": 32
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "45"
+          ],
+          "qmk": 45
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "53"
+          ],
+          "qmk": 53
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "52"
+          ],
+          "qmk": 52
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        }
+      ]
+    },
+    {
+      "name": "Gamepad",
+      "id": "gamepad",
+      "bindings": [
+        {
+          "behavior": "ek",
+          "args": [
+            "41"
+          ],
+          "qmk": 41
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "26"
+          ],
+          "qmk": 26
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "82"
+          ],
+          "qmk": 82
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "21"
+          ],
+          "qmk": 21
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "23"
+          ],
+          "qmk": 23
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "4"
+          ],
+          "qmk": 4
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "80"
+          ],
+          "qmk": 80
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "81"
+          ],
+          "qmk": 81
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "79"
+          ],
+          "qmk": 79
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "10"
+          ],
+          "qmk": 10
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "29"
+          ],
+          "qmk": 29
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "27"
+          ],
+          "qmk": 27
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "6"
+          ],
+          "qmk": 6
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "25"
+          ],
+          "qmk": 25
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "5"
+          ],
+          "qmk": 5
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "226"
+          ],
+          "qmk": 226
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "44"
+          ],
+          "qmk": 44
+        },
+        {
+          "behavior": "ek",
+          "args": [
+            "40"
+          ],
+          "qmk": 40
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        },
+        {
+          "behavior": "trans",
+          "args": [],
+          "qmk": 1
+        }
+      ]
+    }
+  ],
+  "tappingTerm": 250,
+  "quickTap": 0,
+  "source": {
+    "repository": "https://github.com/eduarbo/qmk_userspace",
+    "revision": "a420780e81260eea9ad94ffc32829d1efd2f5a1e"
+  },
+  "source_sha256": "1a76ae43d098e381479aa327bf67fd421ad1fae816e55a4eba180f2ff41ae74f"
+}

@@ -1,0 +1,74 @@
+{
+  "schema": "flan36-readme-images-2",
+  "viewer_sha256": "5bb2f7c8232845a58c5d2fff7a2b573b1b37125fecbee2a4741ca29878aa0ce9",
+  "home_sha256": "64809a08d351ca9c56866eca271f483b91312a0dcd82b99fe752c72e7e04188a",
+  "capture_sha256": "898318bb3d55b610af38cff765baaa13986603ec9a77d839cc8f5d13800adb96",
+  "renderer": "GPU",
+  "note": "Rendered from the built site served like GitHub Pages; supersedes the image hashes in earlier delivery receipts.",
+  "images": [
+    {
+      "path": "docs/images/revI-assembled.png",
+      "sha256": "e9141f15ad9bc17b02478b4eff9a403045a1b8d3dccb91c05d66dacc8f9e2f64"
+    },
+    {
+      "path": "docs/images/revI-case-level.png",
+      "sha256": "e7467881113e43c2c25c2019932c51fa0271c99af3b478aa4082b0560c613c45"
+    },
+    {
+      "path": "docs/images/revI-case-solid.png",
+      "sha256": "6d194bbee8f1bb20333a85bcdf77abadebb6112fe13e1a45c64077838a93fd2e"
+    },
+    {
+      "path": "docs/images/revI-case-rim.png",
+      "sha256": "81163b2a023c7fc4d838549f37b6e962bd27b94ca662acfee4eecc961e72a349"
+    },
+    {
+      "path": "docs/images/revI-level.png",
+      "sha256": "1f54fe375ef2d3ce42bdc473326a5c3b0510992893ca66cb7ae25671707a891b"
+    },
+    {
+      "path": "docs/images/revI-case-rim-open.png",
+      "sha256": "99389af6d71d7cfa05ccfd8b1a6a7546a804be8ed6acbe72860459fad4636ff4"
+    },
+    {
+      "path": "docs/images/revI-top.png",
+      "sha256": "a7f07fb65e67221f32939e2d696fb47d0ef1157186befd303e4789ffb5b17d54"
+    },
+    {
+      "path": "docs/images/revI-side.png",
+      "sha256": "3f62b5728ecf42a1b0b2c7f101c599afdcf90c8aa5b0a9e7acb7bed73bc76bed"
+    },
+    {
+      "path": "docs/images/revI-stack.png",
+      "sha256": "29746ab5f03a83ca387b9b56ff89658dad52af81eaa982d7f4f571cb413c71c8"
+    },
+    {
+      "path": "docs/images/revI-corner.png",
+      "sha256": "755aca1d2605d03e9e4e5c322976eb0a6ca646104146e728cf5233af80421e7a"
+    },
+    {
+      "path": "docs/images/revI-pcb-underside.png",
+      "sha256": "484b00ee0c40cf9dc1cc4531c6d197c5b403a44b987b234f055e448f1bf487e6"
+    },
+    {
+      "path": "docs/images/site-explorer.webp",
+      "sha256": "9ef43930844f106085adfe8866e344ab4cec236a4dbf104dbee3bb59e40d519b"
+    },
+    {
+      "path": "docs/images/revI-themes.png",
+      "sha256": "89bf6f07f2a95378d74d8e136fea707a2894f64b81e988f2b7cb257a52ef56e1"
+    },
+    {
+      "path": "docs/images/revI-key-colors.png",
+      "sha256": "79bdb2ac1fdd43e70ec18cf7b8a2ecdc9601f6ad1f16d95bb62d0b0b79934e1c"
+    },
+    {
+      "path": "docs/images/site-home.webp",
+      "sha256": "9fc251255d38bde46bb0ee52243d7c42dc85e835aae61cd239cea9d8ccfa191e"
+    },
+    {
+      "path": "docs/images/site-phone.webp",
+      "sha256": "0a5b900c20e33e713470c6a81842019c8017d3fa58f4af58b46f2d776060fa40"
+    }
+  ]
+}

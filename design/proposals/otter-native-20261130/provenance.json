@@ -1,0 +1,15 @@
+{
+  "source": "design/proposals/display-characters-r8/art/otter-floating-sheet.png",
+  "sha256": "2c6bd8760eb25b19b48b4b8a9b0c4f700073e105676770663df06ba5619e878e",
+  "crop": [
+    27,
+    24,
+    329,
+    562
+  ],
+  "native": [
+    46,
+    94
+  ],
+  "method": "Majority semantic regions; source anchored dither. Review before replacing firmware art."
+}

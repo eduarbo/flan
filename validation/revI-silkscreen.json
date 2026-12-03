@@ -1,0 +1,19 @@
+{
+  "schema": "flan36-silkscreen-install-2",
+  "status": "removed",
+  "date": "2026-10-17",
+  "removed": {
+    "pattern": "campo",
+    "proposal": "design/proposals/silkscreen-r2",
+    "installed_pcb_sha256": {
+      "left": "e786bbfd23a775ab7d55612e89468c531de019e0a3d03ab484194ac0ebe34462",
+      "right": "c4bb78e7dddbecf85650f42c5c15ff6e84459655223b1923b7099f791eb9fb1b"
+    }
+  },
+  "reason": "The owner kept other patterns; patterns are now per-edition packages and the canonical boards carry only the signature",
+  "now": {
+    "signature": "validation/revI-signature.json",
+    "editions": "validation/revI-editions.json"
+  },
+  "history": "commit c43fa1d installed Campo; this receipt superseded its install record"
+}

@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description: Control a display game without sending HID keys to the host
+compatible: "flan,game-control"
+include: one_param.yaml

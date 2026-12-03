@@ -1,0 +1,481 @@
+{
+  "coordinate_origin": "top-left",
+  "bounds_convention": "inclusive unless stated",
+  "header": {
+    "width": 68,
+    "height": 28
+  },
+  "top_row": {
+    "origin": [
+      0,
+      0
+    ],
+    "size": [
+      68,
+      11
+    ]
+  },
+  "tabs": {
+    "origin": [
+      0,
+      11
+    ],
+    "size": [
+      68,
+      17
+    ]
+  },
+  "side_label": {
+    "origin": [
+      3,
+      2
+    ],
+    "glyph_size": [
+      5,
+      7
+    ]
+  },
+  "percentage": {
+    "y": 2,
+    "last_advance_column": 34,
+    "x_formula": "35 - (len(str(percent) + \"%\") * 6 - 1)"
+  },
+  "charge_bolt": {
+    "origin": [
+      37,
+      2
+    ],
+    "size": [
+      5,
+      7
+    ]
+  },
+  "battery": {
+    "origin": [
+      44,
+      1
+    ],
+    "size": [
+      23,
+      9
+    ],
+    "segments": 5,
+    "segment_local_x": [
+      2,
+      6,
+      10,
+      14,
+      18
+    ],
+    "filled_segment_size": [
+      3,
+      5
+    ],
+    "filled_segment_y": 2,
+    "empty_segment_size": [
+      3,
+      1
+    ],
+    "empty_segment_y": 6,
+    "segment_ranges": {
+      "0": [
+        0,
+        0
+      ],
+      "1": [
+        1,
+        29
+      ],
+      "2": [
+        30,
+        49
+      ],
+      "3": [
+        50,
+        69
+      ],
+      "4": [
+        70,
+        89
+      ],
+      "5": [
+        90,
+        100
+      ]
+    }
+  },
+  "ticket_cells_local": {
+    "usb": [
+      1,
+      0,
+      32,
+      16
+    ],
+    "bt": [
+      35,
+      0,
+      66,
+      16
+    ]
+  },
+  "ticket_polygon_formula": [
+    [
+      "left+2",
+      1
+    ],
+    [
+      "right-2",
+      1
+    ],
+    [
+      "right",
+      3
+    ],
+    [
+      "right",
+      13
+    ],
+    [
+      "right-2",
+      15
+    ],
+    [
+      "left+2",
+      15
+    ],
+    [
+      "left",
+      13
+    ],
+    [
+      "left",
+      3
+    ]
+  ],
+  "content_group": {
+    "height": 11,
+    "tabs_local_y": 3,
+    "header_y": 14,
+    "vertical_clear_margin_each": 3,
+    "icon_label_gap": 2,
+    "x_formula": "left + floor((right-left+1-visible_group_width)/2)",
+    "horizontal_margin_difference_max": 1
+  },
+  "waiting_profile_local": {
+    "size": [
+      10,
+      11
+    ],
+    "number_y": 1,
+    "dots": [
+      [
+        0,
+        9,
+        1,
+        10
+      ],
+      [
+        4,
+        9,
+        5,
+        10
+      ],
+      [
+        8,
+        9,
+        9,
+        10
+      ]
+    ]
+  },
+  "fixtures": [
+    {
+      "state": "both-bt",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/both-bt/percent-on/L.png"
+    },
+    {
+      "state": "both-bt",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/both-bt/percent-on/R.png"
+    },
+    {
+      "state": "both-bt",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/both-bt/percent-off/L.png"
+    },
+    {
+      "state": "both-bt",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/both-bt/percent-off/R.png"
+    },
+    {
+      "state": "both-usb",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/both-usb/percent-on/L.png"
+    },
+    {
+      "state": "both-usb",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/both-usb/percent-on/R.png"
+    },
+    {
+      "state": "both-usb",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/both-usb/percent-off/L.png"
+    },
+    {
+      "state": "both-usb",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/both-usb/percent-off/R.png"
+    },
+    {
+      "state": "bt-off",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/bt-off/percent-on/L.png"
+    },
+    {
+      "state": "bt-off",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/bt-off/percent-on/R.png"
+    },
+    {
+      "state": "bt-off",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/bt-off/percent-off/L.png"
+    },
+    {
+      "state": "bt-off",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/bt-off/percent-off/R.png"
+    },
+    {
+      "state": "bt-only",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/bt-only/percent-on/L.png"
+    },
+    {
+      "state": "bt-only",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/bt-only/percent-on/R.png"
+    },
+    {
+      "state": "bt-only",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/bt-only/percent-off/L.png"
+    },
+    {
+      "state": "bt-only",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/bt-only/percent-off/R.png"
+    },
+    {
+      "state": "waiting",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/waiting/percent-on/L.png"
+    },
+    {
+      "state": "waiting",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/waiting/percent-on/R.png"
+    },
+    {
+      "state": "waiting",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/waiting/percent-off/L.png"
+    },
+    {
+      "state": "waiting",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/waiting/percent-off/R.png"
+    },
+    {
+      "state": "pairing",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/pairing/percent-on/L.png"
+    },
+    {
+      "state": "pairing",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/pairing/percent-on/R.png"
+    },
+    {
+      "state": "pairing",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/pairing/percent-off/L.png"
+    },
+    {
+      "state": "pairing",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/pairing/percent-off/R.png"
+    },
+    {
+      "state": "charging-usb",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/charging-usb/percent-on/L.png"
+    },
+    {
+      "state": "charging-usb",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/charging-usb/percent-on/R.png"
+    },
+    {
+      "state": "charging-usb",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/charging-usb/percent-off/L.png"
+    },
+    {
+      "state": "charging-usb",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/charging-usb/percent-off/R.png"
+    },
+    {
+      "state": "charging-bt",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/charging-bt/percent-on/L.png"
+    },
+    {
+      "state": "charging-bt",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/charging-bt/percent-on/R.png"
+    },
+    {
+      "state": "charging-bt",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/charging-bt/percent-off/L.png"
+    },
+    {
+      "state": "charging-bt",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/charging-bt/percent-off/R.png"
+    },
+    {
+      "state": "power-only",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/power-only/percent-on/L.png"
+    },
+    {
+      "state": "power-only",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/power-only/percent-on/R.png"
+    },
+    {
+      "state": "power-only",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/power-only/percent-off/L.png"
+    },
+    {
+      "state": "power-only",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/power-only/percent-off/R.png"
+    },
+    {
+      "state": "full",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/full/percent-on/L.png"
+    },
+    {
+      "state": "full",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/full/percent-on/R.png"
+    },
+    {
+      "state": "full",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/full/percent-off/L.png"
+    },
+    {
+      "state": "full",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/full/percent-off/R.png"
+    },
+    {
+      "state": "low",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/low/percent-on/L.png"
+    },
+    {
+      "state": "low",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/low/percent-on/R.png"
+    },
+    {
+      "state": "low",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/low/percent-off/L.png"
+    },
+    {
+      "state": "low",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/low/percent-off/R.png"
+    },
+    {
+      "state": "split-lost",
+      "side": "L",
+      "show_percent": true,
+      "file": "fixtures/split-lost/percent-on/L.png"
+    },
+    {
+      "state": "split-lost",
+      "side": "R",
+      "show_percent": true,
+      "file": "fixtures/split-lost/percent-on/R.png"
+    },
+    {
+      "state": "split-lost",
+      "side": "L",
+      "show_percent": false,
+      "file": "fixtures/split-lost/percent-off/L.png"
+    },
+    {
+      "state": "split-lost",
+      "side": "R",
+      "show_percent": false,
+      "file": "fixtures/split-lost/percent-off/R.png"
+    }
+  ]
+}

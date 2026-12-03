@@ -1,0 +1,88 @@
+{
+  "version": 3,
+  "updated": "2026-11-23",
+  "scope": "Only the twelve owner-selected examples, in owner order; visual proposals, not firmware implementation approval",
+  "keyboard_preview": {
+    "left": "bongo-reference",
+    "right": "aquarium",
+    "url": "http://127.0.0.1:8766/demo.html?display=companions",
+    "status": "Visual proposal"
+  },
+  "keep": [
+    {
+      "id": "bongo-reference",
+      "name": "Bongo Cat",
+      "round": "bongo",
+      "gif": "bongo.gif"
+    },
+    {
+      "id": "field",
+      "name": "Campo AT",
+      "round": "motion"
+    },
+    {
+      "id": "luna",
+      "name": "Luna",
+      "round": "characters"
+    },
+    {
+      "id": "magi",
+      "name": "MAGI",
+      "round": "motion"
+    },
+    {
+      "id": "bunny",
+      "name": "Conejito",
+      "round": "characters"
+    },
+    {
+      "id": "life",
+      "name": "Autómata",
+      "round": "motion-03"
+    },
+    {
+      "id": "frog",
+      "name": "Ninja Frog",
+      "round": "characters"
+    },
+    {
+      "id": "sonar",
+      "name": "Sonar",
+      "round": "motion-03"
+    },
+    {
+      "id": "topo",
+      "name": "Topografía",
+      "round": "motion"
+    },
+    {
+      "id": "reel",
+      "name": "Reel",
+      "round": "motion"
+    },
+    {
+      "id": "aquarium",
+      "name": "Ventana acuática",
+      "round": "characters"
+    },
+    {
+      "id": "plasma",
+      "name": "Plasma",
+      "round": "motion-03"
+    }
+  ],
+  "presentation": {
+    "format": "display-only",
+    "resolution": [
+      68,
+      160
+    ],
+    "polarity": [
+      "light",
+      "dark"
+    ],
+    "gallery": "http://127.0.0.1:8770/configure/demo.html?mode=compare",
+    "control": "A theme per display in the Demo; the reference gallery was retired",
+    "character_theme": "Preserve original monochrome fills, eyes and markings; adapt the environment and exterior keyline"
+  }
+}

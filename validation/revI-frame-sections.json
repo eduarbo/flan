@@ -1,0 +1,1063 @@
+{
+  "source_sha256": "6276f5d20daf37cf5da4569c7ced0c7fa912095b8135c3e98d4bc6d57bc33e0e",
+  "section_z_mm": 13.190000000000001,
+  "contour_deflection_mm": 0.001,
+  "minimum_island_core_diameter_mm": 0.8,
+  "physical_acceptance": false,
+  "frames": {
+    "left-flan": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 8.321220519623983,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 7.04348789567201,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 76.63962734970508,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 116.5541559151464,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 29.527901192090958,
+        "core_survives": true
+      }
+    ],
+    "left-tape": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 13.461220519623902,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 13.461220519624016,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 2,
+        "area_mm2": 13.461220519624018,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 3,
+        "area_mm2": 2.540962000384001,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 4,
+        "area_mm2": 6.840000000000038,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 5,
+        "area_mm2": 2.540962000384006,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 6,
+        "area_mm2": 246.85492753608514,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 27.22158224983594,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 4.3999999999999915,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 13.323181990582011,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 13.323181990581988,
+        "core_survives": true
+      }
+    ],
+    "left-orbit": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 408.659979935245,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 82.34577796417801,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 21.22641682312,
+        "core_survives": true
+      }
+    ],
+    "left-manga": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 7.541264914084001,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 7.541264914084002,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 2,
+        "area_mm2": 7.5412649140840005,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 3,
+        "area_mm2": 7.541264914084001,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 4,
+        "area_mm2": 25.17499999999992,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 5,
+        "area_mm2": 266.81581131332723,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 17.23249999999996,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 7.92000000000003,
+        "core_survives": true
+      }
+    ],
+    "left-talavera": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 259.4554157508684,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 4.381940344585997,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 28.772561668759007,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 28.772561668758982,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 2,
+        "area_mm2": 28.772561668759003,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 3,
+        "area_mm2": 28.77256166875901,
+        "core_survives": true
+      }
+    ],
+    "left-gameboy": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 26.84000000000004,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 259.45541575086804,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 10.171340914288992,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 10.171340914289013,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 4.583332663254001,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 2.646816904677983,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 2,
+        "area_mm2": 2.646816904677983,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 3,
+        "area_mm2": 2.6468169046779852,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 4,
+        "area_mm2": 2.6468169046779852,
+        "core_survives": true
+      }
+    ],
+    "left-nes": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 389.5385426138233,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 8.470000000000054,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 10.17134091428899,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 2,
+        "area_mm2": 10.171340914289017,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 22.0,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 13.921582249836003,
+        "core_survives": true
+      }
+    ],
+    "left-snes": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 22.39999999999999,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 240.70227894890007,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 8.546191571932988,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 8.546191571933011,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 2,
+        "area_mm2": 9.376568400983995,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 9.28860186867202,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 8.546191571933003,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 2,
+        "area_mm2": 8.54619157193299,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 3,
+        "area_mm2": 9.376568400984,
+        "core_survives": true
+      }
+    ],
+    "left-phone": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 7.84739094136801,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 7.847390941368009,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 2,
+        "area_mm2": 7.847390941368001,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 3,
+        "area_mm2": 7.847390941368002,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 4,
+        "area_mm2": 7.847390941368002,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 5,
+        "area_mm2": 7.847390941368003,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 6,
+        "area_mm2": 7.847390941368014,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 7,
+        "area_mm2": 7.8473909413680065,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 8,
+        "area_mm2": 7.847390941368008,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 9,
+        "area_mm2": 9.697607095428017,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 10,
+        "area_mm2": 259.4554157508684,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 9.697607095428012,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 13.159002649732026,
+        "core_survives": true
+      }
+    ],
+    "left-walkman": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 10.283332663253935,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 10.283332663254,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 2,
+        "area_mm2": 10.283332663254,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 3,
+        "area_mm2": 10.283332663254,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 4,
+        "area_mm2": 10.283332663254,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 5,
+        "area_mm2": 217.60802480950005,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 49.66638657580402,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 41.84739094136799,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 6.111220519623994,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 4.9599999999999955,
+        "core_survives": true
+      }
+    ],
+    "left-ipod": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 254.16681388219638,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 52.01710706956693,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 15.19623360739899,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 5.2886018686719956,
+        "core_survives": true
+      }
+    ],
+    "right-flan": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 8.321220519623983,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 7.043487895672007,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 76.63962734970508,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 116.55415591514594,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 29.527901192090972,
+        "core_survives": true
+      }
+    ],
+    "right-tape": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 13.461220519623906,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 13.461220519624018,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 2,
+        "area_mm2": 13.461220519624023,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 3,
+        "area_mm2": 2.540962000383998,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 4,
+        "area_mm2": 6.840000000000038,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 5,
+        "area_mm2": 2.540962000384002,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 6,
+        "area_mm2": 246.85492753608523,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 27.221582249835944,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 4.399999999999999,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 13.323181990581988,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 13.323181990581984,
+        "core_survives": true
+      }
+    ],
+    "right-orbit": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 408.6599802512567,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 82.34577841854352,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 21.226416823120005,
+        "core_survives": true
+      }
+    ],
+    "right-manga": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 7.541264914084001,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 7.541264914084001,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 2,
+        "area_mm2": 7.541264914084,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 3,
+        "area_mm2": 7.5412649140840005,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 4,
+        "area_mm2": 25.174999999999955,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 5,
+        "area_mm2": 266.8158113133268,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 17.232499999999977,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 7.920000000000003,
+        "core_survives": true
+      }
+    ],
+    "right-talavera": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 259.4554157508678,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 4.381940344585999,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 28.772561668759,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 28.77256166875899,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 2,
+        "area_mm2": 28.772561668759007,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 3,
+        "area_mm2": 28.772561668759014,
+        "core_survives": true
+      }
+    ],
+    "right-gameboy": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 26.84000000000004,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 259.45541575086804,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 10.171340914288995,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 10.171340914288999,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 4.5833326632540015,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 2.646816904677993,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 2,
+        "area_mm2": 2.646816904677993,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 3,
+        "area_mm2": 2.646816904678006,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 4,
+        "area_mm2": 2.646816904678006,
+        "core_survives": true
+      }
+    ],
+    "right-nes": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 389.5385426138221,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 8.470000000000065,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 10.171340914288992,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 2,
+        "area_mm2": 10.171340914288995,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 22.0,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 13.921582249836002,
+        "core_survives": true
+      }
+    ],
+    "right-snes": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 22.400000000000006,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 240.70227894890002,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 8.546191571932994,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 8.546191571932997,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 2,
+        "area_mm2": 9.376568400984,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 9.28860186867202,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 8.546191571932999,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 2,
+        "area_mm2": 8.546191571932999,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 3,
+        "area_mm2": 9.376568400984,
+        "core_survives": true
+      }
+    ],
+    "right-phone": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 7.847390941368003,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 7.847390941367998,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 2,
+        "area_mm2": 7.8473909413679985,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 3,
+        "area_mm2": 7.847390941367999,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 4,
+        "area_mm2": 9.697607095428015,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 5,
+        "area_mm2": 259.45541575086827,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 6,
+        "area_mm2": 7.847390941368005,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 7,
+        "area_mm2": 7.847390941368006,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 8,
+        "area_mm2": 7.847390941367997,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 9,
+        "area_mm2": 7.8473909413679985,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 10,
+        "area_mm2": 7.847390941368,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 9.697607095428012,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 13.15900264973202,
+        "core_survives": true
+      }
+    ],
+    "right-walkman": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 10.28333266325393,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 1,
+        "area_mm2": 10.283332663253999,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 2,
+        "area_mm2": 10.283332663253997,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 3,
+        "area_mm2": 10.283332663254,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 4,
+        "area_mm2": 10.283332663253999,
+        "core_survives": true
+      },
+      {
+        "role": "detail",
+        "island": 5,
+        "area_mm2": 217.60802480950025,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 49.666386575804005,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 1,
+        "area_mm2": 41.847390941368026,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 6.111220519623998,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 4.960000000000001,
+        "core_survives": true
+      }
+    ],
+    "right-ipod": [
+      {
+        "role": "detail",
+        "island": 0,
+        "area_mm2": 254.1668138821958,
+        "core_survives": true
+      },
+      {
+        "role": "accent",
+        "island": 0,
+        "area_mm2": 52.017107069566975,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 0,
+        "area_mm2": 15.196233607398993,
+        "core_survives": true
+      },
+      {
+        "role": "secondary",
+        "island": 1,
+        "area_mm2": 5.2886018686719956,
+        "core_survives": true
+      }
+    ]
+  },
+  "failures": [],
+  "passed": true
+}

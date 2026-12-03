@@ -1,0 +1,104 @@
+"""Exercise device delivery in isolated fake volumes; never touches /Volumes."""
+# SPDX-License-Identifier: GPL-3.0-or-later
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from flash_device import Flasher
+
+
+class Delivery(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name);self.volumes=self.root/'volumes';self.volumes.mkdir()
+        self.target=self.volumes/'NICENANO';self.target.mkdir()
+        # INFO_UF2.TXT as a real nice!nano v2 serves it.
+        (self.target/'INFO_UF2.TXT').write_text('UF2 Bootloader 0.5.0 lib/nrfx (v2.0.0) lib/tinyusb (0.9.0-22-g7cdeed54) lib/uf2 (heads/master)\n'
+            'Model: nice!nano\nBoard-ID: nRF52840-nicenano-v2\nSoftDevice: S140 version 6.1.1\nDate: Apr  7 2021\n')
+        self.build=self.root/'build';(self.build/'export').mkdir(parents=True)
+        self.payload=b'bounded test payload'*1000
+        for side in ('left','right'):(self.build/'export'/f'flan36-{side}.uf2').write_bytes(self.payload)
+        self.manifest={'files':{f'flan36-{s}.uf2':hashlib.sha256(self.payload).hexdigest() for s in ('left','right')}}
+        # What macOS lists on USB: the bootloader before the copy, whatever a test puts there after.
+        self.usb={'nice!nano@00120000'}
+        self.f=Flasher(self.volumes,lambda p:'disk-test',lambda ident:self.manifest,lambda ident:self.build,usb=lambda:set(self.usb),settle_s=0)
+    def prepare(self,side='right'):
+        return self.f.prepare({'build':'a'*64,'side':side,'device':self.f.status()['devices'][0]['id']})
+    def restart(self,name=None):
+        """The controller leaves its bootloader: the drive goes away and, for a name, the keyboard appears."""
+        self.target.rename(self.root/'gone');self.usb={name+'@00120000'} if name else set()
+    def test_copy_one_use_and_truthful_receipt(self):
+        # The file arrives whole but the drive stays: the bootloader did not take it, and nothing claims otherwise.
+        self.f.authorize(self.f.token);p=self.prepare();r=self.f.write({'ticket':p['ticket']})
+        self.assertEqual((r['stage'],r['drive_gone'],r['started'],r['acknowledged']),('unconfirmed',False,None,True));self.assertFalse(r['physical_acceptance'])
+        self.assertEqual(next(self.target.glob('FLAN-*.UF2')).read_bytes(),self.payload)
+        with self.assertRaises(ValueError):self.f.write({'ticket':p['ticket']})
+        self.assertEqual(len(list(self.target.glob('FLAN-*.UF2'))),1)
+    def test_restart_after_the_whole_file_is_the_installed_state(self):
+        p=self.prepare()
+        with patch('flash_device.os.fsync',side_effect=lambda fd:self.restart()):r=self.f.write({'ticket':p['ticket']})
+        self.assertEqual((r['stage'],r['drive_gone'],r['started'],r['bytes_sent']),('installed',True,None,len(self.payload)))
+        self.assertFalse(r['physical_acceptance'])
+    def test_restart_during_the_last_block_is_still_installed(self):
+        # As recorded with a real nice!nano v2: macOS reports an error on the call that carried the
+        # last block, because the controller restarted on receiving it.
+        p=self.prepare();real=os.write
+        def write(fd,data):
+            if len(data)<16384:self.restart();raise OSError('Device not configured')
+            return real(fd,data)
+        with patch('flash_device.os.write',side_effect=write):r=self.f.write({'ticket':p['ticket']})
+        self.assertEqual((r['stage'],r['drive_gone'],r['acknowledged'],r['bytes_sent']),('installed',True,False,16384))
+    def test_error_on_the_last_block_with_the_drive_still_there_is_interrupted(self):
+        p=self.prepare();real=os.write
+        with patch('flash_device.os.write',side_effect=lambda fd,data:real(fd,data) if len(data)==16384 else (_ for _ in ()).throw(OSError('I/O error'))):
+            r=self.f.write({'ticket':p['ticket']})
+        self.assertEqual((r['stage'],r['drive_gone']),('interrupted',False))
+    def test_left_half_is_seen_as_the_keyboard_over_usb(self):
+        (self.build/'configuration.json').write_text(json.dumps({'settings':{'name':'Mi Flan'}}))
+        p=self.prepare('left')
+        with patch('flash_device.os.fsync',side_effect=lambda fd:self.restart('Mi Flan')):r=self.f.write({'ticket':p['ticket']})
+        self.assertEqual((r['stage'],r['started']),('installed',True))
+        # Another keyboard on USB, or none, is not this one starting.
+        self.setUp();p=self.prepare('left')
+        with patch('flash_device.os.fsync',side_effect=lambda fd:self.restart('piantor')):r=self.f.write({'ticket':p['ticket']})
+        self.assertEqual((r['stage'],r['started']),('installed',False))
+    def test_wrong_token_board_and_ambiguous_target(self):
+        with self.assertRaises(PermissionError):self.f.authorize('foreign')
+        other=self.volumes/'SECOND';other.mkdir();(other/'INFO_UF2.TXT').write_bytes((self.target/'INFO_UF2.TXT').read_bytes())
+        with self.assertRaises(ValueError):self.prepare()
+        # Any other bootloader, the first nice!nano included, is named but never a target.
+        for board in ('other-board','nRF52840-nicenano'):
+            (other/'INFO_UF2.TXT').write_text('Board-ID: '+board)
+            state=self.f.status();self.assertEqual(len(state['devices']),1)
+            self.assertEqual(state['unsupported'],[{'name':'SECOND','board':board}])
+        (other/'INFO_UF2.TXT').write_text('Board-ID: <b>x</b>'+'y'*80)
+        self.assertEqual(self.f.status()['unsupported'][0]['board'],('bxb'+'y'*80)[:40])
+    def test_links_paths_and_changed_target(self):
+        p=self.prepare();info=self.target/'INFO_UF2.TXT';info.unlink();info.symlink_to(self.root/'fake')
+        self.assertEqual(self.f.devices(),[])
+        with self.assertRaises(ValueError):self.f.write({'ticket':p['ticket']})
+        with self.assertRaises(ValueError):self.f.prepare({'build':'a'*64,'side':'right','device':'x','path':'/tmp'})
+        self.assertFalse(list(self.target.glob('*.UF2')))
+    def test_changed_firmware_and_expired_intent(self):
+        p=self.prepare();(self.build/'export/flan36-right.uf2').write_bytes(b'changed')
+        with self.assertRaises(ValueError):self.f.write({'ticket':p['ticket']})
+        p=self.prepare();self.f.pending[p['ticket']]['expires']=0
+        with self.assertRaises(ValueError):self.f.write({'ticket':p['ticket']})
+    def test_interrupted_copy_never_claims_success(self):
+        p=self.prepare()
+        with patch('flash_device.os.write',side_effect=OSError('device gone')):
+            r=self.f.write({'ticket':p['ticket']})
+        self.assertEqual((r['stage'],r['bytes_sent'],r['acknowledged']),('interrupted',0,False))
+        self.assertFalse(r['physical_acceptance'])
+        # The same with the drive gone: a cable pulled early is not a restart.
+        self.setUp();p=self.prepare()
+        def gone(fd,data):self.restart();raise OSError('device gone')
+        with patch('flash_device.os.write',side_effect=gone):r=self.f.write({'ticket':p['ticket']})
+        self.assertEqual((r['stage'],r['drive_gone']),('interrupted',True))
+        with self.assertRaises(ValueError):self.f.write({'ticket':p['ticket']})
+
+
+if __name__=='__main__':unittest.main()

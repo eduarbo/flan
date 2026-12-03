@@ -1,0 +1,3 @@
+config FLAN_KEYMAP_EDUARBO
+    bool "Eduardo QMK userspace on ZMK"
+    default y

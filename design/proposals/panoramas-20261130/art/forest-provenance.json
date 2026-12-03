@@ -1,0 +1,11 @@
+{
+  "generator": "OpenAI built-in image_gen",
+  "source": "forest-source.png",
+  "sha256": "2bc2d59160e4f469f92e29c28391b914c803188af0db30aeabf484ce633d8ba2",
+  "native": [
+    136,
+    116
+  ],
+  "conversion": "area resampling, luminance >=120, no dithering",
+  "packed_bytes": 1972
+}

@@ -1,0 +1,11 @@
+{
+  "generator": "OpenAI built-in image_gen",
+  "source": "paradise-source.png",
+  "sha256": "a76fb9f1ae606b87110646274179a378b4c2849f5e505243b73401745b384d04",
+  "native": [
+    136,
+    116
+  ],
+  "conversion": "area resampling, luminance >=120, no dithering",
+  "packed_bytes": 1972
+}

@@ -1,0 +1,128 @@
+{
+  "source_sha256": "b50e747b660825b202fcdaf8f8ddc3ea70913f465d488bbcf155e8ed1058a1fc",
+  "checker_sha256": "8491f13bad33d8f98c6e3ee010f687d1261bfa287c61b75163b51b826d6ff422",
+  "shared_corner_checks": [
+    {
+      "side": "left",
+      "style": "smooth",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "left",
+      "style": "bevel",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "left",
+      "style": "facet",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "left",
+      "style": "handheld",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "left",
+      "style": "tv",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "left",
+      "style": "cyberpunk",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "left",
+      "style": "cartridge",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "left",
+      "style": "arcade",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "left",
+      "style": "mecha",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "left",
+      "style": "kintsugi",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "smooth",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "bevel",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "facet",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "handheld",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "tv",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "cyberpunk",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "cartridge",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "arcade",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "mecha",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    },
+    {
+      "side": "right",
+      "style": "kintsugi",
+      "radius_mm": 2.4,
+      "outside_case_corner_mm3": 0.0
+    }
+  ],
+  "previous_corner_rejected": true,
+  "scope": "Native corner geometry; physical fit remains untested"
+}

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description: Pinned Eduardo QMK userspace action
+compatible: "flan,eduarbo-key"
+include: one_param.yaml
+properties:
+  tap:
+    type: boolean

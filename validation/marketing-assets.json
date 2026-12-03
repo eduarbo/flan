@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "stage": "Digital prototype",
+  "method": "Real explorer CAD renders, browser typography and FFmpeg. No generated product photos or claimed hardware test.",
+  "captures": [
+    {
+      "name": "hero",
+      "size": "flan36",
+      "keys": {
+        "left": 18,
+        "right": 18
+      },
+      "sha256": "89827f9073170c4591c24432080d352868841cce618977e2a0dd147c7627f88f"
+    },
+    {
+      "name": "layers",
+      "size": "flan36",
+      "keys": {
+        "left": 18,
+        "right": 18
+      },
+      "sha256": "5584869ae3948c73d7d646e6cdadc6dd79a1bb7fc08afe153d6391a4dfe0e9cd"
+    },
+    {
+      "name": "talavera",
+      "size": "flan36",
+      "keys": {
+        "left": 18,
+        "right": 18
+      },
+      "sha256": "b5379220040bdb8fc902e47296c67606216bf608582c98c02d3e656d308aed78"
+    },
+    {
+      "name": "hanafuda",
+      "size": "flan36",
+      "keys": {
+        "left": 18,
+        "right": 18
+      },
+      "sha256": "4896665a9a9e0aa62df4bce906617f90ca5f05236af451c1044315b487f04125"
+    },
+    {
+      "name": "flan42",
+      "size": "flan42",
+      "keys": {
+        "left": 21,
+        "right": 21
+      },
+      "sha256": "f8fc0031281dc34d7ea05edc0a91030796a4850db538071c95deeb2b483bcf92"
+    },
+    {
+      "name": "flan46",
+      "size": "flan46",
+      "keys": {
+        "left": 23,
+        "right": 23
+      },
+      "sha256": "081ef9a4ae38d606f5a53ed930faae13aa2c784246692fda50454d0a6c81d8ef"
+    },
+    {
+      "name": "flan54",
+      "size": "flan54",
+      "keys": {
+        "left": 27,
+        "right": 27
+      },
+      "sha256": "46fd64abb3ef7e3ca37b25fb74bfab4d94cd6a83b570abd77889351cbf054545"
+    }
+  ],
+  "sources": [
+    {
+      "file": "viewer/marketing/content.json",
+      "sha256": "45d54771fa44564fb38cd6ba56cb3303ee371208585cc75446101e2c5cc27edd"
+    },
+    {
+      "file": "viewer/marketing/capture.cjs",
+      "sha256": "e10a452968bb839cc6c75cfe3d444e12d4335029629fb775b9a7358a4af2ad2b"
+    },
+    {
+      "file": "viewer/marketing/build.cjs",
+      "sha256": "2ea2b64c64f302c5bc71517164f237470940d0d57f77c95e4f896da7529713d0"
+    },
+    {
+      "file": "viewer/app.js",
+      "sha256": "808c80fcb657c1723efd49504e2066c29cf2d2e527e45dac838c994dacfbc9ee"
+    },
+    {
+      "file": "viewer/appearance.js",
+      "sha256": "593e095894378e6308ea84a57f677bd3f03807d8471dec5d98cb4034676d50cf"
+    },
+    {
+      "file": "viewer/explorer.js",
+      "sha256": "9806bbef7e7f9eac34939ad82840f363fbe0d23618c583e43632fe25eb87a916"
+    },
+    {
+      "file": "design/themes.json",
+      "sha256": "f096c9cac9b00a40631db4b523966c8a2c2561e54a951ff4f8d7eaacf60b893a"
+    },
+    {
+      "file": "build/viewer-scene.json",
+      "sha256": "86c688aaf97b55e5ff9179c4ecdec89ccc7652003a7870ecd2ae26c7c6bc0fba"
+    }
+  ],
+  "assets": [
+    {
+      "file": "docs/marketing/assets/carousel-en-1.png",
+      "sha256": "738a1ef8449ad3ef8048ace0735db107ffa1f331266e1727480663a029e58935",
+      "bytes": 554495
+    },
+    {
+      "file": "docs/marketing/assets/carousel-en-2.png",
+      "sha256": "a3dd2c496bc4613ec72d2a887dcca3de10db5c535f322d0b246316732757d192",
+      "bytes": 619261
+    },
+    {
+      "file": "docs/marketing/assets/carousel-en-3.png",
+      "sha256": "8331cb59a1fca64f53d285fab1b259b17ce5c7b264b3f6e82da5c7fa6cd88f41",
+      "bytes": 571813
+    },
+    {
+      "file": "docs/marketing/assets/carousel-en-4.png",
+      "sha256": "0f38878770546af394c16c3a6e1f4f1b1872dc566051eba94061c449d7028762",
+      "bytes": 694305
+    },
+    {
+      "file": "docs/marketing/assets/carousel-en-5.png",
+      "sha256": "c1eca08bfc1e8f37a8f7d5c824e44c671e96e58624cfdb33d643ae8d13ec3a81",
+      "bytes": 563894
+    },
+    {
+      "file": "docs/marketing/assets/carousel-en-6.png",
+      "sha256": "24d2ddecf2f951fcb9a126d43ebe68bbdbbd7e1c1610780527d4e893c0fce7a4",
+      "bytes": 620802
+    },
+    {
+      "file": "docs/marketing/assets/share-en.png",
+      "sha256": "616ab03d7a458d2aba01a538ad89080b6f2d5b909db3ea96c205de3e4b228929",
+      "bytes": 364513
+    },
+    {
+      "file": "docs/marketing/assets/square-en.png",
+      "sha256": "308cb651e9ad9a1710affb628b4cc8c767e8499ace1f701000a12edfc901ef43",
+      "bytes": 483295
+    },
+    {
+      "file": "docs/marketing/assets/story-en.png",
+      "sha256": "9391b94705e9b47ec83855761b44a1663612290f520ad6749c8f8baa2256d228",
+      "bytes": 689044
+    },
+    {
+      "file": "docs/marketing/assets/youtube-en.png",
+      "sha256": "01e53ae6f3eeb4fc0c84bf8e5d14b36c10b84e6811785d8fd3858e0645859cef",
+      "bytes": 360280
+    },
+    {
+      "file": "docs/marketing/assets/teaser-en.srt",
+      "sha256": "382a31b637f87456e8f73c3af492aa47f76f0f48d7737757805935e423948281",
+      "bytes": 787
+    },
+    {
+      "file": "docs/marketing/assets/teaser-en.mp4",
+      "sha256": "48681cdf2f1c7646b5ce1a5c8080b3daf38bd269c8ddeafb6a16b9e2b37e775f",
+      "bytes": 866207
+    },
+    {
+      "file": "docs/marketing/assets/carousel-es-1.png",
+      "sha256": "c37033d9098e3d014ce4b9fb3de07463ac0b2e0594e6e184593f1995f7cef248",
+      "bytes": 554303
+    },
+    {
+      "file": "docs/marketing/assets/carousel-es-2.png",
+      "sha256": "99b0e0a80423ebd402094e579ba0c7a61ffcb679fb4bfe9e470edcd846df7bc3",
+      "bytes": 621338
+    },
+    {
+      "file": "docs/marketing/assets/carousel-es-3.png",
+      "sha256": "ae84d745238992901e99f17b271eebdb0b3ecc5049b7d9ac6bd7d02c92468e40",
+      "bytes": 565224
+    },
+    {
+      "file": "docs/marketing/assets/carousel-es-4.png",
+      "sha256": "7f4162d6328cafe5b7b89249fc161c66e704b530a95ce39c4cf4756ca583fa86",
+      "bytes": 694005
+    },
+    {
+      "file": "docs/marketing/assets/carousel-es-5.png",
+      "sha256": "a19d1e67debd57eda15d74cf682737f562c92b6a0f87141dd13701551091d32e",
+      "bytes": 556814
+    },
+    {
+      "file": "docs/marketing/assets/carousel-es-6.png",
+      "sha256": "eb552a2fcfb9c29e5df1fb7b11e54ea77673c8157749aaa2c58b1b69f3a8a26d",
+      "bytes": 616518
+    },
+    {
+      "file": "docs/marketing/assets/share-es.png",
+      "sha256": "9f3040027e622ff3175660a3592f2ef196d839ace0dc05f380f68695b3c6db2f",
+      "bytes": 367196
+    },
+    {
+      "file": "docs/marketing/assets/square-es.png",
+      "sha256": "a7711963c60c0589533acb139a05f2da73becd85efa8fd23e6c0ba26d86b38c0",
+      "bytes": 479413
+    },
+    {
+      "file": "docs/marketing/assets/story-es.png",
+      "sha256": "4abd58e77bf84b0e18bde6feca1f2ec130ec03a86928cfd3d648957b96236ff9",
+      "bytes": 685324
+    },
+    {
+      "file": "docs/marketing/assets/youtube-es.png",
+      "sha256": "ed09769df4fd99b560913363ebdcace6fd8d5293c0ac260ad65fc48b8c083953",
+      "bytes": 360592
+    },
+    {
+      "file": "docs/marketing/assets/teaser-es.srt",
+      "sha256": "af4456ecb3047ae2ad59cb0ef2b396fc7308ffdcc2ec9dcffde93082ed3dda5c",
+      "bytes": 775
+    },
+    {
+      "file": "docs/marketing/assets/teaser-es.mp4",
+      "sha256": "5defe8b7e042490a4a7d4211fa73d35e88c8ebbaeebb46d11ae4d377c7ce6e4a",
+      "bytes": 861279
+    },
+    {
+      "file": "docs/marketing/assets/avatar.png",
+      "sha256": "405ad965d0989e02ea383fb582f68f1822b537a83adf7409c9c01ce690a37ab9",
+      "bytes": 27740
+    },
+    {
+      "file": "docs/marketing/assets/render-hero.png",
+      "sha256": "c8fa99f56f6fd65988074a4dd6252187e330ae4a4f0731ae61f57e5b94c02e67",
+      "bytes": 442725
+    },
+    {
+      "file": "docs/marketing/assets/render-layers.png",
+      "sha256": "ad9136450e6ad74b4a6c5c28842befb9d5288a5768ec2bf03fe50d41c541c326",
+      "bytes": 581520
+    },
+    {
+      "file": "docs/marketing/assets/render-talavera.png",
+      "sha256": "5621fc56a7d80a48ece8ab5fafd79d69d2a75af79106a3986970c3d4403348aa",
+      "bytes": 438079
+    },
+    {
+      "file": "docs/marketing/assets/render-hanafuda.png",
+      "sha256": "ff5e5aebaeb712f69442ee864893d8c90bc7bfce4d9a3af80c8b0ff1bf169e69",
+      "bytes": 433176
+    },
+    {
+      "file": "docs/marketing/assets/render-flan42.png",
+      "sha256": "b02a694fe531fb97ec9433538a3c49ecff4554414d4d6da3277b33ac120db4c7",
+      "bytes": 418805
+    },
+    {
+      "file": "docs/marketing/assets/render-flan46.png",
+      "sha256": "9aaa49e00f89f4b04b08c55e2de9c78908954fa2413182e3d3fd4175f56edcde",
+      "bytes": 495905
+    },
+    {
+      "file": "docs/marketing/assets/render-flan54.png",
+      "sha256": "c5a1ba58736d4ce7d5f5cac2fb98b23a8ed104d62d51d2f519aef6a4019b28ec",
+      "bytes": 470708
+    }
+  ],
+  "primary_artwork": {
+    "variant": "eva-01",
+    "selected_on": "2026-11-13",
+    "source": "viewer/marketing/primary.json",
+    "applied_by": "node viewer/marketing/page.mjs"
+  }
+}

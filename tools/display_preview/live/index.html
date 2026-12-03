@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b253b">
+<title>Flan · Firmware</title><script>// A step named in the address is opened by the page once it is ready (configure.js); left there, the browser would first jump to its section.
+if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);}</script><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="./site.css"><link rel="stylesheet" href="./configure.css"></head>
+<body>
+<div class="top">
+<header class="bar">
+<a class="nav-home" href="/" aria-label="Flan Keyboard, inicio" data-en-label="Flan Keyboard, home"><!--__MARK__--><span class="word">flan</span><span class="kbd">keyboard</span></a>
+<nav class="app-nav" aria-label="Flan"><a href="/explore/" data-en="Design">Diseño</a><a href="/explore/#build-buy" data-en="Build">Construcción</a><a href="./" aria-current="page">Firmware</a></nav>
+<div class="bar-tools">
+<nav class="workspace-tabs segments" aria-label="Modo de trabajo" data-en-label="Work mode"><button id="mode-adjust" aria-pressed="true" data-en="Configure">Configurar</button><button id="mode-compare" aria-pressed="false"><span data-en="Compare">Comparar</span><span class="long" data-en=" displays"> pantallas</span></button></nav>
+<span id="save-state" class="save-state" role="status" data-state="saved"><span class="long" data-en="Saved in this browser">Guardado en este navegador</span><span class="short" data-en="Saved">Guardado</span></span>
+<button type="button" id="open-saves" class="primary save-open"><span class="long" data-en="Save a copy">Guardar copia</span><span class="short" data-en="Copies">Copias</span></button>
+<span id="language" class="lang" role="group" aria-label="Idioma" data-en-label="Language"><button type="button" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" data-lang="es" lang="es" aria-label="Español">ES</button></span>
+</div>
+</header>
+<nav class="jumps" aria-label="Pasos" data-en-label="Steps"><div>
+<button data-jump="keys"><span>1</span><bdi data-en="Keys">Teclas</bdi></button><button data-jump="displays"><span>2</span><bdi data-en="Displays">Pantallas</bdi></button><button data-jump="settings"><span>3</span><bdi data-en="Settings">Ajustes</bdi></button><button data-jump="install"><span>4</span><bdi data-en="Install">Instalar</bdi></button>
+</div></nav>
+</div>
+<main class="bench">
+<aside class="preview" aria-label="Tus pantallas en vivo" data-en-label="Your displays, live">
+<div class="screen-pair" role="group" aria-label="Pantalla que editas" data-en-label="Display you are editing">
+<figure><button class="bezel" data-pick="left" aria-label="Editar la pantalla izquierda" data-en-label="Edit the left display"><canvas id="left-screen" width="68" height="160"></canvas></button><figcaption><span data-en="Left">Izquierda</span><small id="left-caption"></small></figcaption></figure>
+<figure><button class="bezel" data-pick="right" aria-label="Editar la pantalla derecha" data-en-label="Edit the right display"><canvas id="right-screen" width="68" height="160"></canvas></button><figcaption><span data-en="Right">Derecha</span><small id="right-caption"></small></figcaption></figure>
+</div>
+<section id="game-controls" hidden></section>
+<div id="trial-notice" class="trial-notice" hidden><strong data-en="Design preview">Vista previa del diseño</strong><span id="trial-note" data-en="Your saved firmware is untouched.">Tu firmware guardado sigue intacto.</span><div class="trial-actions"><button type="button" id="keep-trial" class="primary" data-en="Use these designs">Usar estos diseños</button><button id="restore-firmware-preview" class="link" data-en="Back to my configuration">Volver a mi configuración</button></div></div>
+<p id="engine-status" class="micro" role="status"></p>
+<button id="power-on" class="link" hidden data-en="Turn on again">Encender de nuevo</button>
+</aside>
+
+<section id="keys" class="step" aria-labelledby="keys-title">
+<h2 id="keys-title" data-en="Keys">Teclas</h2>
+<div class="step-row">
+<div class="group"><span class="group-label" id="size-label" data-en="Size">Tamaño</span><div id="keyboard-size" class="segments" role="group" aria-labelledby="size-label"></div></div>
+<div class="group"><span class="group-label" id="layout-label">Layout</span><div id="keymap-profile" class="chips" role="group" aria-labelledby="layout-label"></div></div>
+<div class="group end"><span class="group-label" id="mode-label" data-en="Use the map to">El mapa sirve para</span><div id="keys-mode" class="segments" role="group" aria-labelledby="mode-label"><button data-mode="edit" aria-pressed="true" data-en="Edit">Editar</button><button data-mode="test" aria-pressed="false" data-en="Test">Probar</button></div></div>
+</div>
+<p id="keymap-description" class="micro"></p>
+<input id="layout-file" type="file" accept=".json,.keymap,application/json" hidden>
+<div class="group"><div class="group-head"><span class="group-label" id="layer-label" data-en="Layers">Capas</span><span id="layer-hint" class="micro"></span></div><div id="layer-tabs" class="chips" role="group" aria-labelledby="layer-label"></div></div>
+<p id="keys-status" class="keys-status" role="status" aria-live="polite" hidden></p>
+<div id="typing" class="key-stage" role="group" aria-label="Mapa de teclas" data-en-label="Key map" aria-describedby="key-action">
+<div id="keymap-board" class="keymap-board" aria-label="Teclas físicas" data-en-label="Physical keys"></div>
+</div>
+<p id="key-action" class="micro key-action" role="status"></p>
+<section id="key-editor" class="key-editor" hidden aria-label="Editor de la tecla" data-en-label="Key editor">
+<header class="editor-head"><strong id="edit-position"></strong><span id="edit-current" class="micro"></span><button type="button" id="restore-key" class="link" hidden data-en="Back to the original">Volver a la original</button><button type="button" id="edit-close" class="close" aria-label="Cerrar el editor" data-en-label="Close the editor"></button></header>
+<div id="edit-kind" class="segments" role="group" aria-label="Qué hace la tecla" data-en-label="What the key does"><button type="button" data-kind="key" data-en="Key">Tecla</button><button type="button" data-kind="modtap" data-en="Tap · hold">Tocar · mantener</button><button type="button" data-kind="layer" data-en="Layer">Capa</button><button type="button" data-kind="typing" data-en="Typing">Escritura</button><button type="button" data-kind="mouse" data-en="Mouse">Ratón</button><button type="button" data-kind="system" data-en="Keyboard">Teclado</button><button type="button" data-kind="empty" data-en="No action">Sin acción</button></div>
+<div id="edit-keys" class="edit-panel">
+<div class="palette-bar"><input id="edit-search" type="search" placeholder="Buscar: esc, f5, volumen…" data-en-placeholder="Search: esc, f5, volume…" autocomplete="off" spellcheck="false" aria-label="Buscar una tecla" data-en-label="Search for a key"><button type="button" id="edit-capture" class="soft" aria-pressed="false" data-en="Press it on my keyboard">Pulsarla en mi teclado</button></div>
+<div id="edit-groups" class="tabs" role="group" aria-label="Grupo de teclas" data-en-label="Key group"></div>
+<div id="edit-palette" class="palette" role="group" aria-label="Tecla" data-en-label="Key"></div>
+<div id="edit-mods" class="edit-row"><span class="edit-label" data-en="With">Con</span><div class="segments" role="group" aria-label="Modificadores del atajo" data-en-label="Shortcut modifiers"><button type="button" data-mod="1">Ctrl</button><button type="button" data-mod="2">Shift</button><button type="button" data-mod="4">Alt</button><button type="button" data-mod="8">⌘ / Win</button></div></div>
+<div id="edit-hold" class="edit-row"><span class="edit-label" data-en="When held">Al mantener</span><div class="segments" role="group" aria-label="Modificador o capa al mantener" data-en-label="Modifier or layer when held"><button type="button" data-hold="LSHFT">Shift</button><button type="button" data-hold="LCTRL">Ctrl</button><button type="button" data-hold="LALT">Alt</button><button type="button" data-hold="LGUI">⌘ / Win</button><button type="button" data-hold="RSHFT" data-en="Right Shift">Shift der.</button><button type="button" data-hold="RCTRL" data-en="Right Ctrl">Ctrl der.</button><button type="button" data-hold="RALT" data-en="Right Alt">Alt der.</button><button type="button" data-hold="RGUI" data-en="Right ⌘ / Win">⌘ / Win der.</button><button type="button" data-hold="SUPER" title="Ctrl + Alt + ⌘ a la vez, el Super del layout eduarbo" data-en-title="Ctrl + Alt + ⌘ at once, the Super of the eduarbo layout">Super</button></div></div>
+</div>
+<div id="edit-layer" class="edit-panel">
+<div class="edit-row"><span class="edit-label" data-en="Layer">Capa</span><div id="edit-target-layer" class="segments" role="group" aria-label="Capa de destino" data-en-label="Target layer"></div></div>
+<div class="edit-row"><span class="edit-label" data-en="How">Cómo</span><div id="edit-layer-mode" class="segments" role="group" aria-label="Cómo cambia de capa" data-en-label="How it switches layers"><button type="button" data-layer-mode="hold" data-en="While I hold it">Mientras la mantengo</button><button type="button" data-layer-mode="toggle" data-en="Toggles with a tap">Alterna con un toque</button></div></div>
+</div>
+<div id="edit-typing" class="edit-panel options" role="group" aria-label="Ayudas de escritura" data-en-label="Typing aids"></div>
+<div id="edit-mouse" class="edit-panel options" role="group" aria-label="Teclas de ratón" data-en-label="Mouse keys"></div>
+<div id="edit-system" class="edit-panel options" role="group" aria-label="Acción del teclado" data-en-label="Keyboard action"></div>
+<div id="edit-empty" class="edit-panel options" role="group" aria-label="Sin acción" data-en-label="No action"></div>
+<p id="custom-status" class="micro" role="status"></p>
+<div class="done-bar"><button type="button" id="edit-done" class="primary" data-en="Done">Listo</button></div>
+</section>
+<p class="step-foot"><span id="custom-count" class="micro"></span><button id="reset-custom" class="link" hidden data-en="Restore the original layout">Restaurar el layout original</button></p>
+</section>
+
+<section id="displays" class="step" aria-labelledby="displays-title">
+<h2 id="displays-title" data-en="Displays">Pantallas</h2>
+<div class="step-row">
+<div id="display-side" class="segments" role="group" aria-label="Pantallas que editas" data-en-label="Displays you are editing"><button data-side="both" data-en="Both">Ambas</button><button data-side="left" data-en="Left">Izquierda</button><button data-side="right" data-en="Right">Derecha</button></div>
+<div class="step-tools"><label class="display-toggle"><input id="display-percent" type="checkbox"><span data-en="Show battery percentage">Mostrar porcentaje de batería</span></label>
+<div id="display-theme" class="segments" role="group" aria-label="Modo de esta pantalla" data-en-label="This display's mode"><button data-theme="light" data-en="Light">Claro</button><button data-theme="dark" data-en="Dark">Oscuro</button></div></div>
+</div>
+<section id="design-picker" aria-label="Catálogo de pantallas" data-en-label="Display catalog">
+<div class="catalog-search"><input id="design-search" type="search" placeholder="Buscar diseño" data-en-placeholder="Search designs" aria-label="Buscar diseño" data-en-label="Search designs"></div>
+<p class="micro" data-en="Choose the starting design. Mark the ones the previous / next shortcut will cycle through.">Elige el diseño inicial. Marca los que recorrerás con el atajo anterior / siguiente.</p>
+<div id="designs" class="design-grid" role="group"></div>
+
+</section>
+<div class="segments"><button id="assign-previous" data-en="Assign previous">Asignar anterior</button><button id="assign-next" data-en="Assign next">Asignar siguiente</button></div>
+<section id="study-controls" hidden></section>
+<div class="display-scenarios"><span class="setting-label" id="display-state-label" data-en="Try a state">Probar estado</span><div id="display-state" class="segments" role="group" aria-labelledby="display-state-label"></div><p id="display-state-note" class="micro"></p></div>
+<p id="display-shared" class="micro" hidden></p>
+<p class="micro"><span data-en="To switch between light and dark without reinstalling, assign ">Para cambiar entre claro y oscuro sin reinstalar, asigna </span><button id="add-theme-key" class="link" data-en="Display: light/dark">Pantalla: claro/oscuro</button><span data-en=" to a key."> a una tecla.</span></p>
+<div class="done-bar" id="displays-done-bar"><span id="displays-saved" class="micro"></span><button type="button" id="displays-discard" class="soft" title="Volver a mi configuración" data-en-title="Back to my configuration" hidden data-en="Discard">Descartar</button><button type="button" id="displays-done" class="primary" data-en="Done">Listo</button></div>
+</section>
+
+<section id="settings" class="step" aria-labelledby="settings-title">
+<h2 id="settings-title" data-en="Settings">Ajustes</h2>
+<div class="boot-proposals"><span class="setting-label" id="boot-label" data-en="Boot animation">Animación de encendido</span><div class="segments"><span id="setting-boot" class="segments" role="group" aria-labelledby="boot-label"><button type="button" data-boot="" data-en="None">Ninguna</button><button type="button" data-boot="seal" data-en="Seal">Sello</button><button type="button" data-boot="flash" data-en="Flash">Destello</button><button type="button" data-boot="meet" data-en="Meet">Encuentro</button></span><button type="button" id="boot-replay" class="soft" data-en="Play">Ver arranque</button></div><p class="micro" data-en="Shown when each half turns on, until it connects.">Se muestra al encender cada mitad, hasta que se conecta.</p></div>
+<div class="settings-list">
+<div class="setting"><div><label for="setting-name" data-en="Bluetooth name">Nombre Bluetooth</label><small data-en="As it appears when pairing. 1 to 16 letters without accents, numbers, spaces, - or _.">Como aparece al emparejar. De 1 a 16 letras sin acentos, números, espacios, - o _.</small></div>
+<input id="setting-name" class="text" maxlength="16" autocomplete="off" spellcheck="false"></div>
+<div class="setting"><div><label for="setting-tappingTerm" data-en="Hold">Mantener</label><small data-en="Time before a key counts as held instead of tapped. 120 to 400 ms.">Tiempo para que una tecla cuente como mantenida y no como toque. De 120 a 400 ms.</small></div>
+<div class="stepper" data-min="120" data-max="400" data-by="10"><button type="button" data-step="-1" aria-label="Menos tiempo de mantener" data-en-label="Less hold time">−</button><input id="setting-tappingTerm" inputmode="numeric" autocomplete="off" size="4"><span>ms</span><button type="button" data-step="1" aria-label="Más tiempo de mantener" data-en-label="More hold time">+</button></div></div>
+<div class="setting"><div><label for="setting-quickTap" data-en="Quick tap">Repetir toque</label><small id="quick-tap-note"></small></div>
+<div class="stepper" data-min="0" data-max="300" data-by="5"><button type="button" data-step="-1" aria-label="Menos tiempo de repetir toque" data-en-label="Less quick tap time">−</button><input id="setting-quickTap" inputmode="numeric" autocomplete="off" size="4"><span>ms</span><button type="button" data-step="1" aria-label="Más tiempo de repetir toque" data-en-label="More quick tap time">+</button></div></div>
+<div class="setting"><div><label for="setting-idleMs" data-en="Display idle">Reposo de pantallas</label><small data-en="After this long without a key press, the displays rest. 10 to 300 s.">Sin pulsar teclas durante este tiempo, las pantallas descansan. De 10 a 300 s.</small></div>
+<div class="stepper" data-min="10" data-max="300" data-by="5"><button type="button" data-step="-1" aria-label="Menos tiempo de reposo" data-en-label="Less idle time">−</button><input id="setting-idleMs" inputmode="numeric" autocomplete="off" size="4"><span>s</span><button type="button" data-step="1" aria-label="Más tiempo de reposo" data-en-label="More idle time">+</button></div></div>
+<div class="setting"><div><label for="setting-sleepMs" data-en="Sleep">Suspensión</label><small data-en="After this long without USB or a key press, both halves go into deep sleep; a key wakes them. 1 to 60 min.">Sin USB y sin pulsar teclas durante este tiempo, ambas mitades entran en suspensión profunda; despiertan con una tecla. De 1 a 60 min.</small></div>
+<div class="stepper" data-min="1" data-max="60" data-by="1"><button type="button" data-step="-1" aria-label="Menos tiempo de suspensión" data-en-label="Less sleep time">−</button><input id="setting-sleepMs" inputmode="numeric" autocomplete="off" size="4"><span>min</span><button type="button" data-step="1" aria-label="Más tiempo de suspensión" data-en-label="More sleep time">+</button></div></div>
+<div class="setting" id="gui-row"><div><span class="setting-label" id="gui-label" data-en="GUI key">Tecla GUI</span><small id="gui-note"></small></div>
+<div id="setting-gui" class="segments" role="group" aria-labelledby="gui-label"><button type="button" data-gui="command">⌘ Command</button><button type="button" data-gui="windows">⊞ Windows</button></div></div>
+</div>
+<p id="settings-status" class="micro" role="status"></p>
+</section>
+
+<section id="install" class="step" aria-labelledby="install-title">
+<h2 id="install-title" data-en="Install">Instalar</h2>
+<p id="configuration-summary" class="summary"></p>
+<div class="build-box">
+<button id="generate-firmware" class="primary" disabled data-en="Build the UF2s">Generar los UF2</button>
+<div id="firmware-progress" class="progress" role="progressbar" aria-label="Progreso de compilación" data-en-label="Build progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" hidden><span></span></div>
+<p id="firmware-build-status" class="micro" role="status" data-en="Preparing the local compiler…">Preparando el compilador local…</p>
+<p id="local-build-help" class="micro" hidden><a href="https://github.com/eduarbo/flan/blob/main/docs/configurator.md#compilar-en-tu-mac" data-en-href="https://github.com/eduarbo/flan/blob/main/docs/firmware.md#build-from-the-configurator-on-your-mac" data-en="Set up the local compiler">Preparar el compilador local</a></p>
+</div>
+<div id="installation" class="installation" data-ready="false" aria-label="Instalar en el teclado" data-en-label="Install on the keyboard">
+<div class="segments install-steps" role="group" aria-label="Qué instalar o probar" data-en-label="What to install or test"><button data-install-step="right" data-en="Right">Derecha</button><button data-install-step="left" data-en="Left">Izquierda</button><button data-install-step="test" data-en="Test">Probar</button></div>
+<div id="install-connect">
+<div id="install-outcome" class="outcome" role="status" hidden>
+<strong id="install-outcome-title"></strong>
+<p id="install-result"></p>
+<div class="install-actions"><button id="install-next" class="primary"></button><button id="install-again" class="soft" data-en="Install again">Instalar de nuevo</button></div>
+</div>
+<div id="install-controls">
+<p id="install-instructions"></p>
+<p id="install-boot" class="micro"><span id="install-boot-text"></span> <button id="add-boot-key" class="link" hidden data-en="Assign a Boot key">Asignar tecla Boot</button></p>
+<label class="install-confirm"><input id="install-confirm" type="checkbox"><span id="install-confirm-label"></span></label>
+<p id="device-status" class="micro" role="status"></p>
+<div class="install-actions"><button id="install-half" class="primary" disabled data-en="Install right">Instalar derecha</button><button id="detect-controller" class="soft" data-en="Detect controller">Detectar controlador</button></div>
+</div>
+</div>
+<div id="install-test" hidden>
+<p data-en="Power both halves; without batteries, use two USB cables. The left half sends the keys to the computer.">Alimenta ambas mitades; sin baterías, usa dos cables USB. La izquierda envía las teclas al ordenador.</p>
+<div id="hardware-typing" class="key-capture" tabindex="0" role="group" aria-label="Probar teclado físico" data-en-label="Test the physical keyboard"><strong data-en="Click here and test your keyboard">Pulsa aquí y prueba tu teclado</strong><span id="hardware-key" data-en="Only the last key is shown; no text is saved.">Se muestra solo la última tecla; no se guarda texto.</span></div>
+<label class="install-confirm"><input type="checkbox" data-hardware-check><span data-en="All keys, layers and modifiers work">Funcionan todas las teclas, capas y modificadores</span></label>
+<label class="install-confirm"><input type="checkbox" data-hardware-check><span data-en="Both displays and the link between halves work">Funcionan ambas pantallas y el enlace entre mitades</span></label>
+<label class="install-confirm"><input type="checkbox" data-hardware-check><span data-en="I tested Bluetooth, idle and wake-up">Probé Bluetooth, reposo y despertar</span></label>
+<div class="install-actions"><button id="finish-install" class="primary" disabled data-en="Save my check">Guardar mi comprobación</button><button id="restart-install" class="soft" data-en="Reinstall">Volver a instalar</button></div>
+<p id="hardware-result" class="micro" role="status"></p>
+</div>
+</div>
+<details id="artifact-options" hidden><summary data-en="Downloads and verification">Descargas y verificación</summary>
+<div id="firmware-downloads" class="downloads"><a data-file="flan36-firmware.zip" download><bdi data-en="Both UF2s, configuration and receipt">Ambos UF2, configuración y recibo</bdi><span>ZIP</span></a><a data-file="flan36-left.uf2" download><bdi data-en="Left">Izquierda</bdi><span>UF2 · central</span></a><a data-file="flan36-right.uf2" download><bdi data-en="Right">Derecha</bdi><span data-en="UF2 · peripheral">UF2 · periférica</span></a><a data-file="verification.json" download><bdi data-en="Verification receipt">Recibo de verificación</bdi><span>JSON</span></a></div>
+<p id="firmware-resources" class="micro"></p>
+</details>
+<button type="button" class="row-link" data-open-saves><bdi data-en="Saved configurations">Configuraciones guardadas</bdi><span data-en="Save a copy, load it, export or import">Guardar una copia, cargarla, exportar o importar</span></button>
+<details id="install-help"><summary data-en="Connection and help">Conexión y ayuda</summary>
+<ul class="help">
+<li data-en="First power-up: test over USB before connecting batteries. Check orientation, solder joints and polarity; do not close the BOOST jumper.">Primera puesta en marcha: prueba por USB antes de conectar baterías. Revisa orientación, soldaduras y polaridad; no cierres el puente BOOST.</li>
+<li data-en="Use a USB cable that carries data. For the bootloader, press that half's Boot key or reset twice: the NICENANO drive appears. Both controllers identify themselves the same way; that is why you confirm each half.">Usa un cable USB con datos. Para el modo de arranque, pulsa la tecla Boot de esa mitad o reset dos veces: aparece la unidad NICENANO. Los dos controladores se identifican igual; por eso confirmas cada mitad.</li>
+<li data-en="The firmware built here includes a Boot key on each half, on the Settings layer: hold it for 2 seconds. For the first install, or if the previous firmware lacks that key, press reset twice. The guide shows where it is for your configuration.">El firmware generado aquí incluye una tecla Boot en cada mitad, en la capa Ajustes: mantenla 2 segundos. Para la primera instalación, o si el firmware anterior no tiene esa tecla, usa reset dos veces. La guía indica la posición según tu configuración.</li>
+<li data-en="Once it receives the complete firmware, the controller restarts on its own and its NICENANO drive goes away: that is how a successful install ends, even if the system warns that the disk was not ejected. If the copy is cut short, the page says so; you can also copy that half's UF2 to NICENANO yourself.">Al recibir el firmware completo, el controlador se reinicia solo y su unidad NICENANO se retira: así termina una instalación correcta, aunque el sistema avise de que el disco no se expulsó. Si la copia se interrumpe antes, la página lo dice; también puedes copiar tú el UF2 de esa mitad a NICENANO.</li>
+<li data-en="For Bluetooth, pick a free profile, unplug the USB from the left half and pair your keyboard's name. Updating keeps the pairings.">Para Bluetooth, elige un perfil libre, desconecta el USB de la izquierda y enlaza el nombre de tu teclado. Actualizar conserva los emparejamientos.</li>
+</ul>
+<p class="micro"><a href="https://nicekeyboards.com/docs/nice-nano/getting-started/" target="_blank" rel="noreferrer" data-en="nice!nano guide">Guía nice!nano</a> · <a href="https://zmk.dev/docs/troubleshooting/connection-issues" target="_blank" rel="noreferrer" data-en="ZMK connection help">Ayuda de conexión ZMK</a></p>
+</details>
+</section>
+</main>
+<section id="comparison" aria-label="Comparativa de diseños" data-en-label="Design comparison" hidden>
+<div class="comparison-toolbar"><div class="comparison-tools"><input id="compare-search" type="search" placeholder="Buscar diseño" data-en-placeholder="Search designs" aria-label="Buscar diseño" data-en-label="Search designs"><span class="per-page"><span id="per-page-label" data-en="Per page">Por página</span><span id="comparison-quantity" class="segments" role="group" aria-labelledby="per-page-label"></span></span><button id="compare-selection" aria-pressed="false"><span data-en="My selection ">Mi selección </span><span id="comparison-count"></span></button><button id="compare-all" data-en="Show all">Ver todos</button><button id="comparison-play" aria-pressed="true" data-en="Pause">Pausar</button></div></div>
+<div id="comparison-grid" class="comparison-grid"></div><p id="comparison-empty" hidden data-en="No designs match these filters.">No hay diseños con estos filtros.</p><nav id="comparison-pages" class="pagination"></nav>
+</section>
+<dialog id="saved-options" class="saves" aria-labelledby="saves-title">
+<header class="editor-head"><strong id="saves-title" data-en="Named copies">Copias con nombre</strong><button type="button" id="saves-close" class="close" aria-label="Cerrar" data-en-label="Close"></button></header>
+<p id="saves-intro" class="micro" data-en="Your changes already save themselves in this browser. Save a named copy to come back to later, or export the JSON.">Tus cambios ya se guardan solos en este navegador. Guarda una copia con nombre para volver a ella después, o exporta el JSON.</p><div class="trial-actions" id="saves-trial" hidden><button type="button" id="saves-keep" class="primary" data-en="Use these designs">Usar estos diseños</button><button type="button" id="saves-leave" class="link" data-en="Back to my configuration">Volver a mi configuración</button></div>
+<div class="save-row"><input id="configuration-name" class="text" maxlength="64" autocomplete="off" placeholder="Nombre para la configuración actual" data-en-placeholder="Name for the current configuration" aria-label="Nombre para la configuración actual" data-en-label="Name for the current configuration"><button id="save-configuration" class="soft" data-en="Save copy">Guardar copia</button></div>
+<ul id="saved-configurations" class="saved-list" aria-label="Guardadas en este navegador" data-en-label="Saved in this browser"></ul>
+<div class="install-actions"><button id="export-configuration" class="soft" data-en="Export JSON">Exportar JSON</button><label class="soft file-button"><span data-en="Import JSON">Importar JSON</span><input id="import-configuration" type="file" accept=".json,application/json"></label></div>
+<p id="configuration-save-status" class="micro" role="status"></p>
+<div class="done-bar"><button type="button" id="saves-done" class="primary" data-en="Done">Listo</button></div>
+</dialog>
+<script src="./configure.js"></script>
+</body></html>

@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.DS_Store
+build/
+!docs/explore/assets/build/
+.venv/
+node_modules/
+*.kicad_prl
+*-backups/
+*.FCStd1
+*.FCStd.*
+*.step.bak
+*.lck
+*.FCBak
+# Built for the checks; published inside docs/explore/offline.zip
+# The FreeCAD source is a release asset, not a git file (tools/cad_file.py)
+mechanical/revI/Flan36*.FCStd
+mechanical/revI/Flan36*.FCStd.part
+docs/explore/offline.html
+# The offline copy is a release asset, not a git file (tools/offline_zip.py)
+docs/explore/offline.zip

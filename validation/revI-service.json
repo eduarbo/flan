@@ -1,0 +1,136 @@
+{
+  "scope": "Nominal CAD only; sampled release path, not a physical fit/force test",
+  "frame_lift_samples_mm": [
+    0,
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    0.75,
+    1,
+    1.5,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    16,
+    24
+  ],
+  "halves": {
+    "left": {
+      "pcb_lift_after_plate_modules_removed": [],
+      "nominal_3mm_driver_shaft_collisions": [],
+      "frame_lift_paths": {
+        "flan": [],
+        "tape": [],
+        "orbit": [],
+        "manga": [],
+        "talavera": [],
+        "gameboy": [],
+        "nes": [],
+        "snes": [],
+        "phone": [],
+        "walkman": [],
+        "ipod": [],
+        "hanafuda": [],
+        "talavera-rim": [],
+        "gameboy-rim": [],
+        "snes-rim": [],
+        "phone-rim": [],
+        "ipod-rim": [],
+        "hanafuda-rim": []
+      },
+      "cage_capture_overlap_at_0_2mm_lift_mm3": 0.07800000000000185,
+      "cell_translation_bound_vs_leads_mm3": {
+        "301230": [
+          {
+            "lead": "L_SlimWire301230_0",
+            "attachment_overlap_mm3": 0.56548667764616,
+            "outside_attachment_overlap_mm3": 0.0
+          },
+          {
+            "lead": "L_SlimWire301230_1",
+            "attachment_overlap_mm3": 0.5654866776461601,
+            "outside_attachment_overlap_mm3": 0.0
+          }
+        ],
+        "adafruit-1570": [
+          {
+            "lead": "L_WireStudy0",
+            "attachment_overlap_mm3": 0.42411500823462,
+            "outside_attachment_overlap_mm3": 0.0
+          },
+          {
+            "lead": "L_WireStudy1",
+            "attachment_overlap_mm3": 0.42411500823461934,
+            "outside_attachment_overlap_mm3": 0.0
+          }
+        ]
+      }
+    },
+    "right": {
+      "pcb_lift_after_plate_modules_removed": [],
+      "nominal_3mm_driver_shaft_collisions": [],
+      "frame_lift_paths": {
+        "flan": [],
+        "tape": [],
+        "orbit": [],
+        "manga": [],
+        "talavera": [],
+        "gameboy": [],
+        "nes": [],
+        "snes": [],
+        "phone": [],
+        "walkman": [],
+        "ipod": [],
+        "hanafuda": [],
+        "talavera-rim": [],
+        "gameboy-rim": [],
+        "snes-rim": [],
+        "phone-rim": [],
+        "ipod-rim": [],
+        "hanafuda-rim": []
+      },
+      "cage_capture_overlap_at_0_2mm_lift_mm3": 0.07800000000000178,
+      "cell_translation_bound_vs_leads_mm3": {
+        "301230": [
+          {
+            "lead": "R_SlimWire301230_0",
+            "attachment_overlap_mm3": 0.5654866776461608,
+            "outside_attachment_overlap_mm3": 0.0
+          },
+          {
+            "lead": "R_SlimWire301230_1",
+            "attachment_overlap_mm3": 0.5654866776461607,
+            "outside_attachment_overlap_mm3": 0.0
+          }
+        ],
+        "adafruit-1570": [
+          {
+            "lead": "R_WireStudy0",
+            "attachment_overlap_mm3": 0.42411500823462056,
+            "outside_attachment_overlap_mm3": 0.0
+          },
+          {
+            "lead": "R_WireStudy1",
+            "attachment_overlap_mm3": 0.42411500823462045,
+            "outside_attachment_overlap_mm3": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "coupons": {
+    "m2-thread": {
+      "path": "mechanical/revI/coupon-m2-thread.stl",
+      "sha256": "7765d893db6fbffd97bacc664347a7b381ed187f6a0c13352f2987b97fbe88cc"
+    }
+  },
+  "physical_acceptance": false,
+  "source_sha256": "2a909c521822fe78deb1755decb3297ae771733db62cbe3774370d169488dc41",
+  "checker_sha256": "3c8abc049c036273a3457b2913912970c62b89d4880fca4778fc9e203c6dc0da"
+}

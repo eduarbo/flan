@@ -1,0 +1,42 @@
+{
+  "baseline": false,
+  "baseline_revision": "8b4edc1d8230a5ad4d35b5e4a9b0f66d912f689a",
+  "browser": "153.0.8010.53",
+  "viewport": [
+    1200,
+    800
+  ],
+  "cpu_throttle": 4,
+  "ready_ms": 6881,
+  "viewer_sha256": "366ffe8cce5a6bf371252c07078a757e13af1fb7992cc22202e816830513f9be",
+  "link_state": "selected frame linked to sidebar",
+  "orbit": {
+    "elapsed_ms": 1239,
+    "frame_count": 74,
+    "p50_frame_ms": 16.699999999999818,
+    "p95_frame_ms": 16.799999999999272,
+    "long_tasks": 0,
+    "long_task_ms": 0
+  },
+  "frame_choice": {
+    "p50_ms": 61.599999994039536,
+    "p95_ms": 68.59999999403954,
+    "samples_ms": [
+      68.59999999403954,
+      63.099999994039536,
+      61.599999994039536,
+      58.900000005960464,
+      37.39999997615814,
+      61.400000005960464
+    ]
+  },
+  "case_choice": {
+    "p50_ms": 99.80000001192093,
+    "p95_ms": 123.5,
+    "samples_ms": [
+      43.099999994039536,
+      99.80000001192093,
+      123.5
+    ]
+  }
+}

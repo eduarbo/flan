@@ -1,0 +1,28 @@
+[
+  {
+    "id": "cat-classic",
+    "path": "cat-classic-sheet.png",
+    "sha256": "8daa9d4bd97d084db20b4b18c7d9b697d4c26c4bffd34e77a32e1a4852674043",
+    "bytes": 743714,
+    "tool": "built-in image_gen",
+    "layout": {
+      "columns": 3,
+      "rows": 2,
+      "frames": 6
+    },
+    "background": "transparent"
+  },
+  {
+    "id": "otter-floating",
+    "path": "otter-floating-sheet.png",
+    "sha256": "2c6bd8760eb25b19b48b4b8a9b0c4f700073e105676770663df06ba5619e878e",
+    "bytes": 1267136,
+    "tool": "built-in image_gen",
+    "layout": {
+      "columns": 3,
+      "rows": 2,
+      "frames": 6
+    },
+    "background": "transparent"
+  }
+]

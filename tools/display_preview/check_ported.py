@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Exercise shared C/LVGL workers and compare stock/experimental ARM resources."""
+import base64
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from ported import Workers
+from serve import integer
+from render import png, portrait
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from firmware_inputs import verify_attestation
+
+
+# What the display module may add to the stock firmware's flash, measured on the right half, which
+# has a small explicit feature allowance rather than an unbounded size budget:
+#   the supply voltage and the periodic full refresh                                           372
+#   the eyes, the balance and the heat map; the messages from the left half that they and the
+#   scenes across both displays act on; the automaton's world, lived, kept in flash and sent  8,344
+#   the cell watch: a charge that stopped, and turning off on an empty cell                    728
+#   the shared header (Tickets + Corchetes), the bottom band and the route and keys the left
+#   sends the right, less the layer names, captions and low-cell flag the designs no longer
+#   draw                                                                                        -272
+#   seventeen designs: Ciudad (3,942 in its object), 3D and Ramiel (5,784), the
+#   aquarium rebuilt (4,291, in place of the old one and its sprites), the redesigned scenes,
+#   the WPM history, the reactions to keys and the left's WPM sent to the right             15,572
+#   continuous motion and paired readouts, net linked flash                                    708
+#     Right-side object text deltas: render +1,304, duo +96, city +56, scenes -260, solid -482.
+#     Object total +714; final image +708 after linking.
+#   aquatic encounters, otter, grounded pets, console, desk and geometry, net linked flash     3,224
+#     ARM object deltas on the right: render +960, scenes -1,628 (includes Reel removal and
+#     side specialization), duo +26, aquarium +3,214, solid +514, view +4, adapter +16, sync +132.
+#     Object total +3,238; final image +3,224.
+#   overhead otters: articulated adult and pup, three cameras/compositions, shared eco clock  2,844
+#     Right ARM objects vs 4f989fe: aquarium +2,683, render +98, scenes +48, duo +6.
+#     Net after linking +2,844 right and +2,840 left. The 912-byte tile overlays the mesh.
+#   persistent feeding, angular shark, moving terrain, scales, city visitors and single Ramiel  2,492
+#     Net linked flash vs 1095aab: +2,540 left, +2,492 right; linked RAM unchanged.
+#   articulated Ramiel battle, city visitors, forward feeding, pet anchors, original contours,
+#   restored balance and readable instruments, net linked flash vs 737715f                 2,460
+#     Right ARM object deltas: solid +1,383, aquarium +644, city +250, scenes +40,
+#     duo +148, life +4, render -12, drawing -4; object total +2,453, linked +2,460.
+#     Left +2,148. RAM unchanged. This is new feature storage, not an animation heap.
+#   mirrored MAGI console and WPM baseline, native Q4 contour optimization                    256
+#   authoritative aquarium portion recovery after omitted/coalesced activity messages          240
+#     Left +384 flash/+40 RAM; right +240/+32 against b557e1a. One 9-byte snapshot per
+#     changed portion, then at most every 4s while it is visible. No per-frame allocations.
+#   reviewed idle recovery, restored bar contact and retained otter motion                    316
+#     Left +496 flash/+8 RAM; right +316/+0 against the first portion-recovery build.
+#     Atomic publication, expiry, positive idle deadlines, bounded text and native silhouette fixes.
+#   hand-fed sand with landing/settling and aquarium proximity interactions                  2,028
+#     Net linked flash vs f764567: +1,984 left/+2,028 right. RAM unchanged: sand reuses
+#     the scene union; fixed arrays, integer arithmetic, no heap or extra synchronization.
+#   Pinball, cat impacts, city cleanup, runtime favorites and sleep pause; net vs cd5ba9e       1,440
+#     Left +1,480/right +1,440 linked flash; RAM unchanged at 64,880/48,068.
+#     One complete sculpture per viewport; scene union retains the same allocation.
+#   retained headroom within the 41,168-byte revision allowance                                  416
+#   ten Ramiel forms, feeding/escape sprints, grounded pines and sonar contacts vs prior revision +2,504
+#     Right linked flash 305,796 vs 303,292; RAM unchanged at 48,068.
+#   causal Ramiel combat and Pinball targets/orbit/combos vs a58aa3e                         +2,852
+#     Left +2,872/right +2,852 flash; RAM unchanged. Integer clocks, fixed-step physics,
+#     no allocation or extra radio traffic. Browser-only studies/games are not in this budget.
+#   scrolling Tokyo-3 combat, mesh-derived shadows and depth-correct cross, independent paws,
+#   connected contour cells and ambient clock; net linked flash vs c084baa                 +4,936
+#     Left +4,228/right +4,936 flash; RAM remains 64,880/48,068. Depth bands reuse
+#     the existing mesh blend buffer; no new heap or radio payload. Study atlases are separate.
+# Ten native ports, original atlases and bounded split protocols: measured right delta
+# 115,700 B on 2026-12-02; a 116,000 B ceiling. RAM remains below the stock widgets.
+# Native art/animation revision vs 6af5267: +8,952 B left / +8,876 B right.
+# The train motifs/top silhouettes use 5,184 B; aircraft/people use 668 B.
+# The remaining 3,024 B on the right implement motion, event timing and scene fixes.
+# Both linked RAM sizes remain exactly 65,864 / 48,996 B; no new framebuffer/heap.
+# Measured right delta is 124,720 B; keep only 280 B of explicit headroom.
+# Callejón as a 27th design, Tokyo-3 identities and the otter waterline, 2026-12-02:
+#   linked flash 447,572 left / 399,872 right; right delta 137,332 B (was 127,820 B at
+#   the last build, already 2,820 B over the ceiling above). Linked RAM is unchanged at
+#   65,864 / 48,996 B: no new framebuffer, heap or context state.
+#   Right ARM object deltas of this revision: panoramas +5,049 (the street is cast per
+#   column and scanline: six shopfront types, boards, lanterns, poles, a cherry),
+#   solid +752 (four tower identities), otter_native +294; object total +6,095.
+#   The other 3,417 B are the Tokyo-3, open-water and first Callejón edits made after
+#   that last build. Host render cost of Callejón fell from 0.187 to 0.125 ms per frame.
+#   The image uses 399,872 of the 811,008-byte application partition on the right.
+# Connected Expreso ridge and saddles, waiting-game demonstrations and a second Abismo
+# swimmer, 2026-12-02: linked flash 448,624 left / 400,924 right, +1,052 B on each half;
+#   right delta 138,384 B. Linked RAM is unchanged at 65,864 / 48,996 B.
+#   Right ARM object deltas: panoramas +538, render +472 (the demonstrations are drawn
+#   by the games' own art), game_runtime +58; object total +1,068.
+# Viaje en bici as a 28th design, 2026-12-02: linked flash 452,016 left / 404,316 right,
+# +3,392 B on each half; right delta 141,776 B. Linked RAM is still 65,864 / 48,996 B:
+#   its clock is an eighth slot of the panorama context, inside the existing scene union.
+#   Right ARM object deltas: panoramas +3,370 (sky rings, town, field, road and rider are
+#   formulas; there is no atlas), render +18; object total +3,388.
+# Nutria's care on the feeding adult, 2026-12-02: linked flash 450,548 left / 402,844 right,
+# -1,468 B on each half; right delta 140,304 B. Linked RAM is still 65,864 / 48,996 B.
+#   Four care poses of a second adult (2,976 B) became six chest bands of the feeding one
+#   (1,152 B), -1,824 B; the other +356 B are the band lookup, the pup's path to her flank
+#   and onto her chest, and its layered drawing.
+#   The boot treatment is compiled only into a build that names one (verify_configuration.py).
+# Nutria at the waterline, 2026-12-02: linked flash 452,676 left / 404,976 right,
+# +2,128 / +2,132 B; right delta 142,436 B. Linked RAM is still 65,864 / 48,996 B.
+#   Right ARM object delta: otter_native +2,140. 286 B are the hand-drawn necks, pup
+#   head, back and tail (peek-poses.h); 1,854 B draw the head that stands in the water,
+#   the broken rings, the roll and tail of a plunge, the outline that swims below with
+#   its bubbles, and the visitor and the pup that show only a head.
+# The ceiling follows the image: keep only 276 B of explicit headroom.
+DISPLAY_ALLOWANCE = 142_712
+
+
+def resources(path, nm):
+    symbols = subprocess.check_output([nm, str(path)], text=True)
+    sizes = {name: int(value, 16) for value, name in re.findall(r'^([0-9a-f]+)\s+\w\s+(_flash_used|_image_ram_size)$', symbols, re.M)}
+    assert len(sizes) == 2, sizes
+    return {'flash': sizes['_flash_used'], 'ram': sizes['_image_ram_size']}
+
+
+def modifier_order(elf, nm):
+    symbols = subprocess.check_output([nm, '-n', str(elf)], text=True)
+    positions = {name: int(address, 16) for address, name in re.findall(r'^([0-9a-f]+)\s+\w\s+(zmk_event_sub_\w+zmk_keycode_state_changed)$', symbols, re.M)}
+    assert positions['zmk_event_sub_hid_listenerzmk_keycode_state_changed'] < positions['zmk_event_sub_flan_display_eventszmk_keycode_state_changed'], 'Display must sample the HID report after its key listener'
+
+
+def main():
+    nm = sys.argv[1]
+    out = ROOT / 'build/display-preview'
+    stats = {}
+    host_build = json.loads((out / 'companions-build.json').read_text())
+    for side in ('left', 'right', 'right-no-display'):
+        stats[side] = {}
+        for profile in ('stock', 'companions'):
+            attestation = verify_attestation(side, profile)
+            if profile == 'companions' and side != 'right-no-display':
+                inputs = {r['path']: r['sha256'] for r in attestation['inputs']['sources']}
+                for name in ('render.c', 'render.h', 'sand.h', 'drawing.c', 'drawing.h', 'header.c', 'header.h', 'scenes.c', 'scenes.h', 'assets.c', 'assets.h', 'duo.c', 'duo.h', 'life.c', 'life.h', 'city.c', 'city.h', 'aquarium.c', 'aquarium.h', 'solid.c', 'solid.h', 'panoramas.c', 'panoramas.h', 'otter_native.c', 'otter_native.h', 'scene_clock.h', 'pet_growth.h', 'habitat_link.h', 'games.h', 'game_sync.c', 'game_sync.h', 'game_runtime.c', 'game_runtime.h', 'view.c', 'view.h'):
+                    path = 'firmware/display/' + name
+                    assert host_build[side]['inputs']['repo/' + path] == inputs[path], 'Host/ARM source mismatch'
+                # The compiler, rather than a catalog list, identifies every shared art input.
+                for name, digest in host_build[side]['inputs'].items():
+                    if name.startswith(('repo/firmware/display/','repo/design/proposals/')) and name.endswith(('.c','.h','.inc')):
+                        assert inputs.get(name[5:]) == digest, f'Unattested or different shared input: {name}'
+                assert host_build[side]['firmware_uf2_sha256'] == attestation['outputs']['zmk.uf2']
+            prefix = '' if profile == 'stock' else 'companions-'
+            stats[side][profile] = resources(ROOT / f'build/firmware-{prefix}{side}/zephyr/zmk.elf', nm)
+            if side == 'left' and profile == 'companions':
+                modifier_order(ROOT / f'build/firmware-{prefix}{side}/zephyr/zmk.elf', nm)
+        stats[side]['delta'] = {key: stats[side]['companions'][key] - stats[side]['stock'][key] for key in ('flash', 'ram')}
+        assert stats[side]['delta']['ram'] <= 0, 'RAM regression'
+        assert stats[side]['delta']['flash'] <= DISPLAY_ALLOWANCE, 'Flash regression'
+    w = Workers()
+    perf = {side: [] for side in ('left', 'right')}
+    snapshots = []
+    try:
+        for design in range(31):
+            for dark in (0, 1):
+                s = dict(design=design, battery=80, usb=0, ble=1, profile=0, bonded=1, connected=1, layer=0,
+                         link=1, wpm=60, dark=dark, active=1, keys=0, paw=0, now=0)
+                def step(now):
+                    s['now'] = now
+                    return w.render(dict(session=f'check-{design}-{dark}', left=s, right=s), integer)
+                initial = step(0)
+                # Frame is the actual Zephyr MONO01 flush; C asserts all 10,880 pixels.
+                for side, v in initial.items():
+                    raw = base64.b64decode(v['frame'])
+                    snapshots.append({'design': design, 'side': side, 'dark': dark, 'sha256': hashlib.sha256(raw).hexdigest()})
+                    png(out / f'ported-{design}-{side}-{"dark" if dark else "light"}.png', portrait(raw))
+                s['active'] = 0
+                step(9000)
+                idle = step(10000)
+                # Balance and heat map have nothing to move at rest. A game nobody started
+                # demonstrates itself, so it keeps the ambient cadence like every scene.
+                if design not in (13,14):
+                    assert all(0 < v['metrics']['next_ms'] <= 2000 for v in idle.values()), 'Ambient motion must continue in standby'
+                else:
+                    assert all(v['metrics']['bytes'] == v['metrics']['flushes'] == v['metrics']['next_ms'] == 0 for v in idle.values())
+                s['active'] = 1
+                # Exercise authored poses before checking steady allocation counts.
+                for t in range(10125, 13001, 125):
+                    s['keys'] += 1; s['paw'] ^= 1
+                    step(t)
+                allocations = {side: v['metrics']['allocations'] for side, v in step(13125).items()}
+                for t in range(13250, 20000, 125):
+                    s['keys'] += 1; s['paw'] ^= 1
+                    data = step(t)
+                    for side, v in data.items():
+                        m = v['metrics']
+                        assert m['allocations'] == allocations[side], 'Allocation during steady animation'
+                        assert m['next_ms'] <= (200 if design == 5 else 125)
+                        perf[side].append(m)
+                s['active'] = 0
+                step(21000)
+                sleeping = step(22000)
+                assert all(0 < v['metrics']['next_ms'] <= 2000 for v in sleeping.values()) if design != 14 else all(v['metrics']['next_ms'] == v['metrics']['bytes'] == 0 for v in sleeping.values())
+                s['active'] = 1; s['battery'] = 5
+                step(23000)
+                s['keys'] += 1
+                low_frame=step(24000)
+                assert all(v['metrics']['next_ms'] == v['metrics']['bytes'] == 0 for v in low_frame.values()), (design, dark, {side:v['metrics'] for side,v in low_frame.items()})
+                s['usb'] = 1; s['keys'] += 1
+                assert all((0 if 26 <= design <= 28 else 1) <= v['metrics']['next_ms'] <= (200 if design == 5 else 67) for v in step(25000).values())
+                for layer in range(4):
+                    for profile in range(5):
+                        s.update(layer=layer, profile=profile, connected=1 << profile)
+                        step(26000 + layer * 1000 + profile * 125)
+                for speed in (0, 100, 150, 255):
+                    s['wpm'] = speed
+                    step(31000 + speed * 125)
+    finally:
+        w.close()
+    report = {'pass': True, 'arm': stats, 'host': {side: {
+        'mean_render_and_lvgl_us': round(sum(x['host_us'] for x in samples) / len(samples), 1),
+        'max_render_and_lvgl_us': max(x['host_us'] for x in samples),
+        'heap_peak_bytes': max(x['heap_peak_host_bytes'] for x in samples),
+        'mean_flush_bytes': round(sum(x['bytes'] for x in samples) / len(samples), 1),
+        'steady_animation_allocations': 0} for side, samples in perf.items()}, 'snapshots': snapshots,
+        'checks': ['identical renderer/view/art sources and attested configuration in host and ARM builds',
+                   'pixel parity through original LVGL/Zephyr callbacks', 'idle ambient clocks keep moving; Life evolves slowly, Pinball coasts/attracts, waiting games demonstrate themselves and sand drains; low battery stops redraw/transfer',
+                   'animation cap 8 fps battery / <=15 fps USB; Life <=5 fps', 'no steady animation allocations',
+                   '31 native slots (28 active designs), both halves and themes, four layers, five profiles, 0/60/100/150/255 WPM', 'flash within documented feature allowance; no RAM regression'],
+        'limits': 'Host times are not MCU timings. No physical battery, input latency, LCD or radio measurements.'}
+    (out / 'ported-check.json').write_text(json.dumps(report, indent=2) + '\n')
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == '__main__':
+    main()

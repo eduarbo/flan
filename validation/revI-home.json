@@ -1,0 +1,2126 @@
+{
+  "revision": "I",
+  "page": {
+    "path": "docs/index.html",
+    "sha256": "ed45483cb9ba286650288b5dcf33db3492d51703c8e9cf6dd526079c4a4c3529",
+    "bytes": 162273
+  },
+  "engine": {
+    "path": "docs/assets/home-engine-647fbc53d2abb9c0.js",
+    "sha256": "647fbc53d2abb9c02d14b328562e0d6ac46d2bba1bb9950d67d067f6593e94d1",
+    "bytes": 645056
+  },
+  "posters": [
+    {
+      "path": "docs/assets/home-poster.webp",
+      "sha256": "bc4ea199785fbc0295f4b1aa147c725421aef942a0ff967e7a86294d1b0d5cc6",
+      "bytes": 153554
+    },
+    {
+      "path": "docs/assets/home-poster-800.webp",
+      "sha256": "3a0a0013583fad5e18c25101081d24b13c1455d98d8ebd11c91611da8cbc19d5",
+      "bytes": 60428
+    }
+  ],
+  "packs": {
+    "common": {
+      "path": "docs/assets/home-common-df1a8884b382f194.bin",
+      "sha256": "df1a8884b382f194935aae1d73d7179036dd93191a0652cacb947fbfa84823db",
+      "bytes": 302069
+    },
+    "flan36": {
+      "path": "docs/assets/home-flan36-8b0ac9bd909bbb49.bin",
+      "sha256": "8b0ac9bd909bbb491a33b493305bded9d0cbc2bb578ff6e1124b519ad0b94a25",
+      "bytes": 135718
+    },
+    "flan42": {
+      "path": "docs/assets/home-flan42-2c75409cfeab7bf1.bin",
+      "sha256": "2c75409cfeab7bf1cf2c6b2b88770cfcd928052ebd27c1b702bcdc9f8d522305",
+      "bytes": 149762
+    },
+    "flan46": {
+      "path": "docs/assets/home-flan46-7019fbd8ec894503.bin",
+      "sha256": "7019fbd8ec894503304570aa09bc3e6d8ed4db6a7e9379cd5b38d87d447029a0",
+      "bytes": 157690
+    },
+    "flan54": {
+      "path": "docs/assets/home-flan54-5ee197283d6e8856.bin",
+      "sha256": "5ee197283d6e88569a02faa5e4b69f0f164e2832828d8f5bf71b81972f4dbf91",
+      "bytes": 177687
+    }
+  },
+  "error_mm": {
+    "case": 0.03,
+    "pcb": 0.04,
+    "frame": 0.015,
+    "cap": 0.03,
+    "switch": 0.05,
+    "socket": 0.06,
+    "electronics": 0.06,
+    "lead": 0.1
+  },
+  "triangles": {
+    "keycaps": {
+      "source": 265924,
+      "triangles": 14338
+    },
+    "frames": {
+      "source": 266852,
+      "triangles": 67908
+    },
+    "electronics": {
+      "source": 438400,
+      "triangles": 13256
+    },
+    "sockets": {
+      "source": 31266,
+      "triangles": 1728
+    },
+    "switches": {
+      "source": 27932,
+      "triangles": 1998
+    },
+    "cases": {
+      "source": 545600,
+      "triangles": 125800
+    },
+    "pcbs": {
+      "source": 686272,
+      "triangles": 83938
+    }
+  },
+  "omitted": "Fasteners, feet, the underside diodes and the reset switch; the battery is the default Adafruit 1570 profile.",
+  "method": "Equal positions welded; each material group simplified with meshoptimizer 1.2.0 within an absolute error (borders locked between groups); positions quantized to 16 bits over each mesh box; meshopt vertex and index codecs; gzip.",
+  "scene_sources": [
+    {
+      "path": "design/configurations/default.json",
+      "sha256": "cc76c9b59f3d16f965ba3fb919766af211f0fac6f17b3ee3879cf9bc6bbdbea3"
+    },
+    {
+      "path": "design/configurations/normal-sculpted.json",
+      "sha256": "c4fc6311b243c43ae35655f5edbb5eb5185c3ca23b3d5d6c9b73b6d79ee8f2ba"
+    },
+    {
+      "path": "design/configurations/saddle-sculpted.json",
+      "sha256": "bb885cf679d8eef9f7f819e1aaffeb57408e4ed7370c6c42ef5291c845251b63"
+    },
+    {
+      "path": "mechanical/revI/component-hotswap-0.stl",
+      "sha256": "e02ae66829c6089912f0cbc7dd023a8ec6e76da34d24cb095907c7790a27bdb5"
+    },
+    {
+      "path": "mechanical/revI/component-hotswap-1.stl",
+      "sha256": "cbd668cc91d02a97bd2f3258aa46c1fd99c23f2cde762d641c9d20bd4e46c668"
+    },
+    {
+      "path": "mechanical/revI/component-choc-body-0.stl",
+      "sha256": "9229bc3d2f35b843fc49f2466de5a7721d0564605c6f74f6170882b607ced273"
+    },
+    {
+      "path": "mechanical/revI/component-choc-body-1.stl",
+      "sha256": "fd2037091f03b8f73da6e70c818c44876bcf07201d1566c05f765065aaffe8e6"
+    },
+    {
+      "path": "mechanical/revI/component-choc-body-2.stl",
+      "sha256": "ab768ccbdff4d5e0faafb7e3386e38e55f0741c19cbef44802d8638bda461483"
+    },
+    {
+      "path": "mechanical/revI/component-choc-body-3.stl",
+      "sha256": "89b16261a6255d2853ede257c37af4312884aee43b6f946114c072c936a72c72"
+    },
+    {
+      "path": "mechanical/revI/component-choc-stem-0.stl",
+      "sha256": "b430e51cb2ec8e08139f8cae490ea506a24b728243ec7b292298101e8a9a3ae4"
+    },
+    {
+      "path": "mechanical/revI/left-tray.stl",
+      "sha256": "67a1057f5d092638ffc4640f589aa43d30b4fdef0e1079b73fefd9157d4e1f4c"
+    },
+    {
+      "path": "mechanical/revI/left-key-plate.stl",
+      "sha256": "dd257618d144a2621c503425beaf6851b9e6857fc9c41c495e3ca0d76599502e"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera.stl",
+      "sha256": "ee87f72bbd852ff26cea5be8dcd51ef9d91e216ec53aef0bd47d8f64f8bbe0e4"
+    },
+    {
+      "path": "mechanical/revI/left-pcb.stl",
+      "sha256": "6ec7cc1745ffce57aab5afe422eba571ba564cc7e1394f731491b99373005fca"
+    },
+    {
+      "path": "mechanical/revI/left-diodes-visual-0.stl",
+      "sha256": "fe23399dbf59c4539e9ba164e4a905d4a4faee0c0fe96c58303bdee46d30d115"
+    },
+    {
+      "path": "mechanical/revI/left-diodes-visual-1.stl",
+      "sha256": "a7cc0b8b0b00b65fe2771e53d49530c12409a19e4bc14a56771b7868d6347f75"
+    },
+    {
+      "path": "mechanical/revI/left-diodes-visual-2.stl",
+      "sha256": "7f926cd7a134ca570d0d4f063f8ef0b282cc9970cecf928c02eed400b4058b72"
+    },
+    {
+      "path": "mechanical/revI/left-battery.stl",
+      "sha256": "1c028ff14578e53867e8c2ecb3caf8f4d23e558367749f218e6e07c0e22d31aa"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-0.stl",
+      "sha256": "e86f03db567d1a81b8564960bde09832be6f89578a7d6c5991bcba75857a050c"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-1.stl",
+      "sha256": "0e8e2e7eb6ec1029c3d524b2fd2e2eb136e33fc3f9d72b9af1561a8ae546bfcf"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-2.stl",
+      "sha256": "8ec331c7c0a3b8e71da7b90af1ce72ff5ad7f7363d6b5c935adf2e48102681d9"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-3.stl",
+      "sha256": "e98139e3e65d35f3006f5b73449b3e24a9ff2ae7f3d507d18da74fa936614d52"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-4.stl",
+      "sha256": "ce7f8e8703cd006cc1375562b2e6fef15b0f8563e127805e56c5fdc0654776e1"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-5.stl",
+      "sha256": "722e3f7fbdce284ac8eefaf24f124f9a29b27512b969fb7938dba30c652261ef"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-6.stl",
+      "sha256": "e51729a835e6751a779a4957ebcb06098f9b1ac27f8e07c960d42e6f81217658"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-7.stl",
+      "sha256": "f6e54f05d73071da4fccdc9c0424a717dac05a70abfef910588926e07fb96b7d"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-8.stl",
+      "sha256": "2c11827483de8643a08ad30a54a2297d649c9b764bf64535239c476ff5a72552"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-9.stl",
+      "sha256": "251fc87b4f4ae94effa9462c32e11721c241480803026ba7bb497d5f22fdbea9"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-10.stl",
+      "sha256": "0c7e1c3fa30a662a93028ccef84b3e7d6afd8b65eeea213f091be3201c721fae"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-visual-11.stl",
+      "sha256": "986a2053c2ced97f96fc1b691530289830d5d65c244b01f111cdc06ffa1e507b"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-0.stl",
+      "sha256": "0cf663fdf4d46f517a8559ecf89a59229cda50b321a9626a916221a9a25bff92"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-1.stl",
+      "sha256": "fde90fd617e84854e4949f93b8d69d27b7bc2deaee63bd5ed7d0b559ae3b6097"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-2.stl",
+      "sha256": "1b946f14fb535751e9bf5a489f2b628ef7a780bc4608c9a632a300e2538be9f7"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-3.stl",
+      "sha256": "eb74a6636760ea74fece9c9fa8ce3d26ca39958faaa1f60ee11cf04874387439"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-4.stl",
+      "sha256": "420cb56c36be2a1e2ab4550e7506ea065421c3f8986e1b71f66220b59a16e4eb"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-5.stl",
+      "sha256": "c54ad7ff246349fc92f30bb38de1cbedef1b4d2619bf7d0b78e9dadc1df23057"
+    },
+    {
+      "path": "mechanical/revI/left-display-visual-6.stl",
+      "sha256": "7801d1058642bcaa5cdfe0adabe44776e7871c4a21be68c103fdb3892f4aa08a"
+    },
+    {
+      "path": "mechanical/revI/left-display-sled.stl",
+      "sha256": "d94052bb5607bc6a8a55cc8253360174da778a25eaa7d48b62d19e75616bf40c"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-sockets.stl",
+      "sha256": "3ffc5ed15c5d2b829782b6c588ca27d3ab0f383564a4961bd84b801baccdee37"
+    },
+    {
+      "path": "mechanical/revI/left-display-socket-visual-0.stl",
+      "sha256": "03b6e83b41e3c927f43ca27b9907d32b5c483d389f312cbfd36c374a1abdf4ff"
+    },
+    {
+      "path": "mechanical/revI/left-display-socket-visual-1.stl",
+      "sha256": "38c2d11cc68019eb17c11cd02248196a570745444be8475df8bd35851bc5a55d"
+    },
+    {
+      "path": "mechanical/revI/left-jst-visual-0.stl",
+      "sha256": "7651326e3af9ebcbe9469f2f1d4619c5d5c21466ea8b2ce887df650771ba06d8"
+    },
+    {
+      "path": "mechanical/revI/left-jst-visual-1.stl",
+      "sha256": "51980a122e617cdd4a88caaf10523d3791c28dc78b6594313747b7bee60006f3"
+    },
+    {
+      "path": "mechanical/revI/left-jst-visual-2.stl",
+      "sha256": "44011115753dd88959654566463571f694100cfdd945c8b6bf8421a71f3f580c"
+    },
+    {
+      "path": "mechanical/revI/left-jst-visual-3.stl",
+      "sha256": "3dd7598e35eb20e9ac781dfa47a19ab2a6b9a6088460b2fd1eec5790d2d203bd"
+    },
+    {
+      "path": "mechanical/revI/left-reset-visual-0.stl",
+      "sha256": "4f6a3b77e97cd0470f54780e7105ed1106c2e907ed5c0c5c10e651cde87a69ae"
+    },
+    {
+      "path": "mechanical/revI/left-reset-visual-1.stl",
+      "sha256": "eff5b0b3f14f8071f10cbb59d5afb479fe792cbcb673d598a75e7c7844311bfd"
+    },
+    {
+      "path": "mechanical/revI/left-reset-visual-2.stl",
+      "sha256": "64ba7d2f0df65c89442a7d73eb0b1ad6663bcaf5470062216e716c9a3c8a53b9"
+    },
+    {
+      "path": "mechanical/revI/left-reset-visual-3.stl",
+      "sha256": "c37d4a6ecc5ee69aa5c26953227b6cb69367c38ec5202b7fc32c5566f24b74eb"
+    },
+    {
+      "path": "mechanical/revI/left-slider-visual-0.stl",
+      "sha256": "78d7dc9e7d64bf8caeefac077b1a793c7796ccd5da25a9b229f74dbc53a036d1"
+    },
+    {
+      "path": "mechanical/revI/left-slider-visual-1.stl",
+      "sha256": "9cd4e18f7f805816d63e1fdf354a8e952d6f482c15ab2aea95ff864b946d19c4"
+    },
+    {
+      "path": "mechanical/revI/left-slider-visual-2.stl",
+      "sha256": "3f2f1a5ceec898182ebe8ff7ec3ed92722bdbfc2cb141678d108404142911f0d"
+    },
+    {
+      "path": "mechanical/revI/left-washer-1.stl",
+      "sha256": "8a6c42fa198bd6c09e73d40a3c19d7bc993c6f825661e58e6cbec22d7505e771"
+    },
+    {
+      "path": "mechanical/revI/left-washer-2.stl",
+      "sha256": "ffe120f92854875873ccc7937febcd0b7d60b5e7f56f5ad12125c5f49cb55e9c"
+    },
+    {
+      "path": "mechanical/revI/left-washer-3.stl",
+      "sha256": "8f6f56146a0b38f369f7f2b722a3012790688023114ce0c2e4fc6d71e384f762"
+    },
+    {
+      "path": "mechanical/revI/left-case-solid-base.stl",
+      "sha256": "67a1057f5d092638ffc4640f589aa43d30b4fdef0e1079b73fefd9157d4e1f4c"
+    },
+    {
+      "path": "mechanical/revI/left-case-solid-plate.stl",
+      "sha256": "89650509b711ace0e3043d82b07fa197f86d63a2d1fe1115deb684bd8b41b7f1"
+    },
+    {
+      "path": "mechanical/revI/left-case-rim-base.stl",
+      "sha256": "38ca1a4c3cab464d5490d7c4791d1c6fc525398fb52c8796f273fe2c4964d4fd"
+    },
+    {
+      "path": "mechanical/revI/left-case-rim-plate.stl",
+      "sha256": "8c4a1769954a4843d1930ef023525babc6d47702ec1aa27e3c495a815c223d02"
+    },
+    {
+      "path": "mechanical/revI/left-case-level-base.stl",
+      "sha256": "67a1057f5d092638ffc4640f589aa43d30b4fdef0e1079b73fefd9157d4e1f4c"
+    },
+    {
+      "path": "mechanical/revI/left-case-level-plate.stl",
+      "sha256": "dd257618d144a2621c503425beaf6851b9e6857fc9c41c495e3ca0d76599502e"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-body.stl",
+      "sha256": "6c53ca615473afe902b0c42026afc9f943cd0777828b31ca55296c16aa3741f5"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-detail.stl",
+      "sha256": "68b106273382d5fed6ddbf90a5bbab4af97130ff6dbc0b22c13ee4800ff7bfc1"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-accent.stl",
+      "sha256": "e7a14662ffc054589844b8afb7d7929e74f77111ab069c556928f0f2a4bafa4a"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-secondary.stl",
+      "sha256": "a9e6edb2c3c78c11bdd9998bffef876e7c6313395fa628cabe11f50be9c6297b"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-rim.stl",
+      "sha256": "c2593606222886242b004214ebefb161a982c3aaf88edffd1ef5e3f7037c48c8"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-rim-body.stl",
+      "sha256": "928c092f52b2f0dd627e0e5c2b4c19c91fe8438e7546ce11f4f4cc76422f26a5"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-rim-detail.stl",
+      "sha256": "d8298f8abd7587a624c1acc5718f028ba5646784cdae263361f5a1413bb4e50f"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-rim-accent.stl",
+      "sha256": "32699bb8c47494c55b2ee61d2f8f172c87203db3f55104517da91c27f8008230"
+    },
+    {
+      "path": "mechanical/revI/left-frame-talavera-rim-secondary.stl",
+      "sha256": "cf017dfe55742578e7fca46b361a3aff74e7dbe7fc1ebdd62801e3e7f44b9e96"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy.stl",
+      "sha256": "d366815c6bc9b4385fc823eed969a2c587c3c0a0427fbeaf85bcced9c1c564c7"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-body.stl",
+      "sha256": "4638b8f6c31949bc7299e4719962fdb09c28fe0cc1e6cea4b990da7de6c05486"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-detail.stl",
+      "sha256": "2df129d3fead516e42292a5bd79ed9a07e53f8ee6ebf8619f04e48e4368b2757"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-accent.stl",
+      "sha256": "15640570b996a7e673b787c2fc4c131c7401d9221bb76aef407120f4065e776b"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-secondary.stl",
+      "sha256": "babdb9ccff747ab0d77baf4fb0cafca694b0d42423d017a4749a9387ef89d392"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-rim.stl",
+      "sha256": "b731c66002865979e1015b400be5f03bc7807f6ac60b80f151a66fa43fd55140"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-rim-body.stl",
+      "sha256": "f944916f4f095b490b9c00c2f84fd2640b1d6f45ea244e2f8912f6f012dcff26"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-rim-detail.stl",
+      "sha256": "0a42af79257e59daff531f2873626428b451ff133c2cdee8ecb2b366f24ade58"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-rim-accent.stl",
+      "sha256": "b932f037342cc6b145ec629db6bd3ec4583584d3148dfc1b808d788362e73fb6"
+    },
+    {
+      "path": "mechanical/revI/left-frame-gameboy-rim-secondary.stl",
+      "sha256": "0bd9dda3fc71dd93aae66635fad068028c926c130c836cdf38bd9daf7dc73327"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes.stl",
+      "sha256": "d8a512a6ecdcec0dad7b591556a08e0d0e456256cc63f2f70879bba52544748f"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-body.stl",
+      "sha256": "e0bb22c761bf0e0ac27c756fb239ce4c78defc5359e9dcc3fef662dcaec7a50c"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-detail.stl",
+      "sha256": "234dbdc7a0f6525a20769fbe2d5ed869220c12141d1cf7856d3321a828479124"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-accent.stl",
+      "sha256": "178e333aa823be417b293f6f5390fcc0b620540f73ee20ff28ff2cbe9f2b1135"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-secondary.stl",
+      "sha256": "2eea909a3ed31699a4cde7504eebfd204249f5add15b3e7b39d660749600ccb7"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-rim.stl",
+      "sha256": "9643a14338071810d9a5c805dae54c4f3cde6a9fc0c1f4fea28de44034cacc22"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-rim-body.stl",
+      "sha256": "42df80365965d79e575cbd3c484d3ea8ec7a23a4004e7858c907c24f51acb79d"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-rim-detail.stl",
+      "sha256": "e867a0e9c0e218fdef4d3b059a5b0affbfdce22fe2490de27a07f63f108b6f11"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-rim-accent.stl",
+      "sha256": "b343ba4e74f4c2b1a6e03562414da872a6c5f2cb4444a62a3f863cbe19c2e270"
+    },
+    {
+      "path": "mechanical/revI/left-frame-snes-rim-secondary.stl",
+      "sha256": "ff5223eb4c3680a3a722e7cad8217942896826a8fcfa1917447bd4a021862fc3"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone.stl",
+      "sha256": "f6057b74db0e8627a8f29b0cf78debf08f589dd185319c87fac9777e7ebd7283"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-body.stl",
+      "sha256": "680ed04383d2206bd7f110d61eb84b26b50b6e8e1dd6b974709f6ca090f27bde"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-detail.stl",
+      "sha256": "cb44a3fc338f8868f692a18f7c0534e9212c31f107397f07e9cdb73e223cb24e"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-accent.stl",
+      "sha256": "e9ed2f9db22ba16af4f5a0840f0ed077a581990fca82fd17e882ed70d9032685"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-secondary.stl",
+      "sha256": "98ce730de3a922edd0eb748f38431baa26f0f1ec446b212824abeb581e493af0"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-rim.stl",
+      "sha256": "1c32e879a9e12ee9982764867a5061db47aaf5990439500874710d5a9fedbede"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-rim-body.stl",
+      "sha256": "d2d64165321b2d5ff7aae6a5003de05b5b91e69f7ae8ea05235679d89761c20d"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-rim-detail.stl",
+      "sha256": "5ebe77dfe8a8d02d4b80aee05f60f42a82b5c060b38221fa93fa54582f66fc49"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-rim-accent.stl",
+      "sha256": "1b664f2be13941cae29aa9b6b00e23410b4eec11c6d9e08ae37c5389ab6afad9"
+    },
+    {
+      "path": "mechanical/revI/left-frame-phone-rim-secondary.stl",
+      "sha256": "1b4a96d214b7c04e04c38967f9cdb430f8ef4c973e09601c17fe164038f81d4e"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod.stl",
+      "sha256": "afd2e9be0854bd40cb06a78434a3c1c4a52923039307bf805fc641c3f7dddb91"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-body.stl",
+      "sha256": "cbc875078e48b6a18b00be0a93b8b1f66f705d20828132922a31555f30699b03"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-detail.stl",
+      "sha256": "68b106273382d5fed6ddbf90a5bbab4af97130ff6dbc0b22c13ee4800ff7bfc1"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-accent.stl",
+      "sha256": "bea589cba838a16cc85959ef46cc4164f62a0c286445ad2fe3f8a14d43791f48"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-secondary.stl",
+      "sha256": "aa7408a8f1f24644cae8409dfcfa6d7288462eaf540cc41068874e821f2f9462"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-rim.stl",
+      "sha256": "2580e0e0367f0d1f6e8ab82a638a50bfd81229e1a20292fd9d26bc3e84648125"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-rim-body.stl",
+      "sha256": "36ab77ee62e5545c4b23f72e51538d431023a333343ec5e9df1b133e07cbb36d"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-rim-detail.stl",
+      "sha256": "d8298f8abd7587a624c1acc5718f028ba5646784cdae263361f5a1413bb4e50f"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-rim-accent.stl",
+      "sha256": "5a32c7caa1d1feab7dacd66464978a75427ee3cf41fb247993f650a30f537445"
+    },
+    {
+      "path": "mechanical/revI/left-frame-ipod-rim-secondary.stl",
+      "sha256": "b8ad3b964548bb477e7aa5fdfe4b6f281df11070a78bc2ab31fe0d10cca14af9"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda.stl",
+      "sha256": "2addd414bb8ca6638498804101fd4ca0339422e1c2614bf98a84d3b867c7a792"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda-body.stl",
+      "sha256": "237ce39bf9039aa72a78c9afd0b80d9d656f15419ef255c534f90cc91c4c8237"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda-detail.stl",
+      "sha256": "32917da6cf3f196c990e98ccdad6cf7589b16d9534aa198ebb3696b617f199e7"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda-accent.stl",
+      "sha256": "8b0402c97dc83d3e0ce0a311f33f54505d89f71233e66114ece5f6ddcc87a908"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda-secondary.stl",
+      "sha256": "863c230f32cc46605eeb528a6a9484c1bbc1263b8feedc82432fdca4c8117b60"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda-rim.stl",
+      "sha256": "990c64c7d4ade57387e33b7af8e83eb11f9c208508851888ba81e52b81752acf"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda-rim-body.stl",
+      "sha256": "730cabda1b7c06cd9de2795e94f26f42d3dbbaa28875b4343e1378c66c33637a"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda-rim-detail.stl",
+      "sha256": "e134eb121b3fcce1ba241ac7da916f1a09c67ea4d37bc4238e3bedde2c93a87e"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda-rim-accent.stl",
+      "sha256": "d1bc0da45ab9fe5dcdb7e35c6b11f2b97ba5a50a5c94e6e8d7defd16b5b4a129"
+    },
+    {
+      "path": "mechanical/revI/left-frame-hanafuda-rim-secondary.stl",
+      "sha256": "415520e605f0d168ebf60e0bf192c984b0fcb930793a6f4d3530fb645e7e3e28"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Normal.stl",
+      "sha256": "2e4110f314d848bbacc23585e3002b648e5eb094501d98d206db821867381a53"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Normal_Homing.stl",
+      "sha256": "ef7c5c9940daf78d8a8fd95efc2a9772a37394e26b74d56319f4b5b7609ea441"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Thumb.stl",
+      "sha256": "20e8239ce4836e22906220a39ae17a55e584107240a0b00571f4132b9e26054c"
+    },
+    {
+      "path": "mechanical/revI/left-screw-1.stl",
+      "sha256": "b83571eed10a8641e9cdafd3086ac4afe41420314546c23221502be9a950d7e3"
+    },
+    {
+      "path": "mechanical/revI/left-screw-2.stl",
+      "sha256": "9b81adf38dd450ce5445282fc466652f18884ae2b1c2b88ddcdb672ef43988d9"
+    },
+    {
+      "path": "mechanical/revI/left-screw-3.stl",
+      "sha256": "e216cacaff137cd3674c42a9acf19986a08e759daa8e48d999af0e0f6248e220"
+    },
+    {
+      "path": "mechanical/revI/left-screw-4.stl",
+      "sha256": "01286b844105e52cf533930f33a062643f377a49cdda593c17aed34483854988"
+    },
+    {
+      "path": "mechanical/revI/left-screw-5.stl",
+      "sha256": "2e0ae08eb6c5c500afe095a79b56eba2ebaeb4161e72a89a48ed9d0df81f05fd"
+    },
+    {
+      "path": "mechanical/revI/left-battery-lead-0.stl",
+      "sha256": "65bbcedb0cc871098c7e9942be4befda7f765c1163a35840a0e1333a0d9c12ea"
+    },
+    {
+      "path": "mechanical/revI/left-battery-lead-1.stl",
+      "sha256": "30fc760f3c83a1458c459c5ccdc15273f76aeb9df48ddb2f86a5e35e1cb67af3"
+    },
+    {
+      "path": "mechanical/revI/left-battery-adafruit-1570.stl",
+      "sha256": "1c028ff14578e53867e8c2ecb3caf8f4d23e558367749f218e6e07c0e22d31aa"
+    },
+    {
+      "path": "mechanical/revI/left-battery-lead-adafruit-1570-0.stl",
+      "sha256": "65bbcedb0cc871098c7e9942be4befda7f765c1163a35840a0e1333a0d9c12ea"
+    },
+    {
+      "path": "mechanical/revI/left-battery-lead-adafruit-1570-1.stl",
+      "sha256": "30fc760f3c83a1458c459c5ccdc15273f76aeb9df48ddb2f86a5e35e1cb67af3"
+    },
+    {
+      "path": "mechanical/revI/left-battery-301230.stl",
+      "sha256": "1994281909666a33ff7aa47a93700192be36fbdad0e28c194d57b083fbac766d"
+    },
+    {
+      "path": "mechanical/revI/left-battery-lead-301230-0.stl",
+      "sha256": "46997e4598a276aeadfc09e02107516611aa53b21daaf94f144e25d5418394e8"
+    },
+    {
+      "path": "mechanical/revI/left-battery-lead-301230-1.stl",
+      "sha256": "e10e7fc891c2ab8e08b70a0c10dd37cf96bf0ae0b3bb1d36a8534dd388e3c11a"
+    },
+    {
+      "path": "validation/screen-art.json",
+      "sha256": "5ec615216de76d79e8a8c6e4a936e2927d38753e765637dc6d36c5b28a7b1ac4"
+    },
+    {
+      "path": "viewer/screens/left.png",
+      "sha256": "f2729e6f937eafb49fdff4d9237c52a5e57f4e7c6907dd9832b1bee394217a32"
+    },
+    {
+      "path": "mechanical/revI/right-tray.stl",
+      "sha256": "7efd1c6f20d07d9691621570f611f55759aa1fdee88eb57e89135c370cb76333"
+    },
+    {
+      "path": "mechanical/revI/right-key-plate.stl",
+      "sha256": "e9123abda29aa61df071fb4ae5214423094101fd0df63d30e7e580acc10ddfd8"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera.stl",
+      "sha256": "920eb95db37fed3900c3bccb8c872f757451588887e6f28526281f38bcdc0e8e"
+    },
+    {
+      "path": "mechanical/revI/right-pcb.stl",
+      "sha256": "ac525b1dd91bb777ce21a803241baf1756c5e67082c44cbe4057f66f464b150e"
+    },
+    {
+      "path": "mechanical/revI/right-diodes-visual-0.stl",
+      "sha256": "f4e9de846398102b364be1de3c5e5b6e7d0a74f5145e4caabf82b3dcdf1014bd"
+    },
+    {
+      "path": "mechanical/revI/right-diodes-visual-1.stl",
+      "sha256": "5587eace17846c9c0a6c1857d5d71a2fc3e9e6ee1be370a068def0ae7ecb20de"
+    },
+    {
+      "path": "mechanical/revI/right-diodes-visual-2.stl",
+      "sha256": "3c551d297977279e378b2da4387a6a74a6cca606a16ef5ccdeb6a8e33f886a37"
+    },
+    {
+      "path": "mechanical/revI/right-battery.stl",
+      "sha256": "dccc999ef842da717deea303d039e614513bdd9669d05cf1b96a97dd9c07b0db"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-0.stl",
+      "sha256": "985eb0c1aa0e90323a44f1dc216fe70bd9337f7d003109fe5c95552203ee36eb"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-1.stl",
+      "sha256": "b37305549f2f6fe097a2ccba4b1ab2594306dff413ab2c8749534b6feec175b8"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-2.stl",
+      "sha256": "23c0c71c5dcda865058cbe28cb743afeafad1c049f717565ac6a4644eb998d68"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-3.stl",
+      "sha256": "ca6dc23b7930d707f144a32998d798cff28a080eb55abdeeb4964ccd6abeedaa"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-4.stl",
+      "sha256": "bbf69e6ee5a7f8b0ef51c9403ca4c8b4b3c3e7a7912f79efa623f107af20dce8"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-5.stl",
+      "sha256": "44f70dc46f9b5e1670919dde209fe05e238c9f1e09e2f3e12ebb9c296b551885"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-6.stl",
+      "sha256": "2222e336bf5c35446c1d8ad07984b277eef44df0c0a3f6e40afa382375944c31"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-7.stl",
+      "sha256": "64afeaddb1228abb9611fcadd9e339c5f0844abb70ef014e2a7cd31388526b53"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-8.stl",
+      "sha256": "22dc99fa12992caa5c08e6dbee8147b6ba075da817e59a780bd3f523d4b0b9a1"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-9.stl",
+      "sha256": "59c93ea169f5c62cae357958c150f901c666aa103c97b3d6dd41019723755d48"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-10.stl",
+      "sha256": "e8db495e7ebf298e9a94acdf8413680da1385950bc68c46bc6dfac48e7dbe1ca"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-visual-11.stl",
+      "sha256": "dee3f165b82b1c97ea6bddad8dfd8cdbf008214657700d8f859d2f221c53f9cf"
+    },
+    {
+      "path": "mechanical/revI/right-display-visual-0.stl",
+      "sha256": "2ca46930ca0e015cedd417472cf9a34a8d114245f9084f0184d2368c49ccaba8"
+    },
+    {
+      "path": "mechanical/revI/right-display-visual-1.stl",
+      "sha256": "3e682df556155ec4db63ffad93a54790f4ef90229e650244a20a7dd404628fb6"
+    },
+    {
+      "path": "mechanical/revI/right-display-visual-2.stl",
+      "sha256": "94526936f8e86aeb230a8f654d861bc4fc150d2d1f397a2d6dbe868e6fbcd8fb"
+    },
+    {
+      "path": "mechanical/revI/right-display-visual-3.stl",
+      "sha256": "7d34b96262c2b76546c67a382af1d2b8f55cec5c4d6f2384b5e9bcc233f15737"
+    },
+    {
+      "path": "mechanical/revI/right-display-visual-4.stl",
+      "sha256": "f1aa586dadd4a5563a22756dadffd042e6ee57464f903bc02de4b459e53a7e1d"
+    },
+    {
+      "path": "mechanical/revI/right-display-visual-5.stl",
+      "sha256": "b95e879189d219d74be397994dc6323fc0c6f17a3b2028ee225fa067cf0b2ada"
+    },
+    {
+      "path": "mechanical/revI/right-display-visual-6.stl",
+      "sha256": "5531eadae6e23a6faaa3a95fcd3fbe5931bf12f5881dfd69f54835b82c7bf7be"
+    },
+    {
+      "path": "mechanical/revI/right-display-sled.stl",
+      "sha256": "fde424f52eee3188a07413f8568eb6e2082fa7a56333e8e0ac2fbaaea808d7bd"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-sockets.stl",
+      "sha256": "04a2f9e5537deb6bf97f74652d73f8849be043a6f69377f6fccc400e0eee6bbf"
+    },
+    {
+      "path": "mechanical/revI/right-display-socket-visual-0.stl",
+      "sha256": "fa8d9b0bc5711b9807baaeba2a9540f53232d480741a8037d79753bff86043d0"
+    },
+    {
+      "path": "mechanical/revI/right-display-socket-visual-1.stl",
+      "sha256": "ad6a9b3592a6a495f0a912abc2906df8bef333b83c5d1c8eac7d49ef5aa9822f"
+    },
+    {
+      "path": "mechanical/revI/right-jst-visual-0.stl",
+      "sha256": "dc57c1d362f4e84b636cd4ff6a4fe43ecf288c4249e742fc5efadefce2a34cd0"
+    },
+    {
+      "path": "mechanical/revI/right-jst-visual-1.stl",
+      "sha256": "beeb049ac76a738d995e7c392da46272907d31f80bbcc546449b1d28fccca179"
+    },
+    {
+      "path": "mechanical/revI/right-jst-visual-2.stl",
+      "sha256": "702c83ffad30447511b7b184a5c274f44fef042f2a4fe6f94557cadb8b8fd8ad"
+    },
+    {
+      "path": "mechanical/revI/right-jst-visual-3.stl",
+      "sha256": "1cd5e6e7e6a040d85a24683e206dc7c3135e663e2403c882ae39589923968412"
+    },
+    {
+      "path": "mechanical/revI/right-reset-visual-0.stl",
+      "sha256": "2a77b7249cd95059ffb392c52ed69354277365d2ca697dc8350710ca4725a373"
+    },
+    {
+      "path": "mechanical/revI/right-reset-visual-1.stl",
+      "sha256": "de08199667b19859b708e1cf3473daac27e3fe4a8ca037e7432eeca2f8554b3b"
+    },
+    {
+      "path": "mechanical/revI/right-reset-visual-2.stl",
+      "sha256": "0b1030f01215322ab43c6d3dc1eb42ee232c5e1a23131276684c6d894f2679fa"
+    },
+    {
+      "path": "mechanical/revI/right-reset-visual-3.stl",
+      "sha256": "b06c0cdc113b7f1f5c3e91247c0a257e679bdcbd3fcbfaf138cb29a527568489"
+    },
+    {
+      "path": "mechanical/revI/right-slider-visual-0.stl",
+      "sha256": "c610d8dddca4c9e751698dc5d81a5874f3711d90246e67065ff26a754ab2dea1"
+    },
+    {
+      "path": "mechanical/revI/right-slider-visual-1.stl",
+      "sha256": "715bdee99277d8cfad7be160a7b7a70ed406cc98d2a2c50d462d13638f904ea9"
+    },
+    {
+      "path": "mechanical/revI/right-slider-visual-2.stl",
+      "sha256": "49d01b7cf03135bf39cad9b02d275e06b47aacd7d88c7dfb10d4ec4ed8aa17ca"
+    },
+    {
+      "path": "mechanical/revI/right-washer-1.stl",
+      "sha256": "1bae41d2d93d017e9a3231c87397be6404a52136638b2d12bcbe8dcd3c1804ee"
+    },
+    {
+      "path": "mechanical/revI/right-washer-2.stl",
+      "sha256": "373e94bea8c3600074fafbeade575b9c2acbd4d1b673d55fe2b5fec95ecfdec8"
+    },
+    {
+      "path": "mechanical/revI/right-washer-3.stl",
+      "sha256": "8f6f56146a0b38f369f7f2b722a3012790688023114ce0c2e4fc6d71e384f762"
+    },
+    {
+      "path": "mechanical/revI/right-case-solid-base.stl",
+      "sha256": "7efd1c6f20d07d9691621570f611f55759aa1fdee88eb57e89135c370cb76333"
+    },
+    {
+      "path": "mechanical/revI/right-case-solid-plate.stl",
+      "sha256": "8a60d57cd6f4f408da335187b108be8dc88e644150f2bfda91963e0534e9be39"
+    },
+    {
+      "path": "mechanical/revI/right-case-rim-base.stl",
+      "sha256": "8fa07f5c6b6fbab8f42f2d060bd5bf4c5dfe80cdfbd657f7e5559dd8180c23af"
+    },
+    {
+      "path": "mechanical/revI/right-case-rim-plate.stl",
+      "sha256": "08244ab5d8ac25d895943eac962b93b78a176f991d4d2ae674bfb427c9903729"
+    },
+    {
+      "path": "mechanical/revI/right-case-level-base.stl",
+      "sha256": "7efd1c6f20d07d9691621570f611f55759aa1fdee88eb57e89135c370cb76333"
+    },
+    {
+      "path": "mechanical/revI/right-case-level-plate.stl",
+      "sha256": "e9123abda29aa61df071fb4ae5214423094101fd0df63d30e7e580acc10ddfd8"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera-body.stl",
+      "sha256": "ec00cca83f9830380ab6c31bc8bd7374ce4b0e2ed77308b68ed1c7eddb4953ae"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera-detail.stl",
+      "sha256": "065d427d848c1efe55826d48b45232e6724f04e0e0b70633122699e1930859ff"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera-accent.stl",
+      "sha256": "2cfebb803a4e59daa20f701038c86ef09ba7c51970e70c27aa133a1c8530a2ae"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera-secondary.stl",
+      "sha256": "145119dc1a47685375b1a5ef066a7618e3e53308a5276bdcd36c3c8e5f8aae48"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera-rim.stl",
+      "sha256": "577b17d985d3e8a5afa3fef285904e54648aa4de2cdd1f3449f7af709693529a"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera-rim-body.stl",
+      "sha256": "78480849b79ef5e80e302249a293c5eb36b50abb6bdf52cf3b9574d7252d76ad"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera-rim-detail.stl",
+      "sha256": "81a7a436cde7b8742ec0db27750768ef4cc2c30f63d6410a8ec58a6902224826"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera-rim-accent.stl",
+      "sha256": "090477280c870c027a9c439efbd86eeee35b803e560e30faea6a80d339a52f86"
+    },
+    {
+      "path": "mechanical/revI/right-frame-talavera-rim-secondary.stl",
+      "sha256": "414c2b5de3703e9f99ed53b19c8e0bf79788d1e1b094e95a900a1f887950063e"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy.stl",
+      "sha256": "65ec2d239aca4399309d97876d927762f1e49feeb09e5ae55e6974e7755b2af4"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy-body.stl",
+      "sha256": "7bb28b605d464dbda1a9db1a1e32491e88ba4253e6c4f42a19edf063b8d933b2"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy-detail.stl",
+      "sha256": "4652731b85874d1551b90da990ffad777512fe2f8b350012c1e5ea69ecbdccfe"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy-accent.stl",
+      "sha256": "50f71fd84e2a9233f57e7fe9ffcf3cf5591caac8fe216b345760453dbcd1c0ad"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy-secondary.stl",
+      "sha256": "aa53cafe2fe7b371eea4c49a341d34d3b82a507cc32ddd0f3b2b91019346f1c4"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy-rim.stl",
+      "sha256": "fb00c144d21f25a4961f75a3e5f16930a88b25f9b8835728896aff3f64e5f6f7"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy-rim-body.stl",
+      "sha256": "a672eea557d74d8e707404bd8dc5052a7ca9a33e94e33c2c350a718f0dc3d309"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy-rim-detail.stl",
+      "sha256": "52261ae0cc9f4385b1fda55be71842f026715be0a0da61b63bb449c998c7dd69"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy-rim-accent.stl",
+      "sha256": "6c822c0c8775e8269edcacf45ca5c5e9e181576df0bcf1d6eb241097b11bfd55"
+    },
+    {
+      "path": "mechanical/revI/right-frame-gameboy-rim-secondary.stl",
+      "sha256": "cf7a605916a48510a0f25c129aaa45409b63109414ff768421782b89f937943c"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes.stl",
+      "sha256": "c96a54218fbcbc107028f1e50e59e3c1af0da776a116038ee8ba4591ee3c64d5"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes-body.stl",
+      "sha256": "3ebe5034d331938e03423d49f0f5e56681ed952175032811a2a82bbce2895a6d"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes-detail.stl",
+      "sha256": "ee9561b82b1f948f17f6da0bdf2167da463a1110a5d9b1badc59dbd5660b4317"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes-accent.stl",
+      "sha256": "eb03cb91d21e23e9b6baad0267bf0903355bcd54ddf0d34d42f5eda7568d227e"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes-secondary.stl",
+      "sha256": "f5724455badad27e17e232231756b7be2dac834dc4bdac60388d46b7a7cf6706"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes-rim.stl",
+      "sha256": "e55f238c8f74ff56355b02b515706a7348187c462560724672158a8924ff58a7"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes-rim-body.stl",
+      "sha256": "185087fe932d5d688eaf6569e9879976640ecd8f451bcbc611664fbfe4bc9b05"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes-rim-detail.stl",
+      "sha256": "3bffb65fcc9bc57e3f04457cce2eabb0a96be5c06f96fcef3aa6e764833ee1e7"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes-rim-accent.stl",
+      "sha256": "67270e6fc04fae129ec4d90e0f3c417a122430e4b72d006e2b23366f3bbf59db"
+    },
+    {
+      "path": "mechanical/revI/right-frame-snes-rim-secondary.stl",
+      "sha256": "6598ee02db176743bfea42beda4b973ebba4d2bcbce3b0030bb25d0e03989f92"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone.stl",
+      "sha256": "f8aca1fc3db48aa5ad081890fc6d4e9f3b2eab54cf68b6e11a71366dfec382ce"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone-body.stl",
+      "sha256": "0b568785c55cb6ef13d59f2045577c58e555cd8abcb69c621d2e0eec7c3b28e5"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone-detail.stl",
+      "sha256": "1e34fea4244a859e3fdc5b50b4b7f3cc667b97856a0792e9092b39541b62c7c6"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone-accent.stl",
+      "sha256": "c2a75cce8f73a0c22f16add540049f060dde425f1a449bb4126f3df88bba6a97"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone-secondary.stl",
+      "sha256": "6093e4896f624a9c58e5f7319ef017061350a0675015f3271113af7e3ba979d4"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone-rim.stl",
+      "sha256": "a084c9256459c2c3fbe097aeadc74a282a2c3a991708a64728cadd469b37bcfd"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone-rim-body.stl",
+      "sha256": "0a8e311eab111649631199d5a87f0391423b37a4618a2b92dd880e25ecf22c2d"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone-rim-detail.stl",
+      "sha256": "2c75bf3f3257d88f2250f87176490185a7158c76109f1170caffde4384c2f208"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone-rim-accent.stl",
+      "sha256": "21eeeb59b176816dfd0993817f3b152c19ef0bac30f65d820a8b4b40e2b69ca7"
+    },
+    {
+      "path": "mechanical/revI/right-frame-phone-rim-secondary.stl",
+      "sha256": "5c0b85ee0df923279526e46555721190ea11f9cd62592e18de6562f0da316819"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod.stl",
+      "sha256": "d110be73e37bd59643113eeeccae39ee76720273867d78abc6f7683133d3b693"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod-body.stl",
+      "sha256": "704f6d48f2b5f5456472a4e904a5a4bc5d1e34c2f14ffe22eb99aceab1bfd56a"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod-detail.stl",
+      "sha256": "065d427d848c1efe55826d48b45232e6724f04e0e0b70633122699e1930859ff"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod-accent.stl",
+      "sha256": "286b6c27494d874a1ca36be927f814e02810978efab1ac4334ba13be6157c91b"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod-secondary.stl",
+      "sha256": "9bec3f0e0bdf5098a644a72b8ea2a9ab2ef179b403f8614029cc17dfb5b5abb1"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod-rim.stl",
+      "sha256": "b64fb0b3a6f9d4ba7db12366e84f4fddd1f30da560cf143391844c869868ca17"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod-rim-body.stl",
+      "sha256": "f9029150a9ece1ca94a7804d05e040b371fb16032b831a543b214a8ed5fa98d8"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod-rim-detail.stl",
+      "sha256": "81a7a436cde7b8742ec0db27750768ef4cc2c30f63d6410a8ec58a6902224826"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod-rim-accent.stl",
+      "sha256": "07e053022fa69a1e5251db67270a145ae017c1e820b8ac98dee7d94e264dd08b"
+    },
+    {
+      "path": "mechanical/revI/right-frame-ipod-rim-secondary.stl",
+      "sha256": "1fcdfe62ad6bb6810cdcf51d4c2b6137fff42410c05d532b913ec8aea0bbc823"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda.stl",
+      "sha256": "37e2f50a0a2be6421d081b3091cdd3058734694fa1d9fc4603a392e2c446bba5"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda-body.stl",
+      "sha256": "d546c17315da8c889f3f80be85c1bd560bcfad73a2a38cf5a584ffc68609aad9"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda-detail.stl",
+      "sha256": "3bf05c44a796458c5cf8c04e87c04d0dcddbf880d403b8d386e0a661e007eceb"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda-accent.stl",
+      "sha256": "45837c41f523e5bbb1597ff865ff99f873cc3160643e84e69c62f4f49a4ec0f2"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda-secondary.stl",
+      "sha256": "3b3cb489ff3e742a6e9eb28d1883c302bd5dc861fdfc39d70085582e56f69e33"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda-rim.stl",
+      "sha256": "258b9efc44af827d93cd8299a238831ab5577c56ecf26ed42cb80f4ce5e52972"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda-rim-body.stl",
+      "sha256": "f4a595b0481b53ec13873019d5ffed56c27dbdacb6d249cb290b4ec3d67f1057"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda-rim-detail.stl",
+      "sha256": "2e920908063b943a5aecf3aa10ff7b1600c27e0615038c53818e8d35f516cf66"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda-rim-accent.stl",
+      "sha256": "371f1857e1acaaa1efa0afc4d98e39665fb88a50e450ab8158606ed3379e80d9"
+    },
+    {
+      "path": "mechanical/revI/right-frame-hanafuda-rim-secondary.stl",
+      "sha256": "db4917574b9c05ac7c84cb71ad4b870a5ab51f422f026007f5e70099fc69dfe9"
+    },
+    {
+      "path": "mechanical/revI/right-screw-1.stl",
+      "sha256": "feb9495862a2cfab09afd158d69415052d2247e7b9c45c0f91d58306812bec2a"
+    },
+    {
+      "path": "mechanical/revI/right-screw-2.stl",
+      "sha256": "5004cf3e943b7c9a7ecc07ac49aa73af66616af031d75991a17c73017196fa3a"
+    },
+    {
+      "path": "mechanical/revI/right-screw-3.stl",
+      "sha256": "e216cacaff137cd3674c42a9acf19986a08e759daa8e48d999af0e0f6248e220"
+    },
+    {
+      "path": "mechanical/revI/right-screw-4.stl",
+      "sha256": "227a2bef4412d2227da713ff1c9b2b63160f765e1d3199db301a1345c3668faa"
+    },
+    {
+      "path": "mechanical/revI/right-screw-5.stl",
+      "sha256": "7a3c3d47ae7f38ca5d8af2b4ef1eb3b0ab85d405d2ae498479a7de50b1db1256"
+    },
+    {
+      "path": "mechanical/revI/right-battery-lead-0.stl",
+      "sha256": "813dbbc40f24418ab1419f56b0ceb82917a51cb449d9963c0c594ea142eea7a1"
+    },
+    {
+      "path": "mechanical/revI/right-battery-lead-1.stl",
+      "sha256": "1efa4369e809dd07ab745c39d26d892e1b40017caba0eb82d6e85b8f5080710c"
+    },
+    {
+      "path": "mechanical/revI/right-battery-adafruit-1570.stl",
+      "sha256": "dccc999ef842da717deea303d039e614513bdd9669d05cf1b96a97dd9c07b0db"
+    },
+    {
+      "path": "mechanical/revI/right-battery-lead-adafruit-1570-0.stl",
+      "sha256": "813dbbc40f24418ab1419f56b0ceb82917a51cb449d9963c0c594ea142eea7a1"
+    },
+    {
+      "path": "mechanical/revI/right-battery-lead-adafruit-1570-1.stl",
+      "sha256": "1efa4369e809dd07ab745c39d26d892e1b40017caba0eb82d6e85b8f5080710c"
+    },
+    {
+      "path": "mechanical/revI/right-battery-301230.stl",
+      "sha256": "6dedf7785b9ea91b084b8ce1aa14bb24bde6bc933b1ce65eda3c110739f0e19b"
+    },
+    {
+      "path": "mechanical/revI/right-battery-lead-301230-0.stl",
+      "sha256": "076cbe30f6068cb8f981fb310721badfd3a8205c615489ffd2e574eeb323b4d2"
+    },
+    {
+      "path": "mechanical/revI/right-battery-lead-301230-1.stl",
+      "sha256": "dfc5d761376a0d0abf368eec270f7bd1876a74817f712436fc239adeb22765aa"
+    },
+    {
+      "path": "validation/screen-art.json",
+      "sha256": "5ec615216de76d79e8a8c6e4a936e2927d38753e765637dc6d36c5b28a7b1ac4"
+    },
+    {
+      "path": "viewer/screens/right.png",
+      "sha256": "66e6dc0e93abf7d213d0e306a2369e1d393038b8f88ae3a33d0b5947ad3fa14e"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Normal_90deg.stl",
+      "sha256": "a6deb4abac72914e12b16a10061c65f84d15fd3e8990c98490443289f8047eeb"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Normal_Homing_90deg.stl",
+      "sha256": "2cb6e93f80298eb185f81dd4d19ee3efa76542b7f31994285478d6fd06616280"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Normal_Tilted_90deg.stl",
+      "sha256": "c75c5c245360a674c3456749d278aad42b13814ca8aaa4ce9fce6f26e8dbf004"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Saddle_90deg.stl",
+      "sha256": "b7a940d3a2ef0d317213508fcb43538d95e3251f03449c16df862ff3c46dd3de"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Saddle_Homing_90deg.stl",
+      "sha256": "51afd2b2064a59bfb4734c41a52ea2f956391e2104474edda3efdf4140168100"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Saddle_Tilted_90deg.stl",
+      "sha256": "c2030a0608ae886af36f229f38cff43ea1bbc1aebd01983a2d26d3a4745df068"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Thumb_90deg.stl",
+      "sha256": "fadfca2053db5e04a9981b7b9b33a825d19908de6ca4743aafd8ae2e31bed373"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Normal_Tilted.stl",
+      "sha256": "03fa50d76416d226904fab95c5a3ded3663f6b5bafaff695683d8fa7979ecf8d"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Saddle.stl",
+      "sha256": "53e3d75f5dd1bd60d82d617df20fdc05651ef21efb9464e8d5ee297e50b9667d"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Saddle_Homing.stl",
+      "sha256": "c399efe2a89ee1478254273e0a2bf2bcbaa2bdb57c1cb264390ee63f906c047a"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_Choc_Size_Saddle_Tilted.stl",
+      "sha256": "59457a575470c5672c8c9d766a739fefab06dc1f082b34887287eb4f392b2f4f"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Normal_90deg.stl",
+      "sha256": "724f857b14c97660fc11a745964e7445e4b0a160b6187b5228efd1e441dc085b"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Normal_Homing_90deg.stl",
+      "sha256": "cbdede3fbc0ce215fe0f3b4821fcadbeb66d5f0d0c3a36b33e3a665004b553ae"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Normal_Tilted_90deg.stl",
+      "sha256": "5261a017cdd9db33e605399986ac2acce60fecc41dd37a67745b2b4f2012a1fd"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Saddle_90deg.stl",
+      "sha256": "05f9101d5d45c62d8b7b6904df7a1b6aaf13a8ac455a7b555d5e1e8ce6213a3b"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Saddle_Homing_90deg.stl",
+      "sha256": "946f1a996b59fff5d659bc4c3d4af6962fee3097cc4731fe884df844a7731743"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Saddle_Tilted_90deg.stl",
+      "sha256": "c5b623ff9a9df2470eaceaec34796ac2859cc4bd02e2ea130c8ccb9feeb30c26"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Thumb_90deg.stl",
+      "sha256": "45884c2db33a15e3cf5b3c3aac6a5cf5c762d4529233709955738a4c0f0097ed"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Normal.stl",
+      "sha256": "1499d70bdd1ca0efd8c9ce50d8bd179a2ca85f17fc6af7f97105279015199712"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Normal_Homing.stl",
+      "sha256": "895d4cbb3db780da7e947b6ad035c0013799df066ee262721365c3724e8f3a98"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Normal_Tilted.stl",
+      "sha256": "a6b0d6ade5f38eab16ad8b1dace8d658df87f4a255eb3f1de819ed2485757eb9"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Saddle.stl",
+      "sha256": "2ee598afe3835aa5d76888ced84a803769d492f7da9a83a557bfec4e967c5af0"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Saddle_Homing.stl",
+      "sha256": "c57b1b8fa2a1ca25ffd2d1c5aaa23902fa50f39e6236a31d33aa3de1610b9f4c"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Saddle_Tilted.stl",
+      "sha256": "d1c78001dbaa44784197fe71c1c9219ed1f433794646e1c48ca926317678a2b5"
+    },
+    {
+      "path": "keycaps/variants/Choc_Stem_MX_Size_Thumb.stl",
+      "sha256": "046c67773c539c11883b248de156e4659890c90d6220c20f5f457ca717e540b6"
+    },
+    {
+      "path": "design/variants.json",
+      "sha256": "23a9787ae73d074ce01cd13b188660472c96f1975be3a01b6f0fde337fd6c1e4"
+    },
+    {
+      "path": "validation/flan42-case.json",
+      "sha256": "c022ecc6858b95b74b91f3a802cf0fcbf33764543f6d972306922465acbd2aed"
+    },
+    {
+      "path": "mechanical/flan42/left-case-solid-base.stl",
+      "sha256": "1abd725b44bd47384f13e2b2e75d598320539f66fa53964afbd15d627ff04c99"
+    },
+    {
+      "path": "mechanical/flan42/left-case-solid-plate.stl",
+      "sha256": "3d0bb9ba18a3020004200ddbe8c4b647ed3830b83ebddd53b9d9e75a85e56420"
+    },
+    {
+      "path": "mechanical/flan42/left-case-rim-base.stl",
+      "sha256": "82c032f415edf14b4187835ab08a9efdbf06991523efebcbc36446de30c89acd"
+    },
+    {
+      "path": "mechanical/flan42/left-case-rim-plate.stl",
+      "sha256": "13be5e9ad7f7a05d31f0ed329642f36b8b75b0f204fe1780710649769eedec95"
+    },
+    {
+      "path": "mechanical/flan42/left-case-level-base.stl",
+      "sha256": "1abd725b44bd47384f13e2b2e75d598320539f66fa53964afbd15d627ff04c99"
+    },
+    {
+      "path": "mechanical/flan42/left-case-level-plate.stl",
+      "sha256": "e3ab8d598efc210a24e48bbac8b56faf26816502d11c2929a452d6bb2069f183"
+    },
+    {
+      "path": "mechanical/flan42/left-pcb.stl",
+      "sha256": "16d0b47b8b11aaebb3c1a964f41527d865716c0ad37ad8ba466809c27b80f86c"
+    },
+    {
+      "path": "mechanical/flan42/right-case-solid-base.stl",
+      "sha256": "c09de2c8924b473bcb3be99b7779422ca8d1b2fc93a203d3677f3bf1c29fc37d"
+    },
+    {
+      "path": "mechanical/flan42/right-case-solid-plate.stl",
+      "sha256": "e2cdcd6ee4a434eaba3bd91a4aeddf3cf767c09051136fa6823ca8aabfc73a37"
+    },
+    {
+      "path": "mechanical/flan42/right-case-rim-base.stl",
+      "sha256": "0533f4d4ba76fb691698012037018e32fb1589bbbf9f3ad3fc2d0a7f39d687f6"
+    },
+    {
+      "path": "mechanical/flan42/right-case-rim-plate.stl",
+      "sha256": "ffe85b2c6ce9f0e0117105df9f0b631ecf87225471849ebe5fb8868222bb222d"
+    },
+    {
+      "path": "mechanical/flan42/right-case-level-base.stl",
+      "sha256": "c09de2c8924b473bcb3be99b7779422ca8d1b2fc93a203d3677f3bf1c29fc37d"
+    },
+    {
+      "path": "mechanical/flan42/right-case-level-plate.stl",
+      "sha256": "e5202ce5d8cc80a5da5f908cd492bc18f49003ac61403aa0e08f01567424a5d7"
+    },
+    {
+      "path": "mechanical/flan42/right-pcb.stl",
+      "sha256": "a5bdd8dbed43a04fbd031ee22d6b4c753fcc7ef443f0fd16c0f5a807972762db"
+    },
+    {
+      "path": "hardware/flan42/fabrication/flan42-left-prototype.zip",
+      "sha256": "30991129cb2dee366a9557512fb7174f45e22dde69ee878658ae6ec843e6d1aa"
+    },
+    {
+      "path": "hardware/flan42/fabrication/flan42-right-prototype.zip",
+      "sha256": "e43f74ed3a754790bcdffb8acd243d4eead5815a4154dd7b4412c12ab9c28d90"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-left-asanoha.zip",
+      "sha256": "fac19e35d57e3840c65f1df9e0361a066580922bd9e87ead17bfd9ff73405a78"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-right-asanoha.zip",
+      "sha256": "fb981930a22c2f8a4284a8738fafcaceb13bf4979a5bb421dbc305e2ec46160e"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-left-kikko.zip",
+      "sha256": "2d3ddba56958e30990fd4d0a1b5459f6af1f23e4a392dd9cd71d96fb72d41f77"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-right-kikko.zip",
+      "sha256": "0abc34b53ad9918f0aba0aed4a0faca6d8c010e636d8c8d47685190cbefa4d9c"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-left-sayagata.zip",
+      "sha256": "d7a7bafb1b1238ea193c23ba93aabd9f13c1892a82325b89367ba2a122290780"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-right-sayagata.zip",
+      "sha256": "8db8bf40ae88d7874add393f1a40871583dbac581e7484c0628f9d1dc59c351e"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-left-seigaiha.zip",
+      "sha256": "b29864417cb3b53b33bcd28e6749dca9d3be9b8b9f8559bb2b340cc2d3ff1eae"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-right-seigaiha.zip",
+      "sha256": "ea633df2581dec1a880a4badb7824368c014c5fb05ab3afefb14fecbd38c174b"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-left-meandro.zip",
+      "sha256": "aa22a6c3d2ec29cae5ba042ef0bceac0dd56b2e62ed55e03ecfd169207e73491"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-right-meandro.zip",
+      "sha256": "e810e10f78f0b6c683769ebd811db8387f82ac03bda5f89d043a2149f697e6c5"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-left-vias.zip",
+      "sha256": "2237ef0be08000b16c1f8ae2c4d7438db9e3c46d34b9d334b5117e9ee46a47e4"
+    },
+    {
+      "path": "hardware/flan42/fabrication/editions/flan42-right-vias.zip",
+      "sha256": "256c4255f290d16afe1e8e133f7a7951175af4efa8dc02b73a9d33879ad9487d"
+    },
+    {
+      "path": "validation/flan46-case.json",
+      "sha256": "2cd17278f6bb3c1ea16eb347321ba33068bd8fbbc457a7bd650c628b23fd8af8"
+    },
+    {
+      "path": "mechanical/flan46/left-case-solid-base.stl",
+      "sha256": "96e0a94be8f28c95e0bd6523f3cf47543e91c2932e3572067a6ad8c41e34a653"
+    },
+    {
+      "path": "mechanical/flan46/left-case-solid-plate.stl",
+      "sha256": "4a3dec11f08609821e4924e98d05758941a08ee36ff64fae4bd92b92e2c7facf"
+    },
+    {
+      "path": "mechanical/flan46/left-case-rim-base.stl",
+      "sha256": "505c8990fd02f56f888e36885a3b89a29dd2c4f84d484bfbd73892c73af30c77"
+    },
+    {
+      "path": "mechanical/flan46/left-case-rim-plate.stl",
+      "sha256": "74ce2ad7886dbd4d97451f4089d2435fb06f5d849d212892c594e4c9db2ca9a5"
+    },
+    {
+      "path": "mechanical/flan46/left-case-level-base.stl",
+      "sha256": "96e0a94be8f28c95e0bd6523f3cf47543e91c2932e3572067a6ad8c41e34a653"
+    },
+    {
+      "path": "mechanical/flan46/left-case-level-plate.stl",
+      "sha256": "be3674260c1bc5bf451695e22c68f16c76e364f18586bace81e7b0c53c164f7a"
+    },
+    {
+      "path": "mechanical/flan46/left-pcb.stl",
+      "sha256": "2074b10400c4bdd89c0136c85d3c06bcd54fb68baac44b4b8c5e5b5da0f57be9"
+    },
+    {
+      "path": "mechanical/flan46/right-case-solid-base.stl",
+      "sha256": "c20cada2c23266ff0d495e4a3d7511b5b62b8e02d518c91cec0089fd5c5f3729"
+    },
+    {
+      "path": "mechanical/flan46/right-case-solid-plate.stl",
+      "sha256": "0a656cc31119434ae4640b4a32f383751441a52ac263fa8317826f401e057bd0"
+    },
+    {
+      "path": "mechanical/flan46/right-case-rim-base.stl",
+      "sha256": "1579a677b7dc1c9b9acb98382fad7ab0fdc0c196480244673ec2379c759c3637"
+    },
+    {
+      "path": "mechanical/flan46/right-case-rim-plate.stl",
+      "sha256": "bf31d73d001104f48c951a98d3fd2f7c7cbebe144e7c31acc3572fa6418abbf4"
+    },
+    {
+      "path": "mechanical/flan46/right-case-level-base.stl",
+      "sha256": "c20cada2c23266ff0d495e4a3d7511b5b62b8e02d518c91cec0089fd5c5f3729"
+    },
+    {
+      "path": "mechanical/flan46/right-case-level-plate.stl",
+      "sha256": "fd1bf5422383af1f519c5bacb4a2f290d878f270370bc05e9fc378b57a7a7c72"
+    },
+    {
+      "path": "mechanical/flan46/right-pcb.stl",
+      "sha256": "e26fac9f7e6a8b87256d310140a74f3f0f0e9e1972d78bd21d5908bf57b30a49"
+    },
+    {
+      "path": "hardware/flan46/fabrication/flan46-left-prototype.zip",
+      "sha256": "888235fb81c8a4a54f254c3150b654ad58f70d8f6c10c31b73df6ddba5ee7cda"
+    },
+    {
+      "path": "hardware/flan46/fabrication/flan46-right-prototype.zip",
+      "sha256": "b920491622592354dba4660fa03f7364c395aaf3c8132fd959759953cd1d4fdd"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-left-asanoha.zip",
+      "sha256": "9248e7b3a596b1fd0e167f6c6e96b32141a892b88485cef5e4340463ebb97789"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-right-asanoha.zip",
+      "sha256": "b030dca43a99898e8521c2223f3c25893d91d4db236cc3c6ac7cbda1fd01fd09"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-left-kikko.zip",
+      "sha256": "6aba28b4524e69a19cee4d3ad75616abd0d00f53df6256d0805d7a6facdcbc2a"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-right-kikko.zip",
+      "sha256": "f214520d17b3b67d759a1a5d8f9e790987d328725d53d9be7408d93466c606f8"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-left-sayagata.zip",
+      "sha256": "3d26dad7e3e0d30f88c2b7fa1526aba8ac9575e78b671863ecb479795c143702"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-right-sayagata.zip",
+      "sha256": "6ccb60c025d6fb8fd0536c40802cff114fb3633f6e34e4209ce45ee99eb62bae"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-left-seigaiha.zip",
+      "sha256": "97e20a56ef9f61b9e94d8dc1247d171456b89b37ed9a65aabf06ab985230b5d3"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-right-seigaiha.zip",
+      "sha256": "1311302b9e08494b1f76beffd766f081f48afd8751793d01d0d65c93416e3137"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-left-meandro.zip",
+      "sha256": "2febe964366a05e97505a56863ac3a447380264476017346fc5c5954008d4ae4"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-right-meandro.zip",
+      "sha256": "6ac29150cb61e18b7de01f28c828967f9c0d1e46e30cc6609e2e2f134346d9f6"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-left-vias.zip",
+      "sha256": "54ca475754b7ee091e62445687172a287371626ac0701bd05fab0b13d74f79ba"
+    },
+    {
+      "path": "hardware/flan46/fabrication/editions/flan46-right-vias.zip",
+      "sha256": "2d740a1c76a08359e4f9ee92c2d7b940ae2865c128bd9dd5b467582de03a16f2"
+    },
+    {
+      "path": "validation/flan54-case.json",
+      "sha256": "5bf4cdfd979b6a7c3586193f090969d6031edc1242155e5212fdded7cd374a37"
+    },
+    {
+      "path": "mechanical/flan54/left-case-solid-base.stl",
+      "sha256": "8cf3257a37b87b28901e67f06b7f256e8a06a16778a4cb6638847275a77eaab2"
+    },
+    {
+      "path": "mechanical/flan54/left-case-solid-plate.stl",
+      "sha256": "7b20b33e142b499cff6ec37394e1a10f986fa9c51af7e3221cc0e6de2cbb0af9"
+    },
+    {
+      "path": "mechanical/flan54/left-case-rim-base.stl",
+      "sha256": "068ed3cc213e4da272b2e470902d2f2a96b8d36db99ab2e31b98b4c781c84c62"
+    },
+    {
+      "path": "mechanical/flan54/left-case-rim-plate.stl",
+      "sha256": "8c1b3a547c4c3a6621dfe818b9ff1487ed9e1a07b4b6ac7348931afd3eca9cf9"
+    },
+    {
+      "path": "mechanical/flan54/left-case-level-base.stl",
+      "sha256": "8cf3257a37b87b28901e67f06b7f256e8a06a16778a4cb6638847275a77eaab2"
+    },
+    {
+      "path": "mechanical/flan54/left-case-level-plate.stl",
+      "sha256": "bf145dd2b2f8abdbaaebe476c36189dae4cca6dd141e676d0cded6220356c02e"
+    },
+    {
+      "path": "mechanical/flan54/left-pcb.stl",
+      "sha256": "9b5f3ae77270dca7ebe0dd5e287939d70e1f499c8ae1ef5b0de78d8a6ee8114d"
+    },
+    {
+      "path": "mechanical/flan54/right-case-solid-base.stl",
+      "sha256": "4107fb781459f740c6288e6458abed69066e24a0703dcd735c7a557b1ebed808"
+    },
+    {
+      "path": "mechanical/flan54/right-case-solid-plate.stl",
+      "sha256": "ee072eaa2788f5d68dd60314c0150451402a37dc26ff6ac1e918adc6cda3a493"
+    },
+    {
+      "path": "mechanical/flan54/right-case-rim-base.stl",
+      "sha256": "ec42c2abe0e0dbb641a62b566f5f936f4fe1f57cd50e0497478d0137279b2933"
+    },
+    {
+      "path": "mechanical/flan54/right-case-rim-plate.stl",
+      "sha256": "3a85aef893a6ca0d9b900c3d7ae666efc49d3a85228c0935e3f7486c134a93c7"
+    },
+    {
+      "path": "mechanical/flan54/right-case-level-base.stl",
+      "sha256": "4107fb781459f740c6288e6458abed69066e24a0703dcd735c7a557b1ebed808"
+    },
+    {
+      "path": "mechanical/flan54/right-case-level-plate.stl",
+      "sha256": "ed7d0563a7aebad1d7021bb09a6c5f4318c51bbc164950d4436eb34b9b4897c3"
+    },
+    {
+      "path": "mechanical/flan54/right-pcb.stl",
+      "sha256": "3007838c08a7f3d10f14a448616b7818c4e0d00bd00cca2264acd912bc3f8fdf"
+    },
+    {
+      "path": "hardware/flan54/fabrication/flan54-left-prototype.zip",
+      "sha256": "33123649fedc9adc0a438cf7856bbee79eb760bc1e0f798dd0216f84284c2b15"
+    },
+    {
+      "path": "hardware/flan54/fabrication/flan54-right-prototype.zip",
+      "sha256": "1cd3729bb85e13bbfd0d76f5f5a92a4b47bd5799c4fc9a52a9ef90ba62fb23f4"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-left-asanoha.zip",
+      "sha256": "4c60f4b507721efda0c4b92ba48e699dc465f706cd8abad23f71c301b7877c33"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-right-asanoha.zip",
+      "sha256": "1d895f45f6fcdb2c67418d6c2c9c39e18d900b2aa3ae53ca821c52e434f1deb1"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-left-kikko.zip",
+      "sha256": "2d0577487d7d5d510ad682faefb00cd670d3897cb3bb0ad4db0036ab44a6d6c8"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-right-kikko.zip",
+      "sha256": "03b7c57595ca7c216240d7464a378448167027eb3c7c3c0ef6c85fa2e7a6766a"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-left-sayagata.zip",
+      "sha256": "52d7acc684c7905b76f8e22eab755b53e96dd94222e77ced482363c3d35ef9c8"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-right-sayagata.zip",
+      "sha256": "4153a1425080be8d244d4eca21ec4921b45910caece1ef9313f22afbb1726e51"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-left-seigaiha.zip",
+      "sha256": "e7f61c0e9583b389c51c2b6bfb44db77ab07fee3e72e33cb4fbff492ea18b851"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-right-seigaiha.zip",
+      "sha256": "b6aa979bba0e3440615ef55162ff4c856aa201429507145a752e3b2142435398"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-left-meandro.zip",
+      "sha256": "c0e9755df04f3cce4e4108fa2e9c688d166c43848b0dbff918d4d37f84d6725d"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-right-meandro.zip",
+      "sha256": "fb4fe3e11fc0480a4631b3126a4f31e14dfd1a29eb18d4b52d747cfdbc8a05cc"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-left-vias.zip",
+      "sha256": "8f885866a460071103fbb69b8d1eeec3a5265d16f4e09a8224f94cd64d8c38a6"
+    },
+    {
+      "path": "hardware/flan54/fabrication/editions/flan54-right-vias.zip",
+      "sha256": "8d0e6193a1db086928f6b44888fed692229b45b340625587b86dfc1c42d8e75d"
+    },
+    {
+      "path": "design/fastener-profiles.json",
+      "sha256": "ded61c9b69345415b2f8659df123a61b8514112db37ce845a05d2fc4f1c402ab"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-case-solid-plate.stl",
+      "sha256": "f2083861da725b8be0f0ab0d6f9a01bacd1b4d8f382b8a5eb4308d323e1422f1"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-case-rim-plate.stl",
+      "sha256": "19fa0c6dc9e3d8d43252dec786eb0de778399efead6cfce221cc4102042ff832"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-case-level-plate.stl",
+      "sha256": "5160f22d73784901cd3753545884ab7bdaa481d9e7bd8a034f4ae677be567bf8"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-talavera.stl",
+      "sha256": "f0c5116494f5f315a43e07ee020f7c3426c722a473ea87977329f47838bea175"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-talavera-body.stl",
+      "sha256": "85efa4a39baca4f2038ff18ecfc582cb6277382a0a472900558b7c7a561e4723"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-gameboy.stl",
+      "sha256": "57dad34cda9efaeefe5df5c0ea1257d321192e449fdc58bbfdfe92c670e91e14"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-gameboy-body.stl",
+      "sha256": "893436f7ce865b9fbdae6b3fb2d8c1e4c795c3032570aea4a0c37e1ffaff757a"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-snes.stl",
+      "sha256": "9f9a7e446456868b90df52dc459a65f19e6824b15801304c8be8101cb8b46dbc"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-snes-body.stl",
+      "sha256": "416aabbc3490ffbc2f1974e77ce81506edb9439b433b8048f15d1087c420991f"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-phone.stl",
+      "sha256": "ff2dfb9f6034157cf4e60316ab7dca18c798ff10998d43b305f4817321f1f6ba"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-phone-body.stl",
+      "sha256": "af056916858030a6b35850d5376bbc8e23b78528937a79278d9a675c0e4f01f7"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-ipod.stl",
+      "sha256": "e45c220e3fbf8a8ade248e57f5f48beccfde088ebfea062108db425322668499"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-ipod-body.stl",
+      "sha256": "d46f1810080fae2ed5f0f893b4d4de391dd9c1f34d1fd4e4c29baa18034a4096"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-hanafuda.stl",
+      "sha256": "ff13b026e67d0bb1bea16aa3f0e651a94639319dd2673ea11e4d7a735903814c"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-hanafuda-body.stl",
+      "sha256": "b5ca8e2a451950216574bf8f505950f1187876b68e994184c274545e3c28be3b"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-talavera-rim.stl",
+      "sha256": "6ee7f120158f592d36c70d5d43fd5c58b19fe5e5ccb8941635162b659d2d61ee"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-talavera-rim-body.stl",
+      "sha256": "8151c7684f602f849848292fa6d21f3391ea708d06e989b1458b3089c3a9d0ba"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-talavera-rim-detail.stl",
+      "sha256": "2a25ccbbd5025e7e2d70f08c2a9f8f1ced1ff6b08882e5ae031c3f97f7164e5c"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-gameboy-rim.stl",
+      "sha256": "c79ac33d7e45c043ccafdf79afc9a0e4eed40897037ef0e91027df1fbb1080af"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-gameboy-rim-body.stl",
+      "sha256": "dbab9d7b3a55299978366a41877c02d1d3686e6fad08a08b6f5f747ddbd1437b"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-gameboy-rim-detail.stl",
+      "sha256": "f7953c34064e12d0095e2d763f7a6e7da175407c6e77c18128b628d17a57aa08"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-snes-rim.stl",
+      "sha256": "e9fae8f23ccc3470846cf00f1c87687d115e0a97a00b41d3f6aa2cca0e2c5bdd"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-snes-rim-body.stl",
+      "sha256": "f113487c84735b6e5d8d4c30276fcf30742f002297c6e328514e8361048d463f"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-snes-rim-detail.stl",
+      "sha256": "6adb2e112cb47ef6edde9319b8b4ce605d4f1c3a669f1864d103f3dd3b5e2831"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-phone-rim.stl",
+      "sha256": "90854db9864b112c9272ed9dfa4ed136c539f72de6d05cbcf7af0cad943fb55b"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-phone-rim-body.stl",
+      "sha256": "9449926046a26269ea057dd3d7034cb4248a91465115e6d9c8f4df37c0a43078"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-phone-rim-detail.stl",
+      "sha256": "aeaee2dd280efd4f505cccb406cd47be429e21f29800f1aa687d4f3aeece61b2"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-phone-rim-secondary.stl",
+      "sha256": "a0cc186ce93c8fb99fd88baaae22902cf1b8786cbdafe91678298256fe695a36"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-ipod-rim.stl",
+      "sha256": "87fe5db1ab5a7ee8235a125a5c27bf972c2b95ef5acce92a6e3b354bde235a58"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-ipod-rim-body.stl",
+      "sha256": "5cacc2fa46e5c05a6a9879e6158d94dc7e7607cb28f376d8a34fed927a589893"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-ipod-rim-detail.stl",
+      "sha256": "2a25ccbbd5025e7e2d70f08c2a9f8f1ced1ff6b08882e5ae031c3f97f7164e5c"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-ipod-rim-secondary.stl",
+      "sha256": "4e5a467f16dee4ea142f3cda945d25927702aea523785e87336139f43431a7e6"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-hanafuda-rim.stl",
+      "sha256": "505eab226e393217bb10d25f42d239970642ee429ca9d96a43e581e84cd4e615"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-hanafuda-rim-body.stl",
+      "sha256": "8a6b26ae0ca4a540cc2948d6661663b984be17add46812884e1dad8033c52fcf"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-hanafuda-rim-detail.stl",
+      "sha256": "7f12b08287c70479b5bec6e68bda4894dc13cc11f3234656db2aa3ff72d915d1"
+    },
+    {
+      "path": "mechanical/revI/common-m2/left-frame-hanafuda-rim-accent.stl",
+      "sha256": "758cc4212e9ae21a65d45681bcfc3f1c888d4d90901e213b688517d7e07ab223"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-case-solid-plate.stl",
+      "sha256": "2ce21942526b66731d6a2d2314ee1360bcfe4270fcb817a5a90991553e999000"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-case-rim-plate.stl",
+      "sha256": "0524cff1f7a43440cf86de9ee4264ca69e211ebae9273396e2c00468d55ca4d5"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-case-level-plate.stl",
+      "sha256": "1be99f0415f341d5e1e201a72b9d49d174b844bfc4deb6654a4f3c6126689161"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-talavera.stl",
+      "sha256": "2ddca0b0049912f98a0a771d25c75418b14160e8373c1ee0310a4de9d25d605d"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-talavera-body.stl",
+      "sha256": "06224b0cff6a75aa518d1cfe740b9dac7fe4ca163e81f75a667ff39562885380"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-gameboy.stl",
+      "sha256": "1abd44b9bdf2be07d55af1b3899cb52728273ff4f2de66fb44f169cdac0ca07c"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-gameboy-body.stl",
+      "sha256": "4cbda0cc8f124c7efa51bb712be6feb316772d4f8853f2abcdb147114bfe0eb9"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-snes.stl",
+      "sha256": "99059f1654841518a071b3d1ea1f61c5ef81414808c2259fdeec894a36540e01"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-snes-body.stl",
+      "sha256": "3d8460c3a22c2999c58aff22185bf5d1aca48e4dddd4cefb03d73b453e9f0fc8"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-phone.stl",
+      "sha256": "9c8734cfaf9fd55bfb7cc19e8e9fd388a272815af4550c97f7fba26b2b3f5e7c"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-phone-body.stl",
+      "sha256": "8efe6d934c50ea3570bf6b70428c56739f6754fc1f88ba2cef03a0e679498a23"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-ipod.stl",
+      "sha256": "0b1a744ba3a1fc642d9a1e54f3f56ac59a67087c94d3d9bada7cb218cc16141a"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-ipod-body.stl",
+      "sha256": "8ad93f292b5696834b675461dfac12bac36b7eb56eb2c8a6e4fc28a832a7a575"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-hanafuda.stl",
+      "sha256": "41fd80e1f3a1f67d7b2318d971a9340555f4d73de4acfc1327bfa28947d47431"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-hanafuda-body.stl",
+      "sha256": "0743b51eb9bfc02733d3dda26c224b0f30be3c89adabf878db3862770f067c59"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-talavera-rim.stl",
+      "sha256": "726a8fa19108d3ad5343cfe21ee1e12ca293745f3c94892ab4bd42d987c2a9b0"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-talavera-rim-body.stl",
+      "sha256": "2960c650cc289dfb49129a3bb802483c637dce166f59ca77148a7fd8a623cc8f"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-talavera-rim-detail.stl",
+      "sha256": "9e8e817a75bf5506dc37078d6bf960b9c8f1a81b092b090ef2727b08e5687e81"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-gameboy-rim.stl",
+      "sha256": "00797229971812acd7595501f9f76220557d507ce841ac815b98488bec970cf2"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-gameboy-rim-body.stl",
+      "sha256": "82c3f9ad004732ceb7580e8b1746ddba594b268da002f0708206368467d97b46"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-gameboy-rim-detail.stl",
+      "sha256": "1ad3a690f28fe8d36c5ea6006a4b731865755ec311af3cd74097b4a40064a3d6"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-snes-rim.stl",
+      "sha256": "e18b5e852ffffb185f2b09edf38e2a67d248b9f571bebc2b924c4f3ce9e9fe58"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-snes-rim-body.stl",
+      "sha256": "bc6af3695546768078c3673891a763afb04358c2e021b035d7a71c5ad5c6dd4c"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-snes-rim-detail.stl",
+      "sha256": "fbe7305cb6d5274b6135db648920757d281029b09ef100285c06e8e6e35c5d79"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-phone-rim.stl",
+      "sha256": "42931ab92d66a18262574b14a97c48e6da344fafe537acec1c25c0ec81f74011"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-phone-rim-body.stl",
+      "sha256": "3f979a0a2bb2d3bc10bd5916908e82dd9381b26ec1132532de326987061763c8"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-phone-rim-detail.stl",
+      "sha256": "90dc09155d7b007974c92ae3c4e12c6a0c4106c05674925d7e6e6404b66a6ef0"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-phone-rim-accent.stl",
+      "sha256": "ad6ec878d5b9c8a1cb8b9bd5897617be5372e23d5e94f5d61d1ebb0caeb0f356"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-phone-rim-secondary.stl",
+      "sha256": "11d4a0b6418521347ba1d3c1339bb20409eeefac0291960887bfea33186c2844"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-ipod-rim.stl",
+      "sha256": "372f179cad023a7759ea7b0ec2c5635b8c5a6c4f5e9bd16f1d122bd40957364d"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-ipod-rim-body.stl",
+      "sha256": "00accdd84759ef592d98f834b396441dc4efbca4783043d82375846251ca4b44"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-ipod-rim-detail.stl",
+      "sha256": "9e8e817a75bf5506dc37078d6bf960b9c8f1a81b092b090ef2727b08e5687e81"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-hanafuda-rim.stl",
+      "sha256": "f4e367b39c4da113e5ac04f922b29547f5e2f60f6622aff4b9b8daa90ac594ee"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-hanafuda-rim-body.stl",
+      "sha256": "2248be75c1ef0fcfd0302a8f3c13b587056d906c53e018ca16895e95a156d7e8"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-hanafuda-rim-detail.stl",
+      "sha256": "81dc12ecb4eb05ab54e5a169a26a8b19378bcf9ce85ae5f9f1dd4adb3ea81545"
+    },
+    {
+      "path": "mechanical/revI/common-m2/right-frame-hanafuda-rim-accent.stl",
+      "sha256": "3d975684e105b99205d2b7f1fe0d3dced8556eda479ec085c35473ec6e4369e9"
+    },
+    {
+      "path": "design/common-fasteners.json",
+      "sha256": "f13994a306d33c4060553898c0118a98200ea205a26638613c169b06cf0f87d7"
+    },
+    {
+      "path": "validation/revI-common-fasteners.json",
+      "sha256": "6b4f3591614dc881649a361dec385e2315aff963aac9dcfd775812afcfc651b1"
+    },
+    {
+      "path": "design/revI.json",
+      "sha256": "298d0425745f10f8ff14a56490bf49696d9b0ef48e700a10920e8353bca8baf8"
+    },
+    {
+      "path": "design/revI-mounts.json",
+      "sha256": "cf50006e11bf84db320f6c71e2ca7e32083f2dba6545ebfa572469cd737fb5a3"
+    },
+    {
+      "path": "design/pcb-supports.json",
+      "sha256": "f45cc5f4538b18c70b4e7400c16ef13a437d9b7d1522c949eef39a54acaee631"
+    },
+    {
+      "path": "design/layout.json",
+      "sha256": "7c250ff02fb09d913379783bce71d7fc18e037e93ae33a8006cf40280c4d6af3"
+    },
+    {
+      "path": "tools/build_viewer_revI.py",
+      "sha256": "798f228da81a85b6e12ec7f07553326c8e454da0e9e58bc7680d95644c2fe2bc"
+    },
+    {
+      "path": "tools/viewer_frame_selection.py",
+      "sha256": "72f229da547419e1be332166382582fffe353d4fa9693435166421b3ecd02399"
+    },
+    {
+      "path": "design/frame-selection.json",
+      "sha256": "51375fec3d215ca9c85eb84bb617d109850ffd6621cede7e0e090a6b0d6e6d6f"
+    },
+    {
+      "path": "design/frame-finishes.json",
+      "sha256": "71305ec43927d0877ce43b490191b898666e80cd52421e5a87196daeaf69eb0e"
+    },
+    {
+      "path": "components/switches.json",
+      "sha256": "68a688125540ef296c2c308686d0b5f6ea42a89cf8e18fc1b88ac854ae25ee00"
+    },
+    {
+      "path": "components/sources.json",
+      "sha256": "4b65212f5e36c1b9fa7aba08d17187ee62f362eed34103389fa66453583b4243"
+    },
+    {
+      "path": "keycaps/catalog.json",
+      "sha256": "31d8ef43fc9f96d6277035017935b2da5f8397fbd0dc77d985bbb6872c89b0f8"
+    },
+    {
+      "path": "hardware/revI/fabrication/flan36-left-revI-prototype.zip",
+      "sha256": "db81060eb3c26f48c08513c7dbbb9f52ba2d316d0d1068fd5c980d878b8fa433"
+    },
+    {
+      "path": "hardware/revI/fabrication/flan36-right-revI-prototype.zip",
+      "sha256": "78344a73f84a71b9cf0993a33ea9ccc71df533c7fbbe1fc246ae3c534c1136f8"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-left-revI-asanoha.zip",
+      "sha256": "38a31d29e0ea3dd8349430cce30a88f59050bc6768d147b4e061b60d77b459e4"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-right-revI-asanoha.zip",
+      "sha256": "d86bc18583077bf9732c33c35d6cd8fbe4b2ad7cdd12cf7a83cdb78fe660de7f"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-left-revI-kikko.zip",
+      "sha256": "57b9cb6dfc1051aa13157e0fe4aa0a51443dadc2515e6648364cb5f6c1eb6001"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-right-revI-kikko.zip",
+      "sha256": "975edd12dee7200503dc34cd3c04c73f06694cad54c999dc87fd66757d9f51db"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-left-revI-sayagata.zip",
+      "sha256": "92cfd79cf6bd42175cafae1d63571f41d1fad5a6dac24faa67cadaf1dc573107"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-right-revI-sayagata.zip",
+      "sha256": "fbc1d4871d234c26add36f8d8a003ddfb4f010eb7eaa16423c4f0630667cf934"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-left-revI-seigaiha.zip",
+      "sha256": "ff41d1b54d4701e6793198d8f33e22f86c7dd93f7133a838c48412b5ef45e39f"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-right-revI-seigaiha.zip",
+      "sha256": "7357ef6623530ba4106f9623d18d0ed96152001d3ec2567473aa5b27633dc135"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-left-revI-meandro.zip",
+      "sha256": "a945a9dc35731ac73189d071e0112546d48440e5923c07f85a6a597584398208"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-right-revI-meandro.zip",
+      "sha256": "3944725112c7ae97a555cd2993ca48dadfb2fd547dad0625f0c404db58abe5a1"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-left-revI-vias.zip",
+      "sha256": "71bab27effe57e127a1ddc9a5269e86a5da3c1fd314011fefb311e818db20541"
+    },
+    {
+      "path": "hardware/revI/fabrication/editions/flan36-right-revI-vias.zip",
+      "sha256": "6626f3356f7f9f9ddde366813129c6ec6d58ad1eb972e58f9f8bf05eccbeb1f5"
+    },
+    {
+      "path": "design/pcb-options.json",
+      "sha256": "11ece185de58d70836dd030e228d08f1036648b0c384491c943467d55b00d616"
+    }
+  ],
+  "sources": [
+    {
+      "path": "viewer/home-build.mjs",
+      "sha256": "7bb6859b41bdb8a15dbe40fcea9678a9f2b483dd5269076997230867a9290466"
+    },
+    {
+      "path": "viewer/home/app.js",
+      "sha256": "2ecb92b278b75a9ca0425bd81ca3301ac6b35da7b7d310a0afd0322294005fc7"
+    },
+    {
+      "path": "viewer/home/displays.js",
+      "sha256": "cb541df9bf55eec06f701991189b22e24bb114bc23dd6b561febd97d5de5d919"
+    },
+    {
+      "path": "tools/display_preview/live/catalog.js",
+      "sha256": "cbd56360ae4dc6fc13d3ffe1932dc3f0bc9ac65b726a5a0dc90549cb276d75b0"
+    },
+    {
+      "path": "tools/display_preview/live/review-catalog.js",
+      "sha256": "8417e1e3d632cccd974b247446e4d4e10ef652c0cd8c08b2518b6929fc546781"
+    },
+    {
+      "path": "design/proposals/panoramas-20261130/catalog.json",
+      "sha256": "6793623145bd4db9452ddb3414d7f7468919bb0f76842eaae269dabcd9f83571"
+    },
+    {
+      "path": "validation/screen-art.json",
+      "sha256": "5ec615216de76d79e8a8c6e4a936e2927d38753e765637dc6d36c5b28a7b1ac4"
+    },
+    {
+      "path": "viewer/pinned-themes.js",
+      "sha256": "1da4329b5bb073463d491bab4e3dd86d05d1846e51c07a33694b0f8af3344f2c"
+    },
+    {
+      "path": "viewer/pinned-themes.css",
+      "sha256": "3a836b91e26e71c7b20e3b08654b65aa3b02fc9f2daedbd32ebaf22488dc8f7c"
+    },
+    {
+      "path": "viewer/owned-themes.js",
+      "sha256": "f82e06dafd7ba50bb345b0a2220689a28fa460931b2c13e49d9fa730269d3ae4"
+    },
+    {
+      "path": "design/filament-ranges.json",
+      "sha256": "10e03aab77f14bce95c623662855c7afd1d4db3b6c0bf83863e04c69266eb6b4"
+    },
+    {
+      "path": "viewer/home/options.js",
+      "sha256": "b47e1941ffe092ab83be670e0f889ed22c04fd9f9bd1463ece92e2e73e666ae7"
+    },
+    {
+      "path": "viewer/design-url.js",
+      "sha256": "334c6b41c7faa1a8c568957d662e8688781ea195dbc74ead63dc92ecdf6132c6"
+    },
+    {
+      "path": "viewer/home/model.js",
+      "sha256": "5f83d3bd16841be6f539447305140fba6eea336188c156c571f778c52b36869e"
+    },
+    {
+      "path": "viewer/studio.js",
+      "sha256": "56ff6636645d15e9d7d9352bf0cbe8287ca8166d00a61c4da448c282159b386d"
+    },
+    {
+      "path": "viewer/configurator/home.html",
+      "sha256": "72464a0d670267f37c3494d753a405838ebd78e14202311d3ff7063996b3abec"
+    },
+    {
+      "path": "viewer/configurator/home.css",
+      "sha256": "97ae37e6dbc01684b9f711e0b0443081a727d89e599519f97cf3d1ad6c4dae57"
+    },
+    {
+      "path": "viewer/contact-light.js",
+      "sha256": "e3cb805ced336cce84151ef704c6eb637eec4f1ea0a457970b4b19f910e3bebd"
+    },
+    {
+      "path": "viewer/home/creased.js",
+      "sha256": "fba8f2389b12e7351c9252b7c3bae9dae3363155758d38fd3a43e2f50f406d2f"
+    },
+    {
+      "path": "viewer/home/tokens.js",
+      "sha256": "56fe21213ba3217663c38ceb5259f2a05801b8cd6cc03348eabf486bbff60319"
+    },
+    {
+      "path": "viewer/home/style.css",
+      "sha256": "009cc83e4454871d431cee13974dc0486c00655ff412b699c827f55e3d3fb599"
+    },
+    {
+      "path": "viewer/home/template.html",
+      "sha256": "585fed732760b03e25d3e356cddc68ebd67bf81c116edb3a9fcbbd77de59e175"
+    },
+    {
+      "path": "design/themes.json",
+      "sha256": "f096c9cac9b00a40631db4b523966c8a2c2561e54a951ff4f8d7eaacf60b893a"
+    },
+    {
+      "path": "viewer/preset-filaments.js",
+      "sha256": "8c3ed64fa5ba1f1502a251ddb6b82c0c7aced257b32606fd3829c658884c06fc"
+    },
+    {
+      "path": "viewer/filament-swatches.js",
+      "sha256": "e0e15b5239df8ad76cea805fab6630a6c49749feba5f3d408dcab2305f9b40db"
+    },
+    {
+      "path": "design/preset-filaments.json",
+      "sha256": "0954a0b56ebb14b48582aa965b206f79f62f8c068aeb13f89e676e43e5246a7e"
+    },
+    {
+      "path": "design/frame-finishes.json",
+      "sha256": "71305ec43927d0877ce43b490191b898666e80cd52421e5a87196daeaf69eb0e"
+    },
+    {
+      "path": "design/variants.json",
+      "sha256": "23a9787ae73d074ce01cd13b188660472c96f1975be3a01b6f0fde337fd6c1e4"
+    },
+    {
+      "path": "docs/branding/flan/flan-mark-color.svg",
+      "sha256": "06fd8773c343fc1b41640cc09310ed0b7e83116afdcb8e64d11b821b3e80fa4c"
+    },
+    {
+      "path": "viewer/package-lock.json",
+      "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "source": "design/proposals/otter-native-20261130/art/feeding/two-paws.png",
+  "sha256": "b5ef2f86a66e1f8232d62435eab48c8ee3b72f98b075f875e6faed842f432426",
+  "source_crop": [
+    38,
+    51,
+    315,
+    418
+  ],
+  "native": [
+    48,
+    64
+  ],
+  "frames": 8,
+  "bytes": 6144,
+  "method": "common crop and box coverage; alpha>=64 fauna or110 feeding; covered luminance>=128; fixed registration",
+  "generator": "OpenAI built-in image_gen; prompt alongside source",
+  "native_retouch": "registered torso/head, empty shell and three shrinking bite silhouettes"
+}

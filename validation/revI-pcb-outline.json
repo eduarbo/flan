@@ -1,0 +1,149 @@
+{
+  "scope": "Mechanical Contour revision; unrouted, not fabrication approved",
+  "allowed_footprint_changes": [
+    "H1",
+    "H3",
+    "H4",
+    "H5",
+    "J1",
+    "SW1"
+  ],
+  "halves": {
+    "left": {
+      "source_sha256": "cf970c76f35edb37729363b6fa9aebf483fceb450a0f5a3165f85cd12f4608c6",
+      "pcb_sha256": "4217fefa4dcc5dea3dcbc47a75b235e3681f5725a5f71115c2249215771669e9",
+      "transforms": {
+        "H4": {
+          "from": [
+            130.6,
+            64.0
+          ],
+          "to": [
+            130.6,
+            66.5
+          ]
+        },
+        "H3": {
+          "from": [
+            41.2,
+            66.599999
+          ],
+          "to": [
+            80,
+            61.3
+          ]
+        },
+        "H5": {
+          "from": [
+            114.5,
+            64.0
+          ],
+          "to": [
+            114.5,
+            65.5
+          ]
+        },
+        "H1": {
+          "from": [
+            21.0,
+            37.5
+          ],
+          "to": [
+            38.7,
+            37.5
+          ]
+        },
+        "SW1": {
+          "from": [
+            132.5,
+            57.65
+          ],
+          "to": [
+            130.9,
+            59.65
+          ]
+        },
+        "J1": {
+          "from": [
+            115.8,
+            55.0
+          ],
+          "to": [
+            115.8,
+            57.0
+          ]
+        }
+      },
+      "outline_segments": 672,
+      "routing_changes": 0
+    },
+    "right": {
+      "source_sha256": "f80c9a8ea0a26d0d5d440547a7242ccf2a8a768a05275d5d425e57348ed23427",
+      "pcb_sha256": "eca2f908205a8bba38d72b5ec8508091e01cc4d7b79d5eabbc8e9b38f95b14ab",
+      "transforms": {
+        "H3": {
+          "from": [
+            118.8,
+            66.599999
+          ],
+          "to": [
+            80,
+            61.3
+          ]
+        },
+        "H4": {
+          "from": [
+            29.4,
+            64.0
+          ],
+          "to": [
+            29.400000000000006,
+            66.5
+          ]
+        },
+        "H1": {
+          "from": [
+            139.0,
+            37.5
+          ],
+          "to": [
+            121.3,
+            37.5
+          ]
+        },
+        "SW1": {
+          "from": [
+            27.5,
+            57.65
+          ],
+          "to": [
+            29.1,
+            59.65
+          ]
+        },
+        "J1": {
+          "from": [
+            44.2,
+            55.0
+          ],
+          "to": [
+            44.2,
+            57.0
+          ]
+        },
+        "H5": {
+          "from": [
+            45.5,
+            64.0
+          ],
+          "to": [
+            45.5,
+            65.5
+          ]
+        }
+      },
+      "outline_segments": 672,
+      "routing_changes": 0
+    }
+  }
+}
