@@ -2,8 +2,8 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "ed45483cb9ba286650288b5dcf33db3492d51703c8e9cf6dd526079c4a4c3529",
-    "bytes": 162273
+    "sha256": "f52c1de749e9fad43a0fe6ce1bfe1369c08c180ed217ec1b9d8fd8c6e34c461d",
+    "bytes": 162195
   },
   "engine": {
     "path": "docs/assets/home-engine-647fbc53d2abb9c0.js",
@@ -2064,7 +2064,7 @@
     },
     {
       "path": "viewer/configurator/home.html",
-      "sha256": "72464a0d670267f37c3494d753a405838ebd78e14202311d3ff7063996b3abec"
+      "sha256": "d9d6a97830d5af6994f171e9c9e154ce89e0d2530f5e354baa87981cb092f38b"
     },
     {
       "path": "viewer/configurator/home.css",
