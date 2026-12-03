@@ -76,8 +76,8 @@ if(process.argv.includes('--fixtures')){for(const c of configs)fs.writeFileSync(
   assert.equal(await page.locator('#edit-keys,#edit-layer,#edit-typing,#edit-empty').evaluateAll(all=>all.some(e=>!e.hidden)),false,'Only the kind in view shows its choices');
   assert.deepEqual([await page.locator('[data-position="0"] span').textContent(),await page.locator('[data-position="0"] small').textContent()],['Apagar','2 s']);
   // A Boot key for the half that has none: one touch restarts that half into its bootloader.
-  // Every layout already has a Boot key on each half, behind a hold; the owner can add more.
-  assert.deepEqual(await page.locator('[data-position="4"],[data-position="25"]').evaluateAll(all=>all.map(b=>[b.firstChild.textContent,b.lastChild.textContent,b.classList.contains('custom')].join())),['Boot,2 s,false','Boot,2 s,false']);
+  // Eduardo's settings layer keeps its one Boot key, on the left, behind a hold; the owner can add more.
+  assert.deepEqual(await page.locator('[data-position="20"]').evaluateAll(all=>all.map(b=>[b.firstChild.textContent,b.lastChild.textContent,b.classList.contains('custom')].join())),['Boot,2 s,false']);
   await assign(page,3,29,{type:'bootloader'});assert.match(await page.locator('#edit-position').textContent(),/^Derecha · /);assert.match(await page.locator('#edit-system .option:has([data-option=bootloader])').textContent(),/Mantenla 2 s.*NICENANO.*Cada mitad/);
   // ZMK's own Bluetooth, output and typing actions.
   for(const [position,action]of [[15,{type:'bt',profile:2}],[18,{type:'output',to:'toggle'}],[19,{type:'capsword'}],[26,{type:'sticky',mod:'LSHFT'}],[27,{type:'repeat'}],[28,{type:'btclear'}]])await assign(page,3,position,action);
