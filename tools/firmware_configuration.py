@@ -104,7 +104,7 @@ def devicetree(config, side):
     """Devicetree of one half beyond its keymap. With a power-off key, what ZMK needs to wake the half
     from soft-off by one key of the matrix; the reset button is inside the case."""
     from firmware_customization import power_off
-    if config['schema'] not in CUSTOM or not power_off(config): return ''
+    if not power_off(config): return ''
     pins = WAKE[side]
     return ('#include <dt-bindings/gpio/gpio.h>\n/ {\n'
             f' flan_wake_keys {{ compatible = "gpio-keys"; wake_key: wake_key {{ gpios = <&pro_micro {pins["row"]} (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>; }}; }};\n'
@@ -118,11 +118,12 @@ def overlay(config, side):
         s = config['settings']
         from firmware_customization import power_off, pointing
         extra = (f'CONFIG_ZMK_KEYBOARD_NAME="{s["name"]}"\n' if side == 'left' else '') + f'CONFIG_ZMK_IDLE_TIMEOUT={s["idleMs"]}\nCONFIG_ZMK_IDLE_SLEEP_TIMEOUT={s["sleepMs"]}\n'
-        # Both halves turn themselves off, so both need ZMK's soft-off.
-        if power_off(config): extra += 'CONFIG_ZMK_PM_SOFT_OFF=y\n'
         # Mouse keys act on the half that talks to the computer. The wake key is a pin of the matrix,
         # not a button for Zephyr's input driver, which pointing would otherwise bring in.
         if side == 'left' and pointing(config): extra += 'CONFIG_ZMK_POINTING=y\n' + ('CONFIG_INPUT_GPIO_KEYS=n\n' if power_off(config) else '')
+    # Both halves turn themselves off, so both need ZMK's soft-off (Eduardo's layout carries the key).
+    from firmware_customization import power_off
+    if power_off(config): extra += 'CONFIG_ZMK_PM_SOFT_OFF=y\n'
     if config['schema']=='flan-firmware-5':
         for target,key in [(side,'CYCLE_MASK'),('right' if side=='left' else 'left','PEER_CYCLE_MASK')]:
             chosen=config[target].get('favorites',[i for i in range(DESIGNS) if i not in (9,17,18)])
@@ -151,7 +152,8 @@ def prepare(config):
     target.mkdir(parents=True, exist_ok=True)
     contents = {'configuration.json': canonical(config).decode() + '\n',
                 **{f'{side}.conf': overlay(config, side) for side in ('left', 'right')}}
-    if config['schema'] in CUSTOM:
+    # Eduardo's layout carries keys whose behaviors are defined with the keymap, whatever the schema.
+    if config['schema'] in CUSTOM or config.get('keymap') == 'eduarbo':
         from firmware_customization import keymap_source
         contents['custom.keymap'] = keymap_source(config)
     contents.update({f'{side}.overlay': devicetree(config, side) for side in ('left', 'right') if devicetree(config, side)})

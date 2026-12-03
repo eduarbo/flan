@@ -28,6 +28,8 @@ class Configuration(unittest.TestCase):
     def setUp(self):
         self.c={'schema':'flan-firmware-3','keyboard':'flan36','keymap':'eduarbo','left':0,'right':10,'theme':'dark','settings':defaults('eduarbo'),'bindings':[]}
         self.d={'schema':'flan-firmware-4','keyboard':'flan36','keymap':'eduarbo','left':{'design':2,'theme':'dark'},'right':{'design':9,'theme':'light'},'settings':defaults('eduarbo'),'bindings':[]}
+        # A layout without display, power or game keys of its own: Eduardo's settings layer has them all.
+        self.k=dict(self.d,keymap='classic',settings=defaults('classic'),bindings=[])
     def test_custom_bindings_and_terms(self):
         self.c['bindings']=[{'layer':0,'position':0,'action':{'type':'key','key':'A','mods':8}}]
         self.c['settings']['tappingTerm']=230;validate(self.c)
@@ -54,19 +56,19 @@ class Configuration(unittest.TestCase):
         for bad in [dict(self.d,theme='dark'),dict(self.d,left=2),dict(self.d,left={'design':2}),dict(self.d,right={'design':9,'theme':'sepia'}),dict(self.d,left={'design':DESIGNS,'theme':'dark'})]:
             with self.assertRaises(ValueError):validate(bad)
     def test_runtime_theme_shortcut(self):
-        self.assertFalse(theme_toggle(self.d));self.assertNotIn('dtheme',keymap_source(self.d))
-        self.d['bindings']=[{'layer':3,'position':1,'action':{'type':'display','target':'right'}},{'layer':3,'position':3,'action':{'type':'display','target':'both'}}]
-        validate(self.d);self.assertTrue(theme_toggle(self.d))
-        source=keymap_source(self.d);self.assertTrue(source.endswith(THEME_NODE+BOOT_NODE));self.assertIn('&none &dth 1 &sys_reset &dth 2 &bth 0 0',source)
+        self.assertFalse(theme_toggle(self.k));self.assertNotIn('dtheme',keymap_source(self.k))
+        self.k['bindings']=[{'layer':3,'position':1,'action':{'type':'display','target':'right'}},{'layer':3,'position':3,'action':{'type':'display','target':'both'}}]
+        validate(self.k);self.assertTrue(theme_toggle(self.k))
+        source=keymap_source(self.k);self.assertTrue(source.endswith(THEME_NODE+BOOT_NODE));self.assertIn('&bt BT_SEL 0\n&dth 1\n&bt BT_SEL 2\n&dth 2\n&bt BT_SEL 4',source)
         # The device name travels to the peripheral in at most 8 characters.
         self.assertIn('dth: dtheme {',THEME_NODE)
         self.assertEqual(binding({'type':'display','target':'left'},'eduarbo'),{'behavior':'dth','args':['0'],'custom':{'type':'display','target':'left'},'qmk':0})
-        classic=dict(self.d,keymap='classic',settings=defaults('classic'));validate(classic)
+        classic=dict(self.k,keymap='classic',settings=defaults('classic'));validate(classic)
         self.assertIn('&dth 1',keymap_source(classic));self.assertTrue(keymap_source(classic).endswith(THEME_NODE+BOOT_NODE))
         for action in [{'type':'display','target':'up'},{'type':'display'},{'type':'display','target':'left','mods':0}]:
-            with self.assertRaises(ValueError):validate(dict(self.d,bindings=[{'layer':0,'position':0,'action':action}]))
+            with self.assertRaises(ValueError):validate(dict(self.k,bindings=[{'layer':0,'position':0,'action':action}]))
         # Version 3 never had the shortcut.
-        with self.assertRaises(ValueError):validate(dict(self.c,bindings=self.d['bindings']))
+        with self.assertRaises(ValueError):validate(dict(self.c,bindings=self.k['bindings']))
     def test_favorites_and_previous(self):
         from firmware_customization import default_layers
         c=dict(self.d,schema='flan-firmware-5',layers=default_layers('eduarbo'),
@@ -125,17 +127,17 @@ class Configuration(unittest.TestCase):
             with self.assertRaises(ValueError):validate(dict(self.d,settings=dict(defaults('eduarbo'),boot=value)))
 
     def test_power_off_key(self):
-        self.assertFalse(power_off(self.d));self.assertNotIn('SOFT_OFF',overlay(self.d,'left')+overlay(self.d,'right'));self.assertNotIn('poweroff',keymap_source(self.d))
-        self.d['bindings']=[{'layer':3,'position':0,'action':{'type':'poweroff'}}]
-        validate(self.d);self.assertTrue(power_off(self.d));self.assertFalse(theme_toggle(self.d))
+        self.assertFalse(power_off(self.k));self.assertNotIn('SOFT_OFF',overlay(self.k,'left')+overlay(self.k,'right'));self.assertNotIn('poweroff',keymap_source(self.k))
+        self.k['bindings']=[{'layer':3,'position':0,'action':{'type':'poweroff'}}]
+        validate(self.k);self.assertTrue(power_off(self.k));self.assertFalse(theme_toggle(self.k))
         # Each half turns itself off, so each compiles ZMK's soft-off.
-        for side in ('left','right'):self.assertIn('CONFIG_ZMK_PM_SOFT_OFF=y\n',overlay(self.d,side))
-        source=keymap_source(self.d);self.assertTrue(source.endswith(POWER_NODE+BOOT_NODE));self.assertIn('&pwr 0 0 &none &sys_reset',source)
+        for side in ('left','right'):self.assertIn('CONFIG_ZMK_PM_SOFT_OFF=y\n',overlay(self.k,side))
+        source=keymap_source(self.k);self.assertTrue(source.endswith(POWER_NODE+BOOT_NODE));self.assertIn('&pwr 0 0\n&bt BT_SEL 1\n',source)
         # The reset button is inside the case: each half gets the devicetree that lets its innermost
         # thumb key wake it, on the pins of that key's row and column. Without the key there is none.
-        self.assertEqual({side:devicetree(dict(self.d,bindings=[]),side) for side in ('left','right')},{'left':'','right':''})
+        self.assertEqual({side:devicetree(dict(self.k,bindings=[]),side) for side in ('left','right')},{'left':'','right':''})
         for side,row,column in (('left',5,8),('right',18,8)):
-            text=devicetree(self.d,side);self.assertEqual(WAKE[side],{'row':row,'column':column})
+            text=devicetree(self.k,side);self.assertEqual(WAKE[side],{'row':row,'column':column})
             for part in (f'wake_key: wake_key {{ gpios = <&pro_micro {row} (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>; }}','compatible = "zmk,gpio-key-wakeup-trigger"; trigger = <&wake_key>; wakeup-source;',
                          f'extra-gpios = <&pro_micro {column} GPIO_ACTIVE_HIGH>','compatible = "zmk,soft-off-wakeup-sources"; wakeup-sources = <&wake_scan>'):self.assertIn(part,text)
         # A tap does nothing; only a hold of two seconds reaches &soft_off, and no other key shortens it.
@@ -143,19 +145,23 @@ class Configuration(unittest.TestCase):
         for part in ('compatible = "zmk,behavior-hold-tap"','flavor = "tap-preferred"','tapping-term-ms = <2000>','bindings = <&soft_off>, <&none>'):self.assertIn(part,POWER_NODE)
         self.assertEqual(binding({'type':'poweroff'},'eduarbo'),{'behavior':'pwr','args':['0','0'],'custom':{'type':'poweroff'},'qmk':0})
         self.assertEqual(binding({'type':'poweroff'},'classic'),{'behavior':'pwr','args':['0','0'],'custom':{'type':'poweroff'}})
-        self.d['bindings'].append({'layer':3,'position':1,'action':{'type':'display','target':'both'}})
-        validate(self.d);self.assertTrue(keymap_source(self.d).endswith(THEME_NODE+POWER_NODE+BOOT_NODE))
-        classic=dict(self.d,keymap='classic',settings=defaults('classic'));validate(classic);self.assertIn('&pwr 0 0',keymap_source(classic))
-        with self.assertRaises(ValueError):validate(dict(self.d,bindings=[{'layer':0,'position':0,'action':{'type':'poweroff','hold':500}}]))
+        self.k['bindings'].append({'layer':3,'position':1,'action':{'type':'display','target':'both'}})
+        validate(self.k);self.assertTrue(keymap_source(self.k).endswith(THEME_NODE+POWER_NODE+BOOT_NODE))
+        classic=dict(self.k,keymap='classic',settings=defaults('classic'));validate(classic);self.assertIn('&pwr 0 0',keymap_source(classic))
+        with self.assertRaises(ValueError):validate(dict(self.k,bindings=[{'layer':0,'position':0,'action':{'type':'poweroff','hold':500}}]))
         with self.assertRaises(ValueError):validate(dict(self.c,bindings=[{'layer':3,'position':0,'action':{'type':'poweroff'}}]))
     def test_boot_key_on_each_half_behind_a_hold(self):
         # The reset button is inside the case: whatever the layout, a built keymap has a Boot key on
         # each half, and none of them is a plain tap.
-        for keymap,added in (('eduarbo',25),('classic',24),('colemak-dh',24)):
+        for keymap,added in (('classic',24),('colemak-dh',24)):
             config=dict(self.d,keymap=keymap,settings=defaults(keymap));validate(config);profile=profile_for(config)
             keys=[(l,p) for l,layer in enumerate(profile['layers']) for p,b in enumerate(layer['bindings']) if b['behavior']=='bth']
             self.assertEqual({side_of(p) for _,p in keys},{'left','right'});self.assertIn((3,added),keys);self.assertEqual(len(keys),2)
             source=keymap_source(config);self.assertTrue(source.endswith(BOOT_NODE));self.assertNotIn('&bootloader ',source);self.assertNotIn('&bootloader\n',source)
+        # Eduardo's settings layer (2026-12-03) uses the default positions itself: one Boot key, on the left.
+        config=dict(self.d,bindings=[]);validate(config);profile=profile_for(config)
+        self.assertEqual([(l,p) for l,layer in enumerate(profile['layers']) for p,b in enumerate(layer['bindings']) if b['behavior']=='bth'],[(3,20)])
+        self.assertTrue(all(f(config) for f in (theme_toggle,power_off,design_key,toss_key,game_keys)));self.assertFalse(pointing(config))
         self.assertEqual([side_of(p) for p in (0,4,5,9,24,25,30,32,33,35)],['left','left','right','right','left','right','left','left','right','right'])
         # A touch does nothing; two seconds reach ZMK's &bootloader, which acts on the half the key is on.
         self.assertEqual(BOOT_HOLD_MS,2000);self.assertIn('bth: boothold {',BOOT_NODE)
@@ -197,14 +203,14 @@ class Configuration(unittest.TestCase):
             with self.assertRaises(ValueError):validate(dict(self.d,keymap=keymap,settings=defaults(keymap),bindings=[{'layer':0,'position':0,'action':action}]))
     def test_stick_key_and_peer_design(self):
         # The left half is told the design the right was built with; the right needs nothing of the kind.
-        self.assertIn('CONFIG_FLAN_DISPLAY_PEER_DESIGN=9\n',overlay(self.d,'left'));self.assertNotIn('PEER_DESIGN',overlay(self.d,'right'))
-        self.assertFalse(toss_key(self.d));self.assertNotIn('dtoss',keymap_source(self.d))
-        self.d['bindings']=[{'layer':3,'position':12,'action':{'type':'toss'}}]
-        validate(self.d);self.assertTrue(toss_key(self.d));self.assertIn(TOSS_NODE,keymap_source(self.d));self.assertIn('toss: dtoss {',TOSS_NODE)
-        self.assertEqual(profile_for(self.d)['layers'][3]['bindings'][12]['behavior'],'toss')
-        self.assertEqual(profile_for(self.d)['layers'][3]['bindings'][12]['args'],[])
-        self.d['bindings'][0]['action']={'type':'toss','far':1}
-        with self.assertRaises(ValueError):validate(self.d)
+        self.assertIn('CONFIG_FLAN_DISPLAY_PEER_DESIGN=9\n',overlay(self.k,'left'));self.assertNotIn('PEER_DESIGN',overlay(self.k,'right'))
+        self.assertFalse(toss_key(self.k));self.assertNotIn('dtoss',keymap_source(self.k))
+        self.k['bindings']=[{'layer':3,'position':12,'action':{'type':'toss'}}]
+        validate(self.k);self.assertTrue(toss_key(self.k));self.assertIn(TOSS_NODE,keymap_source(self.k));self.assertIn('toss: dtoss {',TOSS_NODE)
+        self.assertEqual(profile_for(self.k)['layers'][3]['bindings'][12]['behavior'],'toss')
+        self.assertEqual(profile_for(self.k)['layers'][3]['bindings'][12]['args'],[])
+        self.k['bindings'][0]['action']={'type':'toss','far':1}
+        with self.assertRaises(ValueError):validate(self.k)
         for design in (12,13,14):validate(dict(self.d,bindings=[],left={'design':design,'theme':'dark'}))
     def test_layers(self):
         from firmware_customization import layers_of, default_layers, base_profile, layer_names_words
@@ -240,29 +246,28 @@ class Configuration(unittest.TestCase):
         validate(e); self.assertEqual([l['display'] for l in profile_for(e)['layers']],['X0','X1','X2','X3','X4','X5'])
         with self.assertRaises(ValueError):validate(dict(e,layers=e['layers'][:5]))
     def test_design_key_and_mouse_keys(self):
-        self.assertFalse(design_key(self.d));self.assertFalse(pointing(self.d));self.assertNotIn('ddesign',keymap_source(self.d));self.assertNotIn('pointing.h',keymap_source(self.d))
-        self.d['bindings']=[{'layer':3,'position':15,'action':{'type':'design','target':'right'}}]
-        validate(self.d);self.assertTrue(design_key(self.d));self.assertIn('&dds 1',keymap_source(self.d));self.assertIn(DESIGN_NODE,keymap_source(self.d));self.assertIn('dds: ddesign {',DESIGN_NODE)
-        self.assertNotIn('POINTING',overlay(self.d,'left'))
+        self.assertFalse(design_key(self.k));self.assertFalse(pointing(self.k));self.assertNotIn('ddesign',keymap_source(self.k));self.assertNotIn('pointing.h',keymap_source(self.k))
+        self.k['bindings']=[{'layer':3,'position':15,'action':{'type':'design','target':'right'}}]
+        validate(self.k);self.assertTrue(design_key(self.k));self.assertIn('&dds 1',keymap_source(self.k));self.assertIn(DESIGN_NODE,keymap_source(self.k));self.assertIn('dds: ddesign {',DESIGN_NODE)
+        self.assertNotIn('POINTING',overlay(self.k,'left'))
         # Mouse keys bring ZMK's pointing support to the left half only, and its header to the keymap.
         actions=[({'type':'click','button':'right'},'&mkp RCLK'),({'type':'pointer','dir':'left'},'&mmv MOVE_LEFT'),({'type':'scroll','dir':'down'},'&msc SCRL_DOWN')]
         for keymap in ('eduarbo','classic'):
-            config=dict(self.d,keymap=keymap,settings=defaults(keymap),bindings=[{'layer':3,'position':15+i,'action':a} for i,(a,_) in enumerate(actions)]);validate(config)
+            config=dict(self.k,keymap=keymap,settings=defaults(keymap),bindings=[{'layer':3,'position':15+i,'action':a} for i,(a,_) in enumerate(actions)]);validate(config)
             source=keymap_source(config);self.assertTrue(pointing(config));self.assertTrue(source.startswith(POINTING_INCLUDE))
             for _,text in actions:self.assertIn(text,source)
-            self.assertIn('CONFIG_ZMK_POINTING=y\n',overlay(config,'left'));self.assertNotIn('POINTING',overlay(config,'right'));self.assertNotIn('INPUT_GPIO_KEYS',overlay(config,'left'))
+            self.assertIn('CONFIG_ZMK_POINTING=y\n',overlay(config,'left'));self.assertNotIn('POINTING',overlay(config,'right'));self.assertEqual('INPUT_GPIO_KEYS' in overlay(config,'left'),power_off(config))
             # With the wake key as well, Zephyr's button driver must not take the matrix pin.
             both=dict(config,bindings=config['bindings']+[{'layer':3,'position':0,'action':{'type':'poweroff'}}]);validate(both)
             self.assertIn('CONFIG_INPUT_GPIO_KEYS=n\n',overlay(both,'left'));self.assertNotIn('INPUT_GPIO_KEYS',overlay(both,'right'))
         for action in [{'type':'design','target':'up'},{'type':'click','button':'back'},{'type':'pointer','dir':'in'},{'type':'scroll'},{'type':'click','button':'left','hold':1}]:
-            with self.assertRaises(ValueError):validate(dict(self.d,bindings=[{'layer':0,'position':0,'action':action}]))
+            with self.assertRaises(ValueError):validate(dict(self.k,bindings=[{'layer':0,'position':0,'action':action}]))
     def test_original_reference_and_legacy(self):
         validate({'schema':'flan-display-1','keyboard':'flan36','left':0,'right':10,'theme':'light'})
         original=json.loads((Path(__file__).resolve().parents[2]/'firmware/keymaps/eduarbo/profile.json').read_text())
-        # The built layout is the reference except for its Boot keys: the reference's own, now behind a
-        # hold, and the one added on the half that had none.
+        # The built layout is the reference: its settings layer already has its Boot key behind a hold.
         built=profile_for(self.c)['layers'];different=[(l,p) for l,layer in enumerate(original['layers']) for p,b in enumerate(layer['bindings']) if built[l]['bindings'][p]!=b]
-        self.assertEqual(different,[(3,4),(3,25)]);self.assertEqual([built[3]['bindings'][p]['behavior'] for p in (4,25)],['bth','bth'])
+        self.assertEqual(different,[]);self.assertEqual(built[3]['bindings'][20]['behavior'],'bth')
         self.assertEqual(binding({'type':'layer','layer':4,'mode':'hold'},'eduarbo')['qmk'],0x5224)
 
 

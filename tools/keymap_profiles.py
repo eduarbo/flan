@@ -13,6 +13,18 @@ EDUARBO = ROOT / 'firmware/keymaps/eduarbo'
 NAMES = ['macOS', 'Winux', 'F-Keys', 'Ajustes', 'Símbolos', 'Gamepad']
 IDS = ['macos', 'winux', 'fkeys', 'adjust', 'symbols', 'gamepad']
 PROFILES = ('classic', 'eduarbo', 'colemak-dh')
+# Eduardo's settings layer, the 30 keys above the thumbs as the configurator writes them (2026-12-03):
+# connections and power, macOS/Winux, each display's theme and design, the display game and the stick.
+_g = lambda control: {'type': 'game', 'control': control}
+_d = lambda kind, target: {'type': kind, 'target': target}
+SETTINGS = [
+    {'type': 'btclear'}, {'type': 'output', 'to': 'toggle'}, _g('up'), {'type': 'poweroff'}, {'type': 'basetoggle'},
+    _d('display', 'both'), _d('designprev', 'both'), _g('p1up'), _d('design', 'both'), {'type': 'repeat'},
+    _d('designprev', 'left'), _g('left'), _g('down'), _g('right'), _d('design', 'left'),
+    _d('designprev', 'right'), _g('p1left'), _g('p1down'), _g('p1right'), _d('design', 'right'),
+    {'type': 'bootloader'}, _g('reset'), _g('start'), _g('pause'), _d('display', 'left'),
+    _d('display', 'right'), _d('display', 'left'), _d('display', 'both'), _d('display', 'right'), {'type': 'toss'},
+]
 
 
 def keymap_path(profile):
@@ -32,10 +44,7 @@ def export_eduarbo():
                     str(ROOT / 'tools/display_preview/dump_keymap.c'), '-o', str(binary)], check=True)
     codes = json.loads(subprocess.check_output([binary]))
     assert len(codes) == 6 and all(len(layer) == 36 for layer in codes)
-    # Device controls occupy positions unused by the non-RGB QMK source.
-    extra = {5: ('bt', ['BT_SEL', '0']), 6: ('bt', ['BT_SEL', '1']),
-             7: ('bt', ['BT_SEL', '2']), 8: ('bt', ['BT_SEL', '3']), 9: ('bt', ['BT_SEL', '4']),
-             10: ('out', ['OUT_BLE']), 11: ('out', ['OUT_USB']), 12: ('bt', ['BT_CLR'])}
+    from firmware_customization import binding
     layers = []
     for layer, values in enumerate(codes):
         bindings = []
@@ -44,13 +53,9 @@ def export_eduarbo():
             if code == 0: behavior, args = 'none', []
             elif code == 1: behavior, args = 'trans', []
             elif 0x2000 <= code <= 0x4fff: behavior, args = 'et', [str(code), str(code)]
-            if layer == 3:
-                if pos in extra:
-                    assert code == 0
-                    behavior, args = extra[pos]
-                elif pos in (1, 3): behavior, args = 'none', []  # QMK debug / EEPROM
-                elif pos == 2: behavior, args = 'sys_reset', []
-                elif pos == 4: behavior, args = 'bootloader', []
+            if layer == 3 and pos < len(SETTINGS):
+                bindings.append(binding(SETTINGS[pos], 'eduarbo'))
+                continue
             bindings.append({'behavior': behavior, 'args': args, 'qmk': code})
         layers.append({'name': NAMES[layer], 'id': IDS[layer], 'bindings': bindings})
     return {'id': 'eduarbo', 'name': 'eduarbo', 'layers': layers, 'tappingTerm': 250, 'quickTap': 0,
@@ -103,7 +108,12 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     profile = export_eduarbo()
-    outputs = {keymap_path('eduarbo'): eduarbo_dts(profile), keymap_path('colemak-dh'): colemak_dts(),
+    from firmware_customization import THEME_NODE, DESIGN_NODE, TOSS_NODE, GAME_NODE, POWER_NODE, BOOT_NODE
+    used = {b['behavior'] for layer in profile['layers'] for b in layer['bindings']}
+    # The behaviors of its settings layer, defined as the configurator's builds define them.
+    nodes = ''.join(node for behavior, node in (('dth', THEME_NODE), ('dds', DESIGN_NODE), ('toss', TOSS_NODE), ('gctl', GAME_NODE),
+                                                ('pwr', POWER_NODE), ('bth', BOOT_NODE)) if behavior in used)
+    outputs = {keymap_path('eduarbo'): eduarbo_dts(profile) + nodes, keymap_path('colemak-dh'): colemak_dts(),
                EDUARBO / 'profile.json': json.dumps(profile, ensure_ascii=False, indent=2) + '\n'}
     for path, content in outputs.items():
         if args.check: assert path.read_text() == content, f'Regenerate {path}'

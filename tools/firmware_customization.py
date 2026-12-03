@@ -323,33 +323,38 @@ def profile_for(config):
     return result
 
 
+def uses(config, *behaviors):
+    """Whether the layout as built, its own keys and the edits, carries one of these behaviors."""
+    return any(b['behavior'] in behaviors for layer in profile_for(config)['layers'] for b in layer['bindings'])
+
+
 def theme_toggle(config):
     """Whether a key carries the runtime light/dark shortcut; only then is it compiled."""
-    return any(edit['action']['type'] == 'display' for edit in config.get('bindings', []))
+    return uses(config, 'dth')
 
 
 def power_off(config):
     """Whether a key powers the keyboard off; only then is ZMK's soft-off compiled."""
-    return any(edit['action']['type'] == 'poweroff' for edit in config.get('bindings', []))
+    return uses(config, 'pwr')
 
 
 def design_key(config):
     """Whether a key moves a display to its next design; only then is the behavior compiled."""
-    return any(edit['action']['type'] in ('design','designprev') for edit in config.get('bindings', []))
+    return uses(config, 'dds')
 
 
 def toss_key(config):
     """Whether a key throws the stick; only then is the behavior compiled."""
-    return any(edit['action']['type'] == 'toss' for edit in config.get('bindings', []))
+    return uses(config, 'toss')
 
 
 def game_keys(config):
-    return any(edit['action']['type'] == 'game' for edit in config.get('bindings', []))
+    return uses(config, 'gctl')
 
 
 def pointing(config):
     """Whether a key acts as a mouse; only then does the left half carry ZMK's pointing support."""
-    return any(edit['action']['type'] in ('click', 'pointer', 'scroll') for edit in config.get('bindings', []))
+    return uses(config, 'mkp', 'mmv', 'msc')
 
 
 def boot_hold(profile):
@@ -360,11 +365,11 @@ def boot_hold(profile):
 def keymap_source(config):
     from keymap_profiles import eduarbo_dts
     from keyboard_sizes import rows
-    profile = profile_for(config); settings = config['settings']
+    profile = profile_for(config); settings = config.get('settings', defaults(config.get('keymap', 'classic')))
     extra = ((THEME_NODE if theme_toggle(config) else '') + (DESIGN_NODE if design_key(config) else '') + (TOSS_NODE if toss_key(config) else '') + (GAME_NODE if game_keys(config) else '') + (POWER_NODE if power_off(config) else '')
              + (BOOT_NODE if boot_hold(profile) else ''))
     head = POINTING_INCLUDE if pointing(config) else ''
-    if config['keymap'] == 'eduarbo':
+    if config.get('keymap') == 'eduarbo':
         return head + eduarbo_dts(profile, rows(config.get('keyboard', 'flan36'))).replace('tapping-term-ms = <250>',f'tapping-term-ms = <{settings["tappingTerm"]}>') + extra
     source = head + '#include <behaviors.dtsi>\n#include <dt-bindings/zmk/keys.h>\n#include <dt-bindings/zmk/bt.h>\n#include <dt-bindings/zmk/outputs.h>\n/ { keymap { compatible = "zmk,keymap";\n'
     for layer in profile['layers']:

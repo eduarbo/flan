@@ -33,9 +33,9 @@
    &trans &ek 225 &trans &trans &ek 229 &trans
   >; };
   adjust { display-name = "Ajustes"; bindings = <
-   &none &none &sys_reset &none &bootloader &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4
-   &out OUT_BLE &out OUT_USB &bt BT_CLR &none &none &none &ek 21093 &ek 32320 &none &none
-   &none &none &none &none &none &none &none &none &none &none
+   &bt BT_CLR &out OUT_TOG &gctl 1 &pwr 0 0 &ek 32320 &dth 2 &dds 6 &gctl 16 &dds 2 &key_repeat
+   &dds 4 &gctl 8 &gctl 4 &gctl 2 &dds 0 &dds 5 &gctl 64 &gctl 32 &gctl 128 &dds 1
+   &bth 0 0 &gctl 512 &gctl 256 &gctl 1024 &dth 0 &dth 1 &dth 0 &dth 2 &dth 1 &toss
    &trans &trans &trans &trans &trans &trans
   >; };
   symbols { display-name = "Símbolos"; bindings = <
@@ -52,3 +52,9 @@
   >; };
  };
 };
+/ { behaviors { dth: dtheme { compatible = "flan,display-theme"; #binding-cells = <1>; }; }; };
+/ { behaviors { dds: ddesign { compatible = "flan,display-design"; #binding-cells = <1>; }; }; };
+/ { behaviors { toss: dtoss { compatible = "flan,display-toss"; #binding-cells = <0>; }; }; };
+/ { behaviors { gctl: gamectl { compatible = "flan,game-control"; #binding-cells = <1>; }; }; };
+/ { behaviors { pwr: poweroff { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; flavor = "tap-preferred"; tapping-term-ms = <2000>; bindings = <&soft_off>, <&none>; }; }; };
+/ { behaviors { bth: boothold { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; flavor = "tap-preferred"; tapping-term-ms = <2000>; bindings = <&bootloader>, <&none>; }; }; };

@@ -785,178 +785,325 @@
       "id": "adjust",
       "bindings": [
         {
-          "behavior": "none",
-          "args": [],
-          "qmk": 0
-        },
-        {
-          "behavior": "none",
-          "args": [],
-          "qmk": 31746
-        },
-        {
-          "behavior": "sys_reset",
-          "args": [],
-          "qmk": 31745
-        },
-        {
-          "behavior": "none",
-          "args": [],
-          "qmk": 31747
-        },
-        {
-          "behavior": "bootloader",
-          "args": [],
-          "qmk": 31744
-        },
-        {
-          "behavior": "bt",
-          "args": [
-            "BT_SEL",
-            "0"
-          ],
-          "qmk": 0
-        },
-        {
-          "behavior": "bt",
-          "args": [
-            "BT_SEL",
-            "1"
-          ],
-          "qmk": 0
-        },
-        {
-          "behavior": "bt",
-          "args": [
-            "BT_SEL",
-            "2"
-          ],
-          "qmk": 0
-        },
-        {
-          "behavior": "bt",
-          "args": [
-            "BT_SEL",
-            "3"
-          ],
-          "qmk": 0
-        },
-        {
-          "behavior": "bt",
-          "args": [
-            "BT_SEL",
-            "4"
-          ],
-          "qmk": 0
-        },
-        {
-          "behavior": "out",
-          "args": [
-            "OUT_BLE"
-          ],
-          "qmk": 0
-        },
-        {
-          "behavior": "out",
-          "args": [
-            "OUT_USB"
-          ],
-          "qmk": 0
-        },
-        {
           "behavior": "bt",
           "args": [
             "BT_CLR"
           ],
+          "custom": {
+            "type": "btclear"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
-          "qmk": 0
-        },
-        {
-          "behavior": "none",
-          "args": [],
-          "qmk": 0
-        },
-        {
-          "behavior": "none",
-          "args": [],
-          "qmk": 0
-        },
-        {
-          "behavior": "ek",
+          "behavior": "out",
           "args": [
-            "21093"
+            "OUT_TOG"
           ],
-          "qmk": 21093
+          "custom": {
+            "type": "output",
+            "to": "toggle"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "gctl",
+          "args": [
+            "1"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "up"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "pwr",
+          "args": [
+            "0",
+            "0"
+          ],
+          "custom": {
+            "type": "poweroff"
+          },
+          "qmk": 0
         },
         {
           "behavior": "ek",
           "args": [
             "32320"
           ],
+          "custom": {
+            "type": "basetoggle"
+          },
           "qmk": 32320
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "dth",
+          "args": [
+            "2"
+          ],
+          "custom": {
+            "type": "display",
+            "target": "both"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "dds",
+          "args": [
+            "6"
+          ],
+          "custom": {
+            "type": "designprev",
+            "target": "both"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "gctl",
+          "args": [
+            "16"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "p1up"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "dds",
+          "args": [
+            "2"
+          ],
+          "custom": {
+            "type": "design",
+            "target": "both"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
+          "behavior": "key_repeat",
           "args": [],
+          "custom": {
+            "type": "repeat"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "dds",
+          "args": [
+            "4"
+          ],
+          "custom": {
+            "type": "designprev",
+            "target": "left"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "gctl",
+          "args": [
+            "8"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "left"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "gctl",
+          "args": [
+            "4"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "down"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "gctl",
+          "args": [
+            "2"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "right"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "dds",
+          "args": [
+            "0"
+          ],
+          "custom": {
+            "type": "design",
+            "target": "left"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
-          "args": [],
+          "behavior": "dds",
+          "args": [
+            "5"
+          ],
+          "custom": {
+            "type": "designprev",
+            "target": "right"
+          },
           "qmk": 0
         },
         {
-          "behavior": "none",
+          "behavior": "gctl",
+          "args": [
+            "64"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "p1left"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "gctl",
+          "args": [
+            "32"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "p1down"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "gctl",
+          "args": [
+            "128"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "p1right"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "dds",
+          "args": [
+            "1"
+          ],
+          "custom": {
+            "type": "design",
+            "target": "right"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "bth",
+          "args": [
+            "0",
+            "0"
+          ],
+          "custom": {
+            "type": "bootloader"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "gctl",
+          "args": [
+            "512"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "reset"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "gctl",
+          "args": [
+            "256"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "start"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "gctl",
+          "args": [
+            "1024"
+          ],
+          "custom": {
+            "type": "game",
+            "control": "pause"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "dth",
+          "args": [
+            "0"
+          ],
+          "custom": {
+            "type": "display",
+            "target": "left"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "dth",
+          "args": [
+            "1"
+          ],
+          "custom": {
+            "type": "display",
+            "target": "right"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "dth",
+          "args": [
+            "0"
+          ],
+          "custom": {
+            "type": "display",
+            "target": "left"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "dth",
+          "args": [
+            "2"
+          ],
+          "custom": {
+            "type": "display",
+            "target": "both"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "dth",
+          "args": [
+            "1"
+          ],
+          "custom": {
+            "type": "display",
+            "target": "right"
+          },
+          "qmk": 0
+        },
+        {
+          "behavior": "toss",
           "args": [],
+          "custom": {
+            "type": "toss"
+          },
           "qmk": 0
         },
         {
