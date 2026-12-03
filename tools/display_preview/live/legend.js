@@ -42,7 +42,9 @@ export function keyLabels(sim,snapshot){
       }
     }
     if(snapshot.modifierMask&34&&!b.custom)label={...label,tap:shifted[label.tap]||label.tap};
-    return {...label,inherited,custom:!!keymap.layers[snapshot.layer].bindings[i].custom};
+    // The dot marks the owner's edits, not a layout's own keys written as editor actions (`own`).
+    const kb=keymap.layers[snapshot.layer].bindings[i];
+    return {...label,inherited,custom:!!kb.custom&&!kb.own};
   });
 }
 // The map's frame, in mm: Flan36's is 280 × 104, or 114 wide and 200 tall with each half on its own row. The

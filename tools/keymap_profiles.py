@@ -14,7 +14,8 @@ NAMES = ['macOS', 'Winux', 'F-Keys', 'Ajustes', 'Símbolos', 'Gamepad']
 IDS = ['macos', 'winux', 'fkeys', 'adjust', 'symbols', 'gamepad']
 PROFILES = ('classic', 'eduarbo', 'colemak-dh')
 # Eduardo's settings layer, the 30 keys above the thumbs as the configurator writes them (2026-12-03):
-# connections and power, macOS/Winux, each display's theme and design, the display game and the stick.
+# connections (Bluetooth 1 to 3) and power, macOS/Winux, each display's theme and design, the display game
+# and the stick. They are the layout's own keys (`own`): the configurator marks only the owner's edits.
 _g = lambda control: {'type': 'game', 'control': control}
 _d = lambda kind, target: {'type': kind, 'target': target}
 SETTINGS = [
@@ -23,7 +24,7 @@ SETTINGS = [
     _d('designprev', 'left'), _g('left'), _g('down'), _g('right'), _d('design', 'left'),
     _d('designprev', 'right'), _g('p1left'), _g('p1down'), _g('p1right'), _d('design', 'right'),
     {'type': 'bootloader'}, _g('reset'), _g('start'), _g('pause'), _d('display', 'left'),
-    _d('display', 'right'), _d('display', 'left'), _d('display', 'both'), _d('display', 'right'), {'type': 'toss'},
+    _d('display', 'right'), {'type': 'bt', 'profile': 0}, {'type': 'bt', 'profile': 1}, {'type': 'bt', 'profile': 2}, {'type': 'toss'},
 ]
 
 
@@ -54,7 +55,7 @@ def export_eduarbo():
             elif code == 1: behavior, args = 'trans', []
             elif 0x2000 <= code <= 0x4fff: behavior, args = 'et', [str(code), str(code)]
             if layer == 3 and pos < len(SETTINGS):
-                bindings.append(binding(SETTINGS[pos], 'eduarbo'))
+                bindings.append({**binding(SETTINGS[pos], 'eduarbo'), 'own': True})
                 continue
             bindings.append({'behavior': behavior, 'args': args, 'qmk': code})
         layers.append({'name': NAMES[layer], 'id': IDS[layer], 'bindings': bindings})

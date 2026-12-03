@@ -35,7 +35,7 @@
   adjust { display-name = "Ajustes"; bindings = <
    &bt BT_CLR &out OUT_TOG &gctl 1 &pwr 0 0 &ek 32320 &dth 2 &dds 6 &gctl 16 &dds 2 &key_repeat
    &dds 4 &gctl 8 &gctl 4 &gctl 2 &dds 0 &dds 5 &gctl 64 &gctl 32 &gctl 128 &dds 1
-   &bth 0 0 &gctl 512 &gctl 256 &gctl 1024 &dth 0 &dth 1 &dth 0 &dth 2 &dth 1 &toss
+   &bth 0 0 &gctl 512 &gctl 256 &gctl 1024 &dth 0 &dth 1 &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &toss
    &trans &trans &trans &trans &trans &trans
   >; };
   symbols { display-name = "Símbolos"; bindings = <
