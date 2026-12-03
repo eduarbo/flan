@@ -34,6 +34,14 @@ def main():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with archive.extractfile(entry) as src, target.open('wb') as dst: shutil.copyfileobj(src, dst)
     process.stdout.close(); assert process.wait() == 0
+    # Files built outside git (tools/stage_site.py BUILT) come from docs/, checked against their receipt.
+    import sys; sys.path.insert(0, str(ROOT / 'tools'))
+    from offline_zip import expected
+    from stage_site import BUILT
+    assert BUILT == ['explore/offline.zip'], BUILT
+    digest, size = expected(); data = (ROOT / 'docs' / BUILT[0]).read_bytes()
+    assert len(data) == size and hashlib.sha256(data).hexdigest() == digest, 'docs/explore/offline.zip differs from its receipt: run tools/offline_zip.py fetch'
+    (out / BUILT[0]).write_bytes(data)
     (out / 'index.html').write_text((local / 'index.html').read_text().replace('/configure/previews/', '/previews/'))
     configure = out / 'configure'; (configure / 'wasm').mkdir(parents=True, exist_ok=True)
     # One configurator; the former demo URL is a redirect only.

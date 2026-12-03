@@ -1,6 +1,6 @@
 {
   "schema": "flan-configurator-release-1",
-  "base_commit": "b2521cdcac1f9390ce97a1bf17beb2ddf12d1b5a",
+  "base_commit": "142fb3fe173fa816b380746949bde4af8b93996f",
   "files": [
     {
       "path": "configure/configure.css",
@@ -8,7 +8,7 @@
     },
     {
       "path": "configure/configure.js",
-      "sha256": "1e47810524ce624655167a0c69201bea7aba3bca1f744c73188975ca1e2c55a2"
+      "sha256": "d904f1f6d5d32ab76edeb4ae17750e2a373bb8be096c0014b9eacddf90832c5f"
     },
     {
       "path": "configure/demo.html",
@@ -20,7 +20,7 @@
     },
     {
       "path": "configure/offline-worker.js",
-      "sha256": "ff5ce82ce8aa5172acfdb9729ad42e6fb04c732d6cefdd87ffe0f2306ea96a5b"
+      "sha256": "7fd9af4a8f4b25fe72b61133cf9ce294b4a3c31be54bd7d3375996fb6be1075b"
     },
     {
       "path": "configure/site.css",
@@ -503,8 +503,8 @@
       "sha256": "43bb39bf8f3aec192b263a847700373254d07aa7ddca8585a0e58530457ec8af"
     }
   ],
-  "bytes": 1358883,
-  "unchanged_site_files": 412,
+  "bytes": 1360116,
+  "unchanged_site_files": 410,
   "removed": [],
   "firmware_uf2_sha256": {
     "left": "a2367d46ef16234cd127d696ad1f2d21eb1db3a601879cec2a394569ab506609",
@@ -512,7 +512,7 @@
   },
   "candidate": {
     "path": "build/release-site.json",
-    "sha256": "6527e95911884cac2fdff3166608dccaa3c0ed95887a6933945934a50120d067",
+    "sha256": "b0c9c32530969831542cb839887149fee64e617086a95561090a71318173274d",
     "physical_acceptance": false,
     "configuration_build": "local companion required; simulation is browser-only"
   },
