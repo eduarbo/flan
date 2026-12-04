@@ -1,6 +1,6 @@
 {
   "schema": "flan-configurator-release-1",
-  "base_commit": "3f476683311258e04a5a94af30a70689637b20e1",
+  "base_commit": "0cfd672d00453c24822ed843eaa284691e0cd15c",
   "files": [
     {
       "path": "configure/configure.css",
@@ -8,7 +8,7 @@
     },
     {
       "path": "configure/configure.js",
-      "sha256": "84af0671262f8aa167f35edf664782b07692027d9d87b0a47ef52d9c39eb529f"
+      "sha256": "3c4a390b23a5babc64b44b64c4da39b9983637e35feffb254d2023b9e02dc097"
     },
     {
       "path": "configure/demo.html",
@@ -16,11 +16,11 @@
     },
     {
       "path": "configure/index.html",
-      "sha256": "7a94fe8ad7a5d2970dbab2c6620db2e244428959da718173dc140868245a7e92"
+      "sha256": "2be2c107e6ef63b0d891b2d75403aaad1ecfbdfa4e2347ee83f9c248ec644301"
     },
     {
       "path": "configure/offline-worker.js",
-      "sha256": "56f36b648a80fc39374fd0cb0eb9012397ff4841b4ea12d2c36f4996f33e5c10"
+      "sha256": "7d1785ce90aaa70e5550f43e16ba39bd33877609a95c65b2b3243bddd6ba92d7"
     },
     {
       "path": "configure/site.css",
@@ -36,7 +36,7 @@
     },
     {
       "path": "configure/wasm/companions-left.wasm",
-      "sha256": "7af8bf13dd1a5d91700cf3e225131ff783192821475949a6da03fe7ddc8a8b38"
+      "sha256": "03272e16e5ce61ab88b4373e9e573bf02931523917ece3faa8f09b328816da11"
     },
     {
       "path": "configure/wasm/companions-right.mjs",
@@ -44,7 +44,7 @@
     },
     {
       "path": "configure/wasm/companions-right.wasm",
-      "sha256": "21e4809fc97544b2bf3b073e1e7658a3a66fe889eff85f6ab2150be6af791ab7"
+      "sha256": "aad004a47e8390175bb93310fd89addb44dd90a3ca3f054603f1adfc057129bb"
     },
     {
       "path": "configure/wasm/keymap-eduarbo.mjs",
@@ -503,16 +503,16 @@
       "sha256": "43bb39bf8f3aec192b263a847700373254d07aa7ddca8585a0e58530457ec8af"
     }
   ],
-  "bytes": 1360884,
+  "bytes": 1361118,
   "unchanged_site_files": 410,
   "removed": [],
   "firmware_uf2_sha256": {
-    "left": "a2367d46ef16234cd127d696ad1f2d21eb1db3a601879cec2a394569ab506609",
-    "right": "ea6ec392d4c2be3342f5b5d600926a312200f03dc5f325496d872eb90f3d3e71"
+    "left": "e2193505510104e5b4e056476995cbd6da64040f9410b231d6cfccd0e4429aa8",
+    "right": "595882d49a093c4939cf8817c27bd3f9ffcd06a17125571564cf5ea26571f858"
   },
   "candidate": {
     "path": "build/release-site.json",
-    "sha256": "09fb1883a1a057397c158746511a93f8b00fa60021fb77bf395e6b5175e591b0",
+    "sha256": "30d84311711277ce2ebc9719640dde93dcd4e76ff2315731b8b33fe125836c6d",
     "physical_acceptance": false,
     "configuration_build": "local companion required; simulation is browser-only"
   },

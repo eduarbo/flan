@@ -552,7 +552,7 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "5ec615216de76d79e8a8c6e4a936e2927d38753e765637dc6d36c5b28a7b1ac4"
+      "sha256": "1f45ff1884843581931dc8ee925d7acb8d24a7ab3595acb9a4eb4889978d7ba4"
     },
     {
       "path": "viewer/screens/left.png",
@@ -1052,7 +1052,7 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "5ec615216de76d79e8a8c6e4a936e2927d38753e765637dc6d36c5b28a7b1ac4"
+      "sha256": "1f45ff1884843581931dc8ee925d7acb8d24a7ab3595acb9a4eb4889978d7ba4"
     },
     {
       "path": "viewer/screens/right.png",
@@ -2759,7 +2759,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "1936d13fc178a43879cd5dc15433c8e45e94f67612ad624a5b4b5f75f7b6c9fe",
+  "viewer_sha256": "9878454b220ad52da7a888f8cad17a8bc65e94cd09e91a51f2e4c34c7d943af5",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -2776,9 +2776,9 @@
   },
   "offline": "docs/explore/offline.zip holds the single-file offline copy, which embeds geometry, scripts, styles, deferred print files, silkscreen textures and licenses; docs/explore/offline.html is that file, built locally and not published. docs/explore/index.html fetches the hashed scene description and the meshes its design shows at start, other meshes when an option needs them, the print payload on export and the silkscreen textures when an edition is shown.",
   "scene": {
-    "path": "docs/explore/assets/scene-692dde10facb8bbcdff6ebbb2b94a8acedd57e18997c6e845cf2b83760a5ba27.bin",
-    "sha256": "692dde10facb8bbcdff6ebbb2b94a8acedd57e18997c6e845cf2b83760a5ba27",
-    "bytes": 96668
+    "path": "docs/explore/assets/scene-c26530df2e7b35f6444a831b71c90ee8f34b6c93d003e5175a756064d91b523c.bin",
+    "sha256": "c26530df2e7b35f6444a831b71c90ee8f34b6c93d003e5175a756064d91b523c",
+    "bytes": 96667
   },
   "geometry": {
     "method": "One file per option. Positions and triangle indices are stored exactly (meshopt vertex and index-sequence codecs, read back byte for byte at build time); normals as 16-bit octahedral vectors.",
@@ -3079,8 +3079,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "e8017f1f720f6528cf76a6597ffc477e899145702557585fab62c56a43169271",
-    "bytes": 93029417
+    "sha256": "304dcea8dcc8d4735d73514fed3b3176769a34182cfc2e8dfa949942a475055f",
+    "bytes": 93029300
   },
   "still": {
     "look": {
@@ -3723,7 +3723,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "57a43c7cbdeb432ff5fca28b1f12d1ce7a9ebaf1cc2ffb7fe29d73810d0a9f74",
+  "offline_sha256": "ad228d165a59c8bf602bf9c7b19b51a7ec0c146a18ac26025877871025d213ab",
   "printing": {
     "path": "docs/explore/assets/printing-f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4.bin",
     "sha256": "f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4",

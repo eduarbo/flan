@@ -5578,7 +5578,7 @@
   function headerWord(half, side, left, { showPercent = true, windows = false } = {}) {
     const known2 = side === "left" || half.link, r = route(left);
     const packed = known2 ? r.usb | r.bt << 2 | r.active << 5 | (r.profile & 7) << 7 : USB.unknown | BT.unknown << 2;
-    return (half.usb ? 1 : 0) | (showPercent ? 0 : 4) | 8 | (windows ? 16 : 0) | packed << 8;
+    return (half.usb && !half.millivolts ? 1 : 0) | (showPercent ? 0 : 4) | 8 | (windows ? 16 : 0) | packed << 8;
   }
   function keysWord({ pending: pending2 = 0, locks = 0, capsWord = false, mark = 0, base: base2 = 0 } = {}) {
     return (pending2 | pending2 >> 4) & 15 | (locks & 7) << 4 | (capsWord ? 128 : 0) | (mark & 3) << 8 | (base2 & 15) << 12;
@@ -6376,7 +6376,7 @@
   var previews = [
     ["use", tr("En uso", "In use"), tr("Bluetooth \xB7 perfil 1 \xB7 bater\xEDa al 76 %.", "Bluetooth \xB7 profile 1 \xB7 battery at 76%."), (s) => s],
     ["rest", tr("En reposo", "Idle"), tr("Tras el tiempo de reposo de Ajustes sin teclas: las escenas descansan.", "After the idle time set in Settings without keys: the scenes rest."), (s) => ({ ...s, active: 0 })],
-    ["usb", tr("Con USB", "On USB"), tr("Cable a un equipo y salida USB: las teclas van por USB. Con USB el sensor mide el cargador, no la pila: el nivel se oculta y abajo queda el voltaje.", "Cable to a computer and USB output: keys go over USB. On USB the sensor measures the charger, not the battery: the level is hidden and the voltage shows below."), (s) => ({ ...s, usb: 1, ble: 0, millivolts: 4180 })],
+    ["usb", tr("Con USB", "On USB"), tr("Cable a un equipo y salida USB: las teclas van por USB. Con USB, el nivel de la pila y el rayo de carga salen del voltaje del cargador, que queda abajo.", "Cable to a computer and USB output: keys go over USB. On USB, the battery level and the charging bolt come from the charger's voltage, shown below."), (s) => ({ ...s, usb: 1, ble: 0, millivolts: 4180 })],
     ["power", tr("Solo carga", "Charging only"), tr("Cable a un cargador: USB solo da corriente, ning\xFAn equipo lo usa, y las teclas siguen por Bluetooth.", "Cable to a charger: USB only supplies power, no computer uses it, and keys stay on Bluetooth."), (s) => ({ ...s, usb: 1, usbData: 0, millivolts: 4180 })],
     ["low", tr("Bater\xEDa baja", "Low battery"), tr("Por debajo del 10 %: un segmento, y las animaciones se detienen para ahorrar lo que queda.", "Below 10%: one segment, and the animations stop to save what is left."), (s) => ({ ...s, battery: 6 })],
     ["empty", tr("Pila agotada", "Battery empty"), tr("Bajo 3,3 V sin USB: la mitad avisa y se apaga a los 10 s para no descargar m\xE1s la pila.", "Below 3.3 V without USB: the half warns and turns off after 10 s so the battery is not drained further."), (s) => ({ ...s, battery: 1, cell: 2 })],

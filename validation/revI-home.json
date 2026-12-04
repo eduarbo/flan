@@ -2,8 +2,8 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "f52c1de749e9fad43a0fe6ce1bfe1369c08c180ed217ec1b9d8fd8c6e34c461d",
-    "bytes": 162195
+    "sha256": "ea52903780fce8dc8afafd86bc1df8a9c8f29f3ed86d7e935e658b2292019a13",
+    "bytes": 162210
   },
   "engine": {
     "path": "docs/assets/home-engine-647fbc53d2abb9c0.js",
@@ -638,7 +638,7 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "5ec615216de76d79e8a8c6e4a936e2927d38753e765637dc6d36c5b28a7b1ac4"
+      "sha256": "1f45ff1884843581931dc8ee925d7acb8d24a7ab3595acb9a4eb4889978d7ba4"
     },
     {
       "path": "viewer/screens/left.png",
@@ -1138,7 +1138,7 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "5ec615216de76d79e8a8c6e4a936e2927d38753e765637dc6d36c5b28a7b1ac4"
+      "sha256": "1f45ff1884843581931dc8ee925d7acb8d24a7ab3595acb9a4eb4889978d7ba4"
     },
     {
       "path": "viewer/screens/right.png",
@@ -2028,7 +2028,7 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "5ec615216de76d79e8a8c6e4a936e2927d38753e765637dc6d36c5b28a7b1ac4"
+      "sha256": "1f45ff1884843581931dc8ee925d7acb8d24a7ab3595acb9a4eb4889978d7ba4"
     },
     {
       "path": "viewer/pinned-themes.js",
