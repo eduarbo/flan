@@ -203,11 +203,10 @@ no se conserva el texto. En el firmware, la actividad baja gradualmente al repos
 El comportamiento de cada diseño respeta su naturaleza: Vida sigue evolucionando
 y Pinball termina la bola y luego entra en una demostración más lenta.
 
-Con el cable USB puesto, la mitad no muestra porcentaje ni segmentos: su sensor
-mide entonces la salida del cargador, no la pila. Los diseños que nombran la
-alimentación muestran ese voltaje («USB 4.18V»). La cabecera tiene un rayo para
-«cargando», pero el controlador no sabe si la pila carga o ya cargó (el cargador
-no le informa), así que en el teclado no aparece.
+Con el cable USB puesto, el sensor mide la salida del cargador, que es la pila
+más 0,225 V. De ese voltaje la mitad deduce el nivel de la pila, y muestra un
+rayo mientras la pila carga, hasta unos 4,18 V. Los diseños que nombran la
+alimentación muestran ese voltaje («USB 4.18V»).
 
 Cada mitad vigila su pila, con cualquier diseño:
 

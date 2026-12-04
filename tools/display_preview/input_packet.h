@@ -12,6 +12,7 @@ static inline struct flan_input flan_preview_input(const uint32_t *v, unsigned s
     for (int i = 0; i < FLAN_LAYER_SLOTS; ++i) for (int c = 0; c < 5; ++c) { int b = i * 5 + c; s.layer_names[i][c] = (char)(v[31 + b / 4] >> (b % 4 * 8) & 255); }
     uint32_t header = v[41];
     s.battery_known = !(header & 1); s.charging = !!(header & 2); s.show_percent = !(header & 4); s.gui_windows = !!(header & 16);
+    flan_input_usb_cell(&s);
     if (header & 8) s.route = flan_route_unpack(header >> 8);
     else if (s.side) s.route = flan_route_unknown();
     else {

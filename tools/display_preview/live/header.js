@@ -13,13 +13,13 @@ export function route({usb,usbData=1,ble,profile,bonded,connected}){
   const active=usbReady&&btReady?(ble?ACTIVE.bt:ACTIVE.usb):btReady?ACTIVE.bt:usbReady?ACTIVE.usb:ACTIVE.none;
   return {usb:usbState,bt,active,profile};
 }
-// One half's header word. On USB the half has no cell reading to show (the sensor reads the charger);
-// a charge is never known (the charger's status does not reach the controller).
+// One half's header word. On USB the firmware C deduces the cell's level and a running charge from
+// the charger's output (`millivolts`, firmware/display/cell.h); without that reading there is no level.
 // `windows`: the right display's GUI key shows the Windows key instead of ⌘.
 export function headerWord(half,side,left,{showPercent=true,windows=false}={}){
   const known=side==='left'||half.link,r=route(left);
   const packed=known?r.usb|r.bt<<2|r.active<<5|(r.profile&7)<<7:USB.unknown|BT.unknown<<2;
-  return (half.usb?1:0)|(showPercent?0:4)|8|(windows?16:0)|packed<<8;
+  return (half.usb&&!half.millivolts?1:0)|(showPercent?0:4)|8|(windows?16:0)|packed<<8;
 }
 // The keys' word (firmware/display/header.h, flan_keys_word): the modifiers whose one use is pending,
 // as Ctrl, Shift, Alt and GUI of either hand; the lock lights, Num 1, Caps 2, Scroll 4; Caps Word; and

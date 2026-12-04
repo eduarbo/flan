@@ -44,8 +44,8 @@ def png(path):
 def harness():
     exe = OUT / 'test-header'
     OUT.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['clang', '-std=c11', '-O1', '-g', '-fsanitize=address,undefined', '-Wall', '-Wextra', '-Werror', '-Ifirmware/display',
-                    'tools/display_preview/test_header.c', 'firmware/display/header.c', 'firmware/display/drawing.c', 'firmware/display/assets.c',
+    subprocess.run(['clang', '-std=c11', '-O1', '-g', '-fsanitize=address,undefined', '-Wall', '-Wextra', '-Werror',
+                    '-Wno-misleading-indentation', '-Ifirmware/display', 'tools/display_preview/test_header.c', 'firmware/display/header.c', 'firmware/display/drawing.c', 'firmware/display/assets.c',
                     '-o', str(exe)], cwd=ROOT, check=True)
     return exe
 
@@ -74,7 +74,18 @@ def differ(a, b):
     return {(x, y) for y, (ra, rb) in enumerate(zip(a, b)) for x, (pa, pb) in enumerate(zip(ra, rb)) if pa != pb}
 
 
+def cell():
+    """On USB the level and the bolt are deduced from the charger's output (cell.h), in the firmware and the preview."""
+    exe = OUT / 'test-cell'
+    OUT.mkdir(parents=True, exist_ok=True)
+    subprocess.run(['clang', '-std=c11', '-O1', '-g', '-fsanitize=address,undefined', '-Wall', '-Wextra', '-Werror',
+                    '-Wno-misleading-indentation', '-Ifirmware/display', '-Itools/display_preview',
+                    'tools/display_preview/test_cell.c', '-o', str(exe)], cwd=ROOT, check=True)
+    subprocess.run([str(exe)], check=True)
+
+
 def main():
+    cell()
     exe = harness()
     states = json.loads((REFERENCE / 'states.json').read_text())
     by_id = {s['id']: s for s in states}

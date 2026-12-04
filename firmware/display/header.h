@@ -34,9 +34,9 @@ static inline struct flan_route flan_route_unknown(void) {
 }
 struct flan_header {
     uint8_t side;           /* where the half sits: 0 left, 1 right; not its role */
-    bool level_known;       /* a cell reading to show; none before the first, or on USB power */
+    bool level_known;       /* a cell reading to show; none before the first */
     uint8_t level;          /* 0-100 */
-    bool charging;          /* a charge known to be running on this half */
+    bool charging;          /* a charge running on this half (deduced: cell.h) */
     bool show_percent;
     struct flan_route route;
 };

@@ -221,11 +221,10 @@ static struct flan_input get_state(const zmk_event_t *eh) {
         .design = flan_design_current(), .usb = zmk_usb_is_powered(), .dark = flan_theme_dark(),
         .active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE, .keys = keys, .paw = paw, .last_key = last_key,
         .cell = flan_cell_state(),
-        /* On USB the sensor reads the charger's output, not the cell; and nothing tells the firmware
-         * whether a charge runs (the charger's status line is not wired to the controller). */
         .show_percent = IS_ENABLED(CONFIG_FLAN_DISPLAY_BATTERY_PERCENT)};
     input.game_pair = flan_sync_pair() ? 2 : 1;
     input.battery_known = input.millivolts && !input.usb;
+    flan_input_usb_cell(&input);
     for (int i = 0; i < 18; ++i) input.heat[i] = flan_heat_level(pressed[0][i], most[0]);
     layer_names(input.layer_names);
     /* The other hand keeps this half's display awake, as it keeps the keyboard in use. */

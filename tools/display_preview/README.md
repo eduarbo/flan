@@ -1052,10 +1052,13 @@ are bound and the budget applied. RAM stays below stock in every case.
 With USB power the scenes that named the supply ("USB POWER") print the voltage
 instead ("USB 4.18V"): `flan_usb_label()` in `render.c`. The value is what
 ZMK's battery sensor last sampled for its own report (`SENSOR_CHAN_GAUGE_VOLTAGE`
-of the chosen `zmk,battery`), read without starting a conversion. The controller
-cannot tell charging from charged, because the charger's status never reaches
-it; the header shows no bolt and no level on USB. The number is shown so the
-owner can observe it through a charge.
+of the chosen `zmk,battery`), read without starting a conversion. The charger's
+status never reaches the controller, so on USB the header deduces both from this
+voltage (`firmware/display/cell.h`, `flan_input_usb_cell` in `render.h`): the cell
+is the output less 225 mV, its level by ZMK's curve, and the bolt shows while the
+output is under a charged cell's (4.40 V) and has not stalled. The firmware and
+the browser preview take the same path; `test_cell.c` (run by `check_header.py`)
+checks it against the voltages read on the owner's halves.
 
 `adapter_zmk.c` sends the whole frame again every five seconds while the
 keyboard is active, and at once when it wakes: the panel only listens, so a

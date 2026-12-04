@@ -52,8 +52,9 @@ struct flan_input {
     uint8_t shared;
     /* enum flan_cell_state: a charge that stopped, or an empty cell about to turn the half off. */
     uint8_t cell;
-    /* For the header (header.h): whether `battery` is the cell's level, whether a charge is known to
-     * run, whether the level is printed, and the way to the computer as this half knows it. */
+    /* For the header (header.h): whether `battery` is the cell's level, whether a charge runs (on USB,
+     * deduced: flan_input_usb_cell), whether the level is printed, and the way to the computer as
+     * this half knows it. */
     uint8_t battery_known, charging, show_percent;
     struct flan_route route;
     /* For the bottom band (header.h). The right half has these from the left. `modifiers` above are
@@ -80,6 +81,14 @@ struct flan_input {
      * for the last minute, oldest first, and the highest WPM since the half started. */
     uint8_t history[FLAN_HISTORY], history_len, peak;
 };
+/* On USB the sensor reads the charger's output, not the cell: the cell's level and a running charge
+ * are deduced from it (cell.h). Without USB the reading is the cell, and `battery` is ZMK's level. */
+static inline void flan_input_usb_cell(struct flan_input *s) {
+    if (!s->usb || !s->millivolts) return;
+    s->battery = flan_cell_usb_level(s->millivolts);
+    s->battery_known = 1;
+    s->charging = flan_cell_usb_charging(s->millivolts, s->cell);
+}
 /* A key of a Flan of `keys` keys (36, 42, 46 or 54) as the position of the same key on Flan36, or 36 and up
  * for a key Flan36 does not have: the outer column and the number row (tools/keyboard_sizes.py). */
 static inline unsigned flan_core_position(unsigned position, unsigned keys) {
@@ -105,9 +114,8 @@ static inline int flan_key_index(unsigned position, unsigned *side) {
 static inline uint8_t flan_heat_level(unsigned count, unsigned most) {
     return count ? (uint8_t)(1 + count * 14 / (most ? most : 1)) : 0;
 }
-/* With USB power the cell reading is not a charge level, so the right half's scenes print the
- * supply's voltage, "4.18V"; empty without USB or a reading. The firmware cannot tell charging from
- * charged: the charger's status never reaches the controller. */
+/* With USB power the sensor reads the charger's output, so the right half's scenes print that
+ * voltage, "4.18V"; empty without USB or a reading. */
 void flan_usb_label(const struct flan_input *, char out[16]);
 /* The one line of figures a scene keeps under it, at FLAN_METRIC_Y: the left's WPM, the right's
  * supply when it has USB. `boxed`: on its own paper, over a scene that moves behind it. */
