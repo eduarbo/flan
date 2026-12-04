@@ -108,8 +108,8 @@
       "quantity": "battery:301230",
       "url": "https://typeractive.xyz/products/lithium-battery-110mah?variant=43294731665639",
       "note": {
-        "en": "Select WHT PH 2.0mm. Some units arrive with the plug reversed for this board: measure it and, if needed, swap the two wires in the plug before connecting. The loose wired jack supplied with white is not the PCB jack.",
-        "es": "Elige WHT PH 2.0mm. Algunas unidades llegan con el enchufe invertido para esta PCB: mídelo y, si hace falta, intercambia los dos cables en el enchufe antes de conectarla. El jack con cable de la versión blanca no sustituye el de PCB."
+        "en": "Select WHT PH 2.0mm. Its plug arrives reversed for this board: swap the two wires in the plug before connecting it. The loose wired jack supplied with white is not the PCB jack.",
+        "es": "Elige WHT PH 2.0mm. Su enchufe llega invertido para esta PCB: intercambia los dos cables en el enchufe antes de conectarla. El jack con cable de la versión blanca no sustituye el de PCB."
       }
     },
     {

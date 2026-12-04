@@ -56,7 +56,7 @@ Lay the cell directly on the **1.4 mm case floor**, centred under the PCB's batt
 
 Fit the **eight Essentra RBS-5BK adhesive feet** on the external case underside, clear of reset access and screw holes. Their 1.6 mm height changes the external height only, not the internal assembly datums.
 
-**Battery plug and switch.** JST PH plugs are not wired to one standard. The Typeractive 301230 measured on 2026-11-23 arrived reversed for J1 (−3.95 V between pad 1 and pad 2); its two wires were swapped in the plug. Measure every battery before connecting it: pad 1 of J1 is BAT+. SW1 connects the battery when its lever is toward its pad 1: toward the USB end on the right half and toward the thumb keys on the left half.
+**Battery plug and switch.** JST PH plugs are not wired to one standard. The Typeractive 301230 (110 mAh) arrives reversed for J1 (−3.95 V between pad 1 and pad 2): swap its two wires in the plug before connecting it. Lift each terminal latch with a pin, pull the wire out and put the two back crossed. Measure every battery before connecting it: pad 1 of J1 is BAT+. SW1 connects the battery when its lever is toward its pad 1: toward the USB end on the right half and toward the thumb keys on the left half.
 
 Any **USB-C data cable** connects the keyboard to a computer for firmware transfer and charging; one cable serves both halves in sequence. It must carry data, not only charge. Check that the plug seats fully without forcing the case; on Color rim it stops about 1 mm short, at the frame wall, as described above.
 

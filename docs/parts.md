@@ -122,7 +122,7 @@ All 36 sockets are represented in the nominal assembly and registered to their P
 
 <a href="https://typeractive.xyz/products/lithium-battery-110mah"><img src="https://cdn.shopify.com/s/files/1/0618/5674/3655/products/battery-corner-small.jpg?v=1671314267" width="210" alt="Lithium Battery 110mAh — supplier product photo"></a>
 
-**Typeractive alternative: 301230, 110 mAh, 3 × 12 × 30 mm.** [Product and connector variants](https://typeractive.xyz/products/lithium-battery-110mah). The unit tested arrived with its plug reversed for J1; [measure and swap the wires if needed](build.md). The black PH connector version has shorter leads; the white version includes a mating wired jack. No cell-specific datasheet is linked on the listing.
+**Typeractive alternative: 301230, 110 mAh, 3 × 12 × 30 mm.** [Product and connector variants](https://typeractive.xyz/products/lithium-battery-110mah). Its plug arrives reversed for J1: [swap the two wires in the plug](build.md) before connecting it. The black PH connector version has shorter leads; the white version includes a mating wired jack. No cell-specific datasheet is linked on the listing.
 
 **Both profiles use the same case and PCB opening.** The cell rests at **Z = 1.4 mm** on the case floor, under the PCB. Select the battery under **Design → Battery** in the explorer; configuration JSON and FreeCAD retain the choice per half.
 
