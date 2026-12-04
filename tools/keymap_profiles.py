@@ -16,13 +16,14 @@ PROFILES = ('classic', 'eduarbo', 'colemak-dh')
 # Eduardo's settings layer, the 30 keys above the thumbs as the configurator writes them (2026-12-03):
 # connections (Bluetooth 1 to 3) and power, macOS/Winux, each display's theme and design, the display game
 # and the stick. They are the layout's own keys (`own`): the configurator marks only the owner's edits.
+# The left hand has player 1's arrows and the right hand player 2's, as Pong's paddles (2026-12-04).
 _g = lambda control: {'type': 'game', 'control': control}
 _d = lambda kind, target: {'type': kind, 'target': target}
 SETTINGS = [
-    {'type': 'btclear'}, {'type': 'output', 'to': 'toggle'}, _g('up'), {'type': 'poweroff'}, {'type': 'basetoggle'},
-    _d('display', 'both'), _d('designprev', 'both'), _g('p1up'), _d('design', 'both'), {'type': 'repeat'},
-    _d('designprev', 'left'), _g('left'), _g('down'), _g('right'), _d('design', 'left'),
-    _d('designprev', 'right'), _g('p1left'), _g('p1down'), _g('p1right'), _d('design', 'right'),
+    {'type': 'btclear'}, {'type': 'output', 'to': 'toggle'}, _g('p1up'), {'type': 'poweroff'}, {'type': 'basetoggle'},
+    _d('display', 'both'), _d('designprev', 'both'), _g('up'), _d('design', 'both'), {'type': 'repeat'},
+    _d('designprev', 'left'), _g('p1left'), _g('p1down'), _g('p1right'), _d('design', 'left'),
+    _d('designprev', 'right'), _g('left'), _g('down'), _g('right'), _d('design', 'right'),
     {'type': 'bootloader'}, _g('reset'), _g('start'), _g('pause'), _d('display', 'left'),
     _d('display', 'right'), {'type': 'bt', 'profile': 0}, {'type': 'bt', 'profile': 1}, {'type': 'bt', 'profile': 2}, {'type': 'toss'},
 ]

@@ -810,11 +810,11 @@
         {
           "behavior": "gctl",
           "args": [
-            "1"
+            "16"
           ],
           "custom": {
             "type": "game",
-            "control": "up"
+            "control": "p1up"
           },
           "qmk": 0,
           "own": true
@@ -869,11 +869,11 @@
         {
           "behavior": "gctl",
           "args": [
-            "16"
+            "1"
           ],
           "custom": {
             "type": "game",
-            "control": "p1up"
+            "control": "up"
           },
           "qmk": 0,
           "own": true
@@ -914,11 +914,11 @@
         {
           "behavior": "gctl",
           "args": [
-            "8"
+            "64"
           ],
           "custom": {
             "type": "game",
-            "control": "left"
+            "control": "p1left"
           },
           "qmk": 0,
           "own": true
@@ -926,11 +926,11 @@
         {
           "behavior": "gctl",
           "args": [
-            "4"
+            "32"
           ],
           "custom": {
             "type": "game",
-            "control": "down"
+            "control": "p1down"
           },
           "qmk": 0,
           "own": true
@@ -938,11 +938,11 @@
         {
           "behavior": "gctl",
           "args": [
-            "2"
+            "128"
           ],
           "custom": {
             "type": "game",
-            "control": "right"
+            "control": "p1right"
           },
           "qmk": 0,
           "own": true
@@ -974,11 +974,11 @@
         {
           "behavior": "gctl",
           "args": [
-            "64"
+            "8"
           ],
           "custom": {
             "type": "game",
-            "control": "p1left"
+            "control": "left"
           },
           "qmk": 0,
           "own": true
@@ -986,11 +986,11 @@
         {
           "behavior": "gctl",
           "args": [
-            "32"
+            "4"
           ],
           "custom": {
             "type": "game",
-            "control": "p1down"
+            "control": "down"
           },
           "qmk": 0,
           "own": true
@@ -998,11 +998,11 @@
         {
           "behavior": "gctl",
           "args": [
-            "128"
+            "2"
           ],
           "custom": {
             "type": "game",
-            "control": "p1right"
+            "control": "right"
           },
           "qmk": 0,
           "own": true
