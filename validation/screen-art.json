@@ -11,7 +11,7 @@
       },
       "theme": "dark",
       "phase_ms": 3750,
-      "firmware_uf2_sha256": "23ec673a755c738f4fc3d757295bfe02185aa08cec28895e4f1dfa503e6fb87b"
+      "firmware_uf2_sha256": "85f90d3ea8f56227cf216128d07c54ba4480df40c3fc5b7d6d766e903d0fa2f5"
     },
     "right": {
       "image": "viewer/screens/right.png",
@@ -23,7 +23,7 @@
       },
       "theme": "dark",
       "phase_ms": 7000,
-      "firmware_uf2_sha256": "1bede44389959fbd59a67596303b2ba8df0f6a6ef56218b7a6f08bcaddad8d19"
+      "firmware_uf2_sha256": "df0febfc82c42003e69e3583c745285dfcabd7bf095c2d6396e5886e403737a3"
     }
   },
   "source": "native pair rendered by the firmware renderer of the attested companion builds (tools/display_preview/build_thumbnails.py)",

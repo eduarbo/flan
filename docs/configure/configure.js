@@ -2932,7 +2932,7 @@
   }
   var layerBehaviors = ["mo", "tog", "to", "sl", "lt"];
   var gameControls = { up: 1, right: 2, down: 4, left: 8, p1up: 16, p1down: 32, p1left: 64, p1right: 128, start: 256, reset: 512, pause: 1024 };
-  var gameLabels = { up: "\u2191", right: "\u2192", down: "\u2193", left: "\u2190", p1up: tr("J1 \u2191", "P1 \u2191"), p1down: tr("J1 \u2193", "P1 \u2193"), p1left: tr("J1 \u2190", "P1 \u2190"), p1right: tr("J1 \u2192", "P1 \u2192"), start: tr("Jugar", "Play"), reset: tr("Reiniciar", "Restart"), pause: tr("Pausa", "Pause") };
+  var gameLabels = { p1up: tr("J1 \u2191", "P1 \u2191"), p1down: tr("J1 \u2193", "P1 \u2193"), p1left: tr("J1 \u2190", "P1 \u2190"), p1right: tr("J1 \u2192", "P1 \u2192"), up: tr("J2 \u2191", "P2 \u2191"), down: tr("J2 \u2193", "P2 \u2193"), left: tr("J2 \u2190", "P2 \u2190"), right: tr("J2 \u2192", "P2 \u2192"), start: tr("Jugar", "Play"), reset: tr("Reiniciar", "Restart"), pause: tr("Pausa", "Pause") };
   var themeTargets = ["left", "right", "both"];
   var powerHoldMs = 2e3;
   var bootHoldMs = 2e3;
@@ -5030,7 +5030,7 @@
       { title: tr("Repetir", "Repeat"), note: tr("Vuelve a enviar la \xFAltima tecla pulsada, con sus modificadores.", "Sends the last key pressed again, with its modifiers."), choices: [[tr("Repetir la \xFAltima", "Repeat the last key"), { type: "repeat" }]] }
     ],
     system: [
-      { title: tr("Juegos de pantalla", "Display games"), note: tr("Controles del juego sin enviar teclas al equipo. As\xEDgnalos en una capa dedicada.", "Game controls that send no keys to the computer. Assign them on a layer of their own."), choices: Object.entries(gameLabels).map(([control, label]) => [label, { type: "game", control }]) },
+      { title: tr("Juegos de pantalla", "Display games"), note: tr("Controles del juego sin enviar teclas al equipo. As\xEDgnalos en una capa dedicada. En Pong con las dos pantallas, J1 mueve la pala izquierda y J2 la derecha; en los dem\xE1s juegos las dos flechas hacen lo mismo.", "Game controls that send no keys to the computer. Assign them on a layer of their own. In Pong across both displays, P1 moves the left paddle and P2 the right one; in the other games both sets of arrows do the same."), choices: Object.entries(gameLabels).map(([control, label]) => [label, { type: "game", control }]) },
       { title: tr("Pantalla: claro / oscuro", "Display: light / dark"), note: tr("La invierte al pulsar, sin reinstalar; el teclado lo recuerda. A la derecha le llega por el enlace entre mitades.", "Inverts it on each press, without reinstalling; the keyboard remembers it. The right one gets it through the link between the halves."), choices: [[tr("Izquierda", "Left"), { type: "display", target: "left" }], [tr("Derecha", "Right"), { type: "display", target: "right" }], [tr("Ambas", "Both"), { type: "display", target: "both" }]] },
       { title: tr("Pantalla: siguiente dise\xF1o", "Display: next design"), note: tr("Recorre tus dise\xF1os elegidos sin reinstalar.", "Goes through your chosen designs without reinstalling."), choices: [[tr("Izquierda", "Left"), { type: "design", target: "left" }], [tr("Derecha", "Right"), { type: "design", target: "right" }], [tr("Ambas", "Both"), { type: "design", target: "both" }]] },
       { title: tr("Pantalla: anterior dise\xF1o", "Display: previous design"), note: tr("Recorre tus dise\xF1os elegidos sin reinstalar.", "Goes through your chosen designs without reinstalling."), choices: [[tr("Izquierda", "Left"), { type: "designprev", target: "left" }], [tr("Derecha", "Right"), { type: "designprev", target: "right" }], [tr("Ambas", "Both"), { type: "designprev", target: "both" }]] },
@@ -6352,7 +6352,7 @@
   var frame2 = new ImageData(68, 160);
   var designSearch = "";
   var pairVisible = true;
-  var visibleDesigns = () => comparing() ? comparison.visibleIds() : [.../* @__PURE__ */ new Set([design("left"), design("right")])];
+  var visibleDesigns = () => comparing() ? comparison.visibleIds() : null;
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var sampleWpm = Array(10).fill(50);
   var looping = () => !still && (comparing() ? comparison.running() : keys.inspect().mode !== "test");
@@ -6458,7 +6458,7 @@
       comparison.canvas(id, side)?.getContext("2d").putImageData(frame2, 0, 0);
       return;
     }
-    if (Number(id) === design(side)) {
+    if (id == null || Number(id) === design(side)) {
       screens[side].getContext("2d").putImageData(frame2, 0, 0);
     }
   }
@@ -7043,7 +7043,7 @@
     booting: () => booting,
     displays: () => {
       const view = ported2.inspect(), all = view.frames?.designs;
-      return { ...view, frames: all && { left: all[design("left")]?.left, right: all[design("right")]?.right }, trial: isTrial(), reviewOpen, shown: { left: design("left"), right: design("right") }, designs: all, editing, preview, looping: looping(), state: inputs(), themes: { left: theme("left"), right: theme("right") } };
+      return { ...view, frames: all ? { left: all[design("left")]?.left, right: all[design("right")]?.right } : view.frames && { left: view.frames.left, right: view.frames.right }, trial: isTrial(), reviewOpen, shown: { left: design("left"), right: design("right") }, designs: all || view.frames && { pair: view.frames }, editing, preview, looping: looping(), state: inputs(), themes: { left: theme("left"), right: theme("right") } };
     }
   };
   window.flanPorted = { inspect: () => ({ ...ported2.inspect(), workMode: comparing() ? "compare" : "adjust", comparisonThemes: comparison.themes() }) };

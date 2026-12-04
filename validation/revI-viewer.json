@@ -552,7 +552,7 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "833d2626b82b9bf108a1e07d09c96d405d73fdaaa8fa8d12afeb2a3c089c2b34"
+      "sha256": "2d53df852f700c6aa361813329714ca4027b881e8a008de74149c6648215aae6"
     },
     {
       "path": "viewer/screens/left.png",
@@ -1052,7 +1052,7 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "833d2626b82b9bf108a1e07d09c96d405d73fdaaa8fa8d12afeb2a3c089c2b34"
+      "sha256": "2d53df852f700c6aa361813329714ca4027b881e8a008de74149c6648215aae6"
     },
     {
       "path": "viewer/screens/right.png",
@@ -2759,7 +2759,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "930074e1a86f55adc5589a0b116c9f6e7c056d0bcdb0e8206e78c0578ae6b6eb",
+  "viewer_sha256": "972e5566c221a8adfe401010ec39a790715900c6a1e83cc1962c7ba40b8065ce",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -2776,9 +2776,9 @@
   },
   "offline": "docs/explore/offline.zip holds the single-file offline copy, which embeds geometry, scripts, styles, deferred print files, silkscreen textures and licenses; docs/explore/offline.html is that file, built locally and not published. docs/explore/index.html fetches the hashed scene description and the meshes its design shows at start, other meshes when an option needs them, the print payload on export and the silkscreen textures when an edition is shown.",
   "scene": {
-    "path": "docs/explore/assets/scene-cd1733912390f1230637fa3dd31fb9a676d55fc125551d2fd172911f905c650e.bin",
-    "sha256": "cd1733912390f1230637fa3dd31fb9a676d55fc125551d2fd172911f905c650e",
-    "bytes": 96664
+    "path": "docs/explore/assets/scene-a0b4c9a402e389fc2b145d1839bfdc6eb7787f968b417d9859be6b1f91a1e9f3.bin",
+    "sha256": "a0b4c9a402e389fc2b145d1839bfdc6eb7787f968b417d9859be6b1f91a1e9f3",
+    "bytes": 96661
   },
   "geometry": {
     "method": "One file per option. Positions and triangle indices are stored exactly (meshopt vertex and index-sequence codecs, read back byte for byte at build time); normals as 16-bit octahedral vectors.",
@@ -3079,8 +3079,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "b9360135fba93d97fd805972f4962b154122d8301fad2346cff76e8753ba32b1",
-    "bytes": 93029310
+    "sha256": "8d2117066b10e277731adbc66fe56258705e1660856b1a28be2b60c607bf3d49",
+    "bytes": 93029281
   },
   "still": {
     "look": {
@@ -3723,7 +3723,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "1b38d1c8c26196b2ccf4ecd85d0113bf5ad82be4532c810f2f42ae9b9631b942",
+  "offline_sha256": "c6b987220bb289ef82b6d96bfdfcfe2e6edaf6f2fe99464034395c5372ab44e2",
   "printing": {
     "path": "docs/explore/assets/printing-f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4.bin",
     "sha256": "f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4",
@@ -3774,7 +3774,7 @@
   },
   "geometry_aliases": 18,
   "online_bytes": 1692873,
-  "offline_bytes": 123208312,
+  "offline_bytes": 123208308,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"
