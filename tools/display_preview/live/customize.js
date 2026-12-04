@@ -36,7 +36,7 @@ export function layerLabel(name){
 const layerBehaviors=['mo','tog','to','sl','lt'];
 // Parameter of the flan,display-theme behavior (firmware/display/theme.h).
 export const gameControls={up:1,right:2,down:4,left:8,p1up:16,p1down:32,p1left:64,p1right:128,start:256,reset:512,pause:1024};
-export const gameLabels={up:'↑',right:'→',down:'↓',left:'←',p1up:tr('J1 ↑','P1 ↑'),p1down:tr('J1 ↓','P1 ↓'),p1left:tr('J1 ←','P1 ←'),p1right:tr('J1 →','P1 →'),start:tr('Jugar','Play'),reset:tr('Reiniciar','Restart'),pause:tr('Pausa','Pause')};
+export const gameLabels={p1up:tr('J1 ↑','P1 ↑'),p1down:tr('J1 ↓','P1 ↓'),p1left:tr('J1 ←','P1 ←'),p1right:tr('J1 →','P1 →'),up:tr('J2 ↑','P2 ↑'),down:tr('J2 ↓','P2 ↓'),left:tr('J2 ←','P2 ←'),right:tr('J2 →','P2 →'),start:tr('Jugar','Play'),reset:tr('Reiniciar','Restart'),pause:tr('Pausa','Pause')};
 export const themeTargets=['left','right','both'];
 // The power-off and Boot keys act after this hold (POWER_HOLD_MS, BOOT_HOLD_MS in tools/firmware_customization.py).
 export const powerHoldMs=2000,bootHoldMs=2000;

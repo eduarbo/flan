@@ -6,7 +6,9 @@
 #include <string.h>
 #include <stdlib.h>
 /* Native monochrome games: one bounded state, integer physics and no allocations.
- * Input bits: arrows U/R/D/L, W/S/A/D, Enter, R, Space. */
+ * Input bits: arrows U/R/D/L, W/S/A/D, Enter, R, Space. On the keyboard W/S/A/D are player 1's
+ * keys and the arrows player 2's. Pong across both displays gives W/S the left paddle and the
+ * arrows the right one; every other game takes either set. */
 enum {FG_UP=1,FG_RIGHT=2,FG_DOWN=4,FG_LEFT=8,FG_W=16,FG_S=32,FG_A=64,FG_D=128,FG_ENTER=256,FG_RESET=512,FG_PAUSE=1024};
 struct flan_game {
  uint32_t ms,cell_ms,serve,seed;
@@ -48,7 +50,7 @@ static inline void flan_game_input(struct flan_game *g,unsigned bits,uint32_t no
  if(down&FG_RESET){unsigned mode=g->mode,pair=g->width==136;flan_game_init(g,mode,pair,now);g->held=(uint16_t)bits;g->running=g->played=1;return;}
  if(down&FG_ENTER){if(g->over){unsigned mode=g->mode,pair=g->width==136;flan_game_init(g,mode,pair,now);g->held=(uint16_t)bits;}g->running=g->played=1;g->cell_ms=now;}
  if(down&FG_PAUSE)g->running=!g->running&&!g->over;
- if(!g->mode){int dir=(down&FG_UP)?0:(down&FG_RIGHT)?1:(down&FG_DOWN)?2:(down&FG_LEFT)?3:-1;
+ if(!g->mode){int dir=(down&(FG_UP|FG_W))?0:(down&(FG_RIGHT|FG_D))?1:(down&(FG_DOWN|FG_S))?2:(down&(FG_LEFT|FG_A))?3:-1;
   if(dir>=0&&!g->over){if((dir+2)%4!=g->state.snake.dir)g->state.snake.next=(uint8_t)dir;if(!g->running&&!(bits&FG_PAUSE))g->running=g->played=1;}}
 }
 static inline void fg_snake_step(struct flan_game *g){

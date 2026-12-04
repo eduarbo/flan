@@ -10,6 +10,13 @@ int main(void){
  flan_game_step(&g,0,1,360,FG_RIGHT);assert(g.state.snake.cell[g.state.snake.head]%cols==12&&!g.over);
  flan_game_step(&g,0,1,540,FG_LEFT);assert(g.state.snake.dir==1); /* No reversal through the body. */
  g.state.snake.food=g.state.snake.cell[g.state.snake.head]+1;flan_game_step(&g,0,1,720,0);assert(g.score[0]==1&&g.state.snake.length==5);
+ /* Player 1's keys (W/S/A/D) steer Snake as the arrows do. */
+ {struct flan_game w;flan_game_init(&w,0,1,0);w.running=1; /* heading right */
+  flan_game_step(&w,0,1,1,FG_S);assert(w.state.snake.next==2);flan_game_step(&w,0,1,2,0);
+  flan_game_step(&w,0,1,3,FG_W);assert(w.state.snake.next==0);flan_game_step(&w,0,1,4,0);
+  flan_game_step(&w,0,1,5,FG_D);assert(w.state.snake.next==1);flan_game_step(&w,0,1,6,0);
+  flan_game_step(&w,0,1,7,FG_A);assert(w.state.snake.next==1); /* no reversal, as with the arrow */
+  w.state.snake.dir=0;flan_game_step(&w,0,1,8,0);flan_game_step(&w,0,1,9,FG_A);assert(w.state.snake.next==3);}
  unsigned head=g.state.snake.head;flan_game_step(&g,0,1,721,FG_PAUSE);flan_game_step(&g,0,1,950,0);assert(g.state.snake.head==head);
  flan_game_init(&g,2,1,0);flan_game_step(&g,2,1,8,FG_ENTER|FG_W|FG_DOWN);assert(g.state.ball.paddle[0]<94*256&&g.state.ball.paddle[1]>94*256);
  g.serve=0;g.state.ball.x=11*256;g.state.ball.y=g.state.ball.paddle[0];g.state.ball.vx=-160;
