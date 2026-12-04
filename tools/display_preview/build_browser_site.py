@@ -47,6 +47,12 @@ def main():
     # One configurator; the former demo URL is a redirect only.
     for name in ('index.html', 'demo.html', 'configure.js', 'wasm-worker.js'): shutil.copyfile(live / name, configure / name)
     for name in ('site.css', 'configure.css'): shutil.copyfile(HERE / 'live' / name, configure / name)
+    # Each deploy names its own code, so no browser runs a configure.js or stylesheet cached from an older one.
+    page = (configure / 'index.html').read_text()
+    for name in ('configure.js', 'site.css', 'configure.css'):
+        assert page.count(f'"./{name}"') == 1, name
+        page = page.replace(f'"./{name}"', f'"./{name}?v={hashlib.sha256((configure / name).read_bytes()).hexdigest()[:12]}"')
+    (configure / 'index.html').write_text(page)
     for name in ('app.js','style.css'):
         (configure / name).unlink(missing_ok=True)
     # Stock stays available to the parity checker; the active UI/cache uses companions.

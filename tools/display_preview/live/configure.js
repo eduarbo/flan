@@ -431,4 +431,5 @@ window.flanFirmware={config:()=>store.config(),keys:()=>keys.inspect(),theme,dev
 
 window.flanPorted={inspect:()=>({...ported.inspect(),workMode:comparing()?'compare':'adjust',comparisonThemes:comparison.themes()})};
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./offline-worker.js',{scope:'./'}).catch(()=>{});
+// A page opened under an older worker reloads once the new one takes over, so it never runs an older deploy.
+if('serviceWorker' in navigator){const older=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(older)location.reload();});navigator.serviceWorker.register('./offline-worker.js',{scope:'./'}).catch(()=>{});}
