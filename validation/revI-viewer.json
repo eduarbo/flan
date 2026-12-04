@@ -1928,7 +1928,7 @@
     },
     {
       "path": "viewer/build-assembly.js",
-      "sha256": "ffec69005eed861be41fa455c2449b54411c92b2550e9884b6eefbe43c2032a2"
+      "sha256": "362ae0297cfb433ed8a8538b74315ae2ecde9511b9b3cb9d12be399e10f306b4"
     },
     {
       "path": "viewer/solder-guide.js",
@@ -2500,7 +2500,7 @@
     },
     {
       "path": "design/build-parts.json",
-      "sha256": "85c9691eadae342a00bb2ffec8bc58e7b80590a5fbd7edf6deef82425254ef03"
+      "sha256": "12cd62f07b235c7c0354327ad5e62823d37c925e35848afa394e29343ac805b8"
     },
     {
       "path": "viewer/i18n.js",
@@ -2759,7 +2759,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "e8abfba0df2d0df931c8dbbaf830de50cf1f52f65ee18cfe743eea34fb197956",
+  "viewer_sha256": "930074e1a86f55adc5589a0b116c9f6e7c056d0bcdb0e8206e78c0578ae6b6eb",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3079,8 +3079,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "845eb0e73e6dd73944461b243fb584044dc2d7b65f3ed422e821081b418377f8",
-    "bytes": 93029391
+    "sha256": "b9360135fba93d97fd805972f4962b154122d8301fad2346cff76e8753ba32b1",
+    "bytes": 93029310
   },
   "still": {
     "look": {
@@ -3723,7 +3723,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "a8fc838c240f9bc1f97dafd2d47f1f33c5c976821838f54e8c6e1c80bd26c98f",
+  "offline_sha256": "1b38d1c8c26196b2ccf4ecd85d0113bf5ad82be4532c810f2f42ae9b9631b942",
   "printing": {
     "path": "docs/explore/assets/printing-f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4.bin",
     "sha256": "f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4",
@@ -3773,8 +3773,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1693010,
-  "offline_bytes": 123208449,
+  "online_bytes": 1692873,
+  "offline_bytes": 123208312,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"
