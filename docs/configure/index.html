@@ -2,7 +2,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b253b">
 <title>Flan · Firmware</title><script>// A step named in the address is opened by the page once it is ready (configure.js); left there, the browser would first jump to its section.
-if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);}</script><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="./site.css"><link rel="stylesheet" href="./configure.css"></head>
+if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);}</script><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="./site.css?v=90c1e61a16bb"><link rel="stylesheet" href="./configure.css?v=da6a1cb8df57"></head>
 <body>
 <div class="top">
 <header class="bar">
@@ -184,5 +184,5 @@ if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=lo
 <p id="configuration-save-status" class="micro" role="status"></p>
 <div class="done-bar"><button type="button" id="saves-done" class="primary" data-en="Done">Listo</button></div>
 </dialog>
-<script src="./configure.js"></script>
+<script src="./configure.js?v=22a124481607"></script>
 </body></html>

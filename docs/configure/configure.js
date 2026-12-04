@@ -7047,6 +7047,12 @@
     }
   };
   window.flanPorted = { inspect: () => ({ ...ported2.inspect(), workMode: comparing() ? "compare" : "adjust", comparisonThemes: comparison.themes() }) };
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./offline-worker.js", { scope: "./" }).catch(() => {
-  });
+  if ("serviceWorker" in navigator) {
+    const older = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (older) location.reload();
+    });
+    navigator.serviceWorker.register("./offline-worker.js", { scope: "./" }).catch(() => {
+    });
+  }
 })();
