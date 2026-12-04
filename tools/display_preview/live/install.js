@@ -54,7 +54,7 @@ function outcome(receipt){
 }
 export function createInstaller({getJob,getConfig,assignBoot=()=>{}}){
   const $=id=>document.getElementById(id),steps=[...document.querySelectorAll('[data-install-step]')];
-  let side='right',build=null,device=null,token=null,busy=false,searching=false,poll=null,runs=0,session={};
+  let side='left',build=null,device=null,token=null,busy=false,searching=false,poll=null,runs=0,session={};
   // Per half, for this visit only: a request that failed, and the choice to install it again.
   const failure={},again={};
   const matches=()=>{const job=getJob();return job?.stage==='ready'&&JSON.stringify(normalizeConfig(job.configuration))===JSON.stringify(normalizeConfig(getConfig()));};
@@ -77,7 +77,7 @@ export function createInstaller({getJob,getConfig,assignBoot=()=>{}}){
   // What the selected half shows: a copy in flight, how the last one ended, or the controls to start one.
   const view=()=>busy?'busy':failure[side]?'failed':again[side]||!result(side)?'ready':installed(side)?'done':'failed';
   // The suggested order is right, left, test; any of the three can be chosen at any time.
-  const pendingStep=()=>['right','left'].find(half=>!installed(half))||'test';
+  const pendingStep=()=>['left','right'].find(half=>!installed(half))||'test';
   function select(next){
     side=next;device=null;delete failure[side];delete again[side];$('install-confirm').checked=false;$('device-status').textContent='';
     changed();if(side==='test'){close();runs++;}else detect();
@@ -194,7 +194,7 @@ export function createInstaller({getJob,getConfig,assignBoot=()=>{}}){
   });
   $('install-next').addEventListener('click',()=>{if(!busy)select(pendingStep());});
   $('install-again').addEventListener('click',()=>{if(busy)return;again[side]=true;changed();detect();});
-  $('restart-install').addEventListener('click',()=>{if(busy)return;session={};restoreCheck();save();select('right');});
+  $('restart-install').addEventListener('click',()=>{if(busy)return;session={};restoreCheck();save();select('left');});
   $('hardware-typing').addEventListener('keydown',event=>{
     if(event.code==='Tab')return;event.preventDefault();
     $('hardware-key').textContent=[event.ctrlKey?'Ctrl':'',event.altKey?'Alt':'',event.metaKey?'⌘':'',event.shiftKey?'Shift':'',event.code].filter(Boolean).join(' + ');

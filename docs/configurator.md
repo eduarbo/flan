@@ -320,7 +320,7 @@ polaridad; no cierres el puente **BOOST**. La [guía de nice!nano](https://nicek
 recomienda probar el firmware antes de conectar la batería.
 
 Elige **Derecha**, **Izquierda** o **Probar**: el orden es tuyo y puedes
-instalar una sola mitad. La página propone la derecha primero.
+instalar una sola mitad. La página propone la izquierda primero.
 
 1. Conecta solo esa mitad con un cable USB de datos y ponla en modo de
    arranque: con su tecla Boot o pulsando reset dos veces. Aparece la unidad

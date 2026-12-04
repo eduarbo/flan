@@ -219,7 +219,7 @@ for commands, build environment and acceptance checks.
 
 The [guided installer](configurator.md) detects mounted genuine nice!nano
 bootloaders on this Mac and copies only the verified UF2 for the confirmed half,
-right first, then left. It checks the target and file again before writing,
+left first, then right. It checks the target and file again before writing,
 records a copy receipt, and never retries an interrupted write automatically.
 
 ### Build from the configurator on your Mac
