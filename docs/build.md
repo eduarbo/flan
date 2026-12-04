@@ -38,6 +38,8 @@ The checker compares all 36 positions/rotations with the original boards. `build
 
 The frame's USB opening is a rounded 9.6 × 3.9 mm opening tight round the receptacle, with 1.08 mm of wall in front of it: a cable's overmould stops at the wall and the plug goes about 1 mm less deep.
 
+**Power switch.** On revI the two halves switch on in opposite directions, and the board does not mark ON: SW1 connects the battery with its lever toward the thumb keys on the left half and toward the USB end on the right half. With SW1 off a half still runs on USB, but its battery does not charge.
+
 **Power switch (Color rim).** Move SW1 through the 6.2 × 1.65 mm window in the inner side wall (east on the left half, west on the right) with a toothpick or a fingernail. Inside the wall a relief, open at the top, takes the tip of SW1's lever, so the PCB goes in straight down. There is no printed knob.
 
 **Screws (Color rim).** All five M2 screws of each half are needed: M2 × 6 in H1–H3, their heads on the plate, and M2 × 4 in H4 and H5, their heads on the PCB under the frame's south end. Use socket caps (DIN 912 / ISO 4762) or low heads, any head up to Ø4 × 2 mm. The frame's south clip pushes the plate up between H4 and H5, about 10 N; the plate passes that push through the switches and their sockets to the PCB, which H4 and H5 hold down there, so fit the switches before the frame. With H4 and H5 left out, the thumb end and the frame lift.
