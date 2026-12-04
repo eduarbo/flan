@@ -5846,7 +5846,7 @@
   function createInstaller({ getJob, getConfig, assignBoot = () => {
   } }) {
     const $4 = (id) => document.getElementById(id), steps2 = [...document.querySelectorAll("[data-install-step]")];
-    let side = "right", build2 = null, device2 = null, token = null, busy = false, searching = false, poll = null, runs = 0, session = {};
+    let side = "left", build2 = null, device2 = null, token = null, busy = false, searching = false, poll = null, runs = 0, session = {};
     const failure = {}, again2 = {};
     const matches2 = () => {
       const job = getJob();
@@ -5883,7 +5883,7 @@
     const result = (half) => outcome(session[half + "Receipt"]);
     const installed = (half) => result(half)?.stage === "installed";
     const view = () => busy ? "busy" : failure[side] ? "failed" : again2[side] || !result(side) ? "ready" : installed(side) ? "done" : "failed";
-    const pendingStep = () => ["right", "left"].find((half) => !installed(half)) || "test";
+    const pendingStep = () => ["left", "right"].find((half) => !installed(half)) || "test";
     function select(next) {
       side = next;
       device2 = null;
@@ -6066,7 +6066,7 @@
       session = {};
       restoreCheck();
       save();
-      select("right");
+      select("left");
     });
     $4("hardware-typing").addEventListener("keydown", (event) => {
       if (event.code === "Tab") return;
