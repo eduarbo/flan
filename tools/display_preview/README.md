@@ -566,10 +566,10 @@ independent of page colors. The page inherits the site's visual tokens.
 4. **Instalar.** Build, guided installation, downloads and named copies.
 
 Both displays stay in view beside the steps on wide screens and are drawn at
-whole multiples of the 68 × 160 panel everywhere. Every preview loops: one
-batched request per frame renders the nineteen designs for both halves (the same
-38 instances / 9.5 MiB as the Demo wall), and paints the chosen pair and the
-thumbnails of the display being edited. In *Editar* the loop runs on sample typing
+whole multiples of the 68 × 160 panel everywhere. The pair loops: one request per
+frame renders it as one firmware pair that changes design as the keyboard does, so
+what the firmware keeps across designs, such as Life's world, survives a change.
+The thumbnails of the display being edited are still images. In *Editar* the loop runs on sample typing
 (a key every 240 ms, 50 WPM) and in *Probar* on the user's keys; the page keeps
 the displays awake, so they reach eco but never standby. With
 `prefers-reduced-motion` there is no sample typing and the displays rest after

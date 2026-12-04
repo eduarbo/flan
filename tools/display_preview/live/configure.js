@@ -29,7 +29,9 @@ const onTargets=test=>(editing==='both'?sides:[editing]).every(side=>test(chosen
 // Batch the chosen pair and visible thumbnails only; hidden pages never request a renderer.
 const frame=new ImageData(68,160);
 let designSearch='',pairVisible=true;
-const visibleDesigns=()=>comparing()?comparison.visibleIds():[...new Set([design('left'),design('right')])];
+// Outside the comparison the pair is one firmware pair that changes design as the keyboard does,
+// so state the firmware keeps across designs, such as Life's world, survives a change.
+const visibleDesigns=()=>comparing()?comparison.visibleIds():null;
 // The previews loop on sample typing, as on the Demo wall; in Probar your own keys drive them.
 // With reduced motion they only answer to keys and rest after the configured time.
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,sampleWpm=Array(10).fill(50);
@@ -89,7 +91,7 @@ function pixels(side,bytes,id){
     frame.data[i]=frame.data[i+1]=frame.data[i+2]=on?255:0;frame.data[i+3]=255;
   }
   if(comparing()){comparison.canvas(id,side)?.getContext('2d').putImageData(frame,0,0);return;}
-  if(Number(id)===design(side)){screens[side].getContext('2d').putImageData(frame,0,0);}
+  if(id==null||Number(id)===design(side)){screens[side].getContext('2d').putImageData(frame,0,0);}
 }
 function snapshot(s){
   const event=s.event;
@@ -426,7 +428,7 @@ store.subscribe(async state=>{
 window.flanFirmware={config:()=>store.config(),keys:()=>keys.inspect(),theme,device,off,booting:()=>booting,
   displays:()=>{
     const view=ported.inspect(),all=view.frames?.designs;
-    return {...view,frames:all&&{left:all[design('left')]?.left,right:all[design('right')]?.right},trial:isTrial(),reviewOpen,shown:{left:design('left'),right:design('right')},designs:all,editing,preview,looping:looping(),state:inputs(),themes:{left:theme('left'),right:theme('right')}};
+    return {...view,frames:all?{left:all[design('left')]?.left,right:all[design('right')]?.right}:view.frames&&{left:view.frames.left,right:view.frames.right},trial:isTrial(),reviewOpen,shown:{left:design('left'),right:design('right')},designs:all||(view.frames&&{pair:view.frames}),editing,preview,looping:looping(),state:inputs(),themes:{left:theme('left'),right:theme('right')}};
   }};
 
 window.flanPorted={inspect:()=>({...ported.inspect(),workMode:comparing()?'compare':'adjust',comparisonThemes:comparison.themes()})};
