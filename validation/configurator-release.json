@@ -1,6 +1,6 @@
 {
   "schema": "flan-configurator-release-1",
-  "base_commit": "0cfd672d00453c24822ed843eaa284691e0cd15c",
+  "base_commit": "e52c610f11687590a8407e1e8d9229817370e047",
   "files": [
     {
       "path": "configure/configure.css",
@@ -507,12 +507,12 @@
   "unchanged_site_files": 410,
   "removed": [],
   "firmware_uf2_sha256": {
-    "left": "e2193505510104e5b4e056476995cbd6da64040f9410b231d6cfccd0e4429aa8",
-    "right": "595882d49a093c4939cf8817c27bd3f9ffcd06a17125571564cf5ea26571f858"
+    "left": "23ec673a755c738f4fc3d757295bfe02185aa08cec28895e4f1dfa503e6fb87b",
+    "right": "1bede44389959fbd59a67596303b2ba8df0f6a6ef56218b7a6f08bcaddad8d19"
   },
   "candidate": {
     "path": "build/release-site.json",
-    "sha256": "30d84311711277ce2ebc9719640dde93dcd4e76ff2315731b8b33fe125836c6d",
+    "sha256": "9bbdd3a0628719a9a0d598d40708c348936c7f02e9caaf2e53dd3d55b9df0b4e",
     "physical_acceptance": false,
     "configuration_build": "local companion required; simulation is browser-only"
   },
