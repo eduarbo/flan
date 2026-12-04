@@ -108,8 +108,16 @@ from firmware_inputs import verify_attestation
 #   head, back and tail (peek-poses.h); 1,854 B draw the head that stands in the water,
 #   the broken rings, the roll and tail of a plunge, the outline that swims below with
 #   its bubbles, and the visitor and the pup that show only a head.
+# Fresh cell readings, 2026-12-03: linked flash 453,264 left / 405,548 right, +588 / +572 B;
+# right delta 143,008 B. Linked RAM 65,864 / 49,004 B (+8 B right: the cell's last reading,
+# the one before USB came and whether a charge was seen rising, plus the USB listener).
+#   Right ARM object delta: watch +272 (a reading kept per power state, the level on USB only
+#   when it tells a cell, a redraw per reading); power_changed +96 and its listener and
+#   subscription +12 (a reading 2 s after USB comes or goes, off at once when unplugged
+#   empty); flan_cell_millivolts +78; cell_now +44; zmk_battery_state_of_charge -12 (no longer
+#   linked), off -8, flan_display_events_refresh_state -8; +98 B outside the named symbols.
 # The ceiling follows the image: keep only 276 B of explicit headroom.
-DISPLAY_ALLOWANCE = 142_712
+DISPLAY_ALLOWANCE = 143_284
 
 
 def resources(path, nm):

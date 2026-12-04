@@ -82,9 +82,12 @@ static void refresh(lv_timer_t *timer) {
     if (next) { lv_timer_set_period(animation, next); lv_timer_reset(animation); lv_timer_resume(animation); }
     else lv_timer_pause(animation);
 }
-/* What ZMK last sampled for its own battery report: reading it starts no conversion. */
+/* The cell's voltage: the watch's reading in the present power state (cell_zmk.c); without the watch,
+ * what ZMK last sampled for its own battery report, which starts no conversion. */
 static uint16_t millivolts(void) {
-#if DT_HAS_CHOSEN(zmk_battery)
+#if defined(FLAN_CELL_WATCHED)
+    return flan_cell_millivolts();
+#elif DT_HAS_CHOSEN(zmk_battery)
     const struct device *battery = DEVICE_DT_GET(DT_CHOSEN(zmk_battery));
     struct sensor_value value;
     if (device_is_ready(battery) && sensor_channel_get(battery, SENSOR_CHAN_GAUGE_VOLTAGE, &value) == 0)
@@ -217,12 +220,13 @@ static struct flan_input get_state(const zmk_event_t *eh) {
 #endif
         }
     }
-    struct flan_input input = {.battery = zmk_battery_state_of_charge(), .millivolts = millivolts(),
+    struct flan_input input = {.millivolts = millivolts(),
         .design = flan_design_current(), .usb = zmk_usb_is_powered(), .dark = flan_theme_dark(),
         .active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE, .keys = keys, .paw = paw, .last_key = last_key,
         .cell = flan_cell_state(),
         .show_percent = IS_ENABLED(CONFIG_FLAN_DISPLAY_BATTERY_PERCENT)};
     input.game_pair = flan_sync_pair() ? 2 : 1;
+    input.battery = flan_cell_percent(input.millivolts);
     input.battery_known = input.millivolts && !input.usb;
     flan_input_usb_cell(&input);
     for (int i = 0; i < 18; ++i) input.heat[i] = flan_heat_level(pressed[0][i], most[0]);

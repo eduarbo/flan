@@ -82,7 +82,7 @@ struct flan_input {
     uint8_t history[FLAN_HISTORY], history_len, peak;
 };
 /* On USB the sensor reads the charger's output, not the cell: the cell's level and a running charge
- * are deduced from it (cell.h). Without USB the reading is the cell, and `battery` is ZMK's level. */
+ * are deduced from it (cell.h). Without USB the reading is the cell, and `battery` its level on ZMK's curve. */
 static inline void flan_input_usb_cell(struct flan_input *s) {
     if (!s->usb || !s->millivolts) return;
     s->battery = flan_cell_usb_level(s->millivolts);

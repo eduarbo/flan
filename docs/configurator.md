@@ -208,16 +208,24 @@ más 0,225 V. De ese voltaje la mitad deduce el nivel de la pila, y muestra un
 rayo mientras la pila carga, hasta unos 4,18 V. Los diseños que nombran la
 alimentación muestran ese voltaje («USB 4.18V»).
 
+Al conectar o desconectar el USB, el nivel desaparece unos 2 segundos, hasta la
+primera medición nueva: una tomada antes no sirve. Con SW1 apagado, el cargador
+da lo mismo que con una pila llena. Por eso, con USB, el 100 % solo aparece si
+la mitad vio subir la carga hasta ahí, o si leyó una pila cargada justo antes de
+conectar. Si no, no muestra nivel.
+
 Cada mitad vigila su pila, con cualquier diseño:
 
 - **NO CHARGE / REPLUG USB:** con USB, la carga lleva 40 minutos sin avanzar. El
   cargador del nice!nano se detiene solo por seguridad (por ejemplo, con una pila
-  muy descargada) y vuelve a cargar al desconectar y conectar el USB; el
-  firmware no puede reiniciarlo.
+  muy descargada) y el firmware no puede reiniciarlo. Para que cargue de nuevo:
+  desconecta el USB, apaga SW1, conecta el USB y enciende SW1. Conectar la pila
+  con el cargador ya activo también despierta su protección si se disparó.
 - **CELL EMPTY / TURNING OFF:** sin USB, la pila bajó de 3,3 V. La mitad se apaga
   a los 10 segundos para no descargarla más, que es lo que lleva al cargador a
-  detenerse. Cualquier tecla la vuelve a encender; con el USB conectado carga
-  aunque esté apagada.
+  detenerse. También se apaga en cuanto desconectas el USB si con él la pila
+  seguía bajo 3,3 V. Cualquier tecla la vuelve a encender; con el USB conectado y
+  SW1 encendido carga aunque esté apagada.
 
 Si retiras una pantalla y la vuelves a poner con el teclado en uso, se repinta
 sola en unos cinco segundos; en reposo, con la siguiente tecla.

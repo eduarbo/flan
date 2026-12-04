@@ -70,7 +70,10 @@ static inline uint8_t flan_design_current(void) { return CONFIG_FLAN_DISPLAY_DES
 #endif
 /* What the half's cell watch found (cell.h, cell_zmk.c). */
 #if DT_HAS_CHOSEN(zmk_battery) && IS_ENABLED(CONFIG_ZMK_PM)
+#define FLAN_CELL_WATCHED 1
 uint8_t flan_cell_state(void);
+/* The cell's voltage to show, read with USB as it is now; 0 while none tells the cell. */
+uint16_t flan_cell_millivolts(void);
 #else
 static inline uint8_t flan_cell_state(void) { return 0; }
 #endif

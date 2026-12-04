@@ -1050,9 +1050,12 @@ are bound and the budget applied. RAM stays below stock in every case.
 ### Supply voltage and full refresh
 
 With USB power the scenes that named the supply ("USB POWER") print the voltage
-instead ("USB 4.18V"): `flan_usb_label()` in `render.c`. The value is what
-ZMK's battery sensor last sampled for its own report (`SENSOR_CHAN_GAUGE_VOLTAGE`
-of the chosen `zmk,battery`), read without starting a conversion. The charger's
+instead ("USB 4.18V"): `flan_usb_label()` in `render.c`. The value is the cell
+watch's last reading of the chosen `zmk,battery` (`flan_cell_millivolts()`,
+`cell_zmk.c`), taken 2 s after USB comes or goes and every 20 s on USB or in use.
+A reading from the other power state is never shown, and on USB neither is one at
+a charged cell's output unless a charge was seen rising there or a charged cell
+was read just before (SW1 off reads the same): 0, no level. The charger's
 status never reaches the controller, so on USB the header deduces both from this
 voltage (`firmware/display/cell.h`, `flan_input_usb_cell` in `render.h`): the cell
 is the output less 225 mV, its level by ZMK's curve, and the bolt shows while the
