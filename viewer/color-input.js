@@ -32,12 +32,13 @@ export function enhanceColorInput(swatch,name=()=>swatch.getAttribute('aria-labe
   pop.style.left=Math.min(Math.max(8,r.left),innerWidth-w-8)+'px';
   pop.style.top=(r.bottom+6+h>innerHeight-8?Math.max(8,r.top-h-6):r.bottom+6)+'px';
  }
- function shown(){open.setAttribute('aria-expanded','true');if(floating)place();(pop.querySelector(`[data-color="${swatch.value.toLowerCase()}"]`)||pop.firstElementChild).focus({preventScroll:true});}
+ function shown(){open.setAttribute('aria-expanded','true');place();(pop.querySelector(`[data-color="${swatch.value.toLowerCase()}"]`)||pop.firstElementChild).focus({preventScroll:true});}
  if(floating)pop.addEventListener('toggle',event=>{if(event.newState==='open')shown();else open.setAttribute('aria-expanded','false');});
  open.onclick=()=>{if(floating)pop.togglePopover();else{pop.hidden=!pop.hidden;if(pop.hidden)open.setAttribute('aria-expanded','false');else shown();}};
  // Arrow keys move through the grid; Escape closes only the grid (marked handled, so the panel's Escape skips it).
  pop.addEventListener('keydown',event=>{
-  const items=[...pop.children],i=items.indexOf(document.activeElement),step={ArrowRight:1,ArrowLeft:-1,ArrowDown:8,ArrowUp:-8}[event.key];
+  const columns=getComputedStyle(pop).gridTemplateColumns.split(' ').length;
+  const items=[...pop.children],i=items.indexOf(document.activeElement),step={ArrowRight:1,ArrowLeft:-1,ArrowDown:columns,ArrowUp:-columns}[event.key];
   if(step&&i>=0){event.preventDefault();items[Math.min(items.length-1,Math.max(0,i+step))].focus();}
   else if(event.key==='Escape'){event.preventDefault();if(floating)pop.hidePopover();else close();open.focus();}
  });

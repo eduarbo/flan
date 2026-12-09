@@ -5,7 +5,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 
 import {retiredFrames,retiredReplacementNames,copy,check,normalize,variantIds,pcbEdition,setPcbEdition,pcbMask,setPcbMask,fastenersOf,fastenersFit,defaultFasteners} from './config.js';
 import {printSpoolUses,selectedParts,printKit,keycapPlan} from './printing.js';
-import {createBuildGuide} from './build-guide.js';
+import {createBuildGuide,revealBuildSection} from './build-guide.js';
 import {createDesignURL,designKeys} from './design-url.js';
 import {deflateSync} from 'three/addons/libs/fflate.module.js';
 import {createBuildViews} from './build-views.js';
@@ -392,7 +392,7 @@ function panelBounds(){
   const portrait=portraitLayout.matches,rect=document.querySelector('main').getBoundingClientRect(),total=portrait?rect.height:rect.width;
   return {portrait,total,min:portrait?72:280,max:Math.max(portrait?72:280,total-(portrait?72:240))};
 }
-function defaultPanelRatio(){const {portrait,total}=panelBounds();if(activeMode==='files'&&!detailRef)return portrait?.82:Math.min(720/total,.65);return portrait?.48:Math.min(400/total,.45);}
+function defaultPanelRatio(){const {portrait,total}=panelBounds();if(activeMode==='files'&&!detailRef)return portrait?.82:Math.min(720/total,.65);return portrait?Math.max(.48,Math.min(1,320/total)):Math.min(400/total,.45);}
 function layoutPanel(){
   document.body.dataset.buildFocus=String(activeMode==='files'&&!detailRef&&buildFocus);
   $('build-focus-toggle').textContent=t(buildFocus?'build.show3d':'build.hide3d');
@@ -545,7 +545,7 @@ $('go-build').onclick=()=>{openPanel('files',$('go-build'));refreshRecovery();$(
 function openBuildStep(id,opener=canvas){
   if(!['build-buy','build-boards','build-print','build-solder','build-program','build-close'].includes(id))return;
   openPanel('files',opener);refreshRecovery();
-  requestAnimationFrame(()=>document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'}));
+  requestAnimationFrame(()=>revealBuildSection(id));
 }
 for(const button of document.querySelectorAll('[data-build-step]'))button.onclick=()=>openBuildStep(button.dataset.buildStep,button);
 function openPanel(id,opener=canvas){
@@ -563,6 +563,11 @@ for(const button of document.querySelectorAll('button[data-mode]'))button.onclic
   openPanel(button.dataset.mode==='customize'?activePanel:button.dataset.mode,button);if(activeMode==='files')refreshRecovery();
 };
 for(const button of document.querySelectorAll('[data-panel]'))button.onclick=()=>{rememberPanelScroll();activePanel=button.dataset.panel;showWorkspace();revealPanel(activePanel);};
+$('editor-tabs').addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||e.shiftKey||!stacked())return;
+  const first=[...$('panel-'+activePanel).querySelectorAll('button:not(:disabled),input:not(:disabled),select,summary,a[href]')].find(el=>el.getClientRects().length);
+  if(first){e.preventDefault();first.focus();}
+});
 $('editor-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const list=[...$('editor-tabs').querySelectorAll('[data-panel]')],at=list.indexOf(document.activeElement);if(at<0)return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?list.length-1:(at+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;list[next].click();list[next].focus();});
 function editPart(ref){
   if(!ref||!editablePanel[ref.group])return;
@@ -1062,7 +1067,7 @@ function openThemeFilaments(opener){
 }
 const buildGuide=createBuildGuide({catalog,family,inventory:printInventory,getDesignLink:shareLink,illustrations:partIllustrations,
   editFilaments:openThemeFilaments});
-$('pcb-order').onclick=()=>{openPanel('files',$('pcb-order'));refreshRecovery();$('build-boards').scrollIntoView({block:'start'});};
+$('pcb-order').onclick=()=>openBuildStep('build-boards',$('pcb-order'));
 const raw=path=>'https://raw.githubusercontent.com/eduarbo/flan/main/'+path;
 for(const edition of silk.editions){
   // the image is painted by paintThumbs() with the chosen mask colour

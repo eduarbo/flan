@@ -47,6 +47,10 @@ function diodeOrderNote(row){
   'Uno por tecla. Pide '+row.buy+' para tener los mismos repuestos que con los paquetes. Si quieres más, compara el total al pedir '+nextTier+' unidades.');
 }
 
+export function revealBuildSection(id,behavior='instant'){
+ const section=document.getElementById(id),heading=section.querySelector('h3');
+ heading.tabIndex=-1;heading.focus({preventScroll:true});section.scrollIntoView({block:'start',behavior});
+}
 export function createBuildGuide({catalog,family,inventory,getDesignLink,illustrations,editFilaments}){
  const $=id=>document.getElementById(id),storageKey='flan.build-parts.v1';
  let current,rows=[],checked={},savedDetails=new Set();
@@ -78,11 +82,15 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
  .assembly-motion,.assembly-parts{min-width:0}
  .assembly-face{margin:0 0 4px;color:var(--muted,#465a50);font-size:13px}
  .assembly-head h4{margin:0;font-family:var(--serif,Georgia),serif;font-weight:500;font-size:clamp(25px,3vw,32px);line-height:1.1}
+ .keyboard-test{scroll-margin-top:calc(var(--build-nav-height,0px) + var(--assembly-nav-height,0px) + 12px)}
  .assembly-head h4:focus{outline:none}
  .assembly-motion{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;align-items:start}
  .assembly-motion figure{margin:0;min-width:0}
  .assembly-motion .fit-viewport,.assembly-still{max-width:520px}
  .assembly-still{display:block;width:100%;height:auto;aspect-ratio:340/264;background:#e7eae5;border-radius:9px}
+ .assembly-motion figure:has(.assembly-still:not([src])){position:relative}
+ .assembly-motion figure:has(.assembly-still:not([src]))::before{content:attr(data-loading);position:absolute;inset:0 0 auto;aspect-ratio:340/264;border-radius:9px;background:var(--soft);display:grid;place-items:center;color:var(--muted);font-size:14px}
+ .assembly-still:not([src]){opacity:0}
  .assembly-motion figcaption{margin-top:5px;font-size:14px;line-height:1.45}
  .assembly-parts h5{margin:0;font-size:16px;font-weight:600}
  .assembly-parts .guide-parts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -257,7 +265,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
    if(!button){
     button=node('button');button.dataset.target=id;button.setAttribute('aria-controls',id);
     button.append(node('span','',String(sectionIds.indexOf(id)+1)),document.createTextNode(''));
-    button.onclick=()=>$(id).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    button.onclick=()=>revealBuildSection(id,matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth');
     nav.append(button);
    }
    button.lastChild.data=say(en,es);
@@ -383,6 +391,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   const pictures=node('div','assembly-motion');
   for(const side of sides){
    const figure=node('figure'),img=node('img','assembly-preview assembly-still');
+   figure.dataset.loading=say('Drawing this build…','Preparando la vista…');
    img.alt=say('Assembled '+side+' half','Mitad '+t('side.'+side).toLowerCase()+' ensamblada');
    img.width=340;img.height=264;liveImage(img,'finished-half',side,interactive);
    figure.append(img,node('figcaption','',t('side.'+side)));pictures.append(figure);
@@ -449,7 +458,10 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   const panels=steps.map(panel),finish=node('div','assembly-finish'),other=node('button','',say('Assemble the other half','Ensambla la otra mitad'));
   const test=node('button','',say('Test the complete keyboard','Probar el teclado completo')),result=keyboardTest(true);
   other.type=test.type='button';finish.append(other,test);
-  test.onclick=()=>{result.hidden=false;result.querySelector('h3').focus();};
+  test.onclick=()=>{
+   result.hidden=false;result.style.setProperty('--assembly-nav-height',nav.offsetHeight+'px');
+   result.querySelector('h3').focus({preventScroll:true});result.scrollIntoView({block:'start'});
+  };
   // One step at a time. The others stay in the page, hidden, and their pictures are drawn when their turn comes.
   function show(index){
    assemblyIndex=index;prev.disabled=index===0;next.disabled=index===steps.length-1;

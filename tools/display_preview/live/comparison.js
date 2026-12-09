@@ -20,7 +20,9 @@ export function createComparison({changed,openDesign}){
   function fit(){
     if(!grid.clientWidth)return;
     const count=pageIds().length;if(!count)return;
-    const width=grid.clientWidth,mobile=innerWidth<761,gap=10;
+    const width=grid.clientWidth,gap=10;
+    const flow=innerWidth<761||innerHeight<550||Math.ceil(count/Math.max(1,Math.floor((width+gap)/175)))*215>innerHeight-grid.offsetTop;
+    $('comparison').toggleAttribute('data-scroll',flow);
     const sample=[...cards.values()].find(c=>!c.hidden),pair=sample.querySelector('.comparison-pair'),canvas=pair.querySelector('canvas');
     const cs=getComputedStyle(sample),px=(s,n)=>parseFloat(s[n])||0;
     const chrome=px(cs,'paddingTop')+px(cs,'paddingBottom')+2+px(cs,'rowGap')*2+
@@ -28,8 +30,11 @@ export function createComparison({changed,openDesign}){
     // Snap native pixels to whole physical pixels, including Retina half steps.
     const snap=h=>h>=160?Math.floor(h/160*devicePixelRatio)*160/devicePixelRatio:Math.max(64,Math.floor(h));
     let columns=1,height=0,best=-Infinity;
-    if(mobile){columns=Math.min(count,width<350?1:2);height=Math.min(320,((width-gap*(columns-1))/columns-34)/.85);}
-    else for(let c=1;c<=count;c++){
+    if(flow){
+      const limit=innerWidth<761?(width<350?1:2):Math.max(1,Math.floor((width+gap)/185));
+      columns=Math.min(count,limit);height=Math.min(320,((width-gap*(columns-1))/columns-42)/.85);
+    }
+    else for(let c=1;c<=Math.min(count,Math.max(1,Math.floor((width+gap)/165)));c++){
       const rows=Math.ceil(count/c),h=Math.min(((width-gap*(c-1))/c-42)/.85,(grid.clientHeight-10-gap*(rows-1))/rows-chrome,480);
       const scale=snap(h),shape=Math.abs(Math.log(((width-gap*(c-1))/c)/((grid.clientHeight-gap*(rows-1))/rows)));
       const score=scale-shape*8-(c*rows-count)*10;if(score>best){best=score;height=h;columns=c;}

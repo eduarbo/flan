@@ -189,17 +189,17 @@ export function createKeys({store,onSnapshot=()=>{},onSelect=()=>{},onPress=()=>
   }
   function select(position){selected=position;if(position!==null&&mode!=='edit'){setMode('edit');selected=position;}render();onSelect(position);}
   const position=event=>{const b=event.target.closest('[data-position]');return b?Number(b.dataset.position):null;};
+  board.addEventListener('click',event=>{
+    const p=position(event);if(mode!=='edit'||p===null)return;
+    select(p);
+    if(event.detail===0)$('edit-kind').querySelector('[aria-pressed=true]')?.focus();
+  });
   board.addEventListener('pointerdown',event=>{
-    const p=position(event);if(p===null)return;event.preventDefault();
-    if(mode==='edit'){select(p);return;}
+    const p=position(event);if(mode!=='test'||p===null)return;event.preventDefault();
     stage.focus({preventScroll:true});sim.down(p,performance.now());
     try{event.target.closest('[data-position]').setPointerCapture(event.pointerId);}catch{}   // a release outside the key still ends the press
   });
   for(const type of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(type,event=>{const p=position(event);if(p!==null&&mode==='test')sim.up(p,performance.now());});
-  board.addEventListener('keydown',event=>{
-    const p=position(event);if(p===null||!['Space','Enter'].includes(event.code)||mode!=='edit')return;
-    event.preventDefault();event.stopPropagation();select(p);
-  });
   // Captured keys are probes: never text, never page shortcuts.
   function input(code,down){
     const binding=down?browserBinding(code):held.get(code);if(!binding)return false;

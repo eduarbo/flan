@@ -125,6 +125,8 @@ $('designs').append(...activeEntries.map(({name,id,source})=>{
 }));
 function pageDesigns(){
   const shown=new Set(activeEntries.filter(e=>matches(e,'all',designSearch)).map(e=>e.id));
+  $('design-hint').hidden=!shown.size;
+  $('design-status').textContent=shown.size?'':tr('Ningún diseño coincide con tu búsqueda.','No designs match your search.');
   for(const button of $('designs').children){const id=Number(button.dataset.entry);button.hidden=!shown.has(id);
     if(!button.hidden)for(const img of button.querySelectorAll('img'))img.src=thumbnail(id,img.dataset.side,theme(img.dataset.side)==='dark');
   }

@@ -302,7 +302,7 @@ export function createEditor({store,keys,reload,onLayout=()=>{}}){
     capture(false);pick(id);
   },true);
   // Escape closes the editor from anywhere, except while it is emptying the search box or a dialog is open over it.
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&position!==null&&!capturing&&!document.querySelector('dialog[open]')&&!(event.target===$('edit-search')&&query)){suggested=null;keys.select(null);}});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&position!==null&&!capturing&&!document.querySelector('dialog[open]')&&!(event.target===$('edit-search')&&query)){event.preventDefault();close();}});
   $('reset-custom').addEventListener('click',async()=>{
     if(!armed($('reset-custom'),tr('Pulsa otra vez para restaurar las teclas y las capas','Press again to restore the keys and layers')))return;
     store.setLayout({bindings:[],layers:defaultLayers(store.config().keymap),away:[]});keys.showLayer(0);await reload();keys.select(null);

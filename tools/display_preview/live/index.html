@@ -79,7 +79,8 @@ if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=lo
 </div>
 <section id="design-picker" aria-label="Catálogo de pantallas" data-en-label="Display catalog">
 <div class="catalog-search"><input id="design-search" type="search" placeholder="Buscar diseño" data-en-placeholder="Search designs" aria-label="Buscar diseño" data-en-label="Search designs"></div>
-<p class="micro" data-en="Choose the starting design. Mark the ones the previous / next shortcut will cycle through.">Elige el diseño inicial. Marca los que recorrerás con el atajo anterior / siguiente.</p>
+<p id="design-hint" class="micro" data-en="Choose the starting design. Mark the ones the previous / next shortcut will cycle through.">Elige el diseño inicial. Marca los que recorrerás con el atajo anterior / siguiente.</p>
+<p id="design-status" class="micro" role="status"></p>
 <div id="designs" class="design-grid" role="group"></div>
 
 </section>
