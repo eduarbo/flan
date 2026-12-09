@@ -11,6 +11,8 @@ Keep Flan36’s key arrangement, a thin key area and serviceable electronics.
 | Screwed PCB, no internal battery parts | Neither the battery pouch nor display glass carries the stack |
 | Interchangeable opaque display frames | Hide the stack and customize its appearance without moving keys |
 
+Choose footprints that can accept readily available substitutes. Document the pad arrangement, contact behavior and case clearance so builders can source an equivalent locally. The [SW1 and SW2 fit checks](parts.md#power-and-reset-switches) show how to evaluate an alternative before soldering.
+
 ## The stack
 
 The cell lies on the case floor and passes through a **12.5 × 34.4 mm opening with a local rear lead notch** in the PCB; no printed locator or cage holds it. One cavity accepts the nominal Adafruit 1570 and 301230 envelopes; select either in the viewer or FreeCAD. Each battery profile has two continuous nominal 105 mm lead paths with its own cell-end transition. [Battery dimensions and sources](parts.md#battery).

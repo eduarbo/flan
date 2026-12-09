@@ -6,7 +6,7 @@
 
 This is the purchasing BOM for the revI boards, an original design by Eduardo Ruiz. The display uses the connector supplied with nice!view; the controller sockets and pins are specified below. Assembly: [build guide](build.md).
 
-[Custom PCBs](electronics.md) · [Quantities by size](#quantities-by-size) · [Typeractive shopping list](#typeractive-shopping-list) · [Controllers](#controllers) · [Displays](#displays) · [Switches](#switches-and-hot-swap) · [Battery](#battery) · [Connectors](#removable-connectors) · [Small parts](#small-electrical-parts) · [Printed parts](#printed-parts)
+[Custom PCBs](electronics.md) · [Quantities by size](#quantities-by-size) · [Typeractive shopping list](#typeractive-shopping-list) · [Power and reset switches](#power-and-reset-switches) · [Controllers](#controllers) · [Displays](#displays) · [Switches](#switches-and-hot-swap) · [Battery](#battery) · [Connectors](#removable-connectors) · [Small parts](#small-electrical-parts) · [Printed parts](#printed-parts)
 
 **First build:** follow the [purchasing sequence and checks](first-build.md). [Supply check, 2026-10-20](#supply-check-2026-10-20).
 
@@ -42,22 +42,33 @@ Every key has its own diode. The added fasteners (H6 on Flan42, H7 on Flan46, H6
 | [1N4148W SMD diodes](https://typeractive.xyz/products/smd-diodes) | **4 packs of 10** | Semtech 1N4148W, SOD-123. Align the cathode band with the PCB marking. |
 | [Battery jack](https://typeractive.xyz/products/battery-jack) | **1 pack of 2; white** | JST S2B-PH-K-S side-entry reference; 2 mm nominal footprint |
 
-No additional display connector pack is needed. The selected controller connectors, battery, power switch and reset button are in the following list; the similarly named Typeractive alternatives are not the selected parts.
+No additional display connector pack is needed. See the switch options below and the DigiKey list for the controller connectors and battery.
 
 As an alternative to the Typeractive diode packs, DigiKey sells [SMC Diode Solutions 1N4148W in SOD-123, Cut Tape 1655-1N4148WCT-ND](https://www.digikey.com/en/products/detail/smc-diode-solutions/1N4148W/6022450). Enter the number of individual diodes you want. Either supplier covers the full diode row. For Flan54, 54 pieces covers the build and 60 leaves six spares. Compare the total at the displayed price breaks, including shipping if this adds another store.
+
+## Power and reset switches
+
+Each Flan size uses **one SW1 and one SW2 per half**. The two Amazon US listings are separate packs. If you already have switches or find an assortment, use the checks below to match the board and case. Compare the delivered price for the parts you need.
+
+| Control | Amazon US pack | DigiKey alternative by the piece |
+|---|---|---|
+| SW1 · battery power | [Ovenot MSK-12C02, 20 slide switches](https://www.amazon.com/dp/B07SJWWYZP) · use 2 | [C&K PCM12SMTR](https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112) · order 2 |
+| SW2 · reset | [uxcell 5 × 5 × 1.5 mm, 30 tactile buttons](https://www.amazon.com/dp/B07HCF49KC) · use 2, terminal spacing unverified | [E-Switch TL3342F160QG/TR](https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003) · order 2 |
+
+**SW1 fit.** The MSK-12C02 footprint has the same three contact positions along the edge and 3 mm spacing between guide pins as the PCB reference. Its Amazon lot and case fit have not been tested. Before soldering, seat the locating pins, align all three contacts and four mounting tabs, and check that the side lever reaches both stable positions through the case opening. [MSK-12C02 drawing](https://files.keeb.supply/products/MSK12C02/datasheet.pdf) · [C&K reference drawing](https://www.ckswitches.com/media/1424/pcm.pdf).
+
+**SW2 fit.** The uxcell listing gives the body size, 1.5 mm height and four surface-mount leads. It omits the terminal spacing. The Flan pad centers form a **6.3 × 3.8 mm** rectangle. With USB and battery disconnected, dry-fit the leads on the underside, then check that RESET and GND connect only while the button is pressed. It must release freely and remain reachable through the case floor. For a part specified to fit these pads, use the E-Switch reference. [uxcell specifications](https://www.harfington.com/products/p-1089272) · [E-Switch drawing](https://configured-product-images.s3.amazonaws.com/2D/specs/TL3342F160QG.pdf) · [manufacturer specifications](https://www.e-switch.com/product/tl3342-series-low-profile-smt-tactile-switch/).
 
 ## DigiKey shopping list
 
 | Item | Quantity | Selection |
 |---|---:|---|
 | [Adafruit 1570](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1570/5054546) | **2** | Protected 1S 100 mAh LiPo; keep the nice!nano BOOST jumper open |
-| [C&K PCM12SMTR](https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112) | **2** | Exact power-switch reference; cut tape |
-| [E-Switch TL3342F160QG/TR](https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003) | **2** | Exact reset-button reference; cut tape |
 | [Mill-Max 315-43-164-41-003000](https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/315-43-164-41-003000/1212143) | **1 strip of 64** | Cut four 12-contact strips, using sacrificial contacts at the cuts |
 | [Mill-Max 3320-0-00-15-00-00-03-0](https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/3320-0-00-15-00-00-03-0/4147392) | **50** | Round pins; 48 used, 2 spares |
 | [Essentra RBS-5BK](https://www.digikey.com/en/products/detail/essentra-components/RBS-5BK/1878940) | **8** | Adhesive feet, Ø12.7 × 1.6 mm; DigiKey RPC1381-ND |
 
-The 64-position strip replaces the unavailable 12-position version in the same 315 family and suffix. The PCM12SMTR is obsolete but was stocked when this list was checked; a different switch requires a footprint check. Prices and availability were checked on October 10, 2026 and can change at checkout. Lithium batteries require an eligible US ground service; do not select an air or prohibited postal service. Custom PCBs and printed parts are separate.
+The 64-position strip replaces the unavailable 12-position version in the same 315 family and suffix. The exact PCM12SMTR alternative is obsolete; check stock if you choose it. Prices and availability were checked on October 10, 2026 and can change at checkout. Lithium batteries require an eligible US ground service; do not select an air or prohibited postal service. Custom PCBs and printed parts are separate.
 
 ## Supply check 2026-10-20
 
@@ -161,10 +172,7 @@ Put the male header's **short solder tails into the display PCB** and its long m
 **2 × battery jacks.** [Typeractive JST PH 2.0 mm](https://typeractive.xyz/products/battery-jack) · [JST S2B-PH-K drawing](https://cdn.shopify.com/s/files/1/0618/5674/3655/files/JST-S2B-PH-K.pdf?v=1670451309). The PCB uses a 2 mm side-entry footprint and the CAD uses a nominal mated header/PHR-2 envelope. Check the purchased pack's polarity and terminal dimensions before assembly.
 
 
-**2 × C&K PCM12SMTR power switches**, selected from [DigiKey](https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112). [Manufacturer datasheet](https://www.ckswitches.com/media/1424/pcm.pdf). Typeractive's **Alps SSSS811101** has a different footprint and is not the selected part. On Color rim its lever is moved through a window in the east case wall, with a toothpick or a fingernail.
-
-
-**2 × E-Switch TL3342F160QG/TR reset buttons**, selected from [DigiKey](https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003). [Full product information](https://www.e-switch.com/product/tl3342-series-low-profile-smt-tactile-switch/) · [datasheet](https://configured-product-images.s3.amazonaws.com/2D/specs/TL3342F160QG.pdf). Typeractive's **Panasonic EVQPUC02K** is not the selected part. The E-Switch reference is mounted below the PCB with recessed tool access through the case floor; a different switch requires footprint, actuation-height and clearance checks.
+See [power and reset switches](#power-and-reset-switches) for buying options and fit checks. The Typeractive Alps SSSS811101 uses a different power-switch footprint; its Panasonic EVQPUC02K reset is also a different part. On Color rim the SW1 lever is accessible through the side window with a toothpick or fingernail. The SW2 button sits below the PCB at the tool opening in the case floor.
 
 ## Printed parts
 

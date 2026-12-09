@@ -28,7 +28,8 @@ Every size keeps the same thumb cluster and electronics bay, and has routed PCBs
 - 2 custom PCBs (left and right): two layers, 1.6 mm FR4, with ready-to-upload Gerber and drill packages.
 - 2 nice!nano v2 controllers and 2 nice!view displays (the right display is optional; a firmware build without it is included).
 - Choc v1 switches, Kailh Choc hot-swap sockets and one diode per key.
-- 2 small protected 1S LiPo cells (the reference is a 100 mAh cell), 2 power switches, 2 reset buttons, 2 battery connectors.
+- 2 small protected 1S LiPo cells (the reference is a 100 mAh cell), 2 battery connectors.
+- 2 SW1 side-operated power switches and 2 SW2 underside reset buttons. Amazon US offers the MSK-12C02 in packs of 20 (footprint compared, case fit untested) and uxcell 5 × 5 × 1.5 mm in packs of 30 (terminal spacing unverified). The DigiKey PCB references are PCM12SMTR and TL3342F160QG/TR, sold individually. Fit checks: https://github.com/eduarbo/flan/blob/main/docs/parts.md#power-and-reset-switches
 - Machine-pin sockets and pins so the controllers can be removed.
 - M2 screws: five per half in Flan36, six in Flan42 and Flan46, eight in Flan54. They cut their own thread in the printed case.
 - 3D-printed parts: case base, key plate and display frame for each half, plus a display support and printed plate spacers with the Solid and Level cases, and keycaps: the project uses printable KLP Lame keycaps by braindefender (CC-BY-SA-4.0).

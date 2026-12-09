@@ -1920,7 +1920,7 @@
     },
     {
       "path": "viewer/build-guide.js",
-      "sha256": "81dd19605a71bc8fe624a39d9697c6ab8508846dc20dbb5a2bd1e46ab93608ac"
+      "sha256": "8da78e41c352ec1d03998b953579a47db6f72bca83ba1be1ff61a58552fc4665"
     },
     {
       "path": "viewer/build-views.js",
@@ -1932,7 +1932,7 @@
     },
     {
       "path": "viewer/solder-guide.js",
-      "sha256": "0e884abea5a76e4170f8c19b959f5ffac5ff6f7c6eab626f204d7ad171ebc80c"
+      "sha256": "86f0ac70db77bab5c120b2419243f5b6c9ef8289b5fdce4d3c3fa6f5753b2df3"
     },
     {
       "path": "viewer/solder-guide-styles.js",
@@ -2500,7 +2500,7 @@
     },
     {
       "path": "design/build-parts.json",
-      "sha256": "12cd62f07b235c7c0354327ad5e62823d37c925e35848afa394e29343ac805b8"
+      "sha256": "76d8986015bac77e830cfcf23c80db66dedd2a9f9737e9d89f085ecbed455ddd"
     },
     {
       "path": "viewer/i18n.js",
@@ -2759,7 +2759,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "972e5566c221a8adfe401010ec39a790715900c6a1e83cc1962c7ba40b8065ce",
+  "viewer_sha256": "f7855efc3ca919f996892cf0e733b657eba6d1be275e678d75048eb23bfbacac",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3079,8 +3079,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "8d2117066b10e277731adbc66fe56258705e1660856b1a28be2b60c607bf3d49",
-    "bytes": 93029281
+    "sha256": "7d481f396056b2a5362c0d1e844ef03ef829e3d62993f36dbbffa145234e2e52",
+    "bytes": 92915315
   },
   "still": {
     "look": {
@@ -3723,7 +3723,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "c6b987220bb289ef82b6d96bfdfcfe2e6edaf6f2fe99464034395c5372ab44e2",
+  "offline_sha256": "26ef9508627f54a2e0b54b2a9e566b7f9dc69f753ba8fa6f8b760dcf4983b44e",
   "printing": {
     "path": "docs/explore/assets/printing-f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4.bin",
     "sha256": "f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4",
@@ -3773,8 +3773,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1692873,
-  "offline_bytes": 123208308,
+  "online_bytes": 1694714,
+  "offline_bytes": 123020993,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"

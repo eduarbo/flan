@@ -27,7 +27,7 @@ Good fit: someone who wants a small split keyboard, enjoys building (soldering, 
 - [README](https://github.com/eduarbo/flan/blob/main/README.md): keyboard design and files
 - [Flan Keyboard en español](https://github.com/eduarbo/flan/blob/main/README.es.md): tamaños y piezas
 - [Sizes](https://github.com/eduarbo/flan/blob/main/docs/variants.md): the four layouts and their PCBs
-- [Parts and buying links](https://github.com/eduarbo/flan/blob/main/docs/parts.md): what one keyboard needs
+- [Parts and buying links](https://github.com/eduarbo/flan/blob/main/docs/parts.md): quantities by size, Amazon US switch packs, DigiKey references and fit checks for substitutes
 - [Ordering PCBs](https://github.com/eduarbo/flan/blob/main/docs/electronics.md): Gerber packages, silkscreen editions, checks
 - [Build guide](https://github.com/eduarbo/flan/blob/main/docs/build.md): assembly sequence and hardware tests
 - [Firmware](https://github.com/eduarbo/flan/blob/main/docs/firmware.md): ZMK builds and keymap

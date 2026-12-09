@@ -128,30 +128,58 @@
     },
     {
       "id": "power",
-      "supplier": "DigiKey",
+      "supplier": "Amazon US",
       "name": {
-        "en": "C&K PCM12SMTR power switch",
-        "es": "Interruptor C&K PCM12SMTR"
+        "en": "SW1 · MSK-12C02 slide switch",
+        "es": "SW1 · Interruptor deslizante MSK-12C02"
       },
       "quantity": 2,
-      "url": "https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112",
+      "url": "https://www.amazon.com/dp/B07SJWWYZP",
       "note": {
-        "en": "Exact footprint. Obsolete part: confirm stock; substitutes require a fit check.",
-        "es": "Huella exacta. Pieza obsoleta: confirma stock; los sustitutos requieren verificar compatibilidad."
+        "en": "Ovenot. Before soldering, seat both guide pins and align the three contacts and four mounting tabs. Check both lever positions through the case opening.",
+        "es": "Ovenot. Antes de soldar, asienta los dos tetones y alinea los tres contactos y las cuatro pestañas. Comprueba que la palanca llegue a ambas posiciones desde la abertura de la caja."
+      },
+      "pack": 20,
+      "fit": {
+        "en": "Footprint compared; case fit untested",
+        "es": "Huella comparada; falta probar la caja"
+      },
+      "alternative": {
+        "supplier": "DigiKey",
+        "reference": "C&K PCM12SMTR",
+        "url": "https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112",
+        "packaging": {
+          "en": "PCB reference · cut tape",
+          "es": "Referencia de la PCB · cinta cortada"
+        }
       }
     },
     {
       "id": "reset",
-      "supplier": "DigiKey",
+      "supplier": "Amazon US",
       "name": {
-        "en": "E-Switch TL3342F160QG/TR reset",
-        "es": "Reset E-Switch TL3342F160QG/TR"
+        "en": "SW2 · uxcell 5 × 5 × 1.5 mm reset button",
+        "es": "SW2 · Pulsador de reset uxcell de 5 × 5 × 1,5 mm"
       },
       "quantity": 2,
-      "url": "https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003",
+      "url": "https://www.amazon.com/dp/B07HCF49KC",
       "note": {
-        "en": "Cut tape; underside reset button.",
-        "es": "Cinta cortada; botón de reset en la cara inferior."
+        "en": "Four-terminal, momentary SMD button. The PCB pad centers form a 6.3 × 3.8 mm rectangle. Before soldering, check all four leads sit on their pads and that RESET connects to GND only while pressed. Check access through the case floor.",
+        "es": "Pulsador momentáneo SMD de cuatro terminales. Los centros de los pads forman un rectángulo de 6,3 × 3,8 mm. Antes de soldar, comprueba que las cuatro patas apoyen en sus pads y que RESET conecte a GND solo al pulsar. Comprueba el acceso desde la base."
+      },
+      "pack": 30,
+      "fit": {
+        "en": "Terminal spacing unverified",
+        "es": "Separación de terminales sin confirmar"
+      },
+      "alternative": {
+        "supplier": "DigiKey",
+        "reference": "E-Switch TL3342F160QG/TR",
+        "url": "https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003",
+        "packaging": {
+          "en": "PCB reference · cut tape",
+          "es": "Referencia de la PCB · cinta cortada"
+        }
       }
     },
     {

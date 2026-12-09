@@ -17,6 +17,13 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   console.log('Loading build workflow');await page.goto(server.base+'explore/?diagnostics');await ready();await open();
   assert.equal(await count('switch'),36);assert.equal(await count('m6'),6);assert.equal(await count('adafruit-1570'),2);
   assert.equal(await page.locator('[data-part="switch"]').getAttribute('data-buy'),'40');
+  for(const [id,pack,asin] of [['power',20,'B07SJWWYZP'],['reset',30,'B07HCF49KC']]){
+   const row=page.locator('[data-part="'+id+'"]');
+   assert.equal(await count(id),2);assert.equal(await row.getAttribute('data-buy'),String(pack));
+   assert.equal(await row.locator('.shopping-footer a').getAttribute('href'),'https://www.amazon.com/dp/'+asin);
+   assert.match(await row.locator('.shopping-alternative a').textContent(),/Order 2 pieces at DigiKey/);
+  }
+  assert.match(await page.locator('[data-part="reset"] summary').innerText(),/Terminal spacing unverified/);
   await page.locator('[data-part="switch"] input').check();
   await page.locator('[data-part="nano"] input').check();
   await page.reload();await ready();await open();
@@ -59,6 +66,12 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   await page.click('#print-half [data-value=both]');await page.click('#print-scope [data-value=complete]');
   const csv=fs.readFileSync(await download('#build-csv'),'utf8');assert.match(csv,/"54","60","6"/);assert.match(csv,/301230/);assert.match(csv,/"DigiKey","54","Cut Tape · SMC Diode Solutions · 1655-1N4148WCT-ND"/);assert.match(csv,/https:\/\/typeractive.xyz/);
   const plan=fs.readFileSync(await download('#build-plan'),'utf8');assert.match(plan,/Flan54/);assert.match(plan,/HASL/);assert.match(plan,/3.88 mm/);assert.match(plan,/54 keys/);assert.match(plan,/one data cable in turn/);assert.match(plan,/Q–P positions in the alphabetic block/);assert.match(plan,/left-flan|flan54-left/);
+  for(const [asin,reference] of [['B07SJWWYZP','PCM12SMTR'],['B07HCF49KC','TL3342F160QG']]){
+   const line=csv.split('\r\n').find(x=>x.includes(asin));
+   assert.ok(line?.includes('"DigiKey","2"') && line.includes(reference));
+   assert.ok(plan.includes(asin) && plan.includes(reference));
+  }
+  assert.match(csv,/Terminal spacing unverified/);assert.match(plan,/Terminal spacing unverified/);
   const planPage=await context.newPage();await planPage.goto('file://'+path.join(out,'Flan54-build-plan.html'));
   assert.equal(await planPage.locator('[data-part="switch"]').getAttribute('data-required'),'54');assert.equal(await planPage.locator('details:not([open]):not(#workbench-tools)').count(),0);
   const designLink=await planPage.locator('#build-design-link').getAttribute('href');assert.match(designLink,/design=/);const reopened=await browser.newContext(),reopenedPage=await reopened.newPage();await reopenedPage.goto(designLink+'&diagnostics');await reopenedPage.waitForFunction(()=>window.flan36,null,{timeout:120000});assert.deepEqual(await reopenedPage.evaluate(()=>window.flan36.snapshot().configuration.pcb_masks),{left:'white',right:'purple'});assert.equal(await reopenedPage.evaluate(()=>window.flan36.snapshot().configuration.variant),'flan54');await reopened.close();await planPage.close();
@@ -81,6 +94,8 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   await page.setViewportSize({width:320,height:740});await jump('#build-buy');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:path.join(out,'shopping-small-phone.png')});await page.setViewportSize({width:390,height:844});
   const esGuide=fs.readFileSync(await download('#build-plan'),'utf8');assert.match(esGuide,/Plan de armado/);assert.match(esGuide,/Necesitas/);assert.match(esGuide,/Pide 54 unidades en DigiKey/);
   const esCsv=fs.readFileSync(await download('#build-csv'),'utf8');assert.match(esCsv,/Necesarias/);assert.match(esCsv,/"DigiKey","54","Cinta cortada/);assert.match(esCsv,/Derecha/);
+  assert.match(esCsv,/Separación de terminales sin confirmar/);
+  assert.match(esGuide,/Separación de terminales sin confirmar/);
   // A real generated print kit still matches the inventory shown before download.
   console.log('Generating selected print kit');const kit=await download('#print-kit');
   const manifest=JSON.parse(require('node:child_process').execFileSync('unzip',['-p',kit,'manifest.json'],{encoding:'utf8',maxBuffer:2e6}));

@@ -6,7 +6,7 @@
 
 The sequence is:
 
-1. Use the selected BOM and inspect the delivered components, dimensions and battery polarity.
+1. Use the selected BOM and inspect the delivered components, dimensions and battery polarity. For alternative SW1 or SW2 switches, [check the pins, contact action and case access](parts.md#power-and-reset-switches) before soldering.
 2. Print the [M2 thread coupon](../mechanical/revI/coupon-m2-thread.stl) and three KLP Lamé samples. Check screw grip, stem fit, return and comfort before printing the full set.
 3. Order the matching left and right PCB packages. Solder the small parts, then sockets/connectors using the heights below; check continuity and polarity before fitting either controller.
 4. Follow the [firmware guide](firmware.md) to flash each half and test all keys of the selected size, combinations, layers and key releases.

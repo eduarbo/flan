@@ -27,7 +27,9 @@ export function shoppingList(config,family){
   if(!required)return [];
   const packs=item.pack?Math.ceil((required+(item.quantity==='keys'?4:0))/item.pack):null;
   const buy=packs?packs*item.pack:item.buy||required;
-  return [{...item,required,packs,buy,halves,token:[item.id,required,item.fasteners?required:buy,...halves].join(':')}];
+  // Fixed-count parts bought by the piece can already be marked ready from an earlier list.
+  const readyUnits=item.fasteners || (item.alternative && Number.isInteger(item.quantity)) ? required : buy;
+  return [{...item,required,packs,buy,halves,token:[item.id,required,readyUnits,...halves].join(':')}];
  });
 }
 const node=(tag,className,text)=>{const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n;};
@@ -37,7 +39,7 @@ const list=(items,ordered=true)=>{const n=node(ordered?'ol':'ul','build-instruct
 function details(id,title,contents){const d=node('details','build-detail');d.id=id;d.append(node('summary','',title),...contents);return d;}
 const orderText=row=>row.packs?say('Buy '+row.packs+' pack'+(row.packs===1?'':'s')+' × '+row.pack+' = '+row.buy,'Compra '+row.packs+' paquete'+(row.packs===1?'':'s')+' × '+row.pack+' = '+row.buy):say('Order '+row.buy,'Pide '+row.buy);
 
-function alternativeNote(row){
+function diodeOrderNote(row){
  const nextTier=row.required<50?50:100;
  return say('One per key. Order '+row.buy+' for the same spares as the pack option. Compare your total at '+nextTier+' pieces if you want extras.',
   'Uno por tecla. Pide '+row.buy+' para tener los mismos repuestos que con los paquetes. Si quieres más, compara el total al pedir '+nextTier+' unidades.');
@@ -122,18 +124,20 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
     illustrations.show(art,row.id);art.alt='';art.width=240;art.height=180;
     const quantity=node('span','shopping-quantity',say('Need ','Necesitas ')+row.required+(row.halves.length?' · '+row.halves.map(s=>t('side.'+s)).join(' + '):''));
     body.append(name,quantity);
+    if(row.fit){const fit=node('span','shopping-quantity',local(row.fit));fit.id='fit-'+row.id;body.append(fit);}
     const info=details('part-'+row.id,say('Details','Detalles'),[node('p','micro',local(row.note))]);info.className='shopping-info';
     if(row.alternative){
      const offer=row.alternative,other=node('div','shopping-alternative');
      const buy=link(say('Order '+row.required+' pieces at '+offer.supplier,'Pide '+row.required+' unidades en '+offer.supplier)+' ↗',offer.url);
      buy.className='shopping-buy';
-     other.append(buy,node('p','micro',local(offer.packaging)+' · '+offer.reference),node('p','micro',alternativeNote(row)));
+     other.append(buy,node('p','micro',local(offer.packaging)+' · '+offer.reference));
+     if(row.id==='diode')other.append(node('p','micro',diodeOrderNote(row)));
      info.append(other);
     }
     const summary=info.querySelector('summary'),more=node('span','shopping-more',row.alternative?say('2 stores','2 tiendas'):summary.textContent);
     more.setAttribute('aria-hidden','true');summary.replaceChildren(art,body,more);
     summary.setAttribute('aria-label',say('Details: ','Detalles: ')+local(row.name)+(row.alternative?say(', 2 stores',', 2 tiendas'):''));
-    quantity.id='needed-'+row.id;summary.setAttribute('aria-describedby',quantity.id);
+    quantity.id='needed-'+row.id;summary.setAttribute('aria-describedby',row.fit?quantity.id+' fit-'+row.id:quantity.id);
     const footer=node('div','shopping-footer');footer.append(label);
     if(row.url){
      const order=row.alternative?row.supplier+' · '+row.packs+' × '+row.pack+' = '+row.buy:orderText(row);
@@ -144,8 +148,8 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   }progress();
  }
  function csv(){
-  const header=say(['Item','Supplier','Required','Order quantity','Packs','Ready','For half','Selection / notes','URL','Alternative supplier (same part)','Order there (pieces)','Packaging / reference','Alternative URL'],['Pieza','Proveedor','Necesarias','Cantidad de compra','Paquetes','Lista','Mitad','Selección / notas','URL','Proveedor alternativo (misma pieza)','Pedido alternativo (unidades)','Presentación / referencia','URL alternativa']);
-  const values=rows.map(r=>[local(r.name),r.supplier==='workbench'?say('Workbench','Taller'):r.supplier,r.required,r.buy,r.packs||'',checked[r.id]===r.token?say('Yes','Sí'):'',r.halves.map(s=>t('side.'+s)).join(' + '),local(r.note),r.url,r.alternative?.supplier||'',r.alternative?r.required:'',r.alternative?local(r.alternative.packaging)+' · '+r.alternative.reference:'',r.alternative?.url||'']);
+  const header=say(['Item','Supplier','Required','Order quantity','Packs','Ready','For half','Selection / notes','URL','Alternative supplier','Order there (pieces)','Packaging / reference','Alternative URL'],['Pieza','Proveedor','Necesarias','Cantidad de compra','Paquetes','Lista','Mitad','Selección / notas','URL','Proveedor alternativo','Pedido alternativo (unidades)','Presentación / referencia','URL alternativa']);
+  const values=rows.map(r=>[local(r.name),r.supplier==='workbench'?say('Workbench','Taller'):r.supplier,r.required,r.buy,r.packs||'',checked[r.id]===r.token?say('Yes','Sí'):'',r.halves.map(s=>t('side.'+s)).join(' + '),(r.fit?local(r.fit)+'. ':'')+local(r.note),r.url,r.alternative?.supplier||'',r.alternative?r.required:'',r.alternative?local(r.alternative.packaging)+' · '+r.alternative.reference:'',r.alternative?.url||'']);
   return '\uFEFF'+[header,...values].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
  }
  async function planHTML({complete=false,bundled=false}={}){
