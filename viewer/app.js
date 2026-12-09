@@ -778,12 +778,31 @@ $('glb').onclick=async()=>{
   finally{glbBusy=false;syncBuildAvailability();}
 };
 const saveWarnings=new Map();
-function storageNotice(text,error,scope){if(error)saveWarnings.set(scope,text);else saveWarnings.delete(scope);$('save-warning').hidden=saveWarnings.size===0;$('save-warning').title=[...saveWarnings.values()].join(' ');if(scope==='configuration')saveState(error?'':'save.done',error?'error':'saved');message(text,error);}
+function storageNotice(text,error,scope){
+  if(error)saveWarnings.set(scope,text);else saveWarnings.delete(scope);
+  $('save-warning').hidden=saveWarnings.size===0;
+  $('recovery-warning').hidden=saveWarnings.size===0;
+  $('recovery-warning').textContent=[...saveWarnings.values()].join(' ');
+  if(scope==='configuration')saveState(error?'':'save.done',error?'error':'saved');
+  message(text,error,'storage');
+}
 // The top bar's quiet save state; a failure shows the Not saved button instead.
 let saveLabel='';
 function saveState(key,state){saveLabel=key;$('save-state').textContent=key?t(key):'';$('save-state').dataset.state=state;}
-$('save-warning').onclick=()=>{openPanel('files',$('save-warning'));refreshRecovery();$('recovery').open=true;};
-const message=(text,error=false)=>{$('config-status').textContent=text;$('config-status').dataset.error=String(error);};
+$('save-warning').onclick=()=>{
+  openPanel('files',$('save-warning'));
+  refreshRecovery();
+  const recovery=$('recovery'),summary=recovery.querySelector('summary');
+  recovery.open=true;
+  summary.focus({preventScroll:true});
+  summary.scrollIntoView({block:'start'});
+};
+const message=(text,error=false,source='')=>{
+  const status=$('config-status');
+  status.dataset.source=source;
+  status.dataset.error=String(error);
+  status.textContent=text;
+};
 // Status lines that stay in view are redrawn in a new language; a null key shows plain text.
 const said=new Map();
 function say(id,key,vars){if(key)said.set(id,[key,vars]);else said.delete(id);$(id).textContent=key?t(key,vars):vars||'';}

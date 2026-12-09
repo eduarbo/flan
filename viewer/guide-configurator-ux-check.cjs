@@ -72,6 +72,47 @@ async function checkExplorer(page, base, width) {
   }
 }
 
+async function checkRecoveryLayout(page, width) {
+  const original='{"revision":"H","example":"recovery layout"}';
+  await page.evaluate(raw=>localStorage.setItem('flan36.configuration.v1',raw),original);
+  await page.reload();
+  await page.locator('#save-warning').click();
+  const summary=page.locator('#recovery > summary');
+  assert.ok(await summary.evaluate(el=>{
+    const r=el.getBoundingClientRect(),panel=document.querySelector('#inspector').getBoundingClientRect();
+    return el===document.activeElement && r.top>=panel.top-1 && r.bottom<=panel.bottom+1;
+  }), 'The save warning opens recovery in view and transfers focus');
+  assert.ok(await page.locator('#recovery-warning').isVisible());
+  assert.ok(await page.locator('#config-status').evaluate(el=>el.getBoundingClientRect().width<=1), 'Storage feedback leaves the viewport free');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('flan36.configuration.v1')),original);
+  if(width===320){
+    await page.evaluate(()=>{
+      const panel=document.querySelector('#inspector');
+      panel.scrollTop+=document.querySelector('#build-workflow').getBoundingClientRect().bottom-panel.getBoundingClientRect().top-18;
+    });
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('#build-nav')).visibility==='hidden');
+    await page.locator('#inspector').evaluate(el=>el.scrollBy(0,-120));
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('#build-nav')).visibility==='visible');
+  }
+  await summary.click();
+  await page.locator('#inspector').evaluate(el=>el.scrollTop=el.scrollHeight);
+  const files=await page.locator('.build-design-files > section').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()));
+  const links=await page.locator('.design-downloads .downloads > *').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()));
+  assert.equal(links.length,3);
+  assert.ok(links.every(r=>r.height>=44 && r.left>=12 && r.right<=width-12));
+  if(width===1440){
+    assert.ok(files[0].height<files[1].height && files[0].top===files[1].top, 'Sharing uses only its own height');
+    assert.ok(links.every(r=>r.top===links[0].top), 'Downloads fit on one row in the wide reader');
+  }else{
+    assert.ok(files[1].top-files[0].bottom>=16);
+    assert.ok(links[2].top>=links[1].bottom && links[1].top>=links[0].bottom, 'Downloads stack in the narrow reader');
+  }
+  await page.locator('#load-config').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('invalid')});
+  await page.waitForFunction(()=>document.querySelector('#config-status').dataset.source==='' && document.querySelector('#config-status').dataset.error==='true');
+  const alert=await page.locator('#config-status').boundingBox();
+  assert.ok(alert.width>20 && alert.width<=700 && alert.x>=12 && alert.x+alert.width<=width-12,'Other errors stay readable with side margins');
+}
+
 async function swipeKey(page, key) {
   await key.evaluate(el => el.scrollIntoView({block:'center'}));
   const box = await key.boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
@@ -137,7 +178,10 @@ async function checkFirmware(page, base, width) {
       const page = await context.newPage();
       await page.addInitScript(() => localStorage.setItem('flan.lang','es'));
       try {
-        if (width===320 || width===1440) await checkExplorer(page,base,width);
+        if (width===320 || width===1440) {
+          await checkExplorer(page,base,width);
+          await checkRecoveryLayout(page,width);
+        }
         await checkFirmware(page,base,width);
         console.log('PASS',width,height);
       } finally { await context.close(); }

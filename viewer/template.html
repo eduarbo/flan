@@ -39,7 +39,7 @@
   <div class="bar-tools">
     <div class="history-controls" aria-label="Design history" data-t-label="history"><button id="undo" class="icon-button" aria-label="Undo design change" title="Undo design change (Ctrl/Cmd Z)" data-t-label="undo" data-t-title="undo.title" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 14-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-2"/></svg></button><button id="redo" class="icon-button" aria-label="Redo design change" title="Redo design change (Ctrl/Cmd Shift Z)" data-t-label="redo" data-t-title="redo.title" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h2"/></svg></button></div>
     <span id="save-state" class="save-state" aria-live="polite" data-t="save.idle">Saved</span>
-    <button id="save-warning" class="save-warning" hidden title="Open saved-data recovery" data-t="save.warning" data-t-title="save.warning.title">Not saved</button>
+    <button id="save-warning" class="save-warning" hidden aria-controls="recovery" title="Open saved-data recovery" data-t-title="save.warning.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 17H2L12 3Z M12 9v4 M12 16v.5"/></svg><span data-t="save.warning">Not saved</span></button>
     <button id="share" class="share" title="Copy a link that opens this exact keyboard" data-t-title="share.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span data-t="share">Share</span></button>
     <button id="nav-about" class="icon-button" data-mode="about" aria-label="About Flan" title="About, credits and licenses" aria-expanded="false" aria-controls="workspace" data-t-label="about" data-t-title="about.title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
     <span class="lang" role="group" aria-label="Language" data-t-label="lang"><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button></span>
@@ -196,16 +196,33 @@
     </div>
     <h2 class="title keep-title" data-t="build.keep">Keep your design</h2>
     <div class="build-design-files">
-    <section class="content-card" id="share-card"><h3 data-t="files.shareTitle">Share link</h3><p class="hint" data-t="files.shareHint">A link that opens this exact keyboard.</p>
+    <section id="share-card"><h3 data-t="files.shareTitle">Share link</h3><p class="hint" data-t="files.shareHint">A link that opens this exact keyboard.</p>
       <div class="share-row"><input id="share-link" readonly aria-label="Link to this design" data-t-label="files.link"><button id="share-copy" class="primary" data-t="files.copy">Copy link</button></div><p id="share-status" class="micro" role="status"></p>
     </section>
-    <section class="content-card" id="project-menu"><h3 data-t="files.save">Design file</h3><p class="hint" data-t="files.saveHint">A small JSON file keeps all your choices.</p>
+    <section id="project-menu"><h3 data-t="files.save">Design file</h3><p class="hint" data-t="files.saveHint">A small JSON file keeps all your choices.</p>
       <label data-t="files.name">Design name<input id="design-name" maxlength="60" placeholder="Flan-config"></label>
       <div class="config-actions"><button id="save-config" class="primary" data-t="files.saveJson">Save JSON</button><button id="load-trigger" data-t="files.openJson">Open JSON</button><input id="load-config" type="file" accept=".json,application/json" hidden></div>
     </section>
     </div>
-    <section class="content-card"><h3 class="lab" data-t="downloads">Downloads</h3><div class="downloads"><button id="glb" data-t="glb">Download assembled GLB <span data-t="glb.sub">3D model</span></button><a href="./offline.zip__OFFLINE_VERSION__" download="Flan-revI-offline.zip" data-t="offline">Download offline viewer <span data-t="offline.sub">One HTML file, zipped ↓</span></a><a href="https://github.com/eduarbo/flan/blob/main/docs/freecad.md" data-t="cad">Edit the source CAD <span>FreeCAD + KiCad ↗</span></a></div></section>
-    <details id="recovery" class="option-group"><summary data-t="recovery">Saved versions &amp; recovery</summary><p class="micro" data-t="recovery.hint">Downloads preserve the original saved bytes and separate drafts. Load a recovered design with Open JSON, or import a palette from My palettes.</p><div id="recovery-list" class="config-actions"></div><div class="config-actions"><button id="load-saved" data-t="recovery.load">Load saved version</button><button id="replace-saved" data-t="recovery.replace">Use this design as saved version</button><button id="default-config" data-t="recovery.default">Restore default parts</button></div><p class="micro" data-t="recovery.note">Replacing saved data keeps a recovery copy. Undo restores changes made in this session.</p></details>
+    <section class="design-downloads"><h3 class="lab" data-t="downloads">Downloads</h3><div class="downloads"><button id="glb" data-t="glb">Download assembled GLB <span data-t="glb.sub">3D model</span></button><a href="./offline.zip__OFFLINE_VERSION__" download="Flan-revI-offline.zip" data-t="offline">Download offline viewer <span data-t="offline.sub">One HTML file, zipped ↓</span></a><a href="https://github.com/eduarbo/flan/blob/main/docs/freecad.md" data-t="cad">Edit the source CAD <span>FreeCAD + KiCad ↗</span></a></div></section>
+    <details id="recovery" class="option-group">
+      <summary data-t="recovery">Saved versions &amp; recovery</summary>
+      <div class="recovery-body">
+        <div class="recovery-info">
+          <p id="recovery-warning" class="recovery-warning" hidden></p>
+          <p class="micro" data-t="recovery.hint">Downloads preserve the original saved bytes and separate drafts. Load a recovered design with Open JSON, or import a palette from My palettes.</p>
+          <p class="micro" data-t="recovery.note">Replacing saved data keeps a recovery copy. Undo restores changes made in this session.</p>
+        </div>
+        <div class="recovery-actions">
+          <div id="recovery-list" class="config-actions"></div>
+          <div class="config-actions">
+            <button id="load-saved" data-t="recovery.load">Load saved version</button>
+            <button id="replace-saved" data-t="recovery.replace">Use this design as saved version</button>
+            <button id="default-config" data-t="recovery.default">Restore default parts</button>
+          </div>
+        </div>
+      </div>
+    </details>
   </section>
   <section id="panel-about" aria-labelledby="about-title" hidden>
     <p class="lab" data-t="about.by">Designed by Eduardo Ruiz</p><h2 id="about-title" class="title about-title" data-t="about.claim">Homemade, like a good flan.</h2>

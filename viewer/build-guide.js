@@ -236,7 +236,9 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
  let scrollFrame=0;
  function activeSection(){
   scrollFrame=0;const nav=$('build-nav');if(!nav.getClientRects().length)return;
-  const threshold=Math.max(nav.getBoundingClientRect().bottom,$('inspector').getBoundingClientRect().top+nav.offsetHeight)+24;
+  const bounds=nav.getBoundingClientRect(),top=$('inspector').getBoundingClientRect().top;
+  nav.toggleAttribute('data-leaving',bounds.top<top-1);
+  const threshold=Math.max(bounds.bottom,top+nav.offsetHeight)+24;
   let active=sectionIds[0];for(const id of sectionIds)if($(id).getBoundingClientRect().top<=threshold+1)active=id;
   for(const button of nav.children){
    const selected=button.dataset.target===active,was=button.hasAttribute('aria-current');
