@@ -621,16 +621,19 @@
       if (!grid.clientWidth) return;
       const count = pageIds().length;
       if (!count) return;
-      const width = grid.clientWidth, mobile = innerWidth < 761, gap = 10;
+      const width = grid.clientWidth, gap = 10;
+      const flow = innerWidth < 761 || innerHeight < 550 || Math.ceil(count / Math.max(1, Math.floor((width + gap) / 175))) * 215 > innerHeight - grid.offsetTop;
+      $4("comparison").toggleAttribute("data-scroll", flow);
       const sample = [...cards.values()].find((c) => !c.hidden), pair = sample.querySelector(".comparison-pair"), canvas = pair.querySelector("canvas");
       const cs = getComputedStyle(sample), px = (s, n) => parseFloat(s[n]) || 0;
       const chrome = px(cs, "paddingTop") + px(cs, "paddingBottom") + 2 + px(cs, "rowGap") * 2 + sample.querySelector(".compare-heading").offsetHeight + sample.querySelector(".card-actions").offsetHeight + pair.offsetHeight - canvas.clientHeight;
       const snap = (h) => h >= 160 ? Math.floor(h / 160 * devicePixelRatio) * 160 / devicePixelRatio : Math.max(64, Math.floor(h));
       let columns = 1, height = 0, best = -Infinity;
-      if (mobile) {
-        columns = Math.min(count, width < 350 ? 1 : 2);
-        height = Math.min(320, ((width - gap * (columns - 1)) / columns - 34) / 0.85);
-      } else for (let c = 1; c <= count; c++) {
+      if (flow) {
+        const limit = innerWidth < 761 ? width < 350 ? 1 : 2 : Math.max(1, Math.floor((width + gap) / 185));
+        columns = Math.min(count, limit);
+        height = Math.min(320, ((width - gap * (columns - 1)) / columns - 42) / 0.85);
+      } else for (let c = 1; c <= Math.min(count, Math.max(1, Math.floor((width + gap) / 165))); c++) {
         const rows = Math.ceil(count / c), h = Math.min(((width - gap * (c - 1)) / c - 42) / 0.85, (grid.clientHeight - 10 - gap * (rows - 1)) / rows - chrome, 480);
         const scale = snap(h), shape = Math.abs(Math.log((width - gap * (c - 1)) / c / ((grid.clientHeight - gap * (rows - 1)) / rows)));
         const score = scale - shape * 8 - (c * rows - count) * 10;
@@ -4753,14 +4756,16 @@
       const b = event.target.closest("[data-position]");
       return b ? Number(b.dataset.position) : null;
     };
+    board.addEventListener("click", (event) => {
+      const p = position(event);
+      if (mode !== "edit" || p === null) return;
+      select(p);
+      if (event.detail === 0) $("edit-kind").querySelector("[aria-pressed=true]")?.focus();
+    });
     board.addEventListener("pointerdown", (event) => {
       const p = position(event);
-      if (p === null) return;
+      if (mode !== "test" || p === null) return;
       event.preventDefault();
-      if (mode === "edit") {
-        select(p);
-        return;
-      }
       stage.focus({ preventScroll: true });
       sim.down(p, performance.now());
       try {
@@ -4771,13 +4776,6 @@
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) board.addEventListener(type, (event) => {
       const p = position(event);
       if (p !== null && mode === "test") sim.up(p, performance.now());
-    });
-    board.addEventListener("keydown", (event) => {
-      const p = position(event);
-      if (p === null || !["Space", "Enter"].includes(event.code) || mode !== "edit") return;
-      event.preventDefault();
-      event.stopPropagation();
-      select(p);
     });
     function input(code, down) {
       const binding = down ? browserBinding(code) : held.get(code);
@@ -5485,8 +5483,8 @@
     }, true);
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && position !== null && !capturing && !document.querySelector("dialog[open]") && !(event.target === $2("edit-search") && query)) {
-        suggested = null;
-        keys2.select(null);
+        event.preventDefault();
+        close();
       }
     });
     $2("reset-custom").addEventListener("click", async () => {
@@ -6540,6 +6538,8 @@
   }));
   function pageDesigns() {
     const shown2 = new Set(activeEntries.filter((e) => matches(e, "all", designSearch)).map((e) => e.id));
+    $3("design-hint").hidden = !shown2.size;
+    $3("design-status").textContent = shown2.size ? "" : tr("Ning\xFAn dise\xF1o coincide con tu b\xFAsqueda.", "No designs match your search.");
     for (const button2 of $3("designs").children) {
       const id = Number(button2.dataset.entry);
       button2.hidden = !shown2.has(id);

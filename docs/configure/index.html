@@ -2,7 +2,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b253b">
 <title>Flan · Firmware</title><script>// A step named in the address is opened by the page once it is ready (configure.js); left there, the browser would first jump to its section.
-if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);}</script><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="./site.css?v=90c1e61a16bb"><link rel="stylesheet" href="./configure.css?v=da6a1cb8df57"></head>
+if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);}</script><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="./site.css?v=90c1e61a16bb"><link rel="stylesheet" href="./configure.css?v=c7686e628e8f"></head>
 <body>
 <div class="top">
 <header class="bar">
@@ -87,7 +87,8 @@ if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=lo
 </div>
 <section id="design-picker" aria-label="Catálogo de pantallas" data-en-label="Display catalog">
 <div class="catalog-search"><input id="design-search" type="search" placeholder="Buscar diseño" data-en-placeholder="Search designs" aria-label="Buscar diseño" data-en-label="Search designs"></div>
-<p class="micro" data-en="Choose the starting design. Mark the ones the previous / next shortcut will cycle through.">Elige el diseño inicial. Marca los que recorrerás con el atajo anterior / siguiente.</p>
+<p id="design-hint" class="micro" data-en="Choose the starting design. Mark the ones the previous / next shortcut will cycle through.">Elige el diseño inicial. Marca los que recorrerás con el atajo anterior / siguiente.</p>
+<p id="design-status" class="micro" role="status"></p>
 <div id="designs" class="design-grid" role="group"></div>
 
 </section>
@@ -184,5 +185,5 @@ if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=lo
 <p id="configuration-save-status" class="micro" role="status"></p>
 <div class="done-bar"><button type="button" id="saves-done" class="primary" data-en="Done">Listo</button></div>
 </dialog>
-<script src="./configure.js?v=a9d0e652a26c"></script>
+<script src="./configure.js?v=c37d9e1c96a1"></script>
 </body></html>
