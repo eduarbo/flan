@@ -33,6 +33,13 @@ async function checkExplorer(page, base, width) {
   const holdMesh = route => holding ? pendingMeshes.push(route) : route.continue();
   if (width === 320) await page.route(meshRoute,holdMesh);
   await page.locator('#nav-files').click();
+  await page.locator('#build-nav [data-target=build-boards]').click();
+  const clearance = await page.locator('#build-boards .build-settings').evaluate(table => {
+    const bar = document.getElementById('build-nav');
+    document.getElementById('inspector').scrollBy({top:table.getBoundingClientRect().top-bar.getBoundingClientRect().bottom+12,behavior:'instant'});
+    return bar.getBoundingClientRect().bottom - bar.querySelector('[aria-current]').getBoundingClientRect().bottom;
+  });
+  assert.ok(clearance>=12, 'The sticky index keeps space below its controls halfway through PCB ordering');
   for (const link of await page.locator('#build-nav button').all()) {
     const id = await link.getAttribute('data-target');
     await link.focus();
@@ -57,6 +64,11 @@ async function checkExplorer(page, base, width) {
   for (const image of await page.locator('.keyboard-test img').all()) {
     await image.scrollIntoViewIfNeeded();
     await page.waitForFunction(img => img.naturalWidth>0, await image.elementHandle());
+  }
+  if (width === 1440) {
+    await page.locator('#build-focus-toggle').click();
+    await page.locator('#build-nav [data-target=build-boards]').click();
+    await page.waitForFunction(() => document.querySelector('#build-nav [aria-current]')?.dataset.target==='build-boards');
   }
 }
 

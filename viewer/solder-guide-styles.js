@@ -3,7 +3,7 @@ import {cardStyles} from "./guide-parts.js";
 import {motionStyles} from "./solder-motion.js";
 // Inside the Build panel the guide takes the page's theme variables; on its own page it uses the fallbacks.
 // Used inside the solder guide shadow root and by the assembly navigator.
-export const stepBarFrame='padding:5px 8px;background:var(--bg0,#faf7ef);border:1px solid var(--line,#cad1c8);border-radius:14px;';
+export const stepBarFrame='padding:4px 6px 12px;background:var(--guide-paper,var(--bg0,#faf7ef));';
 export default `
 ${cardStyles}
 ${motionStyles}
@@ -33,9 +33,9 @@ nav { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:aut
 :host([data-embedded]) nav { top:var(--build-nav-height,0px); }
 /* One numbered button per step; the step's name is the heading below and each button's label. */
 .step-pills { display:flex; justify-content:center; gap:4px; min-width:0; }
-.step-pills button { flex:1 1 0; min-width:0; max-width:52px; padding:0; border-color:transparent; background:var(--soft,rgba(34,46,43,.07)); color:var(--muted,#465a50); font:500 13px/1 var(--mono,ui-monospace),monospace; }
+.step-pills button { flex:1 1 0; min-width:0; max-width:52px; padding:0; border-color:transparent; background:transparent; color:var(--muted,#465a50); font:500 13px/1 var(--mono,ui-monospace),monospace; }
 .step-pills button:hover { color:var(--ink,#222e2b); }
-.step-pills button[aria-pressed=true] { border-color:var(--ink,#222e2b); background:var(--bg0,#faf7ef); color:var(--ink,#222e2b); font-weight:650; }
+.step-pills button[aria-pressed=true] { background:radial-gradient(circle,var(--ink,#222e2b) 13px,transparent 14px); color:var(--guide-paper,var(--bg0,#faf7ef)); font-weight:650; }
 #next { background:var(--ink,#22342e); color:var(--bg0,#fff); }
 @container(max-width:430px) { #next-label { display:none; } #next,#prev { min-width:44px; } }
 #prev-label { display:none; }

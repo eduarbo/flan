@@ -571,12 +571,16 @@ dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.6 var(
 @media (prefers-reduced-motion: reduce) { :root, .tune.row svg, .view-menu svg, .theme-grid button, .theme-grid button::before { transition: none; } * { scroll-behavior: auto !important; } }
 
 /* Build is a reading workspace; the model can be brought back alongside it. */
+body[data-mode=files] { --guide-paper: color-mix(in srgb, var(--bg0) 32%, var(--on)); }
+body[data-mode=files][data-build-focus=true][data-panel-open=true] { background: var(--guide-paper); }
+body[data-mode=files][data-detail=false] #workspace { background: var(--guide-paper); }
+body[data-mode=files][data-detail=false] .inspector { padding-block-start: 0; scroll-padding-block-start: 0; }
 body[data-mode=files][data-build-focus=true][data-panel-open=true] main { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
 body[data-mode=files][data-build-focus=true][data-panel-open=true] .stage { display: none; }
-body[data-mode=files][data-build-focus=true] #workspace { grid-area: 1 / 1; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+body[data-mode=files][data-build-focus=true] #workspace { grid-area: 1 / 1; padding: 0; border-radius: 0; background: var(--guide-paper); box-shadow: none; }
 body[data-mode=files][data-build-focus=true] :is(#panel-resize,.panel-tools) { display: none; }
 body[data-mode=files][data-build-focus=true] .inspector { display: flex; padding: 0; scroll-padding: 0; }
-body[data-mode=files][data-build-focus=true] #panel-files { width: min(100%,1120px); margin: 0 auto; padding: 24px clamp(16px,4vw,48px) 64px; }
+body[data-mode=files][data-build-focus=true] #panel-files { width: min(100%,1080px); margin: 0 auto; padding: 24px clamp(16px,4vw,48px) 64px; }
 #panel-files { gap: 24px; }
 #build-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
 #build-toolbar button { min-height: 44px; padding: 4px 2px; font-size: 12px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; border-radius: 3px; }
@@ -602,18 +606,21 @@ body[data-mode=files][data-build-focus=true] #panel-files { width: min(100%,1120
 .build-more summary { min-height: 40px; padding: 10px 0; font-size: 12px; cursor: pointer; }
 .build-actions { display: grid; gap: 8px; margin-top: 8px; }
 .build-actions button { min-height: 40px; border-radius: 8px; padding: 10px 12px; line-height: 1.4; text-align: left; font-size: 12px; }
-/* Tabs: square bottoms on the strip's lower border, so the current one's straight line sits on it. */
-.build-jumps { position: sticky; top: 0; z-index: 3; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; padding: 4px; background: var(--bg0); border: 1px solid var(--line); border-radius: 14px; }
-.build-jumps button { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 0 auto; white-space: nowrap; min-height: 44px; padding: 6px 10px; color: var(--muted); border-radius: 9px; font-size: 12px; transition: color .15s,background .15s; }
-.build-jumps button > span { opacity: .55; font: 10px var(--mono); }
-.build-jumps button:hover { background: var(--soft); color: var(--ink); }
-.build-jumps button[aria-current] { color: var(--ink); background: var(--soft); font-weight: 600; box-shadow: inset 0 -2px var(--ink); }
+/* The space below the index stays with it as the reader scrolls through a section. */
+.build-jumps { position: sticky; top: 0; z-index: 3; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin;
+  padding: 6px 4px 18px; background: var(--guide-paper); }
+.build-jumps button { display: flex; position: relative; align-items: center; justify-content: center; gap: 7px; flex: 1 0 auto; white-space: nowrap;
+  min-height: 44px; padding: 6px 10px; color: var(--muted); font-size: 13px; }
+.build-jumps button > span { font: 10px var(--mono); }
+.build-jumps button:hover, .build-jumps button[aria-current] { color: var(--ink); }
+.build-jumps button[aria-current] { font-weight: 600; }
+.build-jumps button[aria-current]::after { content: ""; position: absolute; left: calc(50% - 10px); bottom: 1px; width: 20px; height: 3px; border-radius: 2px; background: var(--accent); }
 .build-jumps button:focus-visible { outline-offset: -3px; }
-.build-jumps button[aria-current] > span { opacity: .75; }
-#build-workflow .steps { gap: 24px; }
-#build-workflow .step { padding: 24px; gap: 16px; border-radius: 14px; scroll-margin-top: calc(var(--build-nav-height) + 20px); }
-#build-workflow .step > h3 { padding-left: 40px; min-height: 28px; display: flex; align-items: center; margin: 0; font-size: 18px; }
-#build-workflow .step::before { top: 24px; left: 24px; width: 28px; height: 28px; font-size: 12px; }
+#build-workflow .steps { gap: clamp(40px,6vw,72px); }
+#build-workflow .step { padding: 0; gap: 18px; border-radius: 0; background: none; scroll-margin-top: calc(var(--build-nav-height) + 20px); }
+#build-workflow .step > h3 { display: flex; align-items: baseline; gap: 12px; margin: 0; font: 500 clamp(26px,3vw,36px)/1.12 var(--serif); }
+#build-workflow .step > h3::before { content: counter(step); color: var(--accent); font: 500 14px/1 var(--mono); }
+#build-workflow .step::before { content: none; }
 #build-workflow .micro { margin: 0; line-height: 1.6; }
 #build-shopping-note { max-width: 76ch; }
 #build-shopping-progress { font-weight: 500; color: var(--accent); padding-bottom: 12px; border-bottom: 1px solid var(--line); }
@@ -644,10 +651,10 @@ body[data-mode=files][data-build-focus=true] #panel-files { width: min(100%,1120
 .shopping-alternative p { margin: 0 0 5px; }
 .shopping-alternative .shopping-buy { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .shopping-buy:hover { text-decoration: underline; }
-.build-settings { margin: 0 0 16px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 24px; }
-.build-settings > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.build-settings { margin: 0 0 24px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 clamp(24px,5vw,72px); }
+.build-settings > div { display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 8px 0; font-size: 13px; }
 .build-settings dt { color: var(--muted); }
-.build-settings dd { margin: 0; text-align: right; font-weight: 500; }
+.build-settings dd { margin: 0; font-weight: 550; }
 #build-order-settings > .go { display: inline-flex; padding-top: 12px; }
 .build-instructions { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.75; color: var(--muted); max-width: 80ch; }
 .build-instructions li { margin: 0 0 16px; padding-left: 6px; }
@@ -686,9 +693,8 @@ body[data-mode=files][data-build-focus=true] #panel-files { width: min(100%,1120
  .build-hero { grid-template-columns: minmax(0,1fr) 320px; gap: 40px; padding-block: 16px; }
 }
 @container editor (max-width: 520px) {
- #build-workflow .step { padding: 18px 16px; gap: 14px; }
- #build-workflow .step::before { top: 18px; left: 16px; }
- #build-workflow .step > h3 { font-size: 16px; }
+ #build-workflow .step { gap: 14px; }
+ .build-jumps { gap: 0; padding-block: 2px 14px; }
  .build-settings { grid-template-columns: 1fr; }
  .build-export { padding: 12px; }
  .build-jumps button { min-width: 44px; padding: 4px 2px; font-size: 11.5px; }
@@ -698,8 +704,7 @@ body[data-mode=files][data-build-focus=true] #panel-files { width: min(100%,1120
 @media (prefers-reduced-motion: reduce) { .build-jumps button { transition: none; } }
 
 @container editor (max-width: 360px) {
- .build-jumps { gap: 0; }
- .build-jumps button { min-width: max-content; padding-inline: 2px; }
+ .build-jumps button { min-width: max-content; padding-inline: 2px; font-size: 11px; }
 }
 @container editor (max-width: 310px) {
  .shopping-row { padding-inline: 8px; }

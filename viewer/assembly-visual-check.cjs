@@ -59,7 +59,7 @@ async function checkRimPath(){
      const box=el.getBoundingClientRect(),first=el.querySelector('button');
      return el.scrollWidth===el.clientWidth && first.getBoundingClientRect().left>=box.left+4
       && el.lastElementChild.getBoundingClientRect().right<=box.right-4;
-    }),'step navigation keeps its controls inside the rounded edges');
+    }),'step navigation keeps its controls inside the available width');
    }
   }
   await page.setViewportSize({width:390,height:844});

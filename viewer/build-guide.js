@@ -65,9 +65,9 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
  #build-final .assembly-nav button:disabled{opacity:.45}
  /* One numbered button per step, as in the soldering guide above. */
  #build-final .step-pills{display:flex;justify-content:center;gap:4px;min-width:0}
- #build-final .step-pills button{flex:1 1 0;min-width:0;max-width:52px;padding:0;border-color:transparent;background:var(--soft);color:var(--muted);font:500 13px/1 var(--mono)}
+ #build-final .step-pills button{flex:1 1 0;min-width:0;max-width:52px;padding:0;border-color:transparent;background:transparent;color:var(--muted);font:500 13px/1 var(--mono)}
  #build-final .step-pills button:hover{color:var(--ink)}
- #build-final .step-pills button[aria-pressed=true]{border-color:var(--ink);background:var(--bg0);color:var(--ink);font-weight:650}
+ #build-final .step-pills button[aria-pressed=true]{background:radial-gradient(circle,var(--ink) 13px,transparent 14px);color:var(--guide-paper,var(--bg0));font-weight:650}
  @container(max-width:430px){#build-final .next-label{display:none}#build-final .assembly-nav>button{min-width:44px;padding-inline:9px}}
  #build-final .prev-label{display:none}
  @container(max-width:300px){
