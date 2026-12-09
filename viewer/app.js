@@ -155,7 +155,11 @@ const offlineCopy=Boolean($('print-data').textContent.trim());
 if(offlineCopy)document.querySelector('[data-t=offline]').href=location.href;
 for(const node of document.querySelectorAll('[data-measurement]'))node.textContent=String(data.measurements[node.dataset.measurement]);
 const catalog=data.catalog;
-const defaultDesign=()=>mapThemeToSpools(normalize(catalog.default_configuration,catalog),['left','right'],presetSpool);
+function defaultDesign(){
+  const design=normalize(catalog.default_configuration,catalog);
+  for(const side of ['left','right'])Object.assign(design.cases[side],{style:'rim',cover:true});
+  return mapThemeToSpools(design,['left','right'],presetSpool);
+}
 let configuration=defaultDesign();
 const store=createStore({key:savedKey,preserveBeforeWrite:value=>retiredFrames(value,catalog).length>0,validate:value=>{const result=check(value,catalog);if(result.errors.length)throw Error(result.errors[0]);return normalize(value,catalog);},notify:(text,error)=>storageNotice(text,error,'configuration')});
 let restored=false,storageMessage='';try{const saved=restoreConfiguration({getItem:key=>key===savedKey?store.initialRaw:localStorage.getItem(key)},catalog);if(saved.configuration){configuration=saved.configuration;restored=true;}storageMessage=saved.message;}catch(e){storageMessage=t('msg.storage');}
@@ -256,14 +260,6 @@ if(lookQuery.has('design')||(!resumeGuide&&LOOK_KEYS.some(k=>lookQuery.has(k))))
     opening={configuration:normalize(design,catalog),shared:lookQuery.has('design')};
   }catch(error){openingError=error;}
 }
-function guideStarter(){
-  const design=defaultDesign();
-  for(const side of ['left','right'])Object.assign(design.cases[side],{style:'rim',cover:true});
-  return design;
-}
-// Only an untouched explorer may adopt the guide starter when its Build panel first opens.
-let pristine=!restored&&!opening;
-if(pristine&&guideLink){configuration=guideStarter();pristine=false;}
 {
   const first=outsideMeshes(opening?.configuration||configuration),total=meshStore.coreBytes+meshStore.bytes(first);let loaded=0;
   const arrived=n=>{loaded+=n;loadingProgress(Math.min(1,loaded/total));};
@@ -549,10 +545,6 @@ function openBuildStep(id,opener=canvas){
 }
 for(const button of document.querySelectorAll('[data-build-step]'))button.onclick=()=>openBuildStep(button.dataset.buildStep,button);
 function openPanel(id,opener=canvas){
-  if(id==='files'&&pristine){
-    pristine=false;
-    applyConfiguration(guideStarter(),{persist:false});
-  }
   rememberPanelScroll();detailRef=null;detailReturn=null;explorer?.clear();
   if(['files','about','inspect'].includes(id))activeMode=id;else{activeMode='customize';activePanel=id;}
   showWorkspace();setPanelOpen(true,{opener:panelOpen?undefined:opener});
@@ -856,7 +848,7 @@ function applyConfiguration(next,{record=true,persist=true,fetch=true}={}){
   try{commit(prepared);configuration=copy(next);awaitedMeshes=wanted.size;sync();syncConfigurationUI();}
   catch(error){commit(old);configuration=previous;awaitedMeshes=before;sync();throw error;}
   if(record)history.record(next,gesture);syncHistory();
-  if(persist){pristine=false;message(t('msg.saving'));if(!saveWarnings.has('configuration'))saveState('save.saving','saving');store.save(configuration);}
+  if(persist){message(t('msg.saving'));if(!saveWarnings.has('configuration'))saveState('save.saving','saving');store.save(configuration);}
   if(!wanted.size){meshFailure=false;meshTries=0;clearTimeout(meshTimer);}
   else if(fetch){
     meshFailure=false;syncBuildAvailability();

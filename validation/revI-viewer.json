@@ -1908,7 +1908,7 @@
     },
     {
       "path": "viewer/app.js",
-      "sha256": "5c1b5a6a3fc95631ee30d9821fa43cc7b6b6457162dc11b7b4c076100fda4421"
+      "sha256": "b5367c2b77eebc35ee6e50c3a13b5ee5c50cf7c39b2ac0dfcc2f512010637050"
     },
     {
       "path": "viewer/build-guide.js",
@@ -2763,7 +2763,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "37ef830782ada8ac1626dd6548cf24bd17407d0a5d4f641a8326cf96afb48dc0",
+  "viewer_sha256": "040098efd11c4053fe073b5ff28b1c50351db2fe8575783361e11e8e44eda41c",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3083,8 +3083,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "eb56793a1f0e1da93c1b2355e40721d12ace9c22d408f2fbbc4a785c638e4ad7",
-    "bytes": 94549899
+    "sha256": "b3f3a7e1d468b934c66462d87051d603f94c3222eb1dd3c94e936dd3e9b211e4",
+    "bytes": 94549897
   },
   "still": {
     "look": {
@@ -3727,7 +3727,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "c268074e535aac5e75ec8c0e6601fddfe50d126f91ee13ab7aae515c1dea50a1",
+  "offline_sha256": "2c51be538e2e48e0a73c7214eb3010369cddca498ec67486fc81d13eef9eb526",
   "printing": {
     "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
     "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
@@ -3777,8 +3777,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1709024,
-  "offline_bytes": 125244483,
+  "online_bytes": 1708928,
+  "offline_bytes": 125244387,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"

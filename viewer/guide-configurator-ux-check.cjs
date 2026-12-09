@@ -31,7 +31,12 @@ async function checkExplorer(page, base, width) {
   const meshRoute = '**/geometry-*.bin';
   let holding = true;
   const holdMesh = route => holding ? pendingMeshes.push(route) : route.continue();
-  if (width === 320) await page.route(meshRoute,holdMesh);
+  if (width === 320) {
+    await page.route(meshRoute,holdMesh);
+    if (!await tab('frames').isVisible()) await page.locator('#nav-customize').click();
+    await tab('frames').click();
+    await page.locator('[data-style=gameboy]').click();
+  }
   await page.locator('#nav-files').click();
   await page.locator('#build-nav [data-target=build-boards]').click();
   const clearance = await page.locator('#build-boards .build-settings').evaluate(table => {
@@ -54,7 +59,7 @@ async function checkExplorer(page, base, width) {
     document.querySelector('.assembly-nav').getBoundingClientRect().bottom), 'The final test title clears both sticky bars');
   if (width === 320) {
     holding = false;
-    assert.ok(pendingMeshes.length, 'Opening the guide requested the default frame');
+    assert.ok(pendingMeshes.length, 'The selected Game Boy frame is still loading');
     for (const route of pendingMeshes) await route.continue();
     await page.evaluate(() => flan36.settled());
     await page.unroute(meshRoute,holdMesh);

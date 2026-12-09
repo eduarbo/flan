@@ -19,6 +19,7 @@ const expectedCount=scene.parts.filter(p=>!p.variants).length;   // a family var
 const coverCount=side=>scene.parts.filter(p=>!p.variants&&p.side===side&&p.group==='lid').length;
 // parts a Color rim half leaves out: the washers (its plate rests on the PCB)
 const notWithRim=side=>scene.parts.filter(p=>!p.variants&&p.side===side&&p.case_styles&&!p.case_styles.includes('rim')).length;
+const starterParts=scene.parts.filter(p=>!p.variants&&(!p.case_styles||p.case_styles.includes('rim')));
 for(const side of ['left','right'])assert.equal(scene.parts.filter(p=>p.part_id===`${side}-display-socket`&&p.group==='connectors').length,1,'Retained J2 socket must be explicit');
 const target=process.env.FLAN36_VIEWER_URL||pathToFileURL(path.join(root,'docs/explore/offline.html')).href;
 const offline=target.startsWith('file:');
@@ -125,7 +126,7 @@ async function framePixel(page){
     const embedded=html.match(/<script id="scene-data" type="application\/octet-stream">([\s\S]*?)<\/script>/)[1];
     assert.equal(delivered,hash(Buffer.from(embedded)),'Public browser must load the exact current CAD scene');
   }
-  await page.waitForFunction(n=>document.querySelector('#status').dataset.visible==String(n),expectedCount,{timeout:60000});await page.evaluate(()=>window.flan36.ground(false));
+  await page.waitForFunction(n=>document.querySelector('#status').dataset.visible==String(n),starterParts.length,{timeout:60000});await page.evaluate(()=>window.flan36.ground(false));
   for(const [key,value] of Object.entries(scene.measurements))if(['bay_width_mm','cover_top_mm','plate_top_mm'].includes(key))assert.equal(await page.locator(`[data-measurement=${key}]`).textContent(),String(value));
   await checkFramedPixels(page);
   await checkDirectory(page);
@@ -185,16 +186,16 @@ async function framePixel(page){
   await page.click('#fit');assert.match(await page.locator('#view-feedback').textContent(),/centered and fitted/);await settle(page);await checkFramedPixels(page);
   await panel(page,'inspect');for(const group of new Set(scene.parts.map(p=>p.group)))await page.locator('#layer-'+group).uncheck();
   await page.click('#fit');assert.match(await page.locator('#view-feedback').textContent(),/Nothing visible/);await page.click('#show-all');
-  assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),String(expectedCount));
+  assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),String(starterParts.length));
   await page.click('#part-base');
   assert.equal(await page.locator('[data-object-visibility]').count(),2);
   await page.locator('[data-object-visibility]').first().uncheck();
-  assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),String(expectedCount-1));
+  assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),String(starterParts.length-1));
   assert.equal(await page.locator('#layer-base').evaluate(e=>e.indeterminate),true);
   await page.locator('[data-object-visibility]').first().check();
   await page.locator('[data-solo-object]').first().click();
   assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),'1');
-  await page.click('#show-all');assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),String(expectedCount));
+  await page.click('#show-all');assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),String(starterParts.length));
   await page.click('#panel-back');await page.click('#part-mcu');await page.click('#selection-solo');
   assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),'2');
   await page.locator('#selection-visible').uncheck();assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),'0');
@@ -204,7 +205,7 @@ async function framePixel(page){
   await page.locator('#part-mcu').hover();
   const duringXray=await canvasHash(page);
   assert.notEqual(duringXray,beforeXray,'Hover must reveal the controller through the assembled display/frame');
-  assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),String(expectedCount),'X-ray hover never changes visibility');
+  assert.equal(await page.locator('#status.lab').getAttribute('data-visible'),String(starterParts.length),'X-ray hover never changes visibility');
   await page.mouse.move(10,20);
   assert.equal(await canvasHash(page),beforeXray,'Leaving hover restores the original assembly');
   await restoreAll(page);
@@ -213,7 +214,7 @@ async function framePixel(page){
   // Opacity keeps hover/focus active; the separate full-page captures include UI.
   const baseline=await canvasHash(page);
   const count=async()=>Number(await page.locator('#status.lab').getAttribute('data-visible'));
-  assert.equal(await count(),expectedCount);
+  assert.equal(await count(),starterParts.length);
   await category(page,'battery');
   await page.click('#battery-options [data-battery="301230"]');
   assert.equal(await page.locator('#battery-options [data-battery="301230"]').getAttribute('aria-pressed'),'true');
@@ -222,13 +223,13 @@ async function framePixel(page){
   await panel(page,'inspect');
   for(const group of new Set(scene.parts.map(p=>p.group))){
     await page.locator('#layer-'+group).uncheck();
-    assert.equal(await count(),expectedCount-scene.parts.filter(p=>!p.variants&&p.group===group).length,group);
+    assert.equal(await count(),starterParts.length-starterParts.filter(p=>p.group===group).length,group);
     await page.locator('#layer-'+group).check();
   }
   await page.click('#stack');assert.equal(await page.locator('#explode').inputValue(),'55');
   await page.screenshot({path:path.join(root,'build/viewer-stack.png')});
   await page.click('[data-view=bottom]');await settle(page);await page.screenshot({path:path.join(root,'build/viewer-bottom.png')});
-  await restoreAll(page);assert.equal(await count(),expectedCount);
+  await restoreAll(page);assert.equal(await count(),starterParts.length);
   assert.equal(await page.locator('#explode').inputValue(),'0');
   assert.equal(await canvasHash(page),baseline,'Full reset must restore the original rendered assembly');
   const box=await page.locator('#canvas').boundingBox();
@@ -381,7 +382,7 @@ async function framePixel(page){
   const mobile=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   if(offline)await mobile.route(/^https?:/,route=>{requests.push(route.request().url());return route.abort();});
   const phone=await mobile.newPage();phone.touch=true;phone.on('pageerror',e=>errors.push(e.message));await phone.goto(withDiagnostics(target));
-  await phone.waitForFunction(n=>document.querySelector('#status').dataset.visible==String(n),expectedCount);await phone.evaluate(()=>window.flan36.ground(false));
+  await phone.waitForFunction(n=>document.querySelector('#status').dataset.visible==String(n),starterParts.length);await phone.evaluate(()=>window.flan36.ground(false));
   await checkFramedPixels(phone);
   assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No horizontal overflow');
   await category(phone,'cases');await phone.locator('[data-case=rim]').tap();await checkDirectory(phone);
