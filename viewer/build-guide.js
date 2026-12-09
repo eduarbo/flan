@@ -38,6 +38,7 @@ const download=(filename,content,type)=>{const url=URL.createObjectURL(new Blob(
 const list=(items,ordered=true)=>{const n=node(ordered?'ol':'ul','build-instructions');for(const text of items)n.append(node('li','',text));return n;};
 function details(id,title,contents){const d=node('details','build-detail');d.id=id;d.append(node('summary','',title),...contents);return d;}
 const orderText=row=>row.packs?say('Buy '+row.packs+' pack'+(row.packs===1?'':'s')+' × '+row.pack+' = '+row.buy,'Compra '+row.packs+' paquete'+(row.packs===1?'':'s')+' × '+row.pack+' = '+row.buy):say('Order '+row.buy,'Pide '+row.buy);
+const otherPackLabel=row=>row.packAlternative.reference+' · '+row.supplier+' · '+Math.ceil(row.required/row.packAlternative.pack)+' × '+row.packAlternative.pack;
 
 function diodeOrderNote(row){
  const nextTier=row.required<50?50:100;
@@ -126,6 +127,10 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
     body.append(name,quantity);
     if(row.fit){const fit=node('span','shopping-quantity',local(row.fit));fit.id='fit-'+row.id;body.append(fit);}
     const info=details('part-'+row.id,say('Details','Detalles'),[node('p','micro',local(row.note))]);info.className='shopping-info';
+    if(row.packAlternative){
+     const pack=node('div','shopping-alternative'),buy=link(otherPackLabel(row)+' ↗',row.packAlternative.url);
+     buy.className='shopping-buy';pack.append(buy);info.append(pack);
+    }
     if(row.alternative){
      const offer=row.alternative,other=node('div','shopping-alternative');
      const buy=link(say('Order '+row.required+' pieces at '+offer.supplier,'Pide '+row.required+' unidades en '+offer.supplier)+' ↗',offer.url);
@@ -134,22 +139,24 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
      if(row.id==='diode')other.append(node('p','micro',diodeOrderNote(row)));
      info.append(other);
     }
-    const summary=info.querySelector('summary'),more=node('span','shopping-more',row.alternative?say('2 stores','2 tiendas'):summary.textContent);
+    const summary=info.querySelector('summary');
+    const choices=row.packAlternative?say('3 options','3 opciones'):row.alternative?say('2 stores','2 tiendas'):'';
+    const more=node('span','shopping-more',choices||summary.textContent);
     more.setAttribute('aria-hidden','true');summary.replaceChildren(art,body,more);
-    summary.setAttribute('aria-label',say('Details: ','Detalles: ')+local(row.name)+(row.alternative?say(', 2 stores',', 2 tiendas'):''));
+    summary.setAttribute('aria-label',say('Details: ','Detalles: ')+local(row.name)+(choices?', '+choices:''));
     quantity.id='needed-'+row.id;summary.setAttribute('aria-describedby',row.fit?quantity.id+' fit-'+row.id:quantity.id);
     const footer=node('div','shopping-footer');footer.append(label);
     if(row.url){
      const order=row.alternative?row.supplier+' · '+row.packs+' × '+row.pack+' = '+row.buy:orderText(row);
-     const a=link(order+' ↗',row.url);a.className='shopping-buy';footer.append(a);
+     const a=link((row.reference?row.reference+' · ':'')+order+' ↗',row.url);a.className='shopping-buy';footer.append(a);
     }
     item.append(info,footer);grid.append(item);
    }target.append(group);
   }progress();
  }
  function csv(){
-  const header=say(['Item','Supplier','Required','Order quantity','Packs','Ready','For half','Selection / notes','URL','Alternative supplier','Order there (pieces)','Packaging / reference','Alternative URL'],['Pieza','Proveedor','Necesarias','Cantidad de compra','Paquetes','Lista','Mitad','Selección / notas','URL','Proveedor alternativo','Pedido alternativo (unidades)','Presentación / referencia','URL alternativa']);
-  const values=rows.map(r=>[local(r.name),r.supplier==='workbench'?say('Workbench','Taller'):r.supplier,r.required,r.buy,r.packs||'',checked[r.id]===r.token?say('Yes','Sí'):'',r.halves.map(s=>t('side.'+s)).join(' + '),(r.fit?local(r.fit)+'. ':'')+local(r.note),r.url,r.alternative?.supplier||'',r.alternative?r.required:'',r.alternative?local(r.alternative.packaging)+' · '+r.alternative.reference:'',r.alternative?.url||'']);
+  const header=say(['Item','Supplier','Required','Order quantity','Packs','Ready','For half','Selection / notes','URL','Alternative supplier','Order there (pieces)','Packaging / reference','Alternative URL','Main offer model','Other pack (choose one)','Other pack URL'],['Pieza','Proveedor','Necesarias','Cantidad de compra','Paquetes','Lista','Mitad','Selección / notas','URL','Proveedor alternativo','Pedido alternativo (unidades)','Presentación / referencia','URL alternativa','Modelo de la oferta principal','Otro paquete (elige uno)','URL del otro paquete']);
+  const values=rows.map(r=>[local(r.name),r.supplier==='workbench'?say('Workbench','Taller'):r.supplier,r.required,r.buy,r.packs||'',checked[r.id]===r.token?say('Yes','Sí'):'',r.halves.map(s=>t('side.'+s)).join(' + '),(r.fit?local(r.fit)+'. ':'')+local(r.note),r.url,r.alternative?.supplier||'',r.alternative?r.required:'',r.alternative?local(r.alternative.packaging)+' · '+r.alternative.reference:'',r.alternative?.url||'',r.reference||'',r.packAlternative?otherPackLabel(r):'',r.packAlternative?.url||'']);
   return '\uFEFF'+[header,...values].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
  }
  async function planHTML({complete=false,bundled=false}={}){

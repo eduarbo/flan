@@ -48,14 +48,14 @@ As an alternative to the Typeractive diode packs, DigiKey sells [SMC Diode Solut
 
 ## Power and reset switches
 
-Each Flan size uses **one SW1 and one SW2 per half**. The two Amazon US listings are separate packs. If you already have switches or find an assortment, use the checks below to match the board and case. Compare the delivered price for the parts you need.
+Each Flan size uses **one SW1 and one SW2 per half**. Choose one offer per row. If you already have switches or find an assortment, use the checks below to match the board and case. Compare the delivered price for the parts you need.
 
 | Control | Amazon US pack | DigiKey alternative by the piece |
 |---|---|---|
-| SW1 · battery power | [Ovenot MSK-12C02, 20 slide switches](https://www.amazon.com/dp/B07SJWWYZP) · use 2 | [C&K PCM12SMTR](https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112) · order 2 |
+| SW1 · battery power | [Gikfun AE1073](https://www.amazon.com/dp/B01GFFGA4I) or [Ovenot MSK-12C02](https://www.amazon.com/dp/B07SJWWYZP) · either pack contains 20 slide switches, use 2 | [C&K PCM12SMTR](https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112) · order 2 |
 | SW2 · reset | [uxcell 5 × 5 × 1.5 mm, 30 tactile buttons](https://www.amazon.com/dp/B07HCF49KC) · use 2, terminal spacing unverified | [E-Switch TL3342F160QG/TR](https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003) · order 2 |
 
-**SW1 fit.** The MSK-12C02 footprint has the same three contact positions along the edge and 3 mm spacing between guide pins as the PCB reference. Its Amazon lot and case fit have not been tested. Before soldering, seat the locating pins, align all three contacts and four mounting tabs, and check that the side lever reaches both stable positions through the case opening. [MSK-12C02 drawing](https://files.keeb.supply/products/MSK12C02/datasheet.pdf) · [C&K reference drawing](https://www.ckswitches.com/media/1424/pcm.pdf).
+**SW1 fit.** Both Amazon models have the Flan contact spacing of 3.0 mm and 1.5 mm. The Gikfun drawing specifies a 1.5 mm lever travel and Ø0.7 mm guide pins spaced 2.9 mm apart. The Flan holes are Ø0.9 mm with 3.0 mm between centers. Fit in the case still needs a physical check for either model. Before soldering, seat both pins without force, align the three contacts and four mounting tabs, and slide the lever to both stops through the case opening. [Gikfun AE1073 drawing](https://cdn.shopify.com/s/files/1/0498/0146/1927/products/AE1073.jpg?v=1656402057) · [MSK-12C02 drawing](https://files.keeb.supply/products/MSK12C02/datasheet.pdf) · [C&K reference drawing](https://www.ckswitches.com/media/1424/pcm.pdf).
 
 **SW2 fit.** The uxcell listing gives the body size, 1.5 mm height and four surface-mount leads. It omits the terminal spacing. The Flan pad centers form a **6.3 × 3.8 mm** rectangle. With USB and battery disconnected, dry-fit the leads on the underside, then check that RESET and GND connect only while the button is pressed. It must release freely and remain reachable through the case floor. For a part specified to fit these pads, use the E-Switch reference. [uxcell specifications](https://www.harfington.com/products/p-1089272) · [E-Switch drawing](https://configured-product-images.s3.amazonaws.com/2D/specs/TL3342F160QG.pdf) · [manufacturer specifications](https://www.e-switch.com/product/tl3342-series-low-profile-smt-tactile-switch/).
 

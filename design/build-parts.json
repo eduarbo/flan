@@ -130,14 +130,20 @@
       "id": "power",
       "supplier": "Amazon US",
       "name": {
-        "en": "SW1 · MSK-12C02 slide switch",
-        "es": "SW1 · Interruptor deslizante MSK-12C02"
+        "en": "SW1 · Battery power switch",
+        "es": "SW1 · Interruptor de la batería"
       },
       "quantity": 2,
-      "url": "https://www.amazon.com/dp/B07SJWWYZP",
+      "url": "https://www.amazon.com/dp/B01GFFGA4I",
+      "reference": "Gikfun AE1073",
+      "packAlternative": {
+        "reference": "Ovenot MSK-12C02",
+        "pack": 20,
+        "url": "https://www.amazon.com/dp/B07SJWWYZP"
+      },
       "note": {
-        "en": "Ovenot. Before soldering, seat both guide pins and align the three contacts and four mounting tabs. Check both lever positions through the case opening.",
-        "es": "Ovenot. Antes de soldar, asienta los dos tetones y alinea los tres contactos y las cuatro pestañas. Comprueba que la palanca llegue a ambas posiciones desde la abertura de la caja."
+        "en": "Choose one pack of either model, or order two switches from DigiKey. Before soldering, seat both guide pins, align the three contacts and four mounting tabs, and check that the lever reaches both positions through the case opening.",
+        "es": "Elige un paquete de cualquiera de los dos modelos o pide dos interruptores en DigiKey. Antes de soldar, asienta los dos tetones, alinea los tres contactos y las cuatro pestañas, y comprueba que la palanca llegue a ambas posiciones desde la abertura de la caja."
       },
       "pack": 20,
       "fit": {

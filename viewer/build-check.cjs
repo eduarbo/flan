@@ -17,12 +17,17 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   console.log('Loading build workflow');await page.goto(server.base+'explore/?diagnostics');await ready();await open();
   assert.equal(await count('switch'),36);assert.equal(await count('m6'),6);assert.equal(await count('adafruit-1570'),2);
   assert.equal(await page.locator('[data-part="switch"]').getAttribute('data-buy'),'40');
-  for(const [id,pack,asin] of [['power',20,'B07SJWWYZP'],['reset',30,'B07HCF49KC']]){
+  for(const [id,pack,asin] of [['power',20,'B01GFFGA4I'],['reset',30,'B07HCF49KC']]){
    const row=page.locator('[data-part="'+id+'"]');
    assert.equal(await count(id),2);assert.equal(await row.getAttribute('data-buy'),String(pack));
    assert.equal(await row.locator('.shopping-footer a').getAttribute('href'),'https://www.amazon.com/dp/'+asin);
-   assert.match(await row.locator('.shopping-alternative a').textContent(),/Order 2 pieces at DigiKey/);
+   assert.match(await row.locator('.shopping-alternative a[href*="digikey.com"]').textContent(),/Order 2 pieces at DigiKey/);
   }
+  const power=page.locator('[data-part="power"]'),gikfun='https://www.amazon.com/dp/B01GFFGA4I';
+  await power.locator('summary').click();
+  assert.match(await power.locator('.shopping-footer a').innerText(),/Gikfun AE1073.*1 × 20/);
+  assert.match(await power.locator('a[href$="B07SJWWYZP"]').innerText(),/Ovenot MSK-12C02.*1 × 20/);
+  assert.equal(await power.locator('a').count(),3);assert.equal(await power.locator('input').count(),1);
   assert.match(await page.locator('[data-part="reset"] summary').innerText(),/Terminal spacing unverified/);
   await page.locator('[data-part="switch"] input').check();
   await page.locator('[data-part="nano"] input').check();
@@ -72,6 +77,8 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
    assert.ok(plan.includes(asin) && plan.includes(reference));
   }
   assert.match(csv,/Terminal spacing unverified/);assert.match(plan,/Terminal spacing unverified/);
+  const powerLine=text=>text.split('\r\n').find(line=>line.includes('B07SJWWYZP'));
+  assert.ok(powerLine(csv).includes(gikfun) && powerLine(csv).includes('1 × 20'));assert.ok(plan.includes(gikfun));
   const planPage=await context.newPage();await planPage.goto('file://'+path.join(out,'Flan54-build-plan.html'));
   assert.equal(await planPage.locator('[data-part="switch"]').getAttribute('data-required'),'54');assert.equal(await planPage.locator('details:not([open]):not(#workbench-tools)').count(),0);
   const designLink=await planPage.locator('#build-design-link').getAttribute('href');assert.match(designLink,/design=/);const reopened=await browser.newContext(),reopenedPage=await reopened.newPage();await reopenedPage.goto(designLink+'&diagnostics');await reopenedPage.waitForFunction(()=>window.flan36,null,{timeout:120000});assert.deepEqual(await reopenedPage.evaluate(()=>window.flan36.snapshot().configuration.pcb_masks),{left:'white',right:'purple'});assert.equal(await reopenedPage.evaluate(()=>window.flan36.snapshot().configuration.variant),'flan54');await reopened.close();await planPage.close();
@@ -96,6 +103,8 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   const esCsv=fs.readFileSync(await download('#build-csv'),'utf8');assert.match(esCsv,/Necesarias/);assert.match(esCsv,/"DigiKey","54","Cinta cortada/);assert.match(esCsv,/Derecha/);
   assert.match(esCsv,/Separación de terminales sin confirmar/);
   assert.match(esGuide,/Separación de terminales sin confirmar/);
+  assert.ok(powerLine(esCsv).includes(gikfun));assert.ok(esGuide.includes(gikfun));
+  assert.match(await power.locator('summary').innerText(),/3 opciones/);
   // A real generated print kit still matches the inventory shown before download.
   console.log('Generating selected print kit');const kit=await download('#print-kit');
   const manifest=JSON.parse(require('node:child_process').execFileSync('unzip',['-p',kit,'manifest.json'],{encoding:'utf8',maxBuffer:2e6}));
