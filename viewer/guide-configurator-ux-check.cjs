@@ -27,6 +27,11 @@ async function checkExplorer(page, base, width) {
     await page.keyboard.press('Tab');
     assert.ok(await page.evaluate(() => !!document.activeElement.closest('#panel-pcb')), 'Tab enters the selected design section');
   }
+  const pendingMeshes = [];
+  const meshRoute = '**/geometry-*.bin';
+  let holding = true;
+  const holdMesh = route => holding ? pendingMeshes.push(route) : route.continue();
+  if (width === 320) await page.route(meshRoute,holdMesh);
   await page.locator('#nav-files').click();
   for (const link of await page.locator('#build-nav button').all()) {
     const id = await link.getAttribute('data-target');
@@ -40,7 +45,19 @@ async function checkExplorer(page, base, width) {
   await page.locator('.assembly-finish button').last().click();
   assert.ok(await page.evaluate(() => document.querySelector('.keyboard-test h3').getBoundingClientRect().top >=
     document.querySelector('.assembly-nav').getBoundingClientRect().bottom), 'The final test title clears both sticky bars');
-  await page.waitForFunction(() => [...document.querySelectorAll('.keyboard-test img')].every(img => img.naturalWidth>0));
+  if (width === 320) {
+    holding = false;
+    assert.ok(pendingMeshes.length, 'Opening the guide requested the default frame');
+    for (const route of pendingMeshes) await route.continue();
+    await page.evaluate(() => flan36.settled());
+    await page.unroute(meshRoute,holdMesh);
+    assert.ok(await page.locator('.keyboard-test').isVisible(), 'Loading the frame preserves the open test');
+    assert.ok(await page.evaluate(() => document.activeElement.matches('.keyboard-test h3')), 'The reader keeps focus after the download');
+  }
+  for (const image of await page.locator('.keyboard-test img').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await page.waitForFunction(img => img.naturalWidth>0, await image.elementHandle());
+  }
 }
 
 async function swipeKey(page, key) {

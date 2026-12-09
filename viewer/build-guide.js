@@ -53,7 +53,7 @@ export function revealBuildSection(id,behavior='instant'){
 }
 export function createBuildGuide({catalog,family,inventory,getDesignLink,illustrations,editFilaments}){
  const $=id=>document.getElementById(id),storageKey='flan.build-parts.v1';
- let current,rows=[],checked={},savedDetails=new Set();
+ let current,renderedInputs,rows=[],checked={},savedDetails=new Set();
  let assemblySide='left',assemblyIndex=0;
  // The assembly steps take the layout and controls of the soldering guide above them.
  const artStyles=node('style');artStyles.textContent=cardStyles+motionStyles+`
@@ -506,11 +506,15 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   flashRows.forEach((li,i)=>{if(sets[i])li.append(guideCards(sets[i],language()));});
  }
  function update(config){
+  // Mesh downloads can reapply the same build while someone is reading or playing a step.
+  const inputs=JSON.stringify([config,language(),...['print-half','print-scope'].map(id=>$(id).querySelector('[aria-pressed=true]').dataset.value)]);
+  if(inputs===renderedInputs)return;
   current=config;savedDetails=new Set([...$('build-workflow').querySelectorAll('details[open]')].map(d=>d.id));
   renderOverview();renderShopping();renderOrder();renderPrint();renderAssembly();renderFirmware();scheduleSection();
   for(const id of savedDetails){const d=$(id);if(d)d.open=true;}
   $('build-shopping-note').textContent=say('Quantities cover the complete keyboard, even when you export one half for printing. Mark parts you already have. Confirm price, stock and pack sizes at checkout.','Las cantidades cubren el teclado completo, aunque exportes una sola mitad para imprimir. Marca lo que ya tienes. Confirma precio, stock y tamaño de paquete al comprar.');
   $('build-shopping-note').append(' ',link(say('Reference costs ↗','Costos de referencia ↗'),'https://github.com/eduarbo/flan/blob/main/docs/parts.md#supply-check-2026-10-20'));
+  renderedInputs=inputs;
  }
  return {update,showDisplayStep(){assemblyIndex=4;renderFinal();},showSolderStep:ref=>solderView?.showSolderStep(ref),capture:options=>({csv:csv(),guide:planHTML(options)})};
 }
