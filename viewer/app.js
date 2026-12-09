@@ -6,7 +6,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {retiredFrames,retiredReplacementNames,copy,check,normalize,variantIds,pcbEdition,setPcbEdition,pcbMask,setPcbMask,fastenersOf,fastenersFit,defaultFasteners} from './config.js';
 import {printSpoolUses,selectedParts,printKit,keycapPlan} from './printing.js';
 import {createBuildGuide} from './build-guide.js';
-import {createDesignURL} from './design-url.js';
+import {createDesignURL,designKeys} from './design-url.js';
 import {deflateSync} from 'three/addons/libs/fflate.module.js';
 import {createBuildViews} from './build-views.js';
 import {createPartIllustrations} from './part-illustrations.js';
@@ -242,7 +242,9 @@ const streamBytes=(bytes,transform)=>new Response(new Blob([bytes]).stream().pip
 // only its files are.
 const LOOK_KEYS=['size','theme','case','keys','frame','palette'],lookQuery=new URLSearchParams(location.search);
 let opening=null,openingError=null;
-if(LOOK_KEYS.some(k=>lookQuery.has(k))||lookQuery.has('design')){
+const guideLink=location.hash.startsWith('#build-');
+const resumeGuide=guideLink&&lookQuery.has('guideLook')&&restored;
+if(lookQuery.has('design')||(!resumeGuide&&LOOK_KEYS.some(k=>lookQuery.has(k)))){
   try{
     let design;
     if(lookQuery.has('design')){
@@ -254,6 +256,14 @@ if(LOOK_KEYS.some(k=>lookQuery.has(k))||lookQuery.has('design')){
     opening={configuration:normalize(design,catalog),shared:lookQuery.has('design')};
   }catch(error){openingError=error;}
 }
+function guideStarter(){
+  const design=defaultDesign();
+  for(const side of ['left','right'])Object.assign(design.cases[side],{style:'rim',cover:true});
+  return design;
+}
+// Only an untouched explorer may adopt the guide starter when its Build panel first opens.
+let pristine=!restored&&!opening;
+if(pristine&&guideLink){configuration=guideStarter();pristine=false;}
 {
   const first=outsideMeshes(opening?.configuration||configuration),total=meshStore.coreBytes+meshStore.bytes(first);let loaded=0;
   const arrived=n=>{loaded+=n;loadingProgress(Math.min(1,loaded/total));};
@@ -539,6 +549,10 @@ function openBuildStep(id,opener=canvas){
 }
 for(const button of document.querySelectorAll('[data-build-step]'))button.onclick=()=>openBuildStep(button.dataset.buildStep,button);
 function openPanel(id,opener=canvas){
+  if(id==='files'&&pristine){
+    pristine=false;
+    applyConfiguration(guideStarter(),{persist:false});
+  }
   rememberPanelScroll();detailRef=null;detailReturn=null;explorer?.clear();
   if(['files','about','inspect'].includes(id))activeMode=id;else{activeMode='customize';activePanel=id;}
   showWorkspace();setPanelOpen(true,{opener:panelOpen?undefined:opener});
@@ -818,7 +832,7 @@ function applyConfiguration(next,{record=true,persist=true,fetch=true}={}){
   try{commit(prepared);configuration=copy(next);awaitedMeshes=wanted.size;sync();syncConfigurationUI();}
   catch(error){commit(old);configuration=previous;awaitedMeshes=before;sync();throw error;}
   if(record)history.record(next,gesture);syncHistory();
-  if(persist){message(t('msg.saving'));if(!saveWarnings.has('configuration'))saveState('save.saving','saving');store.save(configuration);}
+  if(persist){pristine=false;message(t('msg.saving'));if(!saveWarnings.has('configuration'))saveState('save.saving','saving');store.save(configuration);}
   if(!wanted.size){meshFailure=false;meshTries=0;clearTimeout(meshTimer);}
   else if(fetch){
     meshFailure=false;syncBuildAvailability();
@@ -1351,7 +1365,7 @@ if(opening){
   catch(error){openingError=error;applyConfiguration(copy(configuration),{record:false,persist:false});}
 }
 if(openingError)message(t('msg.badLink',{error:openingError.message}),true);
-liveURL=createDesignURL({encode:shareLink,onLink:link=>{$('share-link').value=link;},onError:()=>message(t('files.linkError'),true)});
+liveURL=createDesignURL({keys:[...designKeys,'guideLook'],encode:shareLink,onLink:link=>{$('share-link').value=link;},onError:()=>message(t('files.linkError'),true)});
 refreshShare();
 
 

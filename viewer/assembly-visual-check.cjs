@@ -12,8 +12,8 @@ async function checkRimPath(){
   const mesh=(group,base,extra={})=>({name:group,rotation:{y:0},material:{userData:{}},userData:{side,group,base,...extra}});
   const objects=[mesh('display',[x,14.2,16.05]),mesh('display',[x,14.2,52.15]),
    mesh('lid',[x,14.85,16.05],{frame_style:'talavera'}),mesh('connectors',[x,5.4,50.85],{part_id:side+'-display-socket'})];
-  let poses;
-  const preview={begin(){},end(){},sequence(frames){poses=frames;return {};}};
+  let poses,poseAt;
+  const preview={begin(){},end(){},sequence(frames,direction,options){poses=frames;poseAt=options.poseAt;return {};}};
   const draw=createBuildViews({objects,preview,settled:async()=>{},design:()=>1,restore(){}});
   await draw('rim-display-fit',side,true);
   const tucked=poses.at(-1);
@@ -22,6 +22,8 @@ async function checkRimPath(){
   await draw('rim-display-latch',side,true);
   assert.deepEqual(poses[0].map(p=>p.position),tucked.map(p=>p.position),'latching begins with the flex tucked');
   const latched=poses.at(-1);
+  const angles=Array.from({length:50},(_,i)=>poseAt(1,i/49).pitch);
+  assert(angles.slice(1).every((angle,i)=>angle<angles[i]),'the pin end rotates continuously into its catches');
   assert(Math.abs(latched[0].position[1]-latched[1].position[1])<0.01,'board finishes flat');
   assert(Math.hypot(...latched[0].position.map((v,i)=>v-tucked[0].position[i]))<0.5,'USB edge stays under the ledges as the pins rotate');
   assert(tucked[1].pitch>0&&latched[1].pitch===0,'the board rotates into its catches');
@@ -44,6 +46,9 @@ async function checkRimPath(){
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'}),errors=[];
   context.on('weberror',e=>errors.push(e.error().message));
   const page=await context.newPage();await page.addInitScript(()=>localStorage.setItem('flan.lang','es'));
+  await page.goto(base+'?diagnostics#build-close');
+  const cases=await page.waitForFunction(()=>window.flan36?.snapshot().configuration.cases);
+  for(const half of Object.values(await cases.jsonValue()))assert(half.style==='rim'&&half.cover,'fresh guide starts with a framed Color rim');
   await page.goto(base+'?size=flan46&diagnostics#build-solder-u1');await page.waitForFunction(()=>window.flan36?.settled);
   const guide=page.locator('.solder-map');assert.equal(await guide.locator('#step [aria-pressed=true]').getAttribute('data-step'),'5');
   assert(await guide.locator('#workbench-tools').isHidden());assert(await guide.locator('#final-inspection').isHidden());
@@ -61,7 +66,14 @@ async function checkRimPath(){
   asym.batteries.left='adafruit-1570';asym.batteries.right='301230';asym.cases.left.style='rim';asym.cases.left.cover=true;asym.cases.right.style='solid';asym.cases.right.cover=false;
   await page.locator('#load-config').setInputFiles({name:'asymmetric.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(asym))});
   await page.waitForFunction(()=>flan36.snapshot().configuration.cases.right.cover===false);
+  await page.waitForFunction(()=>document.querySelector('#save-state').dataset.state==='saved');
+  const storedHalves=await page.evaluate(()=>localStorage.getItem('flan36.configuration.v1'));
+  await page.goto(new URL('../',base).href);
+  const homeGuide=page.locator('footer [data-build-step=build-buy]');
+  await page.waitForFunction(()=>document.querySelector('footer [data-build-step=build-buy]').href.includes('guideLook'));
+  await homeGuide.click();
   await page.click('#build-nav [data-target=build-close]');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('flan36.configuration.v1')),storedHalves,'entering from the home guide preserves the saved halves');
   const final=page.locator('#build-final'),nav=final.locator('.assembly-nav'),step=final.locator('.assembly-step:not([hidden])');
   const previous=nav.locator('[data-move="-1"]'),next=nav.locator('[data-move="1"]');
   const views=side=>[['battery-stack'],['board-screws','plate-screws'],['key-stack'],['battery-port'],side==='left'?['rim-display-fit','rim-display-latch','rim-display-install']:['display-stack'],['base-feet']];
@@ -77,22 +89,24 @@ async function checkRimPath(){
     assert.deepEqual(await pictures.evaluateAll(list=>list.map(img=>img.dataset.buildView)),ids);
     assert.equal(await step.locator('.fit-motion').count(),still?0:ids.length);
     for(const img of await pictures.all()){
-     await img.scrollIntoViewIfNeeded();await img.locator('xpath=self::img[starts-with(@src,"data:image/")]').waitFor();
-     assert.equal(await img.getAttribute('data-side'),side);
-     // Eleven frames side by side where parts come down, and the first differs from the last.
-     const frames=await img.evaluate(async el=>{await el.decode();return el.naturalWidth/680;});
-     assert.equal(frames,still?1:11);
-     assert(await img.evaluate(el=>{
-      const canvas=document.createElement('canvas');canvas.width=680;canvas.height=528;const ctx=canvas.getContext('2d');ctx.drawImage(el,0,0);
-      const data=ctx.getImageData(0,0,680,528).data;let solid=0;for(let k=3;k<data.length;k+=4)if(data[k]>200)solid++;
-      return solid>20000;
-     }),'the picture shows parts');
-     if(!still)assert(await img.evaluate(el=>{
-      const canvas=document.createElement('canvas');canvas.width=680;canvas.height=528;const ctx=canvas.getContext('2d',{willReadFrequently:true});
-      const frame=f=>{ctx.clearRect(0,0,680,528);ctx.drawImage(el,-680*f,0);return ctx.getImageData(0,0,680,528).data;};
-      const apart=frame(0),seated=frame(10);let moved=0;for(let k=0;k<apart.length;k++)if(Math.abs(apart[k]-seated[k])>40)moved++;
-      return moved>100;
-     }));
+     await img.scrollIntoViewIfNeeded();assert.equal(await img.getAttribute('data-side'),side);
+     if(still){await img.locator('xpath=self::img[starts-with(@src,"data:image/")]').waitFor();await img.evaluate(el=>el.decode());}
+     // Sample the displayed CAD in both fixed poses, including when movement is reduced.
+     const pixels=()=>img.evaluate(el=>{
+      const canvas=document.createElement('canvas');canvas.width=170;canvas.height=132;
+      const ctx=canvas.getContext('2d');ctx.drawImage(el,0,0,170,132);
+      const data=ctx.getImageData(0,0,170,132).data;let solid=0,hash=1;
+      for(let i=0;i<data.length;i+=4){if(data[i+3]>200)solid++;hash=(31*hash+data[i]+data[i+3])|0;}
+      return {solid,hash};
+     });
+     await page.waitForFunction(el=>el.tagName==='IMG'||el.getContext('2d').getImageData(0,0,el.width,el.height).data.some((v,i)=>i%4===3&&v>200),await img.elementHandle());
+     const seated=await pixels();assert(seated.solid>1100,'the picture shows parts');
+     if(!still){
+      const figure=img.locator('xpath=ancestor::figure');
+      await figure.locator('[data-mode=open]').click();await img.scrollIntoViewIfNeeded();
+      assert.notEqual((await pixels()).hash,seated.hash,'the parts move between the open and seated poses');
+      await figure.locator('[data-mode=seated]').click();
+     }
     }
     if(i===0){
      assert(await step.locator('[data-guide-part="'+(side==='left'?'adafruit-1570':'301230')+'"]').isVisible());
@@ -148,7 +162,8 @@ async function checkRimPath(){
       const areas=await sprite.evaluate(async img=>{
        await img.decode();const canvas=document.createElement('canvas');canvas.width=340;canvas.height=264;
        const ctx=canvas.getContext('2d',{willReadFrequently:true});
-       return [0,5,10].map(f=>{ctx.clearRect(0,0,340,264);ctx.drawImage(img,-340*f,0);
+       if(img.naturalWidth!==7*340||img.naturalHeight!==7*264)throw Error('Incomplete 7 × 7 solder atlas');
+       return [0,24,48].map(f=>{ctx.clearRect(0,0,340,264);ctx.drawImage(img,-340*(f%7),-264*Math.floor(f/7));
         const rgba=ctx.getImageData(0,0,340,264).data;let area=0,first=264;
         for(let j=3;j<rgba.length;j+=4)if(rgba[j]>128){area++;first=Math.min(first,Math.floor(j/4/340));}
         return [area,first];});

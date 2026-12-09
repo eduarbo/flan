@@ -10,7 +10,7 @@ export async function portableSolder(size,language,state,appearance){
   return [side,{top,bottom}];
  })));
  const ids=new Set([...Object.values(solderParts).flat(),...inspectionParts,'iron','solder']);ids.delete('battery');
- for(const side of ['left','right']){ids.add(batteryId(appearance[side]?.battery));ids.add(side+'-k');ids.add(side+'-u1');ids.add(fitArt('J2',side));}
+ for(const side of ['left','right']){ids.add(batteryId(appearance[side]?.battery));for(const prefix of ['K','U1','J2'])ids.add(fitArt(prefix,side));}
  const art=Object.fromEntries(await Promise.all([...ids].map(async id=>['part-'+id,await inlinePart(id)])));
  const query=new URLSearchParams({size,lang:language,...state});
  for(const side of ['left','right']){

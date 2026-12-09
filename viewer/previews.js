@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as THREE from 'three';
 
-// Reuse the main renderer. No extra WebGL contexts or animation loop.
+// Stills reuse the main renderer. Visible guide motions share one separate drawing surface.
 // A ring, and a label when given, at each small part's final position.
 function annotate(ctx,marks,camera,width,height,left){
   const r=height/26;
@@ -62,40 +62,45 @@ export function createPreviewRenderer(renderer, geometryFor) {
     try{renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png');}
     finally{renderer.toneMapping=tone;scene.remove(group);}
   }
-  // The same parts at successive positions, seen by one fixed camera and laid side by side in a strip.
-  // Entries flagged `focus` set the framing; without any, every part does. `mark` rings a part where it ends up.
-  // `still` draws the first position only; the others still count for the framing and the marks.
+  let motionRenderer;
   function sequence(frames,direction,options={}){
-    const width=options.width||680,height=options.height||528,last=frames.length-1,drawn=options.still?1:frames.length;
-    if(renderer.getContext().isContextLost())throw Error('The 3D view is unavailable.');
-    renderer.setSize(width,height,false);
-    const groups=frames.map(build),box=new THREE.Box3(),focused=frames[0].some(e=>e.focus);
-    for(const group of groups)group.children.forEach((mesh,i)=>{if(!focused||frames[0][i].focus)box.expandByObject(mesh);});
+    const width=680,height=528;
+    const group=build(frames[0]),end=build(frames[1]),box=new THREE.Box3(),focused=frames[0].some(e=>e.focus);
+    for(const pose of [group,end])pose.children.forEach((mesh,i)=>{if(!focused||frames[0][i].focus)box.expandByObject(mesh);});
     box.expandByScalar(options.margin||0);
     frame(box,direction,width/height,options.up);
-    const marks=[];
-    frames[last].forEach((e,i)=>{
+    const viewCamera=camera.clone(),marks=[];
+    frames[1].forEach((e,i)=>{
       if(!e.mark)return;
-      const b=new THREE.Box3().setFromObject(groups[last].children[i]),at=b.getCenter(new THREE.Vector3());
+      const b=new THREE.Box3().setFromObject(end.children[i]),at=b.getCenter(new THREE.Vector3());
       if(e.markTop)at.y=b.max.y;
       marks.push({at,label:typeof e.mark==='string'?e.mark:''});
     });
     for(const {point,label} of options.marks||[])marks.push({at:new THREE.Vector3(...point),label});
-    const strip=document.createElement('canvas');strip.width=width*drawn;strip.height=height;
-    const ctx=strip.getContext('2d'),tone=renderer.toneMapping;
-    renderer.toneMapping=THREE.NoToneMapping;
-    try{
-      groups.slice(0,drawn).forEach((group,i)=>{
-        plainScene.add(group);
-        try{renderer.render(plainScene,camera);ctx.drawImage(renderer.domElement,0,0,width,height,i*width,0,width,height);}
-        finally{plainScene.remove(group);}
-        annotate(ctx,marks,camera,width,height,i*width);
-        if(options.arrow)forceArrow(ctx,options.arrow,camera,width,height,i*width);
-      });
-    }finally{renderer.toneMapping=tone;}
-    const result=drawn>1?{strip:strip.toDataURL('image/webp',.9)}:{still:strip.toDataURL('image/webp',.9)};
-    strip.width=0;   // releases the pixels at once
-    return result;
+    const moving=group.children.map((mesh,i)=>({mesh,i})).filter(({mesh,i})=>
+      !mesh.position.equals(end.children[i].position)||!mesh.quaternion.equals(end.children[i].quaternion));
+    function paint(target,canvas){
+      if(target.getContext().isContextLost())throw Error('The 3D view is unavailable.');
+      if(target.domElement.width!==width||target.domElement.height!==height)target.setSize(width,height,false);
+      const ctx=canvas.getContext('2d');
+      plainScene.add(group);
+      try{target.render(plainScene,viewCamera);ctx.clearRect(0,0,width,height);ctx.drawImage(target.domElement,0,0);}
+      finally{plainScene.remove(group);}
+      annotate(ctx,marks,viewCamera,width,height,0);
+      if(options.arrow)forceArrow(ctx,options.arrow,viewCamera,width,height,0);
+    }
+    if(options.poseAt)return {draw(canvas,t){
+      motionRenderer??=new THREE.WebGLRenderer({antialias:true,alpha:true});
+      for(const {mesh,i} of moving){
+        const pose=options.poseAt(i,t);
+        mesh.position.fromArray(pose.position);mesh.rotation.x=pose.pitch||0;
+      }
+      paint(motionRenderer,canvas);
+    }};
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+    const tone=renderer.toneMapping;renderer.toneMapping=THREE.NoToneMapping;
+    try{paint(renderer,canvas);return {still:canvas.toDataURL('image/webp',.9)};}
+    finally{renderer.toneMapping=tone;canvas.width=0;}
   }
   return {image,sequence,begin(){pixelRatio=renderer.getPixelRatio();renderer.setPixelRatio(1);},end(){renderer.setPixelRatio(pixelRatio);}};
 }

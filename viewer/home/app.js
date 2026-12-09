@@ -152,7 +152,7 @@ function syncRail(){
   for(const b of $('tabs').children){const [one,two]=String(small[b.dataset.tab]).split(' / '),value=el('small',{textContent:two?one+' /':one});if(two)value.append(el('br'),two);b.replaceChildren(t('g.'+b.dataset.tab),value);}
   $('open').href=exploreUrl();
   for(const a of document.querySelectorAll('[data-explore]'))a.href=exploreUrl();
-  for(const a of document.querySelectorAll('[data-build-step]'))a.href=exploreUrl()+'#'+a.dataset.buildStep;
+  for(const a of document.querySelectorAll('[data-build-step]'))a.href=exploreUrl()+'&guideLook=1#'+a.dataset.buildStep;
   address.schedule(look);
 }
 // phones: keep the chosen option in the visible part of its strip. As the page opens it is placed there at once: nothing

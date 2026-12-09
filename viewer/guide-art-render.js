@@ -2,7 +2,7 @@
 // Bake workbench images from the same registered meshes, materials and preview lights as the explorer.
 import * as THREE from 'three';
 import {createPreviewRenderer} from './previews.js';
-import {fitArt} from './solder-motion.js';
+import {fitArt,atlasSide} from './solder-motion.js';
 import {createPartIllustrations} from './part-illustrations.js';
 import boards from '../design/solder-boards.json';
 
@@ -48,7 +48,7 @@ export async function render({parts,shapes}){
   if(groups){geo=src.clone();geo.clearGroups();for(const g of src.groups)if(groups.includes(g.materialIndex))geo.addGroup(g.start,g.count,g.materialIndex);}
   return {geometry:geo,material:p.materials?p.materials.map(material):material(p.color),position:[...p.position],rotation:p.angle_deg};
  }
- const width=440,height=264,frames=11;
+ const width=440,height=264,frames=atlasSide**2;
  for(const side of ['left','right']){
   const get=id=>parts.find(p=>p.part_id===side+'-'+id);
   const display=get('display'),module=model(display,[0,1,2,3]),header=model(display,[4,5]);
@@ -77,16 +77,19 @@ export async function render({parts,shapes}){
    new THREE.Plane(new THREE.Vector3(0,0,1),10-kz),new THREE.Plane(new THREE.Vector3(0,0,-1),kz+10)];
   stacks.K=[[keyBoard,0],[model(socket),-6],...keyParts.filter(p=>p.group==='switches').map(p=>[model(p),8])];
   for(const [id,stack] of Object.entries(stacks)){
-   const crop=340,canvas=document.createElement('canvas');canvas.width=crop*frames;canvas.height=height;const ctx=canvas.getContext('2d');
+   const crop=340,canvas=document.createElement('canvas');canvas.width=crop*atlasSide;canvas.height=height*atlasSide;const ctx=canvas.getContext('2d');
    const frameBox=id==='K'?new THREE.Box3(new THREE.Vector3(kx-9,-4,kz-10),new THREE.Vector3(kx+11,19,kz+10)):new THREE.Box3(new THREE.Vector3(xCenter-11,2,zCenter-21),new THREE.Vector3(xCenter+11,32,zCenter+23));
    for(let frame=0;frame<frames;frame++){
-    const remaining=(start,end)=>1-Math.max(0,Math.min(1,(frame-start)/(end-start)));
+    const remaining=(start,end)=>{
+     const t=Math.max(0,Math.min(1,(10*frame/(frames-1)-start)/(end-start)));
+     return 1-t*t*(3-2*t);
+    };
     // J2 is a soldering step: fit the header to the loose display above the socket.
     const lift=rise=>id==='K'?rise*(rise<0?remaining(0,4):remaining(5,10)):id==='U1'?rise*(rise<=5?remaining(0,3):rise===13?remaining(3,7):remaining(7,10))
      :rise<=4?rise*remaining(0,4):11+(rise-11)*remaining(4,10);
     const entries=stack.map(([part,rise])=>({...part,position:[part.position[0],part.position[1]+lift(rise),part.position[2]]}));
     preview.image(entries,[1,.54,id==='U1'?-1.0:1.15],{width,height,bounds:frameBox});
-    ctx.drawImage(renderer.domElement,(width-crop)/2,0,crop,height,frame*crop,0,crop,height);
+    ctx.drawImage(renderer.domElement,(width-crop)/2,0,crop,height,(frame%atlasSide)*crop,Math.floor(frame/atlasSide)*height,crop,height);
    }
    shots[fitArt(id,side)]=canvas.toDataURL('image/webp',.92);
   }

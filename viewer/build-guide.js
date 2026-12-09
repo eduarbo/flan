@@ -3,7 +3,7 @@ import {assemblySteps} from './build-assembly.js';
 import {viewMoves} from './build-views.js';
 import {portableSolder} from './solder-portable.js';
 import {mountSolderGuide,solderSteps} from './solder-guide.js';
-import {fitMotion,motionStyles} from './solder-motion.js';
+import {fitMotion,motionStyles,playAssembly} from './solder-motion.js';
 import {guideCards,cardStyles,batteryId,inlinePart} from './guide-parts.js';
 import parts from '../design/build-parts.json';
 import {presetStock} from './preset-filaments.js';
@@ -88,17 +88,27 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
  `;
  $('build-workflow').prepend(artStyles);
  // Pictures are drawn from the design when their step first comes into view.
+ const players=new Map();
+ for(const event of ['beforeprint','afterprint'])window.addEventListener(event,()=>{for(const player of players.values())player.print(event==='beforeprint');});
  const previewObserver=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries)if(isIntersecting){
-   previewObserver.unobserve(target);const {buildView,side}=target.dataset;
-   const motion=target.closest('.fit-motion');
-   illustrations.view(buildView,side,Boolean(motion)).then(view=>{target.src=motion?view.strip:view.still;}).catch(()=>{
-    // Say so in place of the picture and its controls.
+  for(const {target,isIntersecting} of entries){
+   const player=players.get(target);
+   player?.show(isIntersecting);
+   if(!isIntersecting||target.dataset.requested)continue;
+   target.dataset.requested='true';
+   if(!player)previewObserver.unobserve(target);
+   const {buildView,side}=target.dataset;
+   illustrations.view(buildView,side,Boolean(player)).then(view=>{
+    if(!target.isConnected)return;
+    if(player)player.attach(view.draw);else target.src=view.still;
+   }).catch(()=>{
+    const motion=target.closest('.fit-motion');
     const failed=node('p','micro',say('This picture could not be drawn. Reload the page to try again.','No se pudo dibujar esta imagen. Recarga la página para intentarlo de nuevo.'));
     (motion?motion.querySelector('.fit-viewport'):target).replaceWith(failed);motion?.querySelector('.fit-controls').remove();
+    player?.dispose();players.delete(target);previewObserver.unobserve(target);
    });
   }
- },{rootMargin:'180px'});
+ });
  function liveImage(img,id,side,observe){
   img.dataset.buildView=id;img.dataset.side=side;if(observe)previewObserver.observe(img);return true;
  }
@@ -380,7 +390,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   return section;
  }
  function renderFinal(host=$('build-final'),side=assemblySide,interactive=true){
-  if(interactive)previewObserver.disconnect();
+  if(interactive){previewObserver.disconnect();for(const player of players.values())player.dispose();players.clear();}
   const size=family[current.variant];
   const steps=assemblySteps({cover:current.cases[side].cover,rim:current.cases[side].style==='rim',common:fastenersOf(current)==='common-m2',
    structural:3+Object.keys(size.fasteners?.[side]||{}).length,keys:size.keys_total,battery:current.batteries[side],side},say);
@@ -393,7 +403,8 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
    for(const [id,caption,alt=caption] of step.views){
     // The saved plan and a view where nothing moves show one picture.
     if(interactive&&viewMoves(id)){
-     const {figure,strip}=fitMotion(language(),{alt,caption});strip.classList.add('assembly-preview');
+     const {figure,strip}=fitMotion(language(),{alt,caption,live:true});strip.classList.add('assembly-preview');
+     players.set(strip,playAssembly(strip));
      if(!caption)figure.querySelector('figcaption').remove();
      liveImage(strip,id,side,true);motion.append(figure);
     }else{

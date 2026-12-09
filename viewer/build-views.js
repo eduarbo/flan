@@ -20,7 +20,6 @@ const views={
 const single={base:'base',frame:'frame',plate:'plate',keycap:'keycap',pcb:'board'};
 // These are soldered by now and travel with the board.
 const soldered=new Set(['diodes','socket','mcu-sockets','display-socket','jst','reset','slider']);
-const frames=11;
 // A view with nothing to bring down is a single picture.
 export const viewMoves=id=>Boolean(views[id].rimFit)||Object.values(views[id].parts).some(Boolean);
 
@@ -52,10 +51,10 @@ function slotOf(obj,side){
 
 export function createBuildViews({objects,preview,settled,design,restore}){
  let version,cache=new Map();
- // `motion` asks for the strip of a view that moves. Without it one picture is drawn: the parts apart.
+ // Moving views sample the physical path at playback time. Still pictures use its opening pose.
  return async(id,side,motion=false)=>{
   await settled();if(version!==design()){version=design();cache.clear();}
-  const view=views[id],strip=motion&&Boolean(view)&&viewMoves(id),key=side+'/'+id+(strip?'/strip':'');
+  const view=views[id],moving=motion&&Boolean(view)&&viewMoves(id),key=side+'/'+id+(moving?'/motion':'');
   if(cache.has(key))return cache.get(key);
   const mine=[];
   for(const obj of objects){
@@ -69,7 +68,7 @@ export function createBuildViews({objects,preview,settled,design,restore}){
    mine.push({slot,mover,lift,base:p.base,entry:{geometry:obj.geometry,material,rotation:obj.rotation.y*180/Math.PI}});
   }
   if(!mine.length)throw Error('Missing build view '+id+' '+side);
-  preview.begin();
+  if(!moving)preview.begin();
   try{
    let result;
    if(view){
@@ -80,13 +79,13 @@ export function createBuildViews({objects,preview,settled,design,restore}){
      const turn=order.indexOf(mover);if(turn<0)return 0;
      const u=Math.min(1,Math.max(0,(t-turn*.6*span)/span));return 1-u*u*(3-2*u);
     };
-    const count=strip?frames:2;   // a single picture still needs both ends for its framing
-    const poses=Array.from({length:count},(_,i)=>mine.map(m=>{
-     const t=i/(count-1),heldDisplay=m.slot==='display'&&view.together?.display==='frame';
-     const pose=view.rimFit&&m.slot==='display'?displayPose(m.base,view.rimFit,t):
-      {position:[m.base[0],m.base[1]+m.lift*raised(m.mover,t)+(heldDisplay?heldRise:0),m.base[2]]};
-     return {...m.entry,...pose,focus:view.focus?.includes(m.slot),mark:view.label?.[m.slot]||view.ring?.includes(m.slot),markTop:m.slot==='display-socket'};
-    }));
+    const poseAt=(index,t)=>{
+     const m=mine[index],heldDisplay=m.slot==='display'&&view.together?.display==='frame';
+     if(view.rimFit&&m.slot==='display')return displayPose(m.base,view.rimFit,t*t*(3-2*t));
+     return {position:[m.base[0],m.base[1]+m.lift*raised(m.mover,t)+(heldDisplay?heldRise:0),m.base[2]]};
+    };
+    const poses=[0,1].map(t=>mine.map((m,i)=>({...m.entry,...poseAt(i,t),focus:view.focus?.includes(m.slot),
+     mark:view.label?.[m.slot]||view.ring?.includes(m.slot),markTop:m.slot==='display-socket'})));
     // The screen surface is centred on the module; its X follows the configured half.
     const screen=view.rimFit&&objects.find(o=>o.userData.side===side&&o.userData.group==='display'&&!o.userData.part_id);
     const marks=screen?[{point:[screen.userData.base[0],10.5,12.3],label:'USB'}]:[];
@@ -95,9 +94,9 @@ export function createBuildViews({objects,preview,settled,design,restore}){
      const edgeX=screen.userData.base[0]+(side==='left'?6:-6);
      arrow={from:[edgeX,-2,48],to:[edgeX,9.2,48]};
     }
-    result=preview.sequence(poses,[side==='left'?view.from[0]:-view.from[0],view.from[1],view.from[2]],{margin:view.margin,still:!strip,marks,arrow,up:view.rimFit?[0,-1,0]:undefined});
+    result=preview.sequence(poses,[side==='left'?view.from[0]:-view.from[0],view.from[1],view.from[2]],{margin:view.margin,poseAt:moving?poseAt:null,marks,arrow,up:view.rimFit?[0,-1,0]:undefined});
    }else result={still:preview.image(mine.map(m=>({...m.entry,position:m.base})),[side==='left'?.45:-.45,1.5,1.2],{width:240,height:155})};
    cache.set(key,result);return result;
-  }finally{preview.end();restore();}
+  }finally{if(!moving){preview.end();restore();}}
  };
 }

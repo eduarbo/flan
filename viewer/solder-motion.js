@@ -1,11 +1,35 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {partURL} from './guide-parts.js';
 
-// Eleven views of the same parts side by side, from apart to seated. The first and last are also the stills.
-export function fitMotion(lang,{title,alt,caption}){
+// The portable solder guide carries a 7 × 7 atlas. Assembly samples its configured CAD live.
+export const atlasSide=7;
+const travelMs=1800,cycleMs=2150;
+export function playAssembly(canvas){
+ const figure=canvas.closest('figure');
+ let paint,visible=false,request=0,last=null,elapsed=0,previous=-1;
+ function stop(){cancelAnimationFrame(request);request=0;last=null;}
+ function frame(now){
+  request=0;
+  const loop=figure.dataset.pose==='loop',running=loop&&figure.dataset.paused!=='true';
+  if(running&&last!==null)elapsed=(elapsed+Math.min(now-last,100))%cycleMs;
+  const t=loop?Math.min(1,elapsed/travelMs):Number(figure.dataset.pose==='seated');
+  if(t!==previous){paint(canvas,t);previous=t;}
+  if(running){last=now;request=requestAnimationFrame(frame);}
+ }
+ function refresh(){stop();if(visible&&paint)frame(performance.now());}
+ function select(){if(figure.dataset.pose!=='loop')elapsed=0;refresh();}
+ figure.addEventListener('posechange',select);
+ return {attach(draw){paint=draw;refresh();},show(on){visible=on;refresh();},
+  print(on){if(on){stop();if(paint&&visible){paint(canvas,1);previous=1;}}else refresh();},
+  dispose(){stop();figure.removeEventListener('posechange',select);}};
+}
+export function fitMotion(lang,{title,alt,caption,live=false}){
  const es=lang==='es',figure=document.createElement('figure');figure.className='fit-motion';
  const viewport=document.createElement('div');viewport.className='fit-viewport';
- const strip=document.createElement('img');strip.alt=alt;viewport.append(strip);
+ const strip=document.createElement(live?'canvas':'img');
+ if(live){strip.width=680;strip.height=528;strip.setAttribute('role','img');strip.setAttribute('aria-label',alt);}
+ else strip.alt=alt;
+ viewport.append(strip);
  const controls=document.createElement('div');controls.className='fit-controls';controls.setAttribute('role','group');controls.setAttribute('aria-label',title||alt);
  const labels=es?['Separado','Ensamblado','Repetir']:['Exploded','Assembled','Loop'];
  function select(mode){
@@ -19,6 +43,7 @@ export function fitMotion(lang,{title,alt,caption}){
   if(mode==='loop'&&figure.dataset.pose==='loop'){
    const pause=figure.dataset.paused!=='true';figure.dataset.paused=String(pause);b.textContent=pause?(es?'Continuar':'Resume'):(es?'Pausar':'Pause');
   }else select(mode);
+  figure.dispatchEvent(new Event('posechange'));
  };controls.append(b);});
  select(matchMedia('(prefers-reduced-motion: reduce)').matches?'seated':'loop');
  const text=document.createElement('figcaption');text.textContent=caption;
@@ -33,7 +58,7 @@ export function fitCaption(prefix,lang){
  if(prefix==='J2')return es?'Suelda las colas cortas a la pantalla. Deja libres los cinco postes largos. Aquí el zócalo queda en la PCB y el cabezal queda en la pantalla, lista para el paso de ensamble.':'Solder the short tails to the display. Leave the five long posts free. This step ends with the socket on the PCB and the header on the separate display, ready for assembly.';
  return '';
 }
-export const fitArt=(prefix,side)=>side+'-'+(prefix==='J2'?'j2-solder':prefix.toLowerCase());
+export const fitArt=(prefix,side)=>side+'-'+prefix.toLowerCase()+'-motion';
 export function solderMotion(prefix,side,lang){
  const es=lang==='es';
  const {figure,strip}=fitMotion(lang,{title:es?'Cómo encaja':'How it fits',
@@ -43,16 +68,21 @@ export function solderMotion(prefix,side,lang){
  strip.dataset.guideArt=fitArt(prefix,side);strip.src=partURL(strip.dataset.guideArt);
  return figure;
 }
+const atlasPosition=i=>'translate('+(-100*(i%atlasSide)/atlasSide)+'%,'+(-100*Math.floor(i/atlasSide)/atlasSide)+'%)';
+const lastCell=atlasSide**2-1;
+const atlasFrames=Array.from({length:lastCell+1},(_,i)=>
+ `${100*travelMs/cycleMs*i/lastCell}%{transform:${atlasPosition(i)}}`).join('');
 export const motionStyles=`
 .fit-motion{margin:14px 0}.fit-viewport{width:100%;max-width:420px;aspect-ratio:340/264;overflow:hidden;background:#e7eae5;border-radius:9px}
-.fit-viewport img{display:block;width:1100%;max-width:none;height:100%;transform:translateX(-90.90909%)}
+.fit-viewport{position:relative}.fit-viewport canvas{display:block;width:100%;height:100%}
+.fit-viewport img{position:absolute;top:0;left:0;display:block;width:${100*atlasSide}%;height:${100*atlasSide}%;max-width:none;transform:${atlasPosition(lastCell)}}
 [data-pose=open] .fit-viewport img{transform:none}
-[data-pose=loop] .fit-viewport img{animation:guide-fit 5.5s steps(10,end) infinite}
+[data-pose=loop] .fit-viewport img{animation:guide-fit ${cycleMs}ms steps(1,end) infinite}
 [data-paused=true] .fit-viewport img{animation-play-state:paused}
-@keyframes guide-fit{0%,16%{transform:translateX(0)}78%,100%{transform:translateX(-90.90909%)}}
+@keyframes guide-fit{${atlasFrames}100%{transform:${atlasPosition(lastCell)}}}
 .fit-controls{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}.fit-controls button{min-height:36px;font-size:13px}
 @media (pointer:coarse){.fit-controls button{min-height:44px}}
 .fit-controls button[aria-pressed=true]{background:var(--ink,#21332d);color:var(--bg0,#fff)}
 .fit-motion figcaption{font-size:14px;line-height:1.45}
-@media print{.fit-controls{display:none}.fit-viewport img{animation:none!important;transform:translateX(-90.90909%)!important}}
+@media print{.fit-controls{display:none}.fit-viewport img{animation:none!important;transform:${atlasPosition(lastCell)}!important}}
 `;
