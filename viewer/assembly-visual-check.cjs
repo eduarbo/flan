@@ -3,7 +3,40 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url'),{chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
 const expected=[['diode','tweezers'],['socket','switch'],['reset'],['power'],['jack','plug','301230','meter'],['strip','pins','nano'],['view-socket','header','view']];
+// Two witness points on the display board test the motion sent to the renderer.
+// A parallel lift moves both ends by the same amount and fails this check.
+async function checkRimPath(){
+ const {createBuildViews}=await import('./build-views.js');
+ for(const side of ['left','right']){
+  const x=side==='left'?123:198;
+  const mesh=(group,base,extra={})=>({name:group,rotation:{y:0},material:{userData:{}},userData:{side,group,base,...extra}});
+  const objects=[mesh('display',[x,14.2,16.05]),mesh('display',[x,14.2,52.15]),
+   mesh('lid',[x,14.85,16.05],{frame_style:'talavera'}),mesh('connectors',[x,5.4,50.85],{part_id:side+'-display-socket'})];
+  let poses;
+  const preview={begin(){},end(){},sequence(frames){poses=frames;return {};}};
+  const draw=createBuildViews({objects,preview,settled:async()=>{},design:()=>1,restore(){}});
+  await draw('rim-display-fit',side,true);
+  const tucked=poses.at(-1);
+  assert(poses[0][0].position[2]>tucked[0].position[2]+4,'flex approaches the USB ledges');
+  assert(tucked[0].position[1]>tucked[1].position[1]+5,'pin end stays tilted away from the frame');
+  await draw('rim-display-latch',side,true);
+  assert.deepEqual(poses[0].map(p=>p.position),tucked.map(p=>p.position),'latching begins with the flex tucked');
+  const latched=poses.at(-1);
+  assert(Math.abs(latched[0].position[1]-latched[1].position[1])<0.01,'board finishes flat');
+  assert(Math.hypot(...latched[0].position.map((v,i)=>v-tucked[0].position[i]))<0.5,'USB edge stays under the ledges as the pins rotate');
+  assert(tucked[1].pitch>0&&latched[1].pitch===0,'the board rotates into its catches');
+  await draw('rim-display-install',side,true);
+  for(const frame of poses){
+   for(const j of [0,1]){
+    assert.deepEqual(frame[j].position.map((v,i)=>Math.round(100*(v-frame[2].position[i]))),
+     latched[j].position.map((v,i)=>Math.round(100*(v-latched[2].position[i]))),'display stays seated in the moving frame');
+   }
+   assert.deepEqual(frame[3].position,objects[3].userData.base,'J2 remains on the PCB');
+  }
+ }
+}
 (async()=>{
+ await checkRimPath();
  const server=await require('./serve-docs.cjs')(),base=process.env.FLAN36_EXPLORER_URL||server.base+'explore/';
  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'flan-assembly-'));
  const browser=await chromium.launch({executablePath:process.env.FLAN36_BROWSER,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
@@ -31,7 +64,7 @@ const expected=[['diode','tweezers'],['socket','switch'],['reset'],['power'],['j
   await page.click('#build-nav [data-target=build-close]');
   const final=page.locator('#build-final'),nav=final.locator('.assembly-nav'),step=final.locator('.assembly-step:not([hidden])');
   const previous=nav.locator('[data-move="-1"]'),next=nav.locator('[data-move="1"]');
-  const views=side=>[['battery-stack'],['board-screws','plate-screws'],['key-stack'],['battery-port'],side==='left'?['rim-display-fit','rim-display-install']:['display-stack'],['base-feet']];
+  const views=side=>[['battery-stack'],['board-screws','plate-screws'],['key-stack'],['battery-port'],side==='left'?['rim-display-fit','rim-display-latch','rim-display-install']:['display-stack'],['base-feet']];
   for(const side of ['left','right']){
    await final.locator('[data-assembly-side='+side+']').click();
    await nav.locator('.step-pills [data-step="0"]').click();assert(await previous.isDisabled());

@@ -30,15 +30,15 @@ export function fitCaption(prefix,lang){
  const es=lang==='es';
  if(prefix==='K')return es?'El zócalo se suelda por el reverso. El switch entra desde la cara contraria después de colocar la placa de switches. Aquí se ve solo la unión con la PCB.':'Solder the socket underneath. Insert the switch from the opposite face after fitting the switch plate. This cutaway shows the PCB connection.';
  if(prefix==='U1')return es?'De abajo hacia arriba se ven las dos tiras, los pines redondos y el controlador. Mira ambos extremos para comprobar que el controlador quedó paralelo a la PCB.':'From the PCB up, the two socket strips receive the round pins and the controller. Sight along both ends to check the controller sits parallel to the board.';
- if(prefix==='J2')return es?'Suelda las colas cortas a la pantalla. La tira negra forma parte del cabezal y los cinco postes largos entran en J2. El conector asentado deja 7 mm entre placas.':'Solder the short tails to the display. The black strip is part of the header. Its five long posts enter J2, giving a 7 mm board gap when seated.';
+ if(prefix==='J2')return es?'Suelda las colas cortas a la pantalla. Deja libres los cinco postes largos. Aquí el zócalo queda en la PCB y el cabezal queda en la pantalla, lista para el paso de ensamble.':'Solder the short tails to the display. Leave the five long posts free. This step ends with the socket on the PCB and the header on the separate display, ready for assembly.';
  return '';
 }
-export const fitArt=(prefix,side)=>side+'-'+prefix.toLowerCase();
+export const fitArt=(prefix,side)=>side+'-'+(prefix==='J2'?'j2-solder':prefix.toLowerCase());
 export function solderMotion(prefix,side,lang){
  const es=lang==='es';
  const {figure,strip}=fitMotion(lang,{title:es?'Cómo encaja':'How it fits',
   alt:prefix==='K'?(es?'Zócalo por debajo de la PCB y switch por encima.':'Socket below the PCB and switch above it.'):prefix==='U1'?(es?'Pines, controlador y zócalos alineados sobre U1.':'Pins, controller and sockets aligned at U1.')
-   :(es?'Conector de la pantalla alineado con el zócalo J2.':'Display header aligned with the J2 socket.'),
+   :(es?'Cabezal soldado a la pantalla y separado del zócalo J2 de la PCB.':'Header soldered to the display and held clear of J2 on the PCB.'),
   caption:fitCaption(prefix,lang)});
  strip.dataset.guideArt=fitArt(prefix,side);strip.src=partURL(strip.dataset.guideArt);
  return figure;

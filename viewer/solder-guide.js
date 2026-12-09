@@ -20,7 +20,7 @@ const steps=[
  ['J2',false,['Zócalo de la pantalla','Display socket'],[
   ['Introduce el zócalo hembra en J2 desde la cara de teclas y suelda por el reverso. Sus patillas pueden sobresalir hasta 1 mm por debajo de la PCB.','Insert the female socket into J2 from the key side and solder on the underside. Its tails may stand up to 1 mm below the PCB.'],
   ['Coloca las cinco colas cortas del conector macho en la pantalla, suéldalas allí y recórtalas a 0.3 mm o menos sobre la PCB de la pantalla. Conserva los postes largos para el acoplamiento.','Insert the five short header tails into the display, solder them there and trim them to 0.3 mm or less above its board. Keep the long posts for mating.'],
-  ['Comprueba el pin 1 en esta mitad antes de encajar el conector. Sujeta la pantalla por los bordes de la placa y presenta los cinco postes sobre J2. Comprueba de lado que entran juntos y el extremo libre queda paralelo a la PCB.','Locate pin 1 on this half before mating the connector. Hold the edges of the display board and align all five posts over J2. Look from the side to check they enter together and the free end stays parallel to the PCB.']]]
+  ['Identifica el pin 1 de J2 en esta mitad. Guarda la pantalla con el cabezal soldado para el ensamble. En Color rim con marco, primero se engancha la pantalla en el marco por el lado USB y después se conecta el conjunto a J2.','Locate pin 1 of J2 on this half. Set the display with its soldered header aside for assembly. On Color rim with a frame, fit the display into the frame from the USB end first, then plug the assembly into J2.']]]
 ];
 // What each close-up shows.
 const closeups={

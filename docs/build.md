@@ -18,15 +18,15 @@ Eduardo printed the Color rim case, plate and frame in PLA on a Bambu Lab X2D wi
 
 Cut the Mill-Max **315-43-164-41-003000** 64-position strip into **four 12-contact strips**, allowing sacrificial contacts at the cuts. Use **48 of the 50 supplied 3320-0-00-15-00-00-03-0 round pins**. Solder the strips to the PCB, push the round pins into them, lower the controller over the pins as far as it goes, keep it level and solder the pins from above. This puts the controller's PCB underside at **Z9.28 mm** (measured), **3.88 mm above the main PCB top at Z5.40 mm** (its USB receptacle sits at Z8.2–11.4 mm). Inspect seating, engagement and insulation before power-up.
 
-Use the **5 mm socket and 2 mm header supplied with each nice!view**. The display PCB underside is **Z12.40 mm**, giving **7.00 mm** board separation; its glass top is **Z14.30 mm** under the **Z14.50 mm** Solid and Level frames and Level roof. The Color rim frame holds the display 0.20 mm higher, under its **Z14.85 mm** face. Insert the male header's short solder tails into the display and its long mating posts into the socket. Trim **only free solder tails** to at most **0.30 mm above the display PCB**, with a **0.50 mm maximum joint envelope**; keep the mating posts intact. The socket's free tails may protrude at most **1.00 mm below the main PCB**. Inspect for solder bridges and test frame clearance before final assembly.
+Use the **5 mm socket and 2 mm header supplied with each nice!view**. The display PCB underside is **Z12.40 mm**, giving **7.00 mm** board separation; its glass top is **Z14.30 mm** under the **Z14.50 mm** Solid and Level frames and Level roof. The Color rim frame holds the display 0.20 mm higher, under its **Z14.85 mm** face. Insert the male header's short solder tails into the display and keep the long mating posts free until final assembly. Trim **only free solder tails** to at most **0.30 mm above the display PCB**, with a **0.50 mm maximum joint envelope**; keep the mating posts intact. The socket's free tails may protrude at most **1.00 mm below the main PCB**. Inspect for solder bridges and test frame clearance before final assembly.
 
 ## Display frame and service
 
-![Underside of the Color rim frame with the display aligned, then the frame and display together above J2](images/assembly-rim-display.webp)
+![Color rim in three views: the flex enters under the USB-end ledges, the pin end presses into the frame, and the latched assembly lowers onto J2](images/assembly-rim-display.webp)
 
 **Color rim with a frame**
 
-1. With USB unplugged and SW1 off, hold the frame face down. Slide the display’s flex end under the two ledges. Press the **board edges** at the pin end until both side catches engage. Keep pressure off the glass and flex.
+1. With USB unplugged and SW1 off, hold the frame face down. Find the USB opening. Hold the display at an angle with the glass toward the window and tuck its flex end under the two ledges at that opening. With that end engaged, press the **board edges beside the five pins toward the frame** until both side catches engage. Keep pressure off the glass and flex.
 2. Turn the frame and display over together. Sight along all five pins above J2 as you lower the frame vertically. If a pin misses the socket, lift the assembly and realign it before pressing the clips.
 3. Once the pins have entered J2, seat the two clips by the USB port, then the clip at the thumb end. Check that the frame sits flush and the nearby keys return freely. The USB plug should still seat without forcing it.
 4. For removal, disconnect USB, switch off and lift the USB end just enough to release its clips, then release the thumb end and lift the assembly clear of J2.
@@ -47,7 +47,7 @@ The M2 screws cut their own thread in the printed Ø2.1 mm pilots. Print the [M2
 
 Lay the cell directly on the **1.4 mm case floor**, centred under the PCB's battery opening, then lower the PCB so the cell passes through it. The PCB must rest on its posts without touching the cell or pinching its leads; never pull it down with the screws. On Solid and Level, install one switch-plate washer per long screw and tighten the structural screws, then the removable modules and frame. Do not compress the pouch.
 
-**Color rim order:** battery, PCB (straight down; SW1's lever slides down its relief in the inner side wall), the two short M2 × 4 screws in H4 and H5, the 2.3 mm plate directly on the PCB (the two short screws' heads pass through its holes), the long M2 × 6 screws shown for your size, switches and keycaps, battery plug, display into the frame, frame onto the case (the USB end's two clips click, then the south clip), feet.
+**Color rim order:** battery, PCB (straight down; SW1's lever slides down its relief in the inner side wall), the two short M2 × 4 screws in H4 and H5, the 2.3 mm plate directly on the PCB (the two short screws' heads pass through its holes), the long M2 × 6 screws shown for your size, switches and keycaps, battery plug, display into the loose frame from the USB end, frame and display together into J2 and onto the case (the USB end's two clips click, then the south clip), feet.
 
 Fit the **eight Essentra RBS-5BK adhesive feet** on the external case underside, clear of reset access and screw holes. Their 1.6 mm height changes the external height only, not the internal assembly datums.
 

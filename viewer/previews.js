@@ -15,6 +15,19 @@ function annotate(ctx,marks,camera,width,height,left){
   }
 }
 
+// Project a direction of pressure onto the same fixed camera as the parts.
+function forceArrow(ctx,arrow,camera,width,height,left){
+  const project=point=>{
+    const p=new THREE.Vector3(...point).project(camera);
+    return [left+(p.x+1)*width/2,(1-p.y)*height/2];
+  };
+  const [x,y]=project(arrow.from),[tipX,tipY]=project(arrow.to),angle=Math.atan2(tipY-y,tipX-x);
+  ctx.save();ctx.translate(tipX,tipY);ctx.rotate(angle);ctx.beginPath();
+  ctx.moveTo(-Math.hypot(tipX-x,tipY-y),0);ctx.lineTo(0,0);
+  ctx.moveTo(-12,-7);ctx.lineTo(0,0);ctx.lineTo(-12,7);ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.strokeStyle='#182625';ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle='#ffcd70';ctx.lineWidth=4;ctx.stroke();ctx.restore();
+}
+
 export function createPreviewRenderer(renderer, geometryFor) {
   const plainScene=new THREE.Scene();   // transparent: thumbnails sit on the page's own colour
   plainScene.add(new THREE.HemisphereLight('#ffffff','#8d9c88',2));
@@ -28,7 +41,7 @@ export function createPreviewRenderer(renderer, geometryFor) {
   let pixelRatio=1;
   function build(entries){
     const group=new THREE.Group();
-    for(const e of entries){const mesh=new THREE.Mesh(e.geometry||geometryFor(e.path),e.material||mat);mesh.rotation.y=THREE.MathUtils.degToRad(e.rotation||0);if(e.center){const box=mesh.geometry.boundingBox;mesh.position.copy(box.getCenter(new THREE.Vector3()).negate().applyEuler(mesh.rotation)).add(new THREE.Vector3(...e.center));}if(e.position)mesh.position.fromArray(e.position);group.add(mesh);}
+    for(const e of entries){const mesh=new THREE.Mesh(e.geometry||geometryFor(e.path),e.material||mat);mesh.rotation.set(e.pitch||0,THREE.MathUtils.degToRad(e.rotation||0),0);if(e.center){const box=mesh.geometry.boundingBox;mesh.position.copy(box.getCenter(new THREE.Vector3()).negate().applyEuler(mesh.rotation)).add(new THREE.Vector3(...e.center));}if(e.position)mesh.position.fromArray(e.position);group.add(mesh);}
     return group;
   }
   function frame(box,direction,aspect,up){
@@ -59,8 +72,15 @@ export function createPreviewRenderer(renderer, geometryFor) {
     const groups=frames.map(build),box=new THREE.Box3(),focused=frames[0].some(e=>e.focus);
     for(const group of groups)group.children.forEach((mesh,i)=>{if(!focused||frames[0][i].focus)box.expandByObject(mesh);});
     box.expandByScalar(options.margin||0);
-    frame(box,direction,width/height);
-    const marks=frames[last].flatMap((e,i)=>e.mark?[{at:new THREE.Box3().setFromObject(groups[last].children[i]).getCenter(new THREE.Vector3()),label:typeof e.mark==='string'?e.mark:''}]:[]);
+    frame(box,direction,width/height,options.up);
+    const marks=[];
+    frames[last].forEach((e,i)=>{
+      if(!e.mark)return;
+      const b=new THREE.Box3().setFromObject(groups[last].children[i]),at=b.getCenter(new THREE.Vector3());
+      if(e.markTop)at.y=b.max.y;
+      marks.push({at,label:typeof e.mark==='string'?e.mark:''});
+    });
+    for(const {point,label} of options.marks||[])marks.push({at:new THREE.Vector3(...point),label});
     const strip=document.createElement('canvas');strip.width=width*drawn;strip.height=height;
     const ctx=strip.getContext('2d'),tone=renderer.toneMapping;
     renderer.toneMapping=THREE.NoToneMapping;
@@ -70,6 +90,7 @@ export function createPreviewRenderer(renderer, geometryFor) {
         try{renderer.render(plainScene,camera);ctx.drawImage(renderer.domElement,0,0,width,height,i*width,0,width,height);}
         finally{plainScene.remove(group);}
         annotate(ctx,marks,camera,width,height,i*width);
+        if(options.arrow)forceArrow(ctx,options.arrow,camera,width,height,i*width);
       });
     }finally{renderer.toneMapping=tone;}
     const result=drawn>1?{strip:strip.toDataURL('image/webp',.9)}:{still:strip.toDataURL('image/webp',.9)};
