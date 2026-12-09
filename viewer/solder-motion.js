@@ -6,20 +6,20 @@ export const atlasSide=7;
 const travelMs=1800,cycleMs=2150;
 export function playAssembly(canvas){
  const figure=canvas.closest('figure');
- let paint,visible=false,request=0,last=null,elapsed=0,previous=-1;
+ let paint,duration=travelMs,visible=false,request=0,last=null,elapsed=0,previous=-1;
  function stop(){cancelAnimationFrame(request);request=0;last=null;}
  function frame(now){
   request=0;
   const loop=figure.dataset.pose==='loop',running=loop&&figure.dataset.paused!=='true';
-  if(running&&last!==null)elapsed=(elapsed+Math.min(now-last,100))%cycleMs;
-  const t=loop?Math.min(1,elapsed/travelMs):Number(figure.dataset.pose==='seated');
+  if(running&&last!==null)elapsed=(elapsed+Math.min(now-last,100))%(duration+cycleMs-travelMs);
+  const t=loop?Math.min(1,elapsed/duration):Number(figure.dataset.pose==='seated');
   if(t!==previous){paint(canvas,t);previous=t;}
   if(running){last=now;request=requestAnimationFrame(frame);}
  }
  function refresh(){stop();if(visible&&paint)frame(performance.now());}
  function select(){if(figure.dataset.pose!=='loop')elapsed=0;refresh();}
  figure.addEventListener('posechange',select);
- return {attach(draw){paint=draw;refresh();},show(on){visible=on;refresh();},
+ return {attach(view){paint=view.draw;duration=view.duration??travelMs;refresh();},show(on){visible=on;refresh();},
   print(on){if(on){stop();if(paint&&visible){paint(canvas,1);previous=1;}}else refresh();},
   dispose(){stop();figure.removeEventListener('posechange',select);}};
 }

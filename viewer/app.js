@@ -1384,6 +1384,7 @@ onLanguage(()=>{
 showWorkspace();setPanelOpen(true);resize();reset();
 drawPictures();live=true;
 function openLinkedSection(){
+ if(location.hash==='#build-close-display'){openBuildStep('build-close');buildGuide.showDisplayStep();return;}
  const solder=location.hash.match(/^#build-solder-(d|k|sw1|sw2|j1|u1|j2)$/i);
  if(solder){openBuildStep('build-solder');buildGuide.showSolderStep(solder[1].toUpperCase());return;}
  if(location.hash==='#theme-filaments'){openThemeFilaments();return;}

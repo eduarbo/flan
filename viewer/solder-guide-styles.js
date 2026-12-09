@@ -2,6 +2,8 @@
 import {cardStyles} from "./guide-parts.js";
 import {motionStyles} from "./solder-motion.js";
 // Inside the Build panel the guide takes the page's theme variables; on its own page it uses the fallbacks.
+// Used inside the solder guide shadow root and by the assembly navigator.
+export const stepBarFrame='padding:5px 8px;background:var(--bg0,#faf7ef);border:1px solid var(--line,#cad1c8);border-radius:14px;';
 export default `
 ${cardStyles}
 ${motionStyles}
@@ -27,7 +29,7 @@ button:focus-visible { outline:3px solid #3472aa; outline-offset:1px; }
 .segments button { min-height:44px; padding:8px 10px; border:1px solid transparent; background:var(--soft,rgba(34,46,43,.07)); color:var(--muted,#465a50); font-size:12.5px; font-weight:500; line-height:1.4; }
 .segments button:hover { color:var(--ink,#222e2b); }
 .segments button[aria-pressed=true] { border-color:var(--ink,#222e2b); background:var(--bg0,#faf7ef); color:var(--ink,#222e2b); }
-nav { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px; padding:5px 0; background:var(--bg0,#faf7ef); border-block:1px solid var(--line,#cad1c8); }
+nav { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px; ${stepBarFrame} }
 :host([data-embedded]) nav { top:var(--build-nav-height,0px); }
 /* One numbered button per step; the step's name is the heading below and each button's label. */
 .step-pills { display:flex; justify-content:center; gap:4px; min-width:0; }
@@ -36,6 +38,12 @@ nav { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:aut
 .step-pills button[aria-pressed=true] { border-color:var(--ink,#222e2b); background:var(--bg0,#faf7ef); color:var(--ink,#222e2b); font-weight:650; }
 #next { background:var(--ink,#22342e); color:var(--bg0,#fff); }
 @container(max-width:430px) { #next-label { display:none; } #next,#prev { min-width:44px; } }
+#prev-label { display:none; }
+@container(max-width:300px) {
+ nav { grid-template-columns:1fr 1fr; gap:4px; }
+ .step-pills { grid-row:1; grid-column:1/-1; gap:3px; }
+ #prev-label,#next-label { display:inline; }
+}
 button:disabled { opacity:.45; cursor:default; }
 .stage { display:grid; grid-template-areas:"heading" "parts" "board" "detail" "motion"; gap:12px; padding:14px 0; }
 .step-head {grid-area:heading}.part-step{grid-area:parts}.board-figure{grid-area:board}.pad-detail{grid-area:detail;min-width:0}#motion{grid-area:motion;min-width:0}#motion:empty{display:none}
@@ -75,6 +83,6 @@ figure { min-width:0; }
 }
 :host([data-embedded]) header,:host([data-embedded]) #size-field { display:none; }
 @container(max-width:430px) { nav > button { padding-inline:9px; } }
-@media (pointer:coarse) { #prev { position:relative; } #prev::after { content:""; position:absolute; inset:0 -4px 0 -9px; } .stepper button, #overview-link { min-height:44px; } .stepper button { min-width:44px; } #origin a { display:flex; align-items:center; width:fit-content; min-height:44px; } }
+@media (pointer:coarse) { .stepper button, #overview-link { min-height:44px; } .stepper button { min-width:44px; } #origin a { display:flex; align-items:center; width:fit-content; min-height:44px; } }
 @media print { :host,main { background:white; padding:0; } nav,.tools,header .segments,.stepper,button { display:none!important; } figure { break-inside:avoid; } * { print-color-adjust:exact; } }
 `;

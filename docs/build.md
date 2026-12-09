@@ -22,7 +22,9 @@ Use the **5 mm socket and 2 mm header supplied with each nice!view**. The displa
 
 ## Display frame and service
 
-![Color rim in three views: the flex enters under the USB-end ledges, the pin end presses into the frame, and the latched assembly lowers onto J2](images/assembly-rim-display.webp)
+[Watch the display installation in step 5 of the build guide](https://flankbd.com/explore/#build-close-display).
+
+![Color rim installation read from left to right across each row. The flex slides under the USB ledges, the pin end latches, the pair turns over, and the five pins seat in J2.](images/assembly-rim-display.webp)
 
 **Color rim with a frame**
 

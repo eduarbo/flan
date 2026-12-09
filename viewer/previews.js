@@ -15,19 +15,6 @@ function annotate(ctx,marks,camera,width,height,left){
   }
 }
 
-// Project a direction of pressure onto the same fixed camera as the parts.
-function forceArrow(ctx,arrow,camera,width,height,left){
-  const project=point=>{
-    const p=new THREE.Vector3(...point).project(camera);
-    return [left+(p.x+1)*width/2,(1-p.y)*height/2];
-  };
-  const [x,y]=project(arrow.from),[tipX,tipY]=project(arrow.to),angle=Math.atan2(tipY-y,tipX-x);
-  ctx.save();ctx.translate(tipX,tipY);ctx.rotate(angle);ctx.beginPath();
-  ctx.moveTo(-Math.hypot(tipX-x,tipY-y),0);ctx.lineTo(0,0);
-  ctx.moveTo(-12,-7);ctx.lineTo(0,0);ctx.lineTo(-12,7);ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.strokeStyle='#182625';ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle='#ffcd70';ctx.lineWidth=4;ctx.stroke();ctx.restore();
-}
-
 export function createPreviewRenderer(renderer, geometryFor) {
   const plainScene=new THREE.Scene();   // transparent: thumbnails sit on the page's own colour
   plainScene.add(new THREE.HemisphereLight('#ffffff','#8d9c88',2));
@@ -41,7 +28,7 @@ export function createPreviewRenderer(renderer, geometryFor) {
   let pixelRatio=1;
   function build(entries){
     const group=new THREE.Group();
-    for(const e of entries){const mesh=new THREE.Mesh(e.geometry||geometryFor(e.path),e.material||mat);mesh.rotation.set(e.pitch||0,THREE.MathUtils.degToRad(e.rotation||0),0);if(e.center){const box=mesh.geometry.boundingBox;mesh.position.copy(box.getCenter(new THREE.Vector3()).negate().applyEuler(mesh.rotation)).add(new THREE.Vector3(...e.center));}if(e.position)mesh.position.fromArray(e.position);group.add(mesh);}
+    for(const e of entries){const mesh=new THREE.Mesh(e.geometry||geometryFor(e.path),e.material||mat);mesh.rotation.set(e.pitch||0,THREE.MathUtils.degToRad(e.rotation||0),e.roll||0,'ZXY');if(e.center){const box=mesh.geometry.boundingBox;mesh.position.copy(box.getCenter(new THREE.Vector3()).negate().applyEuler(mesh.rotation)).add(new THREE.Vector3(...e.center));}if(e.position)mesh.position.fromArray(e.position);group.add(mesh);}
     return group;
   }
   function frame(box,direction,aspect,up){
@@ -76,9 +63,24 @@ export function createPreviewRenderer(renderer, geometryFor) {
       if(e.markTop)at.y=b.max.y;
       marks.push({at,label:typeof e.mark==='string'?e.mark:''});
     });
-    for(const {point,label} of options.marks||[])marks.push({at:new THREE.Vector3(...point),label});
     const moving=group.children.map((mesh,i)=>({mesh,i})).filter(({mesh,i})=>
       !mesh.position.equals(end.children[i].position)||!mesh.quaternion.equals(end.children[i].quaternion));
+    const directionVector=new THREE.Vector3(),cameraCenter=new THREE.Vector3();
+    function setPose(t){
+      for(const {mesh,i} of moving){
+        const pose=options.poseAt(i,t);mesh.position.fromArray(pose.position);
+        mesh.rotation.x=pose.pitch||0;mesh.rotation.z=pose.roll||0;
+      }
+      if(options.cameraAt){
+        const {center,direction,halfHeight}=options.cameraAt(t);
+        cameraCenter.fromArray(center);
+        viewCamera.position.copy(cameraCenter).add(directionVector.fromArray(direction).normalize().multiplyScalar(300));
+        viewCamera.lookAt(cameraCenter);
+        viewCamera.top=halfHeight;viewCamera.bottom=-halfHeight;
+        viewCamera.right=halfHeight*width/height;viewCamera.left=-viewCamera.right;
+        viewCamera.updateProjectionMatrix();viewCamera.updateMatrixWorld();
+      }
+    }
     function paint(target,canvas){
       if(target.getContext().isContextLost())throw Error('The 3D view is unavailable.');
       if(target.domElement.width!==width||target.domElement.height!==height)target.setSize(width,height,false);
@@ -87,19 +89,29 @@ export function createPreviewRenderer(renderer, geometryFor) {
       try{target.render(plainScene,viewCamera);ctx.clearRect(0,0,width,height);ctx.drawImage(target.domElement,0,0);}
       finally{plainScene.remove(group);}
       annotate(ctx,marks,viewCamera,width,height,0);
-      if(options.arrow)forceArrow(ctx,options.arrow,viewCamera,width,height,0);
     }
-    if(options.poseAt)return {draw(canvas,t){
+    if(options.live)return {draw(canvas,t){
       motionRenderer??=new THREE.WebGLRenderer({antialias:true,alpha:true});
-      for(const {mesh,i} of moving){
-        const pose=options.poseAt(i,t);
-        mesh.position.fromArray(pose.position);mesh.rotation.x=pose.pitch||0;
-      }
-      paint(motionRenderer,canvas);
+      setPose(t);paint(motionRenderer,canvas);
     }};
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     const tone=renderer.toneMapping;renderer.toneMapping=THREE.NoToneMapping;
-    try{paint(renderer,canvas);return {still:canvas.toDataURL('image/webp',.9)};}
+    try{
+      if(options.storyboard){
+        const sheet=document.createElement('canvas');sheet.width=width;sheet.height=height;
+        const ctx=sheet.getContext('2d'),gap=8;
+        ctx.fillStyle='#f7f7f3';ctx.fillRect(0,0,width,height);
+        options.storyboard.forEach((t,i)=>{
+          setPose(t);paint(renderer,canvas);
+          const x=(i%2)*width/2+gap,y=Math.floor(i/2)*height/2+gap;
+          ctx.save();ctx.beginPath();ctx.roundRect(x,y,width/2-2*gap,height/2-2*gap,8);ctx.clip();
+          ctx.fillStyle='#e7eae5';ctx.fillRect(x,y,width/2-2*gap,height/2-2*gap);
+          ctx.drawImage(canvas,x,y,width/2-2*gap,height/2-2*gap);ctx.restore();
+        });
+        return {still:sheet.toDataURL('image/webp',.94)};
+      }
+      paint(renderer,canvas);return {still:canvas.toDataURL('image/webp',.9)};
+    }
     finally{renderer.toneMapping=tone;canvas.width=0;}
   }
   return {image,sequence,begin(){pixelRatio=renderer.getPixelRatio();renderer.setPixelRatio(1);},end(){renderer.setPixelRatio(pixelRatio);}};

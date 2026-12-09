@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {stepBarFrame} from './solder-guide-styles.js';
 import {assemblySteps} from './build-assembly.js';
 import {viewMoves} from './build-views.js';
 import {portableSolder} from './solder-portable.js';
@@ -54,7 +55,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
  const artStyles=node('style');artStyles.textContent=cardStyles+motionStyles+`
  #build-final{container-type:inline-size}
  .assembly-half{display:flex;align-items:center;gap:10px;margin-bottom:10px}
- #build-final .assembly-nav{position:sticky;top:var(--build-nav-height,0px);z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:5px 0;background:var(--bg0,#faf7ef);border-block:1px solid var(--line,#cad1c8)}
+ #build-final .assembly-nav{position:sticky;top:var(--build-nav-height,0px);z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;${stepBarFrame}}
  #build-final .assembly-nav button,#build-final .fit-controls button,#build-final .assembly-finish button{min-height:44px;max-width:100%;margin:0;padding:6px 10px;border:1px solid var(--line,#a7b2a8);border-radius:8px;background:var(--field,#fff);color:inherit;font:inherit}
  #build-final .assembly-nav [data-move="1"],#build-final .fit-controls button[aria-pressed=true]{background:var(--ink,#22342e);color:var(--bg0,#fff)}
  #build-final .assembly-nav button:disabled{opacity:.45}
@@ -64,7 +65,12 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
  #build-final .step-pills button:hover{color:var(--ink)}
  #build-final .step-pills button[aria-pressed=true]{border-color:var(--ink);background:var(--bg0);color:var(--ink);font-weight:650}
  @container(max-width:430px){#build-final .next-label{display:none}#build-final .assembly-nav>button{min-width:44px;padding-inline:9px}}
- @media (pointer:coarse){#build-final .assembly-nav [data-move="-1"]{position:relative}#build-final .assembly-nav [data-move="-1"]::after{content:"";position:absolute;inset:0 -4px 0 -9px}}
+ #build-final .prev-label{display:none}
+ @container(max-width:300px){
+  #build-final .assembly-nav{grid-template-columns:1fr 1fr;gap:4px}
+  #build-final .step-pills{grid-row:1;grid-column:1/-1;gap:3px}
+  #build-final .prev-label,#build-final .next-label{display:inline}
+ }
  #build-final .fit-controls button{min-height:36px;font-size:13px}
  @media (pointer:coarse){#build-final .fit-controls button{min-height:44px}}
  .assembly-step{display:grid;grid-template-areas:"head" "parts" "motion";gap:12px;padding:14px 0 0}
@@ -84,6 +90,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
  .assembly-parts ol{padding-left:1.4em;margin:4px 0 12px;font-size:15px;line-height:1.5}.assembly-parts li+li{margin-top:5px}
  .assembly-parts p{margin:0 0 12px}
  .assembly-finish{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+ @container(max-width:679px){.assembly-step:has([data-build-view="rim-display-assembly"]){grid-template-areas:"head" "motion" "parts"}}
  @container(min-width:680px){.assembly-step{grid-template-areas:"head head" "motion parts";grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:10px 20px}}
  `;
  $('build-workflow').prepend(artStyles);
@@ -100,7 +107,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
    const {buildView,side}=target.dataset;
    illustrations.view(buildView,side,Boolean(player)).then(view=>{
     if(!target.isConnected)return;
-    if(player)player.attach(view.draw);else target.src=view.still;
+    if(player)player.attach(view);else target.src=view.still;
    }).catch(()=>{
     const motion=target.closest('.fit-motion');
     const failed=node('p','micro',say('This picture could not be drawn. Reload the page to try again.','No se pudo dibujar esta imagen. Recarga la página para intentarlo de nuevo.'));
@@ -429,6 +436,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   const nav=node('nav','assembly-nav'),label=say('Assembly steps','Pasos de ensamble');nav.setAttribute('aria-label',label);
   // ← and Next move one step; the numbered buttons jump to any step, as in the soldering guide.
   const prev=node('button','','←'),pills=node('div','step-pills'),next=node('button'),nextLabel=say('Next','Siguiente'),arrow=node('span','',' →');
+  prev.append(node('span','prev-label',say(' Previous',' Anterior')));
   arrow.setAttribute('aria-hidden','true');next.append(node('span','next-label',nextLabel),arrow);next.setAttribute('aria-label',nextLabel);
   prev.type=next.type='button';prev.dataset.move=-1;next.dataset.move=1;
   prev.title=say('Previous','Anterior');prev.setAttribute('aria-label',prev.title);
@@ -492,5 +500,5 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   $('build-shopping-note').textContent=say('Quantities cover the complete keyboard, even when you export one half for printing. Mark parts you already have. Confirm price, stock and pack sizes at checkout.','Las cantidades cubren el teclado completo, aunque exportes una sola mitad para imprimir. Marca lo que ya tienes. Confirma precio, stock y tamaño de paquete al comprar.');
   $('build-shopping-note').append(' ',link(say('Reference costs ↗','Costos de referencia ↗'),'https://github.com/eduarbo/flan/blob/main/docs/parts.md#supply-check-2026-10-20'));
  }
- return {update,showSolderStep:ref=>solderView?.showSolderStep(ref),capture:options=>({csv:csv(),guide:planHTML(options)})};
+ return {update,showDisplayStep(){assemblyIndex=4;renderFinal();},showSolderStep:ref=>solderView?.showSolderStep(ref),capture:options=>({csv:csv(),guide:planHTML(options)})};
 }

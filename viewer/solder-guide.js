@@ -103,7 +103,7 @@ export function mountSolderGuide(host,sizeId,initialLanguage,initialSide='left',
  <header><h1 id="title"></h1><div class="segments" id="language" role="group">${button('data-lang="en" lang="en"','EN')}${button('data-lang="es" lang="es"','ES')}</div></header>
  <p id="intro"></p><div class="tools"><div class="choice" id="size-field"><span id="sizeLabel"></span><div class="segments" id="size" role="group"></div></div><div class="choice"><span id="sideLabel"></span><div class="segments" id="side" role="group">${button('data-side="left"','')}${button('data-side="right"','')}</div></div></div>
  <details id="workbench-tools" hidden><summary id="tools-title"></summary><div id="tools-list"></div></details>
- <nav id="controls"><button type="button" id="prev">←</button><div class="step-pills" id="step" role="group"></div><button type="button" id="next"><span id="next-label"></span><span aria-hidden="true"> →</span></button></nav>
+ <nav id="controls"><button type="button" id="prev">←<span id="prev-label"></span></button><div class="step-pills" id="step" role="group"></div><button type="button" id="next"><span id="next-label"></span><span aria-hidden="true"> →</span></button></nav>
  <article class="stage"><div class="step-head" aria-live="polite" aria-atomic="true"><p id="face"></p><h2 id="heading" tabindex="-1"></h2></div>
  <figure class="board-figure"><svg id="map" role="img"></svg><figcaption id="caption" class="meta"></figcaption></figure>
  <div class="part-step"><h3 id="parts-title"></h3><div id="part"></div><div id="instruction"></div></div><div id="motion"></div>
@@ -173,6 +173,7 @@ export function mountSolderGuide(host,sizeId,initialLanguage,initialSide='left',
   $('prev').setAttribute('aria-label',tr('Anterior','Previous'));
   $('prev').title=tr('Anterior','Previous');
   const nextLabel=index===steps.length-1?tr('Revisar','Inspect'):tr('Siguiente','Next');
+  $('prev-label').textContent=tr(' Anterior',' Previous');
   $('next-label').textContent=nextLabel;$('next').setAttribute('aria-label',nextLabel);
   $('prev').disabled=index===0;$('other-side').textContent=tr('Soldar la otra mitad','Solder the other half');
   $('firmware').hidden=index!==steps.length-1;$('firmware').textContent=location.protocol==='file:'&&!document.getElementById('build-program')?tr('Abrir firmware en flankbd.com →','Open firmware on flankbd.com →'):tr('Continuar a firmware →','Continue to firmware →');

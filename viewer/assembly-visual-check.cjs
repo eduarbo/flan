@@ -15,26 +15,27 @@ async function checkRimPath(){
   let poses,poseAt;
   const preview={begin(){},end(){},sequence(frames,direction,options){poses=frames;poseAt=options.poseAt;return {};}};
   const draw=createBuildViews({objects,preview,settled:async()=>{},design:()=>1,restore(){}});
-  await draw('rim-display-fit',side,true);
-  const tucked=poses.at(-1);
-  assert(poses[0][0].position[2]>tucked[0].position[2]+4,'flex approaches the USB ledges');
-  assert(tucked[0].position[1]>tucked[1].position[1]+5,'pin end stays tilted away from the frame');
-  await draw('rim-display-latch',side,true);
-  assert.deepEqual(poses[0].map(p=>p.position),tucked.map(p=>p.position),'latching begins with the flex tucked');
-  const latched=poses.at(-1);
-  const angles=Array.from({length:50},(_,i)=>poseAt(1,i/49).pitch);
-  assert(angles.slice(1).every((angle,i)=>angle<angles[i]),'the pin end rotates continuously into its catches');
-  assert(Math.abs(latched[0].position[1]-latched[1].position[1])<0.01,'board finishes flat');
-  assert(Math.hypot(...latched[0].position.map((v,i)=>v-tucked[0].position[i]))<0.5,'USB edge stays under the ledges as the pins rotate');
-  assert(tucked[1].pitch>0&&latched[1].pitch===0,'the board rotates into its catches');
-  await draw('rim-display-install',side,true);
-  for(const frame of poses){
-   for(const j of [0,1]){
-    assert.deepEqual(frame[j].position.map((v,i)=>Math.round(100*(v-frame[2].position[i]))),
-     latched[j].position.map((v,i)=>Math.round(100*(v-latched[2].position[i]))),'display stays seated in the moving frame');
-   }
-   assert.deepEqual(frame[3].position,objects[3].userData.base,'J2 remains on the PCB');
+  await draw('rim-display-assembly',side,true);
+  const point=(i,t)=>poseAt(i,t).position;
+  const distance=(a,b)=>Math.hypot(...a.map((n,i)=>n-b[i]));
+  assert(point(0,0)[2]>point(0,.28)[2]+4,'flex approaches the USB ledges');
+  assert(point(1,.28)[1]>point(0,.28)[1]+5,'pin end is still raised');
+  assert(distance(point(0,.28),point(0,.46))<.5,'the USB edge stays tucked as the five pins pivot');
+  assert(Math.abs(point(1,.46)[1]-point(0,.46)[1])<.01,'display latches flat');
+  assert.equal(Math.abs(poseAt(2,0).roll),Math.PI,'the frame starts face down');
+  assert(Math.abs(Math.abs(poseAt(2,.59).roll)-Math.PI/2)<.01,'the frame turns edge-on');
+  for(let i=0;i<=50;i++){
+   const t=.46+.54*i/50;
+   for(const j of [0,1])assert(Math.abs(distance(point(j,t),point(2,t))-distance(point(j,.46),point(2,.46)))<.001,'screen and pins stay attached to the frame');
+   assert.equal(poseAt(0,t).roll,poseAt(2,t).roll);
+   assert.deepEqual(point(3,t),objects[3].userData.base,'J2 remains on the PCB');
   }
+  for(const i of [0,1,2]){
+   assert.equal(Math.abs(poseAt(i,.78).roll),0);
+   const a=point(i,.78),b=point(i,1);
+   assert(a[1]>b[1]+20 && a[0]===b[0] && a[2]===b[2],'the face-up assembly lowers vertically');
+  }
+  assert.deepEqual(poses[1][2].position,objects[2].userData.base);
  }
 }
 (async()=>{
@@ -46,9 +47,22 @@ async function checkRimPath(){
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'}),errors=[];
   context.on('weberror',e=>errors.push(e.error().message));
   const page=await context.newPage();await page.addInitScript(()=>localStorage.setItem('flan.lang','es'));
-  await page.goto(base+'?diagnostics#build-close');
+  await page.goto(base+'?diagnostics#build-close-display');
   const cases=await page.waitForFunction(()=>window.flan36?.snapshot().configuration.cases);
   for(const half of Object.values(await cases.jsonValue()))assert(half.style==='rim'&&half.cover,'fresh guide starts with a framed Color rim');
+  await page.locator('#build-final .assembly-step:visible canvas[data-build-view=rim-display-assembly]').waitFor();
+  assert.equal(await page.locator('#build-final .assembly-step:visible .fit-motion').count(),1);
+  for(const width of [320,390,1220]){
+   await page.setViewportSize({width,height:844});
+   for(const bar of [page.locator('#build-nav'),page.locator('#build-final .assembly-nav')]){
+    assert(await bar.evaluate(el=>{
+     const box=el.getBoundingClientRect(),first=el.querySelector('button');
+     return el.scrollWidth===el.clientWidth && first.getBoundingClientRect().left>=box.left+4
+      && el.lastElementChild.getBoundingClientRect().right<=box.right-4;
+    }),'step navigation keeps its controls inside the rounded edges');
+   }
+  }
+  await page.setViewportSize({width:390,height:844});
   await page.goto(base+'?size=flan46&diagnostics#build-solder-u1');await page.waitForFunction(()=>window.flan36?.settled);
   const guide=page.locator('.solder-map');assert.equal(await guide.locator('#step [aria-pressed=true]').getAttribute('data-step'),'5');
   assert(await guide.locator('#workbench-tools').isHidden());assert(await guide.locator('#final-inspection').isHidden());
@@ -76,7 +90,7 @@ async function checkRimPath(){
   assert.equal(await page.evaluate(()=>localStorage.getItem('flan36.configuration.v1')),storedHalves,'entering from the home guide preserves the saved halves');
   const final=page.locator('#build-final'),nav=final.locator('.assembly-nav'),step=final.locator('.assembly-step:not([hidden])');
   const previous=nav.locator('[data-move="-1"]'),next=nav.locator('[data-move="1"]');
-  const views=side=>[['battery-stack'],['board-screws','plate-screws'],['key-stack'],['battery-port'],side==='left'?['rim-display-fit','rim-display-latch','rim-display-install']:['display-stack'],['base-feet']];
+  const views=side=>[['battery-stack'],['board-screws','plate-screws'],['key-stack'],['battery-port'],side==='left'?['rim-display-assembly']:['display-stack'],['base-feet']];
   for(const side of ['left','right']){
    await final.locator('[data-assembly-side='+side+']').click();
    await nav.locator('.step-pills [data-step="0"]').click();assert(await previous.isDisabled());
