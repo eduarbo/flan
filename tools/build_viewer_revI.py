@@ -36,15 +36,14 @@ groups = {
     'battery':('Battery','battery','#b8c1bf',20),
     'mcu':('nice!nano v2','mcu','#1b433b',36),
     'display':('nice!view','display','#172c2a',52),
-    'display-sled':('Display support','supports','#526e67',52),
     'mcu-sockets':('Controller sockets','connectors','#273631',3),
     'display-socket':('Display socket · retained on PCB','connectors','#273631',3),
     'jst':('Battery connector','connectors','#d9d3bc',3),
     'reset':('E-Switch TL3342','connectors','#545e58',3),
     'slider':('C&K PCM12','connectors','#45514a',3),
 }
-# The Color rim case has its own frame (install_rim_frame.py): it holds the display, so the display support goes with
-# the frame, and the plate rests on the PCB, so no printed washers. The battery lies on the case floor under the PCB and
+# The Color rim case has its own frame (install_rim_frame.py): it holds the display. On other cases J2 carries
+# the display. The rim plate rests directly on the PCB. The battery lies on the case floor under the PCB and
 # the controller rests on its soldered sockets: the CAD's battery locator, cage and controller support are not built
 # (Eduardo, 2026-12-03: they did nothing on the first build).
 RIM_PRINT={'layer_height':'0.15'}                                     # exact 7.7 mm rim and 2.3 mm plate, as printed
@@ -161,7 +160,6 @@ for side,keys in layout['halves'].items():
         if colors:scene['parts'][-1]['materials']=colors
         styles=model['parts'][side+'-'+name].get('case_styles',list(catalog['case_styles']))
         if name!='electronics-lid' and set(styles)!=set(catalog['case_styles']):scene['parts'][-1]['case_styles']=styles
-        if name=='display-sled':scene['parts'][-1]['replaced_by_rim_frame']=True
     for socket in model['hotswap_model']['instances'][side]:
         position=list(socket['position_mm']);position[0]+=offset
         add('Hot-swap '+socket['reference'],side,'pcb',socket_colors[0],position,3,socket_geometry,angle=socket['angle_deg'])
@@ -294,8 +292,8 @@ for (side,ref),a in sorted(added_parts.items()):
         part['variants']=a['variants'];part.pop('part_id',None)
         if 'k' in a:part['template_ref']=a['t']['ref']
 # Exact native bytes; never derive printable parts from the presentation scene.
-printing={'assets':{},'supports':['display-sled','washer-1','washer-2','washer-3'],
- 'supports_by_case':{'rim':[]},'rim_uncovered':['display-sled'],
+printing={'assets':{},'supports':['washer-1','washer-2','washer-3'],
+ 'supports_by_case':{'rim':[]},
  'joining':{'case':'M2 screws cut their own thread in the printed 2.1 mm pilots; the shopping list gives the count for each size',
  'installed_frame':'Color rim: the frame holds the display by pressure and clicks it in, and clips onto the case: two clips into its north wall and one into the plate\'s opening. Solid and Level: the frame rests over the display, without magnets or clips.',
  'clips':['rim'],'acceptance':'Print the M2 sample first and check the screw grip before printing the case.'}}

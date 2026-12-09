@@ -2,7 +2,7 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "ea52903780fce8dc8afafd86bc1df8a9c8f29f3ed86d7e935e658b2292019a13",
+    "sha256": "9f31b0c06061e655c3d98462e92fa78c91c9df10abcbde116fe0ea61bc18d0f9",
     "bytes": 162210
   },
   "engine": {
@@ -24,9 +24,9 @@
   ],
   "packs": {
     "common": {
-      "path": "docs/assets/home-common-df1a8884b382f194.bin",
-      "sha256": "df1a8884b382f194935aae1d73d7179036dd93191a0652cacb947fbfa84823db",
-      "bytes": 302069
+      "path": "docs/assets/home-common-ff58c9accc9c4c60.bin",
+      "sha256": "ff58c9accc9c4c6005f85a967f9ae4ac00dccce08481fc12cad63e2ea52506f9",
+      "bytes": 301271
     },
     "flan36": {
       "path": "docs/assets/home-flan36-8b0ac9bd909bbb49.bin",
@@ -69,8 +69,8 @@
       "triangles": 67908
     },
     "electronics": {
-      "source": 438400,
-      "triangles": 13256
+      "source": 438168,
+      "triangles": 13024
     },
     "sockets": {
       "source": 31266,
@@ -239,10 +239,6 @@
     {
       "path": "mechanical/revI/left-display-visual-6.stl",
       "sha256": "7801d1058642bcaa5cdfe0adabe44776e7871c4a21be68c103fdb3892f4aa08a"
-    },
-    {
-      "path": "mechanical/revI/left-display-sled.stl",
-      "sha256": "d94052bb5607bc6a8a55cc8253360174da778a25eaa7d48b62d19e75616bf40c"
     },
     {
       "path": "mechanical/revI/left-mcu-sockets.stl",
@@ -751,10 +747,6 @@
     {
       "path": "mechanical/revI/right-display-visual-6.stl",
       "sha256": "5531eadae6e23a6faaa3a95fcd3fbe5931bf12f5881dfd69f54835b82c7bf7be"
-    },
-    {
-      "path": "mechanical/revI/right-display-sled.stl",
-      "sha256": "fde424f52eee3188a07413f8568eb6e2082fa7a56333e8e0ac2fbaaea808d7bd"
     },
     {
       "path": "mechanical/revI/right-mcu-sockets.stl",
@@ -1914,7 +1906,7 @@
     },
     {
       "path": "tools/build_viewer_revI.py",
-      "sha256": "798f228da81a85b6e12ec7f07553326c8e454da0e9e58bc7680d95644c2fe2bc"
+      "sha256": "78e84cac65eb2267fe01430943fd0af2c8fbc6cab9da68a240e7a559cd66423e"
     },
     {
       "path": "tools/viewer_frame_selection.py",
@@ -2004,7 +1996,7 @@
   "sources": [
     {
       "path": "viewer/home-build.mjs",
-      "sha256": "7bb6859b41bdb8a15dbe40fcea9678a9f2b483dd5269076997230867a9290466"
+      "sha256": "957e4e08e7d508dc1adf0e3decd45286dacf943f9251036e74fc929405727da4"
     },
     {
       "path": "viewer/home/app.js",

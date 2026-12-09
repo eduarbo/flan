@@ -2,7 +2,7 @@
 // Browser acceptance for the bench guide. FLAN36_EXPLORER_URL also exercises the published files.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url'),{chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
-const expected=[['diode','tweezers'],['socket','switch'],['reset'],['power'],['jack','plug','301230','meter'],['strip','pins','nano'],['view-socket','header','view','sled']];
+const expected=[['diode','tweezers'],['socket','switch'],['reset'],['power'],['jack','plug','301230','meter'],['strip','pins','nano'],['view-socket','header','view']];
 (async()=>{
  const server=await require('./serve-docs.cjs')(),base=process.env.FLAN36_EXPLORER_URL||server.base+'explore/';
  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'flan-assembly-'));
@@ -25,13 +25,13 @@ const expected=[['diode','tweezers'],['socket','switch'],['reset'],['power'],['j
   assert.equal(await guide.locator('.fit-viewport img').evaluate(el=>getComputedStyle(el).animationName),'none');
   assert.equal(await guide.locator('.fit-motion').getAttribute('data-pose'),'open');
   const asym=await page.evaluate(()=>flan36.snapshot().configuration);
-  asym.batteries.left='adafruit-1570';asym.batteries.right='301230';asym.cases.right.cover=false;
+  asym.batteries.left='adafruit-1570';asym.batteries.right='301230';asym.cases.left.style='rim';asym.cases.left.cover=true;asym.cases.right.style='solid';asym.cases.right.cover=false;
   await page.locator('#load-config').setInputFiles({name:'asymmetric.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(asym))});
   await page.waitForFunction(()=>flan36.snapshot().configuration.cases.right.cover===false);
   await page.click('#build-nav [data-target=build-close]');
   const final=page.locator('#build-final'),nav=final.locator('.assembly-nav'),step=final.locator('.assembly-step:not([hidden])');
   const previous=nav.locator('[data-move="-1"]'),next=nav.locator('[data-move="1"]');
-  const views=()=>[['battery-stack'],['board-screws','plate-screws'],['key-stack'],['battery-port'],['display-stack'],['base-feet']];
+  const views=side=>[['battery-stack'],['board-screws','plate-screws'],['key-stack'],['battery-port'],side==='left'?['rim-display-fit','rim-display-install']:['display-stack'],['base-feet']];
   for(const side of ['left','right']){
    await final.locator('[data-assembly-side='+side+']').click();
    await nav.locator('.step-pills [data-step="0"]').click();assert(await previous.isDisabled());
@@ -73,7 +73,9 @@ const expected=[['diode','tweezers'],['socket','switch'],['reset'],['power'],['j
    }
    assert(await next.isDisabled());
   }
-  await final.locator('.assembly-finish button').click();
+  await final.getByRole('button',{name:'Probar el teclado completo'}).click();
+  assert.match(await final.locator('.keyboard-test').innerText(),/46 teclas/);
+  await final.getByRole('button',{name:'Ensambla la otra mitad'}).click();
   assert.equal(await final.locator('[data-assembly-side][aria-pressed=true]').getAttribute('data-assembly-side'),'left');
   assert.equal(await nav.locator('.step-pills [aria-pressed=true]').getAttribute('data-step'),'0');
   await page.locator('#build-more').evaluate(el=>el.open=true);
@@ -91,6 +93,7 @@ const expected=[['diode','tweezers'],['socket','switch'],['reset'],['power'],['j
    assert.deepEqual(await stills.evaluateAll(imgs=>imgs.map(img=>img.dataset.buildView)),views(side).flat());
    assert(await stills.evaluateAll(async imgs=>{await Promise.all(imgs.map(img=>img.decode()));return imgs.every(img=>img.src.startsWith('data:image/')&&img.naturalWidth===680);}));
   }
+  assert.equal(await plan.locator('.keyboard-test img[src^="data:image/"]').count(),2);
   const standalone=await context.newPage();
   await standalone.goto(base+'solder.html?size=flan36&lang=en&leftBattery=301230&rightBattery=301230');
   const root=standalone.locator('#guide');
@@ -135,7 +138,7 @@ const expected=[['diode','tweezers'],['socket','switch'],['reset'],['power'],['j
   await offline.route(/^https?:/,route=>route.abort());await offline.goto(pathToFileURL(file).href);
   const saved=offline.locator('#guide');await saved.locator('#side [data-side=left]').click();await saved.locator('#step [data-step="6"]').click();
   assert(await saved.locator('#tools-list').isHidden());assert(await saved.locator('#checks').isVisible());
-  assert.equal(await saved.locator('#part img[src^="data:image/webp"]').count(),4);
+  assert.equal(await saved.locator('#part img[src^="data:image/webp"]').count(),3);
   await saved.locator('.fit-viewport img[src^="data:image/webp"]').evaluate(img=>img.decode());
   assert.deepEqual(errors,[]);console.log('PASS: all six steps, four sizes and both halves, named parts and nonempty CAD animation frames, motion controls, configured assembly and offline guide.');
  }finally{await browser.close();server.close();fs.rmSync(scratch,{recursive:true,force:true});}

@@ -25,7 +25,7 @@ On phones and portrait screens the model stays on top with the slider at the thu
 
 Escape dismisses an open dialog or the views menu; otherwise it returns from a selected-part card before hiding the panel. Closing restores focus to the opener. Hover or keyboard-focus a component row to highlight it in the model. Resizing and orientation changes preserve your viewing angle, pan and relative zoom while fitting the available canvas.
 
-Visibility is a preview choice, separate from what your design includes. To omit or reinstall a display frame, open **Parts → Frame → Installed display frames** and change Left or Right. This changes the saved configuration and print kit; on Color rim, omitting the frame puts the printed display support back in the kit. **Show all** reveals installed parts; it does not reinstall an omitted frame. Case, frame and battery edits retain explicit **Both / Left / Right** targets.
+Visibility is a preview choice, separate from what your design includes. To omit or reinstall a display frame, open **Parts → Frame → Installed display frames** and change Left or Right. The print kit and saved configuration follow that choice. The nice!view stays on J2. **Show all** reveals installed parts; it does not reinstall an omitted frame. Case, frame and battery edits retain explicit **Both / Left / Right** targets.
 
 **Undo / Redo** keeps 40 design steps during the current session. Ctrl/Cmd Z and Ctrl/Cmd Shift Z work outside text fields. One continuous color gesture is one step. View changes are separate from design history.
 

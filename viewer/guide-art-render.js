@@ -51,10 +51,9 @@ export async function render({parts,shapes}){
  for(const side of ['left','right']){
   const get=id=>parts.find(p=>p.part_id===side+'-'+id);
   const display=get('display'),module=model(display,[0,1,2,3]),header=model(display,[4,5]);
-  const sockets=model(get('display-socket')),sled=model(get('display-sled'));
-  sled.material=material('#b98a5b');
+  const sockets=model(get('display-socket'));
   if(side==='left'){
-   for(const [id,mesh] of Object.entries({view:module,header,'view-socket':sockets,sled,spacer:model(get('washer-1'))}))card(id,[mesh],id==='header'?[1,.4,1]:undefined);
+   for(const [id,mesh] of Object.entries({view:module,header,'view-socket':sockets,spacer:model(get('washer-1'))}))card(id,[mesh],id==='header'?[1,.4,1]:undefined);
   }
   const boardOrigin=get('pcb').position;
   const pads=boards.flan36[side].parts.U1.map(([x,z])=>[x+boardOrigin[0],z+boardOrigin[2]]);
@@ -69,9 +68,7 @@ export async function render({parts,shapes}){
   const contacts=pads.flatMap(([x,z])=>[primitive(new THREE.TorusGeometry(.50,.12,8,18).rotateX(Math.PI/2),brass,[x,7.84,z]),cyl(.23,2.8,metal,[x,4.5,z])]);
   const pins=pads.map(([x,z])=>cyl(.254,6.35,metal,[x,6.65,z]));
   const stacks={U1:[[pcb,0],[rows,5],...contacts.map(e=>[e,5]),...pins.map(e=>[e,13]),[model(get('mcu')),21]],
-   J2:[[pcb,0],[sled,3],[sockets,4],[header,11],[module,19]],
-   // a Color rim half whose frame holds the display prints no support
-   'J2-bare':[[pcb,0],[sockets,4],[header,11],[module,19]]};
+   J2:[[pcb,0],[sockets,4],[header,11],[module,19]]};
   const keyParts=parts.filter(p=>p.side===side&&p.name.endsWith(' K01'));
   const socket=keyParts.find(p=>p.name.includes('Hot-swap')),keyBoard=model(get('pcb')),kx=socket.position[0],kz=socket.position[2];
   keyBoard.material=material('#547769');

@@ -21,7 +21,7 @@ for(const item of scene.sources)if(hash(item.path)!==item.sha256)throw Error(`St
 // Lightweight print metadata uses the same registry as the downloadable kit.
 const printMeta=assets=>Object.fromEntries(Object.entries(assets).map(([id,a])=>[id,{id:a.id,path:a.path,...(a.print_path?{print_path:a.print_path}:{}),...(a.material_parts?.length?{material_parts:a.material_parts.map(({role})=>({role}))}:{})}]));
 const printInventory=Object.fromEntries(Object.entries(scene.variants).map(([id,v])=>[id,{
- assets:printMeta({...scene.printing.assets,...v.printing}),supports:scene.printing.supports,supports_by_case:scene.printing.supports_by_case,rim_uncovered:scene.printing.rim_uncovered,fasteners:v.fasteners
+ assets:printMeta({...scene.printing.assets,...v.printing}),supports:scene.printing.supports,supports_by_case:scene.printing.supports_by_case,fasteners:v.fasteners
 }]));
 // Package assets stay on this origin and are pinned to this viewer's bytes.
 const packagePaths=new Set(['LICENSE','LICENSES/CC-BY-SA-4.0.txt',...scene.catalog.variants.map(v=>v.path),'mechanical/revI/coupon-m2-thread.stl']);

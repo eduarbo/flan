@@ -44,8 +44,7 @@ script = OUT / 'generate.cjs'
 script.write_text(code)
 subprocess.run(['node', str(script), str(ROOT), str(OUT)], check=True)
 ns = {'m': 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'}
-# Color rim (tools/build_viewer_revI.py): the -rim frame holds the display, so no display sled; the plate rests on the
-# PCB, so no washers; base, plate and frame carry their printed process settings in the combined project.
+# The Color rim plate rests on the PCB. Its base, plate and frame carry the process settings.
 RIM_SETTINGS = {'base': {'layer_height': '0.15'}, 'plate': {'layer_height': '0.15', 'elefant_foot_compensation': '0.1'},
                 'frame': {'layer_height': '0.15', 'wall_loops': '4', 'sparse_infill_density': '100%'}}
 rim_top = metadata['parameter_values_mm']['FrameTop'] + 0.35        # the Color rim frame stands 0.35 mm higher (docs/customize.md)
@@ -56,18 +55,15 @@ for case_style, style in [(c, s) for s in scene['catalog']['frame_styles'] for c
     with zipfile.ZipFile(kit) as archive:
         manifest = json.loads(archive.read('manifest.json'))
         readme = archive.read('READ-ME.txt').decode('utf-8')
-        assert manifest['joining'] == scene['printing']['joining']
-        assert set(manifest['joining']) == {'case', 'installed_frame', 'clips', 'acceptance'} and manifest['joining']['clips'] == ['rim']
-        for field in ('case', 'installed_frame', 'acceptance'):
-            assert manifest['joining'][field] in readme, field
-        assert '2.1 mm pilots' in manifest['joining']['case']
-        # The registry sentence says the frame has no magnets; nothing else in the kit text may mention them.
-        rest = readme.replace(manifest['joining']['installed_frame'], '').lower()
-        assert not any(word in rest for word in ('magnet', 'imán', 'imanes', 'glue', 'polarity', 'steel', 'tap the'))
+        reference = scene['printing']['joining']
+        assert manifest['joining'] == {'case': reference['case'], 'clips': ['rim']}
+        assert 'Ø2.1 mm' in readme and 'Print the M2 sample first' in readme
+        assert not any(word in readme.lower() for word in ('magnet', 'imán', 'imanes', 'glue', 'polarity', 'steel', 'tap the'))
         assert manifest['configuration'] == json.loads(archive.read('Flan36-config.json'))
         supports = scene['printing']['supports_by_case']['rim'] if rim else scene['printing']['supports']
         assert len(manifest['parts']) == 2 * (3 + len(supports))
         ids = [part['id'] for part in manifest['parts']]
+        assert not any(i.endswith(('-display-sled', '-mcu-riser', '-battery-retainer', '-cradle')) for i in ids), ids
         projects = [n for n in archive.namelist() if '/' not in n and n.endswith('.3mf')]
         assert len(projects) == 1, projects
         with zipfile.ZipFile(io.BytesIO(archive.read(projects[0]))) as project:
@@ -79,8 +75,8 @@ for case_style, style in [(c, s) for s in scene['catalog']['frame_styles'] for c
         assert 'knob' not in readme.lower() and 'perilla' not in readme.lower() and 'knob' not in notes.lower()
         if rim:
             assert all(i.endswith(f'-frame-{style}-rim') for i in ids if '-frame-' in i) and sum('-frame-' in i for i in ids) == 2, ids
-            assert not any('-washer-' in i or i.endswith('-display-sled') for i in ids), ids
-            assert 'El marco de Color rim sujeta la pantalla' in readme and 'No clips are modeled' not in readme
+            assert not any('-washer-' in i for i in ids), ids
+            assert 'Color rim: el marco sujeta la pantalla' in readme and 'switch-plate washers' not in readme
             assert 'The Color rim display frame holds the display and clips onto the case.' in notes and 'loose' not in notes
             for side in ('left', 'right'):
                 for group, wanted in RIM_SETTINGS.items():
@@ -88,7 +84,7 @@ for case_style, style in [(c, s) for s in scene['catalog']['frame_styles'] for c
                     got = objects_settings[name]
                     assert all(got.get(k) == v for k, v in wanted.items()), (name, got)
         else:
-            assert 'No clips are modeled' in readme and 'rests over the display, loose' in notes
+            assert 'Solid and Level: the frame rests over the display' in readme and '6 switch-plate washers' in readme and 'rests over the display' in notes
             assert not any(k in v for v in objects_settings.values() for k in ('layer_height', 'elefant_foot_compensation')), 'Level parts carry no process settings'
         materials = 0
         for part in manifest['parts']:
@@ -106,8 +102,6 @@ for case_style, style in [(c, s) for s in scene['catalog']['frame_styles'] for c
             expected_rotation = [1, 0, 0, 0, 1, 0, 0, 0, 1]
             if '-frame-' in part['id'] or part['id'].endswith('-case-rim-plate'):
                 expected_rotation = [1, 0, 0, 0, -1, 0, 0, 0, -1]
-            elif part['id'].endswith('-display-sled'):
-                expected_rotation = [0, 0, -1, 0, 1, 0, 1, 0, 0]
             assert matrix[:9] == expected_rotation, part['id']
             bed_z = float('inf')
             members = objects[build[0].attrib['objectid']].findall('m:components/m:component', ns)

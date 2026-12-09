@@ -48,7 +48,7 @@ Open **Design → Frame** and click a frame thumbnail to apply it immediately. *
 
 See the [six installed frame designs](frames-extra.md): Talavera, Game Boy, SNES, 2000s Phone, iPod and Hanafuda. All use solid colors, with Talavera as the default.
 
-The controls are decorative. No logos, extra switches or LEDs are required. On Solid and Level all six installed styles use the same window, cavity and independent display support, and the three bosses of the earlier magnet stations remain unused. Each style also has a Color rim frame that keeps its color regions, holds the display and clips onto the case at both ends. Each decorated design includes a closed shell plus complementary color volumes for co-printing. The assembled surface is flush and stays within the 24 mm bay. A fused single-material STL is also included.
+The controls are decorative. No logos, extra switches or LEDs are required. On Solid and Level all six installed styles use the same window and cavity around the socketed display, and the three bosses of the earlier magnet stations remain unused. Each style also has a Color rim frame that keeps its color regions, holds the display and clips onto the case at both ends. Each decorated design includes a closed shell plus complementary color volumes for co-printing. The assembled surface is flush and stays within the 24 mm bay. A fused single-material STL is also included.
 
 Published frames (Solid and Level):
 
@@ -108,7 +108,7 @@ Configurations are tagged revision I. Older revision H JSON is not silently conv
 
 ## Case geometry
 
-Open **Design → Case** and choose **Level / Solid / Color rim**. **Per half** opens the halves and the colors and finish in place. Use **Parts → Frame → Installed display frames** to omit or reinstall either printed display frame; the row eye is only a preview visibility toggle. Each half has its own `cases` entry, for example `"left": {"style": "rim", "cover": false}`. `cover: false` omits the printed display cover; it retains the display and supports. On Color rim, omitting the frame brings back the printed display support. JSON import validates both halves before changing anything. Older configurations without `cases` use Solid with covers. [Geometry, files and printing](cases.md).
+Open **Design → Case** and choose **Level / Solid / Color rim**. **Per half** opens the halves and the colors and finish in place. Use **Parts → Frame → Installed display frames** to omit or reinstall either printed display frame; the row eye is only a preview visibility toggle. Each half has its own `cases` entry, for example `"left": {"style": "rim", "cover": false}`. `cover: false` leaves the display exposed on J2. JSON import validates both halves before changing anything. Older configurations without `cases` use Solid with covers. [Geometry, files and printing](cases.md).
 
 ## Coordinated themes and print kits
 

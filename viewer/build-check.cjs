@@ -35,7 +35,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   assert(await page.locator('[data-part="switch"] input').isChecked());
   assert.match(await page.locator('#build-shopping-progress').textContent(),/^2 of/);
   const config=await page.evaluate(()=>window.flan36.snapshot().configuration);
-  config.batteries.right='301230';config.cases.right.cover=false;config.cases.right.style='solid';
+  config.cases.left.style='rim';config.batteries.right='301230';config.cases.right.cover=false;config.cases.right.style='solid';
   config.pcb_editions={left:'asanoha',right:'seigaiha'};config.pcb_masks={left:'white',right:'purple'};
   await page.locator('#load-config').setInputFiles({name:'mixed-build.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(config))});
   await page.waitForFunction(()=>window.flan36.snapshot().configuration.batteries.right==='301230');
@@ -108,6 +108,9 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   // A real generated print kit still matches the inventory shown before download.
   console.log('Generating selected print kit');const kit=await download('#print-kit');
   const manifest=JSON.parse(require('node:child_process').execFileSync('unzip',['-p',kit,'manifest.json'],{encoding:'utf8',maxBuffer:2e6}));
+  assert.equal(manifest.parts.filter(p=>p.id.includes('-washer-')).length,6);
+  assert.ok(manifest.parts.filter(p=>p.id.includes('-washer-')).every(p=>p.id.startsWith('right-')));
+  assert.ok(manifest.parts.every(p=>!/display-sled|mcu-riser|battery-cage|cradle/.test(p.id)));
   assert.equal(manifest.keycaps.groups.reduce((n,g)=>n+g.count,0),54);
   assert.deepEqual(manifest.parts.map(p=>p.id).sort(),await page.locator('[data-print-part]').evaluateAll(es=>es.map(e=>e.dataset.printPart).sort()));
   assert.equal(manifest.configuration.batteries.right,'301230');assert.deepEqual(manifest.configuration.pcb_masks,{left:'white',right:'purple'});

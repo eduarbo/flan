@@ -10,14 +10,13 @@ export async function portableSolder(size,language,state,appearance){
   return [side,{top,bottom}];
  })));
  const ids=new Set([...Object.values(solderParts).flat(),...inspectionParts,'iron','solder']);ids.delete('battery');
- for(const side of ['left','right']){ids.add(batteryId(appearance[side]?.battery));ids.add(side+'-k');ids.add(side+'-u1');ids.add(fitArt('J2',side,appearance[side]?.support!==false));}
+ for(const side of ['left','right']){ids.add(batteryId(appearance[side]?.battery));ids.add(side+'-k');ids.add(side+'-u1');ids.add(fitArt('J2',side));}
  const art=Object.fromEntries(await Promise.all([...ids].map(async id=>['part-'+id,await inlinePart(id)])));
  const query=new URLSearchParams({size,lang:language,...state});
  for(const side of ['left','right']){
   for(const [field,suffix] of [['edition','Edition'],['mask','Mask'],['battery','Battery']]){
    const value=appearance[side]?.[field];if(value)query.set(side+suffix,value);
   }
-  if(appearance[side]?.support===false)query.set(side+'Support','0');
  }
  const engine=globalThis.flanSolderApp||document.querySelector('script[data-solder-app]').textContent;
  const data=JSON.stringify({size,shots,art,query:String(query)}).replaceAll('<','\\u003c');

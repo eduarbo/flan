@@ -1,8 +1,8 @@
 {
   "revision": "I",
   "units": "mm",
-  "objects": 286,
-  "unique_meshes": 298,
+  "objects": 284,
+  "unique_meshes": 296,
   "keycaps": 54,
   "geometry_changed": false,
   "sources": [
@@ -153,10 +153,6 @@
     {
       "path": "mechanical/revI/left-display-visual-6.stl",
       "sha256": "7801d1058642bcaa5cdfe0adabe44776e7871c4a21be68c103fdb3892f4aa08a"
-    },
-    {
-      "path": "mechanical/revI/left-display-sled.stl",
-      "sha256": "d94052bb5607bc6a8a55cc8253360174da778a25eaa7d48b62d19e75616bf40c"
     },
     {
       "path": "mechanical/revI/left-mcu-sockets.stl",
@@ -665,10 +661,6 @@
     {
       "path": "mechanical/revI/right-display-visual-6.stl",
       "sha256": "5531eadae6e23a6faaa3a95fcd3fbe5931bf12f5881dfd69f54835b82c7bf7be"
-    },
-    {
-      "path": "mechanical/revI/right-display-sled.stl",
-      "sha256": "fde424f52eee3188a07413f8568eb6e2082fa7a56333e8e0ac2fbaaea808d7bd"
     },
     {
       "path": "mechanical/revI/right-mcu-sockets.stl",
@@ -1828,7 +1820,7 @@
     },
     {
       "path": "tools/build_viewer_revI.py",
-      "sha256": "798f228da81a85b6e12ec7f07553326c8e454da0e9e58bc7680d95644c2fe2bc"
+      "sha256": "78e84cac65eb2267fe01430943fd0af2c8fbc6cab9da68a240e7a559cd66423e"
     },
     {
       "path": "tools/viewer_frame_selection.py",
@@ -1916,23 +1908,23 @@
     },
     {
       "path": "viewer/app.js",
-      "sha256": "294ad0e25498544713a161079e8c40cad7a3b7307666ee5d906c1fb82c4d2a4b"
+      "sha256": "9d461dcead2f732457dc8ad22d4710ca6079ae09688ef650612966605f5651b1"
     },
     {
       "path": "viewer/build-guide.js",
-      "sha256": "9b1954f29fd0228d4c6f96795b8af57b6c982d5065c2b083ac17ab1bb57d0f16"
+      "sha256": "14250fa4f59096271db180610a8b93937df04f27c6af8a81feef3173fcf2768d"
     },
     {
       "path": "viewer/build-views.js",
-      "sha256": "636c1e543405524898c12b82c73ca2b952b77eca5102a48ecc6194bd6e59e751"
+      "sha256": "2063c62ac274de59e0fcc335e96556b4dadb91f7581cc165e4e65442c8296dda"
     },
     {
       "path": "viewer/build-assembly.js",
-      "sha256": "362ae0297cfb433ed8a8538b74315ae2ecde9511b9b3cb9d12be399e10f306b4"
+      "sha256": "fb2e932d0fe7bdb422ab85622c2b10a17bc6e3d1a4ab737737c7da6fdc1e06fa"
     },
     {
       "path": "viewer/solder-guide.js",
-      "sha256": "86f0ac70db77bab5c120b2419243f5b6c9ef8289b5fdce4d3c3fa6f5753b2df3"
+      "sha256": "6e14a93e8a99c24adc9bf56a689068d96f9bfb43d6aad627dd01e26e85a7e551"
     },
     {
       "path": "viewer/solder-guide-styles.js",
@@ -1940,11 +1932,11 @@
     },
     {
       "path": "viewer/guide-parts.js",
-      "sha256": "bd50588828d8f9b4610e285a69228ba36d6dec19fd13c515b4fdefec5218ede8"
+      "sha256": "5085e428fef038305f0354d41d73ec19cd9cc9f2dfaee281d765465fb7add627"
     },
     {
       "path": "viewer/solder-motion.js",
-      "sha256": "8a40f8ab58207be370e24f917ba05ca08314e6722b6330159fd072ef411434a3"
+      "sha256": "7ea6fc103ba6c0fd5cc12a002bec144ea1e4134da56353d1ce0ba1996c45e99f"
     },
     {
       "path": "viewer/build-guide-art.cjs",
@@ -1952,7 +1944,7 @@
     },
     {
       "path": "viewer/guide-art-render.js",
-      "sha256": "8e8cc4877e3b17c9314d8e9f0e113cd20c83b79d477785624e64f799b5189787"
+      "sha256": "bdc41f4dc216c4794dac422381658e3eda2e64979a4f1fa191fa8d713c5e6b33"
     },
     {
       "path": "viewer/solder-photo.js",
@@ -1960,7 +1952,7 @@
     },
     {
       "path": "viewer/solder-portable.js",
-      "sha256": "3fa53e884e4d48c3240eefd69d777ca30ae98635806e93814cdd63f7761ab17c"
+      "sha256": "1f058d79703a0367a6faee7fab109ff6f7940d8ff60e6fd3c5299687036ef341"
     },
     {
       "path": "tools/build_solder_renders.py",
@@ -2371,12 +2363,8 @@
       "sha256": "b11fc62c30567854ec05d77a3252a21226b4158e938ae878487204ceffd06eeb"
     },
     {
-      "path": "docs/explore/assets/solder/part-left-j2-bare.webp",
-      "sha256": "81ddc9c04c2a83726ac0dc6ca2d9f6ee7e2bd1b59d2fe2f9243d1f853fda4f2b"
-    },
-    {
       "path": "docs/explore/assets/solder/part-left-j2.webp",
-      "sha256": "685d7bb8a8f8b35c6ecd28c7e9de00c421e737226534db969f6d7c604ca8ae74"
+      "sha256": "81ddc9c04c2a83726ac0dc6ca2d9f6ee7e2bd1b59d2fe2f9243d1f853fda4f2b"
     },
     {
       "path": "docs/explore/assets/solder/part-left-k.webp",
@@ -2431,12 +2419,8 @@
       "sha256": "3afbee018490efe9137ed48056581fae629212b608e720c438fad35f6ff698c4"
     },
     {
-      "path": "docs/explore/assets/solder/part-right-j2-bare.webp",
-      "sha256": "0c06e9a4760bbb1450ad4bf1340fe01f1c8b67f6d754bb988ff1015b4d4e67cf"
-    },
-    {
       "path": "docs/explore/assets/solder/part-right-j2.webp",
-      "sha256": "622ffc0a92287cd894e3511d62da78de724407728144f662ee16f8b81639d68c"
+      "sha256": "0c06e9a4760bbb1450ad4bf1340fe01f1c8b67f6d754bb988ff1015b4d4e67cf"
     },
     {
       "path": "docs/explore/assets/solder/part-right-k.webp",
@@ -2445,10 +2429,6 @@
     {
       "path": "docs/explore/assets/solder/part-right-u1.webp",
       "sha256": "5e74427ff6b6a95b6076f359fb9a2d1b8c67b893e56e1e8ae4f8343b75bc9443"
-    },
-    {
-      "path": "docs/explore/assets/solder/part-sled.webp",
-      "sha256": "ae38f527792c089bc6ec6202d67b1088f71fe3671f6fcc22694b8809f7890569"
     },
     {
       "path": "docs/explore/assets/solder/part-socket.webp",
@@ -2504,7 +2484,7 @@
     },
     {
       "path": "viewer/i18n.js",
-      "sha256": "a3839d703fba7f1fba3cb65aad9c47b0f3d48f2b2856f83dede13edf66be5ce6"
+      "sha256": "23fcbb39b4ae3b5194259ca9c14867bb190a00757af8baaf8787f19de892e51e"
     },
     {
       "path": "viewer/config.js",
@@ -2556,7 +2536,7 @@
     },
     {
       "path": "viewer/printing.js",
-      "sha256": "65bdf5c72c153489bb9d83abf1d6655135e7204dec7904eba01e7aba8c29fa8f"
+      "sha256": "f1e26ea1e32d86e165076b7506c90381420bcfd061801d74a8b4f285ec0f3441"
     },
     {
       "path": "viewer/print-geometry.js",
@@ -2564,11 +2544,11 @@
     },
     {
       "path": "viewer/print-project.js",
-      "sha256": "2806cb4bb649aadd8acc4d96ca05a7a3a4549fa8914dc2579c66d250280ef21f"
+      "sha256": "ea039c003202b2142e70eaa2a84a1cf86c42d9eb02d17f829ae030a024d7a310"
     },
     {
       "path": "viewer/plate-layout.js",
-      "sha256": "e6e2b5c4f4d2c639d74b0a97e1be66b933430612c020a44da51a67f482aab90a"
+      "sha256": "71ca212e2b27ac2c6d5ec97027178ccb9ae2e8bf9a660fabc62f1b047ca0317f"
     },
     {
       "path": "viewer/build-plate-shapes.mjs",
@@ -2576,7 +2556,7 @@
     },
     {
       "path": "viewer/print-pose.js",
-      "sha256": "115326b89e616c1f20cdcc094c121f14ef310909fb5c360cdaeab12057376c3b"
+      "sha256": "efeb98e26f4c845f88d82f8e2e813403d9b7a25f88f6002308d9b9f268115d41"
     },
     {
       "path": "viewer/project-objects.js",
@@ -2584,7 +2564,7 @@
     },
     {
       "path": "viewer/plate-preview.js",
-      "sha256": "ea03d624f6e824a2b853f14d50b1b95a733a4c85f932ea34df41c4b79655f1b4"
+      "sha256": "8db74eb6c6e8ad934057a084395b8e4c0ea70899c7ba8f8fb067ada94e9313a4"
     },
     {
       "path": "viewer/printer-presets.js",
@@ -2688,7 +2668,7 @@
     },
     {
       "path": "viewer/explorer.js",
-      "sha256": "7492985bf94516139b13c6d2d3f81d9e590f212647e24b1d754d22e00571e148"
+      "sha256": "2b4db1120ab527916263d17812f40fc0e89627266582c930f0f779014989cf05"
     },
     {
       "path": "viewer/selection-outline.js",
@@ -2712,11 +2692,11 @@
     },
     {
       "path": "viewer/template.html",
-      "sha256": "072027d6635ebf45a034969fce48a5f1678b0a5bbd8743bdfccf3c85ea94c9d0"
+      "sha256": "0846c9034d6dd5bf91d11f5b3c304a851c0898f5551a85981544509b99946fc7"
     },
     {
       "path": "viewer/build.mjs",
-      "sha256": "b50b787570c9a0fc88b53622ef7436de174f0ef00985a739ab1101d3a4d325b8"
+      "sha256": "34c34d7fa4babdee7b1209a579e9911e2b54f9f3389b1d1402a6df9de949a2c8"
     },
     {
       "path": "viewer/home/tokens.js",
@@ -2759,7 +2739,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "54c0e91236f640988c9e4914d096ade59ef2ebea5e63559fa84c7c98f4fc0a39",
+  "viewer_sha256": "ac222ff5e03fdb5561f52e4de91af57046829e2481183194e7dc931ca46d067d",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -2776,16 +2756,16 @@
   },
   "offline": "docs/explore/offline.zip holds the single-file offline copy, which embeds geometry, scripts, styles, deferred print files, silkscreen textures and licenses; docs/explore/offline.html is that file, built locally and not published. docs/explore/index.html fetches the hashed scene description and the meshes its design shows at start, other meshes when an option needs them, the print payload on export and the silkscreen textures when an edition is shown.",
   "scene": {
-    "path": "docs/explore/assets/scene-a0b4c9a402e389fc2b145d1839bfdc6eb7787f968b417d9859be6b1f91a1e9f3.bin",
-    "sha256": "a0b4c9a402e389fc2b145d1839bfdc6eb7787f968b417d9859be6b1f91a1e9f3",
-    "bytes": 96661
+    "path": "docs/explore/assets/scene-ef6e1139238c4b93fe5c0e8b99a95bed2ac33b91bcc18dfa75284f1ef4367fee.bin",
+    "sha256": "ef6e1139238c4b93fe5c0e8b99a95bed2ac33b91bcc18dfa75284f1ef4367fee",
+    "bytes": 98674
   },
   "geometry": {
     "method": "One file per option. Positions and triangle indices are stored exactly (meshopt vertex and index-sequence codecs, read back byte for byte at build time); normals as 16-bit octahedral vectors.",
     "normal_error_deg": 0.00467,
-    "published_meshes": 111,
+    "published_meshes": 109,
     "unpublished_meshes": 169,
-    "bytes": 13914375,
+    "bytes": 13905553,
     "chunks": {
       "battery-301230": {
         "path": "docs/explore/assets/geometry-battery-301230-2a7cc292f919b5e5ca5daa00778160dcf1dafab21d848429f711bff177d90778.bin",
@@ -2992,10 +2972,10 @@
         "meshes": 2
       },
       "core": {
-        "path": "docs/explore/assets/geometry-core-6de506f9e9c02c5e1422b89b149ea31ebbbe3390e6451d167f27df74656d94af.bin",
-        "sha256": "6de506f9e9c02c5e1422b89b149ea31ebbbe3390e6451d167f27df74656d94af",
-        "bytes": 918424,
-        "meshes": 35
+        "path": "docs/explore/assets/geometry-core-4ab1c76b827649e698b6ebfaaaa70d7f4dafc2720049ad0236e31185c2f560e9.bin",
+        "sha256": "4ab1c76b827649e698b6ebfaaaa70d7f4dafc2720049ad0236e31185c2f560e9",
+        "bytes": 909602,
+        "meshes": 33
       },
       "frame-gameboy": {
         "path": "docs/explore/assets/geometry-frame-gameboy-1cae47f4a96c02abda61e653025ac8d60282b92f4775326d9d70f5d8dd4938af.bin",
@@ -3079,8 +3059,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "75d1f1e8acaa6016d372a823061aaf245e5db1c814b03200ae83ecc372d14534",
-    "bytes": 92915589
+    "sha256": "31ddcb2fb73d93828e56e97fa0d51ed85bbb2b755d653cb0f2ffd3c655d046f4",
+    "bytes": 92724541
   },
   "still": {
     "look": {
@@ -3090,16 +3070,16 @@
       "keys": "original",
       "frame": "snes,phone"
     },
-    "fingerprint": "353afbe41c55e5e74af01f48368bd0ed801af0b85a879bc0e9bcbe5e38a56e30",
+    "fingerprint": "bc079b9fe9740750c8c5b7e370290ded647dd47bd49ba2635cd0c08ccb2f46e7",
     "published": [
-      "docs/explore/assets/still-wide-373b530635e5eb08.webp",
-      "docs/explore/assets/still-tall-7220ddd99c5bed49.webp"
+      "docs/explore/assets/still-wide-233934370db0f0b5.webp",
+      "docs/explore/assets/still-tall-d0dc71620fac9f0d.webp"
     ]
   },
   "plate_preview": {
-    "path": "docs/explore/assets/plate-shapes-f75fdc025a06a98b6ca0aa757446380eeaa9e6d036ccf54762eee1c0d6440b7c.bin",
-    "sha256": "f75fdc025a06a98b6ca0aa757446380eeaa9e6d036ccf54762eee1c0d6440b7c",
-    "bytes": 92242
+    "path": "docs/explore/assets/plate-shapes-95400436c7f5f4269f902e71f76916fe415c65d742294611695f3831a643ab48.bin",
+    "sha256": "95400436c7f5f4269f902e71f76916fe415c65d742294611695f3831a643ab48",
+    "bytes": 91815
   },
   "build_assets": {
     "LICENSE": {
@@ -3723,11 +3703,11 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "12c3f8399cfa3c4273f0f0e6a9529376d6b903c958fb816ee13a77e341c57f72",
+  "offline_sha256": "8cb77ca5075abdbce912bacbcde95b26f73458a914fd97600ebe78f488537c0e",
   "printing": {
-    "path": "docs/explore/assets/printing-f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4.bin",
-    "sha256": "f099738ad6eabd4f1d930577f09cf915442c436bb82fcb68e2bd632f0a56c5d4",
-    "bytes": 11255943
+    "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
+    "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
+    "bytes": 11237928
   },
   "variants": {
     "flan42": {
@@ -3773,8 +3753,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1695569,
-  "offline_bytes": 123021848,
+  "online_bytes": 1700156,
+  "offline_bytes": 122784004,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"

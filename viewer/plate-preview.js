@@ -15,7 +15,7 @@ function partLabel(obj){
  const side=t('side.'+obj.part.side);
  const name=obj.name.replace(/^(left|right)-/,'');
  const type=name.startsWith('case-')?(name.endsWith('-base')?'base':'plate'):name.startsWith('frame-')?'frame':name.startsWith('washer-')?'washer':name;
- return t('pp.part.'+type)+' · '+side;
+ return t('pp.part.'+type)+(type==='washer'?' H'+name.split('-').pop():'')+' · '+side;
 }
 function sprite(shape,colors){
  const bitmap=document.createElement('canvas');bitmap.width=shape.width;bitmap.height=shape.height;

@@ -27,10 +27,10 @@ The complete single-material STL has a continuous plain surface because the inla
 
 ## Access sequence
 
-The [build guide](build.md#display-frame-and-service) still uses this removal sequence. On the current Color rim case the display sits in its frame, with no sled, and the frame lifts from the USB end first.
+The [build guide](build.md#display-frame-and-service) still uses this removal sequence. On the current Color rim case the display comes up with the frame. Release the USB end first.
 
-1. Lift off the display frame.
-2. Lift the display, male header and sled together from the open-bottom cable reliefs.
+1. Switch SW1 off, unplug USB and lift off the display frame.
+2. On Solid, Level or a half without a frame, grip the display board near the header and lift it evenly from J2.
 3. Remove the controller to expose the battery connector. The display socket stays on the PCB.
 4. Grip the battery plug housing from above, slide it 5 mm toward the keys, then lift it clear. Release the loose cable bends as needed.
 5. With the battery disconnected, remove the structural fasteners and the PCB, then lift out the battery.

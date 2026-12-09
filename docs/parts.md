@@ -133,7 +133,7 @@ All 36 sockets are represented in the nominal assembly and registered to their P
 
 <a href="https://typeractive.xyz/products/lithium-battery-110mah"><img src="https://cdn.shopify.com/s/files/1/0618/5674/3655/products/battery-corner-small.jpg?v=1671314267" width="210" alt="Lithium Battery 110mAh — supplier product photo"></a>
 
-**Typeractive alternative: 301230, 110 mAh, 3 × 12 × 30 mm.** [Product and connector variants](https://typeractive.xyz/products/lithium-battery-110mah). Its plug arrives reversed for J1: [swap the two wires in the plug](build.md) before connecting it. The black PH connector version has shorter leads; the white version includes a mating wired jack. No cell-specific datasheet is linked on the listing.
+**Typeractive alternative: 301230, 110 mAh, 3 × 12 × 30 mm.** [Product and connector variants](https://typeractive.xyz/products/lithium-battery-110mah). The tested plug was reversed for J1. [Check polarity before connecting yours](build.md#display-frame-and-service). The black PH connector version has shorter leads; the white version includes a mating wired jack. No cell-specific datasheet is linked on the listing.
 
 **Both profiles use the same case and PCB opening.** The cell rests at **Z = 1.4 mm** on the case floor, under the PCB. Select the battery under **Design → Battery** in the explorer; configuration JSON and FreeCAD retain the choice per half.
 
@@ -149,7 +149,7 @@ These are nominal clearances, not maximum finished-pack tolerances. Confirm prot
 
 **Selected controller connectors:** 1 × 64-position Mill-Max **315-43-164-41-003000** strip, cut into **four 12-contact strips**, and **50 × 3320-0-00-15-00-00-03-0** round pins. Reserve sacrificial contacts at each cut; 64 positions cover the 48 installed contacts and cut losses. The strip has the same 315-family geometry and suffix as the earlier 315-43-112-41-003000 reference. [315-family drawing](https://media.digikey.com/pdf/Data%20Sheets/Mill%20Max%20PDFs/310,%20311,%20315%20Series%20(in.).pdf) · [3320 pin drawing](https://www.mouser.com/datasheet/2/273/3320-0-00-15-00-00-03-0-780142.pdf).
 
-The round pin is nominally Ø0.020 in (0.508 mm), within the socket's Ø0.015–0.022 in accepted range. Its **6.35 mm length does not set the board separation**. Push the pins into the soldered strips, lower the nice!nano over them as far as it goes and keep it level while soldering; no printed support is needed. Its underside then sits at **Z9.28 mm** (measured), **3.88 mm above the main PCB top at Z5.40 mm**. Verify engagement and insulation before applying power. The Typeractive 310 and taller EZ-Solder kits are not selected substitutes; do not force square pins into turned sockets.
+The round pin is nominally Ø0.020 in (0.508 mm), within the socket's Ø0.015–0.022 in accepted range. Its **6.35 mm length does not set the board separation**. Push the pins into the soldered strips, lower the nice!nano over them as far as it goes and keep it level while soldering. Its underside then sits at **Z9.28 mm** (measured), **3.88 mm above the main PCB top at Z5.40 mm**. Verify engagement and insulation before applying power. The Typeractive 310 and taller EZ-Solder kits are not selected substitutes; do not force square pins into turned sockets.
 
 <a href="https://typeractive.xyz/products/5-pin-sockets"><img src="https://cdn.shopify.com/s/files/1/0618/5674/3655/products/nice-view-sockets.jpg?v=1671232737" width="210" alt="5-Pin Sockets — supplier product photo"></a>
 
@@ -183,8 +183,7 @@ See [power and reset switches](#power-and-reset-switches) for buying options and
 | KLP Lamé keycaps | 36 | In the explorer's complete print kit, by your design; [variant guide](customize.md); [38 source STLs](../keycaps/variants); original preset: 28 Normal + 2 Homing + 6 Thumb |
 | Case bases and key plates / upper shells | 2 each | Level, Solid or Color rim; [editable CAD, STEP and STL](cad.md) |
 | Display frames | 2 | Six selectable approved designs, separate color per half; 14.50 mm roof on Solid and Level; on Color rim each design has its own clip-on frame at 14.85 mm that holds the display |
-| Display sleds | 2 | Independent from the cover; an installed Color rim frame replaces the sled |
-| Printed spacers | 6 | Solid and Level only; the Color rim plate rests on the PCB. Check printed dimensions and screw fit |
+| M2 switch-plate washers | 6 on Flan36 | One per long switch-plate screw on Solid and Level. Color rim seats its plate directly on the PCB. [Counts for other sizes](#quantities-by-size) |
 
 **Technical source for keycaps:** [KLP Lamé files and print guidance](https://github.com/braindefender/KLP-Lame-Keycaps). No commercial datasheet applies to the custom printed parts; the FCStd and dimensioned parameters are their design source. Material options: PLA Basic, PETG HF and ABS. Start with a fit coupon and three caps.
 

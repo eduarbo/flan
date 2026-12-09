@@ -14,7 +14,6 @@ const parts={en:{
   pcb:{name:'PCB',short:'PCB',info:'Custom wireless PCB with the Flan signature on the back. Choose a back-silkscreen edition in Design → PCB; each edition has its own Gerber package.'},
   battery:{name:'LiPo battery',short:'Battery',info:'Adafruit 1570 or 301230, on the case floor under the PCB. Use Customize this part to choose one.'},
   mcu:{name:'nice!nano v2 controller',short:'MCU',info:'nice!nano v2 with separate PCB, ENIG pads, mid-mount USB-C, ICs and passives.'},
-  supports:{name:'Display support',short:'Mounts',info:'Printed display support. With the Color rim frame, the frame holds the display instead.'},
   connectors:{name:'Connectors & controls',short:'Ports',info:'Supplied nice!view connectors, specified Mill-Max controller sockets, battery connector, reset and power switch. Exact purchasing references are in the build guide.'},
   fasteners:{name:'Fasteners & feet',short:'Feet',info:'Internal M2 screws, five per half in Flan36 and up to eight in Flan54, that cut their own thread in the printed Ø2.1 mm pilots.'}
 },es:{
@@ -27,7 +26,6 @@ const parts={en:{
   pcb:{name:'PCB',short:'PCB',info:'PCB inalámbrica a la medida, con la firma de Flan atrás. Elige una edición de serigrafía trasera en Diseño → PCB; cada edición tiene su propio paquete Gerber.'},
   battery:{name:'Batería LiPo',short:'Batería',info:'Adafruit 1570 o 301230, en el piso de la caja debajo de la PCB. Usa Personalizar esta pieza para elegir una.'},
   mcu:{name:'Controlador nice!nano v2',short:'MCU',info:'nice!nano v2 con PCB aparte, pads ENIG, USB-C de montaje medio, circuitos integrados y pasivos.'},
-  supports:{name:'Soporte de pantalla',short:'Soportes',info:'Soporte impreso de la pantalla. Con el marco Color rim, el marco sostiene la pantalla.'},
   connectors:{name:'Conectores y controles',short:'Puertos',info:'Conectores incluidos del nice!view, zócalos Mill-Max especificados para el controlador, conector de batería, botón de reset e interruptor de encendido. Las referencias exactas de compra están en la guía de armado.'},
   fasteners:{name:'Sujetadores y patas',short:'Patas',info:'Tornillos M2 internos, cinco por mitad en Flan36 y hasta ocho en Flan54, que abren su propia rosca en los pilotos impresos de Ø2.1 mm.'}
 }};

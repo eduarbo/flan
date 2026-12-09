@@ -19,7 +19,7 @@ The cell lies on the case floor and passes through a **12.5 × 34.4 mm opening w
 
 The case is **116.75 × 94.57 mm per half**. Five stepped column tops, an orthogonal pinky foot and a shallow rounded recess follow the reference. Straight lower faces remain parallel to each thumb key, joined by **local tangent arcs**. The outside thumb flank stops at the LCD panel edge. The 21 control corners use locally bounded radii, including R2.4 finger corners where space permits. Checked exposed faces retain a **4.75 mm** margin from the switch opening to the plate edge. Fasteners stay within existing material. Both halves are exact mirrors; all 36 switch centers and angles remain unchanged.
 
-Choose [Level, Solid or Color rim](cases.md). These are different base/plate geometries on the same stack, each with the six display-frame designs; Color rim has its own version of each frame, which holds the display and clips to the case. The printed display cover can be omitted while retaining the display and structural supports.
+Choose [Level, Solid or Color rim](cases.md). These are different base/plate geometries on the same stack, each with the six display-frame designs; Color rim has its own version of each frame, which holds the display and clips to the case. The printed display cover can be omitted while the display stays plugged into J2.
 
 ![Measured exterior rim](images/revI-rim.png)
 
@@ -35,7 +35,7 @@ The [slim, flush redesign](slim-flush.md) lowers the display and replaces the ta
 
 All decorative colors finish at the same roof height. The selected KLP Lamé caps still reach **17.87 mm**, excluding feet; this update lowers the electronics enclosure rather than the keycap tops.
 
-The [historical support study](slim-mount-study.md) retains its original rejected candidates. Integrating washers or saddles reduces loose parts but gave **zero height reduction**. The current design keeps its remaining printed supports, the display support and the Solid and Level washers, independently replaceable.
+Solid and Level use M2 washers under the switch plate. The nice!nano and nice!view seat on their socket connectors.
 
 ### Display frame, independent structure
 
@@ -51,7 +51,7 @@ nice!view is a reflective memory LCD. OLED improves dark-room visibility but use
 
 ## Modularity
 
-Switch sockets, removable controller/display connectors, a battery connector, lift-off display frames and independent screws allow servicing after initial soldering. The Solid and Level frames are separate from the display support; the Color rim frame holds the display itself. Service electronics with power off and USB disconnected; removable connectors are not a proposal for live module hot-plugging.
+Switch sockets, removable controller/display connectors, a battery connector, lift-off display frames and independent screws allow servicing after initial soldering. The Color rim frame grips the display by its board edges. The Solid and Level frames fit over the seated display. Service electronics with power off and USB disconnected; removable connectors are not a proposal for live module hot-plugging.
 
 ## CAD views
 

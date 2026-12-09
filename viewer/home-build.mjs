@@ -139,7 +139,6 @@ export async function buildHome({scene=read('build/viewer-scene.json')}={}){
     const ref=part.key_ref||part.name.match(/K\d\d/)?.[0];if(ref)p.r=ref;
     if(part.variants)p.v=part.variants;
     if(part.case_styles)p.cs=part.case_styles;                 // parts of some case styles only (the washers without Color rim)
-    if(part.replaced_by_rim_frame)p.rf=true;                  // the display support, replaced by the Color rim frame
     if(part.group==='base'||part.group==='plate')p.kind='case';
     else if(part.part_id===`${part.side}-pcb`)p.kind='pcb';
     else if(part.name.includes('Electronics cover'))p.kind='frame';

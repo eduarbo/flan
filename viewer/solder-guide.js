@@ -6,22 +6,21 @@ import {guideCards,stepParts,inspectionParts,batteryId} from './guide-parts.js';
 import {solderMotion,fitCaption} from './solder-motion.js';
 import styles from './solder-guide-styles.js';
 // [reference prefix, seen from the underside, name, its instructions]. Each text is a Spanish/English pair;
-// on J2 the last line depends on whether the half prints a display support.
+// the close-up for each half identifies the pads on its actual board.
 const steps=[
  ['D',true,['Diodos','Diodes'],[['Empieza con un solo 1N4148W (SOD-123). Estaña un pad, sujeta el diodo con pinzas y calienta ese pad para fijarlo. Comprueba la banda y suelda el otro extremo. Repite por cada referencia D.','Start with one 1N4148W (SOD-123). Tin one pad, hold the diode with tweezers and reheat the pad to tack it down. Check the stripe, solder the opposite end, then repeat at each D reference.']]],
  ['K',true,['Zócalos de teclas','Switch sockets'],[['Asienta cada zócalo Kailh Choc en el reverso. Alinea sus dos terminales metálicos con los dos pads resaltados y comprueba el asiento antes de soldarlos. Los switches se insertan después desde la cara de teclas.','Seat each Kailh Choc socket on the underside. Align both metal tabs with the two highlighted pads and check that the socket sits flush before soldering. The switches plug in later from the key side.']]],
- ['SW2',true,['Botón de reset','Reset button'],[['Antes de soldar, asienta los cuatro terminales de SW2 en sus pads y comprueba con el multímetro que RESET y GND solo tengan continuidad al pulsar. Fija una esquina, comprueba la alineación y suelda los terminales restantes.','Before soldering, seat all four SW2 leads on their pads and check with a meter that RESET and GND have continuity only while pressed. Tack one corner, check alignment and solder the remaining terminals.']]],
- ['SW1',false,['Interruptor de encendido','Power switch'],[['Coloca SW1 en su huella con el deslizador hacia el borde accesible. Alinea los contactos y las pestañas mecánicas antes de soldar.','Seat SW1 in its footprint with the slider facing the accessible edge. Align its contacts and mounting tabs before soldering.']]],
+ ['SW2',true,['Botón de reset','Reset button'],[['Antes de soldar, presenta SW2 en el reverso. Con la placa desconectada, pon una punta en RESET y otra en GND, en filas opuestas. Debe haber continuidad solo mientras mantienes pulsado el botón. Fija una esquina, comprueba la alineación y suelda los terminales restantes.','Before soldering, dry-fit SW2 on the underside. With the board unpowered, place one probe on RESET and the other on GND in the opposite row. They should connect only while the button is held. Tack one corner, check alignment and solder the remaining terminals.']]],
+ ['SW1',false,['Interruptor de encendido','Power switch'],[['Presenta SW1 con la palanca hacia el borde interior. Comprueba que los dos tetones entren y que la palanca llegue a ambos topes en la abertura. Fija una pestaña, revisa el asiento y suelda las otras pestañas y los tres contactos.','Fit SW1 with the lever facing the inner edge. Check both guide pins seat and the lever reaches both stops at the opening. Tack one mounting tab, check the body sits flat, then solder the remaining tabs and all three contacts.']]],
  ['J1',false,['Conector de batería','Battery connector'],[['Inserta el JST PH en J1 desde la cara de teclas y suelda los pines por el reverso. El pad 1 es BAT+ y el 2 es GND. Comprueba la polaridad del enchufe real con un multímetro antes de conectarlo.','Insert the JST PH at J1 from the key side and solder the pins on the underside. Pad 1 is BAT+ and pad 2 is GND. Check the actual battery plug polarity with a multimeter before connecting it.']]],
  ['U1',false,['Zócalos del controlador','Controller sockets'],[
   ['Pon las dos tiras de 12 contactos en U1, con las bocas hacia arriba. Fija un extremo de cada tira, nivélalas y suelda sus patillas por el reverso.','Place both 12-contact strips in U1, openings up. Tack one end of each, level them, then solder their tails on the underside.'],
   ['Mete los 24 pines redondos en los zócalos. Baja el nice!nano sobre ellos hasta el fondo, con el USB-C hacia la flecha de la ampliación. Deja libres B+ y B−, los dos orificios más próximos al USB-C.','Push the 24 round pins into the sockets. Lower the nice!nano over them as far as it goes, USB-C toward the arrow in the close-up. Leave the two holes closest to USB-C, B+ and B−, empty.'],
-  ['Comprueba que quede nivelado, con su cara inferior a 3.88 mm de la PCB, y luego suelda los pines al controlador por arriba. Deja abierto el puente de carga BOOST.','Check that it sits level, its underside 3.88 mm above the PCB, then solder the pins to the controller from above. Leave the BOOST charging jumper open.']]],
+  ['Comprueba que quede nivelado, con unos 3,88 mm entre la cara inferior del controlador y la cara superior de la PCB, y luego suelda los pines al controlador por arriba. Deja abierto el puente de carga BOOST.','Check that it sits level, its underside 3.88 mm above the PCB, then solder the pins to the controller from above. Leave the BOOST charging jumper open.']]],
  ['J2',false,['Zócalo de la pantalla','Display socket'],[
   ['Introduce el zócalo hembra en J2 desde la cara de teclas y suelda por el reverso. Sus patillas pueden sobresalir hasta 1 mm por debajo de la PCB.','Insert the female socket into J2 from the key side and solder on the underside. Its tails may stand up to 1 mm below the PCB.'],
   ['Coloca las cinco colas cortas del conector macho en la pantalla, suéldalas allí y recórtalas a 0.3 mm o menos sobre la PCB de la pantalla. Conserva los postes largos para el acoplamiento.','Insert the five short header tails into the display, solder them there and trim them to 0.3 mm or less above its board. Keep the long posts for mating.'],
-  {support:['Presenta la pantalla sobre su soporte, alinea el pin 1 con el detalle de J2 e introduce en vertical los cinco postes en el zócalo.','Rest the display on its support, align pin 1 with the J2 close-up and guide all five posts straight into the socket.'],
-   held:['Alinea el pin 1 con el detalle de J2 e introduce en vertical los cinco postes en el zócalo.','Align pin 1 with the J2 close-up and push the five posts straight into the socket.']}]]
+  ['Comprueba el pin 1 en esta mitad antes de encajar el conector. Sujeta la pantalla por los bordes de la placa y presenta los cinco postes sobre J2. Comprueba de lado que entran juntos y el extremo libre queda paralelo a la PCB.','Locate pin 1 on this half before mating the connector. Hold the edges of the display board and align all five posts over J2. Look from the side to check they enter together and the free end stays parallel to the PCB.']]]
 ];
 // What each close-up shows.
 const closeups={
@@ -31,20 +30,20 @@ const closeups={
  J2:['Haz coincidir los cinco pines del nice!view con J2 antes de soldar la tira de pines. Del 1 al 5 son MOSI, SCK, VCC, GND y CS. El pin 1 está marcado en la ampliación.','Match all five nice!view pins to J2 before soldering the header. Pins 1 through 5 are MOSI, SCK, VCC, GND and CS. Pin 1 is marked in the close-up.']
 };
 const checks=[['Inspecciona ambos lados con lupa. Busca puentes de estaño, pines sin soldar y diodos invertidos.','Inspect both faces under magnification for solder bridges, unsoldered pins and reversed diodes.'],
- ['Con baterías, USB y controladores desconectados, comprueba con el multímetro que no haya un corto sostenido entre alimentación y tierra. Si lo hay, localízalo y corrígelo antes de seguir.','With batteries, USB and controllers disconnected, use a meter to check for a sustained power-to-ground short. Resolve any short before proceeding.']];
+ ['Sin baterías, USB ni controladores, mide resistencia entre RAW y GND en U1 con SW1 en ambas posiciones. Compara las mitades cuando la lectura se estabilice. Si hay un corto o una mitad mide mucho menos que la otra, revisa la PCB antes de alimentarla. El zumbador puede pasar por alto una fuga.','With batteries, USB and controllers disconnected, measure resistance from RAW to GND at U1 in both SW1 positions. Compare the halves once the readings settle. If there is a short or one half reads much lower, inspect the PCB before applying power. A continuity beeper can miss leakage.']];
 const tools=['iron','solder','tweezers'];
 const sideNames={left:['Izquierda','Left'],right:['Derecha','Right']};
 const pick=(lang,pair)=>pair[lang==='es'?0:1];
 const faceOf=(lang,back)=>pick(lang,back?['Reverso · vista desde abajo','Underside · viewed from below']:['Cara de teclas · vista desde arriba','Key side · viewed from above']);
 const titleOf=size=>size.replace('flan','Flan');
 
-// One step for one half: its text, parts and close-up note. `support`: the half prints a display support.
-export function solderStep(index,lang,{support=true,battery}={}){
+// One step for one half: its text, parts and close-up note.
+export function solderStep(index,lang,{battery}={}){
  const [prefix,back,names,lines]=steps[index];
  return {prefix,back,title:pick(lang,names),face:faceOf(lang,back),
-  lines:lines.map(line=>pick(lang,Array.isArray(line)?line:line[support?'support':'held'])),
-  closeup:closeups[prefix]?pick(lang,closeups[prefix]):'',caption:fitCaption(prefix,lang,support),
-  parts:stepParts(prefix,battery,support),quantity:prefix==='U1'?{strip:2,pins:24,nano:1}:{}};
+  lines:lines.map(line=>pick(lang,line)),
+  closeup:closeups[prefix]?pick(lang,closeups[prefix]):'',caption:fitCaption(prefix,lang),
+  parts:stepParts(prefix,battery),quantity:prefix==='U1'?{strip:2,pins:24,nano:1}:{}};
 }
 // Every step of both halves, for the saved and printed build plan.
 export function solderSteps(size,lang,appearance={}){
@@ -56,7 +55,7 @@ export function solderSteps(size,lang,appearance={}){
   const options=appearance[side]||{},half=node('section');half.dataset.solderHalf=side;
   half.append(node('h4',titleOf(size)+' · '+pick(lang,sideNames[side])));
   steps.forEach((_,i)=>{
-   const step=solderStep(i,lang,{support:options.support!==false,battery:options.battery}),article=node('article','','solder-step');
+   const step=solderStep(i,lang,{battery:options.battery}),article=node('article','','solder-step');
    article.append(node('h5',(i+1)+'. '+step.title),node('p',step.face,'micro'),list(step.lines));
    for(const note of [step.closeup,step.caption])if(note)article.append(node('p',note,'micro'));
    article.append(guideCards(step.parts,lang,{quantity:step.quantity}));half.append(article);
@@ -110,7 +109,7 @@ export function mountSolderGuide(host,sizeId,initialLanguage,initialSide='left',
  <div class="part-step"><h3 id="parts-title"></h3><div id="part"></div><div id="instruction"></div></div><div id="motion"></div>
  <div class="pad-detail"><div class="reference"><h3 id="zoom-title"></h3><button type="button" id="overview-link"></button><div id="ref-field" class="stepper" role="group"><span id="ref-label" aria-hidden="true"></span><button type="button" id="ref-prev">‹</button><span id="ref-count"></span><button type="button" id="ref-next">›</button></div></div><div id="detail" class="detail"></div>
  <p role="status" id="status"></p><button type="button" id="retry" hidden></button></div></article>
- <section id="final-inspection" hidden aria-labelledby="bench"><h3 id="bench" tabindex="-1"></h3><div id="inspection"></div><ol id="checks"></ol></section><div class="finish"><button type="button" id="other-side"></button><button type="button" id="firmware" hidden></button></div><p id="origin" class="meta"></p><button type="button" id="portable"></button></main>`;
+ <section id="final-inspection" hidden aria-labelledby="bench"><h3 id="bench" tabindex="-1"></h3><div id="inspection"></div><ol id="checks"></ol></section><div class="finish"><button type="button" id="other-side"></button><button type="button" id="firmware"></button></div><p id="origin" class="meta"></p><button type="button" id="portable"></button></main>`;
  host.toggleAttribute('data-embedded',embedded);host.toggleAttribute('data-live',true);
  const $=id=>root.getElementById(id);
  // The page of its own (solder.html or a saved copy) takes the guide's language and title.
@@ -122,9 +121,7 @@ export function mountSolderGuide(host,sizeId,initialLanguage,initialSide='left',
  const tr=(es,en)=>lang==='es'?es:en;
  let visible=!embedded,observer,revision=0,photoRequest,photoKey;
  const optionsFor=side=>settings[side]||{};
- // A Color rim half whose frame holds the display prints no display support. A link says so with leftSupport=0.
  const query=new URLSearchParams(globalThis.flanSolderBuild?.query||(embedded?'':location.search));
- const supportOf=side=>(optionsFor(side).support??query.get(side+'Support')!=='0')!==false;
  const getState=()=>({side,step:index,ref:selectedRef});
  host.solderState=getState;
  for(const id of Object.keys(maps))$('size').insertAdjacentHTML('beforeend',button('data-size="'+id+'"',titleOf(id)));
@@ -157,8 +154,8 @@ export function mountSolderGuide(host,sizeId,initialLanguage,initialSide='left',
  };
 
  function render(){
-  const board=maps[size][side],support=supportOf(side),battery=batteryId(optionsFor(side).battery);
-  const step=solderStep(index,lang,{support,battery:optionsFor(side).battery}),{prefix,back}=step;
+  const board=maps[size][side],battery=batteryId(optionsFor(side).battery);
+  const step=solderStep(index,lang,{battery:optionsFor(side).battery}),{prefix,back}=step;
   host.lang=lang;
   if(standalone){document.documentElement.lang=lang;document.title=tr('Flan · Guía de soldadura','Flan · Soldering guide');}
   $('title').textContent=tr('Guía de soldadura Flan','Flan soldering guide');
@@ -178,7 +175,7 @@ export function mountSolderGuide(host,sizeId,initialLanguage,initialSide='left',
   const nextLabel=index===steps.length-1?tr('Revisar','Inspect'):tr('Siguiente','Next');
   $('next-label').textContent=nextLabel;$('next').setAttribute('aria-label',nextLabel);
   $('prev').disabled=index===0;$('other-side').textContent=tr('Soldar la otra mitad','Solder the other half');
-  $('firmware').hidden=!settings.onFirmware;$('firmware').textContent=tr('Continuar a firmware →','Continue to firmware →');
+  $('firmware').hidden=index!==steps.length-1;$('firmware').textContent=location.protocol==='file:'&&!document.getElementById('build-program')?tr('Abrir firmware en flankbd.com →','Open firmware on flankbd.com →'):tr('Continuar a firmware →','Continue to firmware →');
   const descriptor=[titleOf(size),pick(lang,sideNames[side]),step.face].join(' · ');
   $('face').textContent=descriptor;$('heading').textContent=step.title;
   $('parts-title').textContent=tr('Piezas de este paso','Parts for this step');
@@ -187,7 +184,7 @@ export function mountSolderGuide(host,sizeId,initialLanguage,initialSide='left',
    const ol=document.createElement('ol');for(const line of step.lines){const li=document.createElement('li');li.textContent=line;ol.append(li);}
    $('instruction').replaceChildren(ol);
   }else $('instruction').textContent=step.lines[0];
-  $('motion').replaceChildren(...(['K','U1','J2'].includes(prefix)?[solderMotion(prefix,side,lang,support)]:[]));
+  $('motion').replaceChildren(...(['K','U1','J2'].includes(prefix)?[solderMotion(prefix,side,lang)]:[]));
   const first=index===0,last=index===steps.length-1;
   $('workbench-tools').hidden=!first;
   if(first){
@@ -238,7 +235,11 @@ export function mountSolderGuide(host,sizeId,initialLanguage,initialSide='left',
    }else if(prefix==='U1'&&['D1','RAW','RST','VCC'].includes(n)){
     if(n==='RAW')ring(zoom,x,y,.92);
     label(zoom,x+(n==='D1'?1.3:-1.3),y,n,1.25,{'text-anchor':n==='D1'?'start':'end','dominant-baseline':'middle'});
-   }else if(prefix==='K'||prefix==='SW1'||prefix==='SW2'){
+   }else if(prefix==='SW2'){
+    ring(zoom,x,y,.65);label(zoom,x,y+(n==='1'?1.65:-1.25),n==='1'?'RESET':'GND',.95);
+   }else if(prefix==='SW1'&&n==='1'){
+    ring(zoom,x,y,.65);label(zoom,x+(side==='left'?-1.4:1.4),y+(side==='left'?1.8:-1.2),'1 · ON',.95);
+   }else if(prefix==='K'||prefix==='SW1'){
     ring(zoom,x,y,prefix==='K'?1.65:.66);
    }
   }
@@ -286,12 +287,17 @@ export function mountSolderGuide(host,sizeId,initialLanguage,initialSide='left',
   reveal($('bench'));$('bench').focus({preventScroll:true});
  };
  $('other-side').onclick=()=>{side=side==='left'?'right':'left';changeStep(0);};
- $('firmware').onclick=()=>settings.onFirmware?.();
+ $('firmware').onclick=()=>{
+  if(settings.onFirmware){settings.onFirmware();return;}
+  const local=document.getElementById('build-program');
+  if(local){local.scrollIntoView();return;}
+  location.href=new URL('?size='+size+'&lang='+lang+'#build-program',location.protocol==='file:'?new URL('/explore/','https://flankbd.com'):new URL('./',location.href)).href;
+ };
  $('overview-link').onclick=()=>reveal($('heading').parentElement);
  $('portable').onclick=async()=>{
   $('portable').disabled=true;
   try{
-   const appearance=Object.fromEntries(['left','right'].map(s=>[s,{...optionsFor(s),support:supportOf(s)}]));
+   const appearance=Object.fromEntries(['left','right'].map(s=>[s,optionsFor(s)]));
    const {html}=await portableSolder(size,lang,getState(),appearance);
    const url=URL.createObjectURL(new Blob([html],{type:'text/html'})),link=document.createElement('a');
    link.href=url;link.download=size+'-solder.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);

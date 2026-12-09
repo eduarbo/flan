@@ -167,6 +167,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   for(const side of sides){
    const section=node('section');section.dataset.guideHalf=side;printed.append(section);renderFinal(section,side,false);
   }
+  printed.append(keyboardTest(false));
   if(complete)renderPrint({half:'both',scope:'complete',host:copy.querySelector('#build-print-list'),fitHost:copy.querySelector('#build-fit')});
   copy.querySelector('#build-toolbar')?.remove();
   copy.querySelector('.build-export')?.remove();
@@ -255,11 +256,10 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
  function renderPrint({half=$('print-half').querySelector('[aria-pressed=true]').dataset.value,scope=$('print-scope').querySelector('[aria-pressed=true]').dataset.value,host=$('build-print-list'),fitHost=$('build-fit')}={}){
   const registry=inventory[current.variant],selected=selectedParts(current,registry,half,scope),caps=keycapPlan(current,catalog,family[current.variant].added||[],half);
   const rows=node('div','print-inventory');
-  const supportLabels={'display-sled':say('Display support','Soporte de pantalla')};
   for(const side of scope==='caps'?[]:half==='both'?sides:[half]){
    rows.append(node('h4','',t('side.'+side)));
    for(const p of selected.filter(p=>p.side===side)){
-    let label=p.id.includes('-case-')?catalog.case_styles[current.cases[side].style].label+' · '+say(p.id.endsWith('-base')?'base':'plate / upper shell',p.id.endsWith('-base')?'base':'placa / cubierta superior'):p.id.includes('-frame-')?say('Frame · ','Marco · ')+catalog.frame_styles[current.frames[side].style]:supportLabels[p.id.slice(side.length+1)]||say('Spacer','Separador');
+    let label=p.id.includes('-case-')?catalog.case_styles[current.cases[side].style].label+' · '+say(p.id.endsWith('-base')?'base':'plate / upper shell',p.id.endsWith('-base')?'base':'placa / cubierta superior'):p.id.includes('-frame-')?say('Frame · ','Marco · ')+catalog.frame_styles[current.frames[side].style]:say('Switch-plate washer','Arandela de la placa de teclas')+' · H'+p.id.split('-').pop();
     const r=node('div','print-row'),name=node('span','',label),color=node('small','',Object.values(p.colors).filter((v,i,a)=>a.indexOf(v)===i).join(' · ').toUpperCase());
     r.dataset.printPart=p.id;name.append(color);r.append(name,node('strong','','1'));rows.append(r);
    }
@@ -271,7 +271,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
    }
   }
   const selection=say('Selected: ','Selección: ')+(half==='both'?t('seg.both'):t('side.'+half))+' · '+t('kit.'+scope);
-  const pockets=scope!=='caps'&&fastenersOf(current)==='common-m2'?[node('p','micro',say('Plates and frames in this kit have the deeper head pockets for common M2 screws (heads up to Ø4 × 2 mm). Bases, supports and spacers are the same.','Las placas y los marcos de este kit llevan los alojamientos más profundos para tornillos M2 comunes (cabezas de hasta Ø4 × 2 mm). Bases, soportes y separadores no cambian.'))]:[];
+  const pockets=scope!=='caps'&&fastenersOf(current)==='common-m2'?[node('p','micro',say('Plates and frames in this kit have the deeper head pockets for common M2 screws (heads up to Ø4 × 2 mm).','Las placas y los marcos de este kit llevan los alojamientos más profundos para tornillos M2 comunes (cabezas de hasta Ø4 × 2 mm).'))]:[];
   const counts=[];
   if(selected.length)counts.push(selected.length+' '+say('parts','piezas'));
   if(scope!=='shells')counts.push(caps.keys.length+' '+say('keycaps','teclas'));
@@ -309,9 +309,8 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
    return;
   }
   // Each sentence names parts by the print list's names, and only parts this kit has.
-  const sled=selected.some(p=>p.id.endsWith('-display-sled')),spacers=selected.some(p=>/-washer-\d+$/.test(p.id)),keycaps=scope==='complete';
-  const internals=sled&&spacers?say('The display support rests on a long side and the spacers lie flat.','El soporte de pantalla descansa sobre su costado largo y los separadores quedan planos.')
-   :sled?say('The display support rests on a long side.','El soporte de pantalla descansa sobre su costado largo.'):spacers?say('The spacers lie flat.','Los separadores quedan planos.'):'';
+  const spacers=selected.some(p=>/-washer-\d+$/.test(p.id)),keycaps=scope==='complete';
+  const internals=spacers?say('Lay the M2 switch-plate washers flat.','Imprime planas las arandelas M2 de la placa de teclas.'):'';
   const capsText=keycaps?say('Keycaps print finger side up with supports under the body. Try one stem on your switch before printing the set.','Las teclas se imprimen con la cara de los dedos arriba y soportes debajo. Prueba un vástago en tu switch antes de imprimir el juego.'):'';
   const orientation=details('print-orientation',say('How the parts sit on the bed','Orientación de las piezas'),[
    node('p','micro',say('Bases sit floor down and switch plates lie flat. Their broad faces and the material around the switch cutouts run along the layers.','Las bases van con el piso sobre la cama y las placas quedan planas. El material alrededor de los huecos de los switches queda en el plano de las capas.')),
@@ -320,20 +319,18 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   ]);
   fitHost.replaceChildren(orientation,filaments,details('build-fit-details',say('Start with fit samples','Empieza con las muestras de ajuste'),[
    node('p','micro',say('Print one of each selected keycap shape, plus the M2 sample. Check stem fit, full key travel and that the screw grips before printing everything.','Imprime una de cada forma de tecla elegida, más la muestra M2. Revisa el encaje del vástago, el recorrido y que el tornillo agarre antes de imprimir todo.')),samples,
-   ...printInstructions({keycaps,sled})
+   ...printInstructions({keycaps})
   ]));
  }
- function printInstructions({keycaps,sled}){
-  const supported=[keycaps&&say('the keycaps','las teclas'),sled&&say('the display support','el soporte de pantalla')].filter(Boolean);
+ function printInstructions({keycaps}){
   return [list([
   say('Open the combined 3MF as a project. Bases and switch plates each take one filament. AMS multicolor preserves the four frame regions. The by-object preference and one-spool modes use the fused frame in its body color. Match the project colors to your spools, or use the fused frame STL in the ZIP for a single-color print.','Abre el 3MF conjunto como proyecto. Cada base y cada placa usa un filamento. AMS multicolor conserva las cuatro zonas del marco. Las opciones de preferir por objeto y de una bobina por cama usan el marco liso del color del cuerpo. Asigna tus bobinas o usa el STL del marco en el ZIP para imprimirlo en un solo color.'),
-  (supported.length?say('The 3MF turns on print supports under '+supported.join(' and ')+'. Inspect them in the sliced preview. ','El 3MF activa soportes de impresión bajo '+supported.join(' y ')+'. Revísalos al laminar. '):'')+say('Studio generates the G-code when you slice. Print the plates first and test switch retention.','Studio genera el G-code al laminar. Imprime primero las placas y prueba la retención de switches.'),
+  (keycaps?say('Check the supports under the keycaps in the sliced preview. ','Revisa los soportes debajo de las teclas en la vista de laminado. '):'')+say('Studio generates the G-code when you slice. Print the plates first and test switch retention.','Studio genera el G-code al laminar. Imprime primero las placas y prueba la retención de switches.'),
   say('The M2 screws cut their own thread in the Ø2.1 mm pilots. Print the M2 sample first. If the screw will not start, clear the hole with a 2 mm drill or an M2 tap; if it turns without gripping, reprint the sample with −0.1 mm X-Y hole compensation. Drive them straight and stop when the head seats; do not overtighten.','Los tornillos M2 abren su propia rosca en los pilotos de Ø2.1 mm. Imprime primero la muestra M2. Si el tornillo no entra, repasa el agujero con una broca de 2 mm o un machuelo M2; si gira sin agarrar, reimprime la muestra con −0.1 mm de compensación de agujeros X-Y. Atornilla recto y detente cuando la cabeza asiente; no aprietes de más.')
  ])];}
  let solderView,solderKey,fullMap;
  function solderAppearance(){
-  // A Color rim half whose frame holds the display prints no display support.
-  return Object.fromEntries(sides.map(side=>[side,{edition:pcbEdition(current,side),mask:pcbMask(current,side),battery:current.batteries[side],support:!(current.cases[side].style==='rim'&&current.cases[side].cover)}]));
+  return Object.fromEntries(sides.map(side=>[side,{edition:pcbEdition(current,side),mask:pcbMask(current,side),battery:current.batteries[side]}]));
  }
  function renderAssembly(){
   const appearance=solderAppearance();
@@ -354,7 +351,6 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
    url.searchParams.set('size',current.variant);url.searchParams.set('lang',language());
    for(const side of sides){
     url.searchParams.set(side+'Edition',appearance[side].edition);url.searchParams.set(side+'Mask',appearance[side].mask);url.searchParams.set(side+'Battery',appearance[side].battery);
-    if(appearance[side].support)url.searchParams.delete(side+'Support');else url.searchParams.set(side+'Support','0');
    }
    mountSolderGuide(solderView,current.variant,language(),state?.side,true,{...appearance,...state,onFirmware:()=>$('build-nav').querySelector('[data-target=build-program]').click(),onChange(next){
     for(const [key,value] of Object.entries(next))url.searchParams.set(key,value);
@@ -364,11 +360,30 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   $('build-assembly').replaceChildren(solderView,fullMap);
   renderFinal();
  }
+ function keyboardTest(interactive){
+  const section=node('section','keyboard-test'),title=node('h3','',say('Test both halves together','Prueba las dos mitades juntas'));
+  title.tabIndex=-1;section.append(title);
+  const pictures=node('div','assembly-motion');
+  for(const side of sides){
+   const figure=node('figure'),img=node('img','assembly-preview assembly-still');
+   img.alt=say('Assembled '+side+' half','Mitad '+t('side.'+side).toLowerCase()+' ensamblada');
+   img.width=340;img.height=264;liveImage(img,'finished-half',side,interactive);
+   figure.append(img,node('figcaption','',t('side.'+side)));pictures.append(figure);
+  }
+  section.append(pictures,list([
+   say('Power both halves. Connect the left half to the computer with a USB data cable and open a text editor. Press one letter on each half. Both should type through that single connection.','Enciende ambas mitades. Conecta la izquierda a la computadora con un cable USB de datos y abre un editor de texto. Pulsa una letra de cada lado. Las dos deben escribir por esa única conexión.'),
+   say('If only the left types, check power on the right and that its UF2 matches the right half and keyboard size. If one key fails while its neighbours work, switch off and unplug before inspecting its two switch pins, socket joints and diode stripe.','Si solo escribe la izquierda, comprueba la alimentación de la derecha y que su UF2 corresponda al lado derecho y al tamaño del teclado. Si falla una sola tecla y sus vecinas funcionan, apaga y desconecta todo antes de revisar sus dos pines, las soldaduras del zócalo y la banda del diodo.'),
+   say('Test all '+family[current.variant].keys_total+' keys, including release, thumb tap/hold and layer changes. Then unplug USB, pair the left half over Bluetooth and type one letter from each side again. The right half connects to the left automatically.','Prueba las '+family[current.variant].keys_total+' teclas, que se suelten, el toque y la pulsación larga de los pulgares y los cambios de capa. Desconecta el USB, empareja por Bluetooth la izquierda y vuelve a escribir una letra de cada lado. La derecha se enlaza automáticamente con la izquierda.'),
+   say('With the correct cell polarity and charge rating verified, check each half on its own battery with USB unplugged. Turn SW1 on and charge each side in turn over USB. Unplug USB and confirm each half still runs from its cell. Unplug it if the cell or controller becomes unusually warm.','Con la polaridad y el límite de carga de la batería ya comprobados, prueba cada mitad alimentada por su batería con el USB desconectado. Enciende SW1 y carga cada mitad por turnos con el USB. Desconecta el cable y comprueba que cada mitad siga funcionando con su batería. Desconéctalo si la batería o el controlador se calientan de forma anormal.'),
+   say('Power-cycle both halves and type again to check reconnection. After 15 minutes of inactivity with the stock firmware, wake the keyboard with a key and check input from both sides.','Apaga y enciende ambas mitades y vuelve a escribir para comprobar la reconexión. Con el firmware de fábrica, deja el teclado inactivo 15 minutos, despiértalo con una tecla y comprueba que ambos lados escriban.')
+  ]));
+  return section;
+ }
  function renderFinal(host=$('build-final'),side=assemblySide,interactive=true){
   if(interactive)previewObserver.disconnect();
   const size=family[current.variant];
   const steps=assemblySteps({cover:current.cases[side].cover,rim:current.cases[side].style==='rim',common:fastenersOf(current)==='common-m2',
-   structural:3+Object.keys(size.fasteners?.[side]||{}).length,keys:size.keys_total,battery:current.batteries[side]},say);
+   structural:3+Object.keys(size.fasteners?.[side]||{}).length,keys:size.keys_total,battery:current.batteries[side],side},say);
   if(!steps[assemblyIndex])assemblyIndex=0;
   function panel(step,index){
    const article=node('article','assembly-step'),head=node('div','assembly-head'),motion=node('div','assembly-motion'),parts=node('div','assembly-parts');
@@ -413,13 +428,16 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   }
   nav.append(prev,pills,next);
   const panels=steps.map(panel),finish=node('div','assembly-finish'),other=node('button','',say('Assemble the other half','Ensambla la otra mitad'));
-  other.type='button';finish.append(other);
+  const test=node('button','',say('Test the complete keyboard','Probar el teclado completo')),result=keyboardTest(true);
+  other.type=test.type='button';finish.append(other,test);
+  test.onclick=()=>{result.hidden=false;result.querySelector('h3').focus();};
   // One step at a time. The others stay in the page, hidden, and their pictures are drawn when their turn comes.
   function show(index){
    assemblyIndex=index;prev.disabled=index===0;next.disabled=index===steps.length-1;
    for(const b of pills.children)b.setAttribute('aria-pressed',String(Number(b.dataset.step)===index));
    panels.forEach((article,i)=>{article.hidden=i!==index;});
    finish.hidden=index!==steps.length-1;
+   result.hidden=true;
   }
   // Bring the new step's title under the two pinned bars, as the soldering guide does.
   function reveal(control){
@@ -429,7 +447,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   }
   prev.onclick=()=>{show(assemblyIndex-1);reveal(prev);};next.onclick=()=>{show(assemblyIndex+1);reveal(next);};
   other.onclick=()=>{const host=choose(side==='left'?'right':'left',0);host.closest('#build-close').scrollIntoView({block:'start',behavior:'instant'});host.querySelector('[data-assembly-side][aria-pressed=true]').focus({preventScroll:true});};
-  host.replaceChildren(half,nav,...panels,finish);show(assemblyIndex);
+  host.replaceChildren(half,nav,...panels,finish,result);show(assemblyIndex);
  }
  function renderFirmware(){
   const target=$('build-firmware');target.replaceChildren();

@@ -8,8 +8,11 @@ const views={
  'board-screws':{parts:{base:0,board:0,'short-screw':20},ring:['short-screw'],from:[.45,1.15,1]},
  'plate-screws':{parts:{base:0,board:0,spacer:12,plate:26,'long-screw':42},ring:['long-screw'],from:[.5,.8,1.2]},
  'key-stack':{parts:{board:0,plate:0,switch:14,keycap:28},focus:['switch','keycap'],margin:9,from:[.5,.8,1.2]},
- 'battery-port':{parts:{base:0,board:0,plate:0,switch:0,keycap:0,controller:0,lead:0},keys:true,focus:['jst','slider','controller'],margin:6,label:{jst:'J1',slider:'SW1'},from:[.45,1.15,1]},
- 'display-stack':{parts:{base:0,board:0,plate:0,switch:0,keycap:0,controller:0,lead:0,sled:0,display:16,frame:36},keys:true,focus:['sled','display','frame'],margin:4,from:[.5,.7,1.2]},
+ 'battery-port':{parts:{base:0,board:0,plate:0,switch:0,keycap:0,lead:0},keys:true,focus:['jst','slider'],margin:6,label:{jst:'J1',slider:'SW1'},from:[.45,1.15,1]},
+ 'display-stack':{parts:{base:0,board:0,plate:0,controller:0,display:16,frame:36},focus:['display','display-socket','frame'],label:{'display-socket':'J2'},margin:4,from:[.5,.7,1.2]},
+ 'rim-display-fit':{parts:{frame:0,display:-12},focus:['display','frame'],margin:3,from:[.7,-1,1]},
+ 'rim-display-install':{parts:{base:0,board:0,plate:0,controller:0,display:18,frame:18},together:{display:'frame'},focus:['display','frame','display-socket'],label:{'display-socket':'J2'},margin:4,from:[.65,.65,1.2]},
+ 'finished-half':{parts:{base:0,board:0,plate:0,controller:0,display:0,frame:0,switch:0,keycap:0},keys:true,from:[.25,1.4,1]},
  'base-feet':{parts:{base:0,foot:-16},ring:['foot'],from:[.45,-1.15,1]}
 };
 // A part card shows one printed part or the board alone.
@@ -32,7 +35,7 @@ function slotOf(obj,side){
  if(obj.name.includes(' · Foot '))return 'foot';
  if(!part)return null;
  if(part.startsWith('battery-lead-'))return 'lead';
- return ({tray:'base','key-plate':'plate',pcb:'board',mcu:'controller','display-sled':'sled'})[part]||part;
+ return ({tray:'base','key-plate':'plate',pcb:'board',mcu:'controller'})[part]||part;
 }
 
 export function createBuildViews({objects,preview,settled,design,restore}){
@@ -47,7 +50,7 @@ export function createBuildViews({objects,preview,settled,design,restore}){
    const p=obj.userData;if(p.side!==side||p.installed===false)continue;
    const slot=slotOf(obj,side);if(!slot)continue;
    if((slot==='keycap'||slot==='switch')&&!view?.keys&&!obj.name.endsWith(' K01'))continue;
-   const mover=view&&!(slot in view.parts)&&soldered.has(slot)?'board':slot;
+   const mover=view?.together?.[slot]||(view&&!(slot in view.parts)&&soldered.has(slot)?'board':slot);
    const lift=view?view.parts[mover]:slot===single[id]?0:undefined;
    if(lift===undefined)continue;
    const material=Array.isArray(obj.material)?obj.material.map(m=>m.userData.plain||m):obj.material.userData.plain||obj.material;

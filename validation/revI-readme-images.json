@@ -12,11 +12,13 @@
     },
     {
       "path": "docs/images/revI-case-level.png",
-      "sha256": "e7467881113e43c2c25c2019932c51fa0271c99af3b478aa4082b0560c613c45"
+      "sha256": "8133fa788093a13c97377739624acf96a64c1833399498e3a8a40c75be1f189f",
+      "viewer_sha256": "ac222ff5e03fdb5561f52e4de91af57046829e2481183194e7dc931ca46d067d"
     },
     {
       "path": "docs/images/revI-case-solid.png",
-      "sha256": "6d194bbee8f1bb20333a85bcdf77abadebb6112fe13e1a45c64077838a93fd2e"
+      "sha256": "add9d93ea2f69075054d7003f6e2d04de0df73c6b161322e6c10b285c2ac4bc4",
+      "viewer_sha256": "ac222ff5e03fdb5561f52e4de91af57046829e2481183194e7dc931ca46d067d"
     },
     {
       "path": "docs/images/revI-case-rim.png",
@@ -24,11 +26,13 @@
     },
     {
       "path": "docs/images/revI-level.png",
-      "sha256": "1f54fe375ef2d3ce42bdc473326a5c3b0510992893ca66cb7ae25671707a891b"
+      "sha256": "9dcf980cb9979ee334227cd790287cb2aa39fcbbbf952a8ddb654ba3806ae814",
+      "viewer_sha256": "ac222ff5e03fdb5561f52e4de91af57046829e2481183194e7dc931ca46d067d"
     },
     {
       "path": "docs/images/revI-case-rim-open.png",
-      "sha256": "99389af6d71d7cfa05ccfd8b1a6a7546a804be8ed6acbe72860459fad4636ff4"
+      "sha256": "771e5bf9c8504ac85b746c0576b82de9e3f6d4cec8bb1fd850109bd44c7fcdd4",
+      "viewer_sha256": "ac222ff5e03fdb5561f52e4de91af57046829e2481183194e7dc931ca46d067d"
     },
     {
       "path": "docs/images/revI-top.png",

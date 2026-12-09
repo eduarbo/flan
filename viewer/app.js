@@ -160,12 +160,12 @@ let configuration=defaultDesign();
 const store=createStore({key:savedKey,preserveBeforeWrite:value=>retiredFrames(value,catalog).length>0,validate:value=>{const result=check(value,catalog);if(result.errors.length)throw Error(result.errors[0]);return normalize(value,catalog);},notify:(text,error)=>storageNotice(text,error,'configuration')});
 let restored=false,storageMessage='';try{const saved=restoreConfiguration({getItem:key=>key===savedKey?store.initialRaw:localStorage.getItem(key)},catalog);if(saved.configuration){configuration=saved.configuration;restored=true;}storageMessage=saved.message;}catch(e){storageMessage=t('msg.storage');}
 const variants=new Map(catalog.variants.map(v=>[v.id,v]));
-const groups=['base','plate','lid','keycaps','switches','pcb','battery','mcu','display','connectors','supports','fasteners'],groupName=key=>t('group.'+key);
-// A piece's name for the lists: plain names, the print list's "Spacer", key places instead of references.
+const groups=['base','plate','lid','keycaps','switches','pcb','battery','mcu','display','connectors','fasteners'],groupName=key=>t('group.'+key);
+// A piece's name for the lists: plain names, the switch-plate washers, key places instead of references.
 function pieceName(o){
   if(o.userData.ref)return keyPlace(o.userData.ref);
   if(o.userData.group==='lid')return partInfo('lid').name;
-  const name=partName(o.name.replace(/^(left|right)[\s·-]*/i,'').replace(/^Washer (\d+)$/,'Spacer $1'));
+  const name=partName(o.name.replace(/^(left|right)[\s·-]*/i,'').replace(/^Washer (\d+)$/,'Switch-plate washer $1'));
   return name.replace(/\s*\bK(\d\d)\b/,(_,ref)=>' · '+keyPlace('K'+ref));
 }
 // Physical parts, not meshes: a switch's housing and stem are one switch, a display's module and screen one display,
@@ -309,7 +309,6 @@ for(const part of data.parts){
   if(Number.isInteger(part.battery_lead_index))mesh.userData.battery_lead_index=part.battery_lead_index;
   if(part.name.includes('Electronics cover'))mesh.userData.frame_style=configuration.frames[part.side].style;
   if(part.case_styles)mesh.userData.case_styles=part.case_styles;
-  if(part.replaced_by_rim_frame)mesh.userData.replaced_by_rim_frame=true;
   objects.push(mesh);scene.add(mesh);
 }
 // Runtime scene uses x=CAD x, y=CAD z, z=CAD y; right-hand meshes are not mirrored again.
@@ -466,7 +465,7 @@ function sync(){
   for(const key of groups){
     const nodes=objects.filter(o=>o.userData.group===key&&o.userData.installed!==false),shown=nodes.filter(o=>state.layers[key]&&!hiddenObjects.has(o.userData.objectIndex)).length,input=$('layer-'+key);
     $('count-'+key).textContent=physicalCount(nodes)||'';input.disabled=nodes.length===0;
-    // A group the design leaves out (the display support on Color rim) leaves the list; the frames stay to be reinstalled.
+    // A group the design leaves out leaves the list; the frames stay to be reinstalled.
     const row=input.closest('.part-row');row.hidden=!nodes.length&&key!=='lid';
     const first=nodes[0]?.material;if(first){const m=Array.isArray(first)?first[0]:first;if(m?.color)row.querySelector('.part-anchor').style.setProperty('--part-color','#'+m.color.getHexString());}input.checked=shown>0;input.indeterminate=shown>0&&shown<nodes.length;input.parentElement.title=nodes.length?t(shown?'vis.hide':'vis.show',{name:groupName(key)}):t('vis.nocovers');
   }
@@ -478,8 +477,8 @@ function sync(){
   const isComplete=state.half==='both'&&state.explode===0&&Object.values(state.layers).every(Boolean)&&hiddenObjects.size===0;
   $('show-all').setAttribute('aria-pressed',String(isComplete));
   const presetMatches=keys=>hiddenObjects.size===0&&Object.entries(state.layers).every(([key,shown])=>shown===keys.includes(key));
-  $('inside').setAttribute('aria-pressed',String(state.explode===0&&presetMatches(['pcb','battery','mcu','display','connectors','supports'])));
-  $('stack').setAttribute('aria-pressed',String(state.explode===.55&&presetMatches(['battery','mcu','display','supports','connectors'])));
+  $('inside').setAttribute('aria-pressed',String(state.explode===0&&presetMatches(['pcb','battery','mcu','display','connectors'])));
+  $('stack').setAttribute('aria-pressed',String(state.explode===.55&&presetMatches(['battery','mcu','display','connectors'])));
   render();
 }
 function reset(){
@@ -605,7 +604,7 @@ $('explode').addEventListener('input',e=>{state.explode=Number(e.target.value)/1
 $('reset').onclick=()=>{state.view='iso';sync();fit(directions.iso);$('view-feedback').textContent=t('feedback.reset');};
 $('fit').onclick=()=>{fit();$('view-feedback').textContent=t(objects.some(o=>o.visible)?'feedback.fit':'feedback.empty');};
 $('inside').onclick=()=>{reset();for(const k of ['base','plate','lid','keycaps','switches','fasteners'])state.layers[k]=false;sync();fit();};
-$('stack').onclick=()=>{reset();state.explode=.55;for(const k of groups)state.layers[k]=['battery','mcu','display','supports','connectors'].includes(k);sync();fit();};
+$('stack').onclick=()=>{reset();state.explode=.55;for(const k of groups)state.layers[k]=['battery','mcu','display','connectors'].includes(k);sync();fit();};
 $('credits').onclick=()=>{$('licenses').showModal();$('licenses').querySelector('.dialog-body').scrollTop=0;};
 $('close-credits').onclick=()=>$('licenses').close();$('licenses').addEventListener('close',()=>$('credits').focus({preventScroll:true}));
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();$('error').hidden=false;$('error').textContent=t('msg.contextLost');});
@@ -799,8 +798,8 @@ function applyConfiguration(next,{record=true,persist=true,fetch=true}={}){
     const dir=variantDir(shownVariant(next));
     if(userData.unloaded){delete userData.unloaded;delete userData.installed;}
     if(userData.variants)userData.installed=userData.variants.includes(shownVariant(next));
-    // Parts of one case style only: the washers without Color rim; its frame replaces the display support.
-    if(userData.case_styles||userData.replaced_by_rim_frame){const cs=next.cases[side];let on=userData.variants?userData.variants.includes(shownVariant(next)):true;if(userData.case_styles)on=on&&userData.case_styles.includes(cs.style);if(userData.replaced_by_rim_frame)on=on&&!(cs.style==='rim'&&cs.cover);userData.installed=on;}
+    // Parts of one case style only: the washers without Color rim.
+    if(userData.case_styles){const cs=next.cases[side];let on=userData.variants?userData.variants.includes(shownVariant(next)):true;if(userData.case_styles)on=on&&userData.case_styles.includes(cs.style);userData.installed=on;}
     if(group==='base'||group==='plate'){const style=next.cases[side].style,path=swapped(`${side}-case-${style}-${group}`)||caseMesh(next,side,group,dir);if(!here(path))return waiting;geometry=geometryFor(path);mat=material(next.cases[side][group+'_color']);userData.case_style=style;userData.mesh_source=path;}
     if(group==='lid')userData.installed=next.cases[side].cover;
     if(group==='keycaps'){

@@ -35,7 +35,7 @@ These are the published frames, used with Solid and Level.
 | Ordinary inlay / remaining backing | 0.40 / 1.00 mm |
 | Thin display collar | 0.865 mm through-color volume |
 
-Each style also has a **Color rim frame** with the same artwork and color regions on a face raised to **Z14.85 mm**. Inside, a press-fit bay holds the display 0.20 mm above its seated height, in place of the display sled; two clips at the USB end, a clip at the south end and a tight USB opening fit it to the Color rim case. [Color rim](cases.md#color-rim).
+Each style also has a **Color rim frame** with the same artwork and color regions on a face raised to **Z14.85 mm**. Inside, a press-fit bay holds the display 0.20 mm above its seated height; two clips at the USB end, a clip at the south end and a tight USB opening fit it to the Color rim case. [Color rim](cases.md#color-rim).
 
 The current [supplied-connector adaptation](level-stack.md) raises the display and its cover by 0.91 mm while preserving the approved artwork in XY.
 

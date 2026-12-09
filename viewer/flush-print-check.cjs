@@ -28,15 +28,15 @@ assert.equal(result.triangles,24);assert.equal(result.role_triangles.find(r=>r.r
 assert.throws(()=>mesh3MF({...part,material_parts:undefined}),/Native flush materials unavailable/);
 assert.throws(()=>mesh3MF({...part,material_parts:[part.material_parts[0],part.material_parts[0]]}),/Invalid native material role/);
 const plain=mesh3MF({...part,style:'smooth',material_parts:undefined});assert.equal(plain.material_parts.length,1);
-// Color rim: its own -rim frame, the display sled only when the frame is left out, no washers. Solid: the shared frame, sled and washers.
-const registry={assets:{},supports:['display-sled','washer-1'],supports_by_case:{rim:[]},rim_uncovered:['display-sled'],fasteners:{}},configuration={cases:{},frames:{}};
+// Color rim uses the rim frame. Only Solid and Level take switch-plate washers.
+const registry={assets:{},supports:['washer-1'],supports_by_case:{rim:[]},fasteners:{}},configuration={cases:{},frames:{}};
 for(const side of ['left','right']){
  configuration.cases[side]={style:'rim',cover:side==='left',base_color:'#112233',plate_color:'#445566'};
  configuration.frames[side]={style:'gameboy',color:'#abcdef',accents:{detail:'#123456',accent:'#ff0000',secondary:'#00ff00'}};
- for(const id of [`${side}-case-rim-base`,`${side}-case-rim-plate`,`${side}-case-solid-base`,`${side}-case-solid-plate`,`${side}-frame-gameboy`,`${side}-frame-gameboy-rim`,`${side}-display-sled`,`${side}-washer-1`])registry.assets[id]={...part,id};
+ for(const id of [`${side}-case-rim-base`,`${side}-case-rim-plate`,`${side}-case-solid-base`,`${side}-case-solid-plate`,`${side}-frame-gameboy`,`${side}-frame-gameboy-rim`,`${side}-washer-1`])registry.assets[id]={...part,id};
 }
-assert.deepEqual(selectedParts(configuration,registry,'both','complete').map(p=>p.id),['left-case-rim-base','left-case-rim-plate','left-frame-gameboy-rim','right-case-rim-base','right-case-rim-plate','right-display-sled']);
+assert.deepEqual(selectedParts(configuration,registry,'both','complete').map(p=>p.id),['left-case-rim-base','left-case-rim-plate','left-frame-gameboy-rim','right-case-rim-base','right-case-rim-plate']);
 assert.deepEqual(selectedParts(configuration,registry,'left','shells').map(p=>p.id),['left-case-rim-base','left-case-rim-plate','left-frame-gameboy-rim']);
 configuration.cases.left.style='solid';
-assert.deepEqual(selectedParts(configuration,registry,'left','complete').map(p=>p.id),['left-case-solid-base','left-case-solid-plate','left-frame-gameboy','left-display-sled','left-washer-1']);
+assert.deepEqual(selectedParts(configuration,registry,'left','complete').map(p=>p.id),['left-case-solid-base','left-case-solid-plate','left-frame-gameboy','left-washer-1']);
 console.log('PASS: native material objects, one shared 3MF placement, exact HEX roles, missing-material rejection, fallback and print scopes');

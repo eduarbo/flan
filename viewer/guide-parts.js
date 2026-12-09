@@ -4,15 +4,15 @@ const names={
  diode:['Diodo 1N4148W · banda en K','1N4148W diode · stripe at K'],socket:['Zócalo Kailh Choc','Kailh Choc socket'],switch:['Switch Choc','Choc switch'],
  reset:['Pulsador de reset','Reset button'],power:['Interruptor deslizante','Power switch'],jack:['Jack JST PH de la PCB','PCB jack · JST PH'],plug:['Enchufe JST PH de la batería','Battery plug · JST PH'],
  strip:['Tiras Mill-Max de 12 contactos','12-contact Mill-Max strips'],pins:['Pines redondos Mill-Max','Mill-Max round pins'],nano:['Controlador nice!nano v2','nice!nano v2 controller'],
- 'view-socket':['Zócalo hembra · 5 contactos','Female socket · 5 contacts'],header:['Conector macho · 5 pines','Male header · 5 pins'],view:['Pantalla nice!view','nice!view display'],sled:['Soporte de pantalla','Display support'],
+ 'view-socket':['Zócalo hembra · 5 contactos','Female socket · 5 contacts'],header:['Conector macho · 5 pines','Male header · 5 pins'],view:['Pantalla nice!view','nice!view display'],
  'adafruit-1570':['Batería Adafruit 1570','Adafruit 1570 battery'],'301230':['Batería 301230','301230 battery'],
  tweezers:['Pinzas de precisión','Tweezers'],meter:['Multímetro con puntas','Multimeter and probes'],loupe:['Lupa','Magnifier'],iron:['Cautín','Soldering iron'],solder:['Estaño para electrónica','Electronics solder'],cable:['Cable USB-C de datos','USB-C data cable'],
- spacer:['Separador impreso','Printed spacer'],
+ spacer:['Arandela M2 de la placa de teclas','M2 switch-plate washer'],
  m6:['Tornillo M2 × 6 mm','M2 × 6 mm screw'],m4:['Tornillo M2 × 4 mm','M2 × 4 mm screw'],'m6-common':['Tornillo M2 × 6 mm','M2 × 6 mm screw'],'m4-common':['Tornillo M2 × 4 mm','M2 × 4 mm screw'],
  feet:['Patas adhesivas','Adhesive feet'],driver:['Llave hexagonal','Hex driver'],
  base:['Base','Base'],plate:['Placa de switches','Switch plate'],frame:['Marco de pantalla','Display frame'],pcb:['PCB principal','Main PCB'],keycap:['Tecla','Keycap']
 };
-export const solderParts={D:['diode','tweezers'],K:['socket','switch'],SW2:['reset'],SW1:['power'],J1:['jack','plug','battery','meter'],U1:['strip','pins','nano'],J2:['view-socket','header','view','sled']};
+export const solderParts={D:['diode','tweezers'],K:['socket','switch'],SW2:['reset'],SW1:['power'],J1:['jack','plug','battery','meter'],U1:['strip','pins','nano'],J2:['view-socket','header','view']};
 // Before power: the batteries, USB and controllers stay out, so only the inspection tools are pictured.
 export const inspectionParts=['loupe','meter'];
 export const batteryId=value=>value==='301230'?'301230':'adafruit-1570';
@@ -27,8 +27,7 @@ export async function inlinePart(id){
  const blob=await res.blob();
  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
 }
-// `support`: the half prints a display support (not on a Color rim half whose frame holds the display).
-export function stepParts(prefix,battery,support=true){return solderParts[prefix].filter(id=>support||id!=='sled').map(id=>id==='battery'?batteryId(battery):id);}
+export function stepParts(prefix,battery){return solderParts[prefix].map(id=>id==='battery'?batteryId(battery):id);}
 export function guideCards(ids,lang,options={}){
  const grid=document.createElement('div');grid.className='guide-parts';
  for(const id of new Set(ids)){

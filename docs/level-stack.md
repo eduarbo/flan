@@ -54,7 +54,7 @@ The male header's **short solder tails enter the display PCB**; its **long matin
 
 The [nice!view drawing](https://nicekeyboards.com/docs/nice-view/pinout-schematic/) places the contact row 1.3 mm from the end. This corrects the older 2.4 mm model misalignment.
 
-For the controller, cut the selected **315-43-164-41-003000** Mill-Max strip into four 12-contact strips and use **3320-0-00-15-00-00-03-0** round pins. Lower the nice!nano over the pins as far as it goes and solder it level, with no printed support; its PCB underside then sits at **Z9.28 mm** (measured), 3.88 mm above the main PCB. Loose pin length does not establish that separation. [Purchasing BOM](parts.md#removable-connectors).
+For the controller, cut the selected **315-43-164-41-003000** Mill-Max strip into four 12-contact strips and use **3320-0-00-15-00-00-03-0** round pins. Lower the nice!nano over the pins as far as it goes and solder it level. Its PCB underside then sits at **Z9.28 mm** (measured), 3.88 mm above the main PCB. Loose pin length does not establish that separation. [Purchasing BOM](parts.md#removable-connectors).
 
 ## Historical lower-connector study
 

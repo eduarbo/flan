@@ -10,9 +10,6 @@ export function printPlacement(id,materials,inset=0){
  // Face down: the frames; the Color rim plate too, so its visible face takes the bed's texture.
  if(id.includes('-frame-')||id.endsWith('-case-rim-plate')){
   rotation=[1,0,0,0,-1,0,0,0,-1];offset=[0,h+2*inset,z];
- }else if(id.endsWith('-display-sled')){
-  // Long rail against the bed. The rail and uprights grow in the same layer plane.
-  rotation=[0,0,-1,0,1,0,1,0,0];offset=[inset,0,w+inset];footprint=[z,h,w];
  }
  return {shift,size:footprint,transform:(x=0,y=0)=>[...rotation,offset[0]+x,offset[1]+y,offset[2]]};
 }

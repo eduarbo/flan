@@ -35,7 +35,7 @@ export async function combinedProject(parts,keycaps,title,config,progress){
   const id=nextId++;
   resources.push(`<object id="${id}" type="model" name="${xml(part.id)}"><components>${volumes.map(v=>`<component objectid="${v.id}"/>`).join('')}</components></object>`);
   const locator=family==='Bases'?meta('detect_thin_wall','1'):'';
-  const support=family==='Keycaps'||part.id.endsWith('-display-sled')?meta('enable_support','1'):'';
+  const support=family==='Keycaps'?meta('enable_support','1'):'';
   // Per-part process settings from the registry: the Color rim base, plate and frame print as Eduardo printed them.
   const own=Object.entries(part.settings||{}).map(([k,v])=>meta(k,v)).join('');
   settings.push(`<object id="${id}">${meta('name',part.id)}${meta('extruder',volumes[0].slot+1)}${support}${locator}${own}${volumes.map(v=>`<part id="${v.id}" subtype="normal_part">${meta('name',v.name)}${meta('extruder',v.slot+1)}</part>`).join('')}</object>`);
@@ -86,13 +86,13 @@ export async function combinedProject(parts,keycaps,title,config,progress){
  }
  // The frame note follows the case styles in the project: the Color rim frame clips on, the Solid and Level frame rests loose.
  const rimCase=parts.some(p=>p.id?.endsWith('-case-rim-base')),plainCase=parts.some(p=>/-case-(solid|level)-base$/.test(p.id||''));
- const sled=parts.some(p=>p.id?.endsWith('-display-sled')),spacers=parts.some(p=>/-washer-\d+$/.test(p.id||''));
+ const spacers=parts.some(p=>/-washer-\d+$/.test(p.id||''));
  const frameNote=rimCase&&plainCase?['On Color rim the display frame holds the display and clips onto the case; on Solid and Level it rests over the display.','En Color rim el marco sujeta la pantalla y se engancha a la caja; en Solid y Level se apoya sobre la pantalla.']
   :rimCase?['The Color rim display frame holds the display and clips onto the case.','El marco de Color rim sujeta la pantalla y se engancha a la caja.']
   :['The display frame rests over the display.','El marco se apoya sobre la pantalla.'];
  files['Metadata/Flan/Print-notes.txt']=strToU8(!parts.length?keyNote+'\n':
-  'Bases: floor down. Switch plates: flat. Frames: decorated face on the bed, all colors registered. Color rim base, plate and frame: 0.15 mm layers, set in the project; the plate face down, its visible face on the bed, with 0.1 mm elephant-foot compensation; frame with 4 walls and 100 % infill.'+(sled?' Display support: long side down.':'')+(spacers?' Spacers: flat.':'')+(keycaps?' Keycaps: finger surface up, supports under the body. Check a single stem.':'')+'\n'+
-  'Bases: piso abajo. Placas: horizontales. Marcos: dibujo contra la cama. Base, placa y marco de Color rim: capas de 0.15 mm, ya puestas en el proyecto; la placa boca abajo, con su cara visible en la cama y compensación de pata de elefante de 0.1 mm; marco con 4 paredes y relleno al 100 %.'+(sled?' Soporte de pantalla: costado largo abajo.':'')+(spacers?' Separadores: planos.':'')+(keycaps?' Teclas: cara de los dedos arriba, con soporte bajo el cuerpo. Prueba un vástago.':'')+'\n'+
+  'Bases: floor down. Switch plates: flat. Frames: decorated face on the bed, all colors registered. Color rim base, plate and frame: 0.15 mm layers, set in the project; the plate face down, its visible face on the bed, with 0.1 mm elephant-foot compensation; frame with 4 walls and 100 % infill.'+(spacers?' Switch-plate washers lie flat.':'')+(keycaps?' Keycaps: finger surface up, supports under the body. Check a single stem.':'')+'\n'+
+  'Bases: piso abajo. Placas: horizontales. Marcos: dibujo contra la cama. Base, placa y marco de Color rim: capas de 0.15 mm, ya puestas en el proyecto; la placa boca abajo, con su cara visible en la cama y compensación de pata de elefante de 0.1 mm; marco con 4 paredes y relleno al 100 %.'+(spacers?' Las arandelas de la placa de teclas van planas.':'')+(keycaps?' Teclas: cara de los dedos arriba, con soporte bajo el cuerpo. Prueba un vástago.':'')+'\n'+
   'The M2 screws cut their own thread in the printed Ø2.1 mm pilots. Print the M2 sample first. If the screw will not start, clear the hole with a 2 mm drill or an M2 tap; if it turns without gripping, reprint the sample with −0.1 mm X-Y hole compensation. Drive them straight and stop when the head seats; do not overtighten. '+frameNote[0]+'\n'+
   'Los tornillos M2 abren su propia rosca en los pilotos impresos de Ø2.1 mm. Imprime primero la muestra M2. Si el tornillo no entra, repasa el agujero con una broca de 2 mm o un machuelo M2; si gira sin agarrar, reimprime la muestra con −0.1 mm de compensación de agujeros X-Y. Atornilla recto y detente cuando la cabeza asiente; no aprietes de más. '+frameNote[1]+'\n');
  files['Metadata/Flan/Filaments.csv']=strToU8(spoolRows.join('\n')+'\n');

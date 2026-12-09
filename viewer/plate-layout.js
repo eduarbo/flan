@@ -25,7 +25,7 @@ function pack(parts,area,gap,tower,rows=false){
  if(tower)free=subtract(free,tower);
  const items=[];
  for(const object of parts){
-  const pad=object.name.endsWith('-display-sled')?8:object.family==='Keycaps'&&!object.members?2:0;
+  const pad=object.family==='Keycaps'&&!object.members?2:0;
   let best=null;
   for(const a of free)for(const turned of [false,true]){
    const w=object.size[turned?1:0]+2*pad+gap,h=object.size[turned?0:1]+2*pad+gap;
