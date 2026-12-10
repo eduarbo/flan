@@ -12,7 +12,7 @@ import {createBuildViews} from './build-views.js';
 import {createPartIllustrations} from './part-illustrations.js';
 import {buildFile,buildWait,completeBuild,sha256} from './build-package.js';
 import {createAppearance,setColor,assignThemeParts,savedKey,applyTheme} from './appearance.js';
-import {printThemes,printFrameColors,presetSpool} from './preset-filaments.js';
+import {printThemes,printFrameColors} from './preset-filaments.js';
 import {restoreConfiguration,createStore,recoveryPrefix} from './storage.js';
 import {createHistory} from './history.js';
 import {decodeBytes,unpack,unpackVariant,printLoader,gunzip} from './assets.js';
@@ -21,13 +21,14 @@ import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createQuickPrint} from './quick-print.js';
 import {createPlatePreview} from './plate-preview.js';
 import {printerModels,printerFor} from './printer-presets.js';
-import {commonPartSpool,setupOf,mapThemeToSpools} from './filament-swatches.js';
+import {commonPartSpool,setupOf} from './filament-swatches.js';
 import {enhanceColorInput} from './color-input.js';
 import {createKeycapColors} from './keycap-colors.js';
 import {createExplorer,partInfo,matchesPart} from './explorer.js';
 import {createPreviewRenderer} from './previews.js';
 import {applyFramePreset,createFrameFinishes,framePalette,finishes} from './finishes.js';
 import {pageTokens} from './home/tokens.js';
+import {DEFAULT as homeDefaults} from './home/options.js';
 import {themeFromId} from './pinned-themes.js';
 import {createStudio,windowLighting} from './studio.js';
 import {t,tOr,translate,setLanguage,onLanguage,setText,partName,keyPlace} from './i18n.js';
@@ -158,7 +159,7 @@ const catalog=data.catalog;
 function defaultDesign(){
   const design=normalize(catalog.default_configuration,catalog);
   for(const side of ['left','right'])Object.assign(design.cases[side],{style:'rim',cover:true});
-  return mapThemeToSpools(design,['left','right'],presetSpool);
+  return applyTheme(design,printThemes.find(theme=>theme.id===homeDefaults.theme),['left','right']);
 }
 let configuration=defaultDesign();
 const store=createStore({key:savedKey,preserveBeforeWrite:value=>retiredFrames(value,catalog).length>0,validate:value=>{const result=check(value,catalog);if(result.errors.length)throw Error(result.errors[0]);return normalize(value,catalog);},notify:(text,error)=>storageNotice(text,error,'configuration')});
@@ -1357,7 +1358,8 @@ function lookConfiguration(q){
   const size=q.get('size')||c.variant;if(!variantIds.includes(size))throw Error(t('msg.size',{v:size}));c.variant=size;
   const preset={original:'default',normal:'normal-sculpted',saddle:'saddle-sculpted'}[q.get('keys')||'original'];if(!preset)throw Error(t('msg.keys',{v:q.get('keys')}));
   const style=q.get('case')||'rim';if(!catalog.case_styles[style])throw Error(t('msg.case',{v:style}));
-  const theme=printThemes.find(t=>t.id===(q.get('theme')||'snes'))||themeFromId(q.get('theme'));if(!theme)throw Error(t('msg.theme',{v:q.get('theme')}));
+  const themeId=q.get('theme')||homeDefaults.theme;
+  const theme=printThemes.find(t=>t.id===themeId)||themeFromId(themeId);if(!theme)throw Error(t('msg.theme',{v:themeId}));
   const frames=(q.get('frame')||(catalog.frame_styles[theme.recommended_frame]?theme.recommended_frame:c.frames.left.style)).split(',');
   for(const [i,side] of sides.entries()){
     const frame=frames[i]||frames[0];if(!catalog.frame_styles[frame])throw Error(t('msg.frame',{v:frame}));

@@ -9,6 +9,7 @@ async function check(browser, url) {
   const page = await context.newPage();
   const slot = 'flan36.configuration.v1';
   const config = () => page.evaluate(() => flan36.snapshot().configuration);
+  const themeButton = id => page.locator('#themes-grid [data-theme="' + id + '"]');
   async function open(query = '') {
     await page.goto(url + '?diagnostics' + query);
     await page.waitForFunction(() => window.flan36?.settled, null, {timeout:120000});
@@ -23,6 +24,7 @@ async function check(browser, url) {
       assert.equal(fresh.frames[side].style, 'talavera');
     }
     assert.equal(await page.locator('[data-case=rim]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await themeButton('eva-01').getAttribute('aria-pressed'), 'true');
     await page.click('#nav-files');
     assert.deepEqual(await config(), fresh);
     assert.equal(await page.evaluate(k => localStorage.getItem(k), slot), null);
@@ -51,8 +53,22 @@ async function check(browser, url) {
     assert.deepEqual(await config(), saved);
     assert.equal(await page.evaluate(k => localStorage.getItem(k), slot), raw);
     await open('&case=level');
-    for (const half of Object.values((await config()).cases)) assert.equal(half.style, 'level');
-    console.log('PASS', url, 'fresh Design and Build, asymmetric saved parts and colors, explicit Level link');
+    for (const half of Object.values((await config()).cases)) {
+      assert.equal(half.style, 'level');
+      assert.equal(half.cover, true);
+    }
+    assert.equal(await themeButton('eva-01').getAttribute('aria-pressed'), 'true');
+    await open('&theme=snes&frame=talavera&case=rim');
+    assert.equal(await themeButton('snes').getAttribute('aria-pressed'), 'true');
+    await page.click('#editor-tabs [data-panel=themes]');
+    await themeButton('eva-01').click();
+    assert.deepEqual(await config(), fresh, 'The starter matches selecting EVA-01 for both halves');
+    await themeButton('snes').click();
+    await page.click('#nav-files');
+    await page.locator('#recovery summary').click();
+    await page.click('#default-config');
+    assert.deepEqual(await config(), fresh, 'Reset restores EVA-01 with both frames');
+    console.log('PASS', url, 'EVA-01 startup and reset, saved halves, explicit looks and Color rim guide');
   } finally { await context.close(); }
 }
 

@@ -4,8 +4,8 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict'),cryp
 const root=path.resolve(__dirname,'..'),out=path.join(root,'build/frame-collection/acceptance');fs.mkdirSync(out,{recursive:true});
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),read=p=>JSON.parse(fs.readFileSync(path.join(root,p))),spec=read('design/frame-finishes.json'),pcb=read('design/pcb-options.json'),withPcb=c=>({variant:read('design/variants.json').base,pcb_edition:pcb.default_edition,pcb_mask:pcb.default_mask,...c}),scene=read('build/viewer-scene.json'),catalog=scene.catalog,selection=read('design/frame-selection.json'),styles=Object.keys(catalog.frame_styles),fallback=catalog.default_frame_style;
 assert.deepEqual(styles,selection.viewer.installed_styles);assert.equal(fallback,'talavera');assert.deepEqual(catalog.pending_frame_styles,[]);
-require('esbuild').buildSync({stdin:{contents:"export {presetSpool,printThemes} from './preset-filaments.js';export {mapThemeToSpools} from './filament-swatches.js';export * from './printing.js';export * from './config.js';export * from './storage.js';export {unzipSync,strFromU8} from 'three/addons/libs/fflate.module.js';",resolveDir:__dirname},bundle:true,platform:'node',format:'cjs',outfile:path.join(out,'printing.cjs')});
-const {presetSpool,printThemes:themes,mapThemeToSpools,mesh3MF,unzipSync,strFromU8,normalize,check,restoreConfiguration}=require(path.join(out,'printing.cjs')),materials=[];
+require('esbuild').buildSync({stdin:{contents:"export {printThemes} from './preset-filaments.js';export {applyTheme} from './appearance.js';export * from './printing.js';export * from './config.js';export * from './storage.js';export {unzipSync,strFromU8} from 'three/addons/libs/fflate.module.js';",resolveDir:__dirname},bundle:true,platform:'node',format:'cjs',outfile:path.join(out,'printing.cjs')});
+const {printThemes:themes,applyTheme,mesh3MF,unzipSync,strFromU8,normalize,check,restoreConfiguration}=require(path.join(out,'printing.cjs')),materials=[];
 for(const side of ['left','right'])for(const style of styles){
  const id=`${side}-frame-${style}`,part=scene.printing.assets[id];assert(part,id);assert.equal(part.material_parts.length,4);
  for(const m of part.material_parts)assert.equal(sha(Buffer.from(m.stl,'base64')),sha(fs.readFileSync(path.join(root,m.print_path||m.path))),id+' '+m.role);
@@ -54,7 +54,7 @@ const tune=async(page,name)=>{const t=page.locator(`#panel-${name} .tune[aria-ex
   const recovery=async()=>{await panel(p,'files');if(await p.locator('#recovery').getAttribute('open')===null)await p.click('#recovery summary');};
   const starter=withPcb(structuredClone(catalog.default_configuration));
   for(const side of ['left','right'])Object.assign(starter.cases[side],{style:'rim',cover:true});
-  await open(p);const initial=await snap();assert.deepEqual(initial.configuration,mapThemeToSpools(starter,['left','right'],presetSpool));
+  await open(p);const initial=await snap();assert.deepEqual(initial.configuration,applyTheme(starter,themes.find(theme=>theme.id==='eva-01'),['left','right']));
   await category('frames');assert.deepEqual(await p.locator('[data-style]').evaluateAll(es=>es.map(e=>e.dataset.style)),styles);
   const images=await p.locator('[data-style] img').evaluateAll(es=>es.map(e=>e.src));assert.equal(new Set(images).size,styles.length,'Each frame has a distinct rendered preview');
   assert(images.every(s=>s.startsWith('data:image/')));report.checks.distinct_actual_previews=styles.length;
