@@ -44,7 +44,7 @@ const SHAPES={
   hanafuda:['Lacquer-card landscape: sun, mountain, snowcap and foothills.','Paisaje de carta lacada: sol, montaña, nieve y faldas.'],
 };
 // Illustrations follow the order of the spec sheet in the initial HTML.
-const ART=[['profile',300,128],['layout',250,128],['controller',230,128],['display',210,128],['sizes'],['stack',250,128],['frames'],['pcb',250,128]];
+const ART=[['profile',300,128],['layout',250,128],['controller'],['display',210,128],['sizes'],['stack',250,128],['frames'],['pcb',250,128]];
 let lang='en';
 const t=(key,vars={})=>(T[lang][key]??T.en[key]??key).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??'');
 const store={get(k){try{return localStorage.getItem(k);}catch{return null;}},set(k,v){try{localStorage.setItem(k,v);}catch{}}};
@@ -330,7 +330,8 @@ function slider(){
 function buildSpecs(){
   ART.forEach(([kind],index)=>{
     const art=el('div',{className:'art '+kind});
-    if(kind==='sizes')art.append(...data.sizes.map(z=>{const img=el('img',{alt:''});mirror.push([img,'size:'+z.id]);return img;}));
+    if(kind==='controller')art.append(el('img',{src:'assets/spec-nice-nano-v2.webp',alt:'',width:768,height:672,loading:'lazy',decoding:'async'}));
+    else if(kind==='sizes')art.append(...data.sizes.map(z=>{const img=el('img',{alt:''});mirror.push([img,'size:'+z.id]);return img;}));
     else if(kind==='frames')art.append(...frameIds.map(f=>{const img=el('img',{alt:''});mirror.push([img,'frame:'+f]);return img;}));
     else{const img=el('img',{alt:''});previews.set('spec:'+kind,img);art.append(img);}
     $('specs').children[index].prepend(art);

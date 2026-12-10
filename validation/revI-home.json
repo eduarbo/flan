@@ -2,13 +2,18 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "394eca8bebe9be847296772d3240770ef525fb9f4cab87a44298ff2032eaa374",
-    "bytes": 162222
+    "sha256": "89359af2a565124741bedd41660b67155074ce74aa2ecefffd7db2f3a2b1cfb4",
+    "bytes": 162396
   },
   "engine": {
-    "path": "docs/assets/home-engine-647fbc53d2abb9c0.js",
-    "sha256": "647fbc53d2abb9c02d14b328562e0d6ac46d2bba1bb9950d67d067f6593e94d1",
-    "bytes": 645056
+    "path": "docs/assets/home-engine-e39422e32583114c.js",
+    "sha256": "e39422e32583114c8f5e5725d0b3d26683bce8ed185af1abd00d1e748316bf6b",
+    "bytes": 645481
+  },
+  "controller": {
+    "path": "docs/assets/spec-nice-nano-v2.webp",
+    "sha256": "c4701b485fed526d544de17edc08f8bcbf2b0f40f667b2cd5de779fbe49375d5",
+    "bytes": 43816
   },
   "posters": [
     {
@@ -1996,11 +2001,11 @@
   "sources": [
     {
       "path": "viewer/home-build.mjs",
-      "sha256": "957e4e08e7d508dc1adf0e3decd45286dacf943f9251036e74fc929405727da4"
+      "sha256": "df9ae4a4b94efd5bef3bcbb7e40d6c7edea5be0a3d07926fe4ea3302f8df21ff"
     },
     {
       "path": "viewer/home/app.js",
-      "sha256": "499b521b90d1515ee1c0d5fc24af0580a844f100572cf896150f910aec3e4b22"
+      "sha256": "a33e8433b864961a6baaf8d38e17e409b601d2458dd6f4354c0a7ab85911bf15"
     },
     {
       "path": "viewer/home/displays.js",
@@ -2048,7 +2053,11 @@
     },
     {
       "path": "viewer/home/model.js",
-      "sha256": "5f83d3bd16841be6f539447305140fba6eea336188c156c571f778c52b36869e"
+      "sha256": "bb480d2bd1430f91152ffaa64f5e5cde5628f3776780074f8e2e01fd7aac4fd4"
+    },
+    {
+      "path": "tools/render_home_controller.py",
+      "sha256": "249c870f4e7994f1385e818a946c1f47c86a0c9f544c1f168035e7442f0b201b"
     },
     {
       "path": "viewer/studio.js",
@@ -2076,7 +2085,7 @@
     },
     {
       "path": "viewer/home/style.css",
-      "sha256": "009cc83e4454871d431cee13974dc0486c00655ff412b699c827f55e3d3fb599"
+      "sha256": "b8d23cfcda9281ad61ec373bc4f7bced6f552551c3ae20c1fdde9e0de4287c01"
     },
     {
       "path": "viewer/home/template.html",

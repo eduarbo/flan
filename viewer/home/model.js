@@ -60,10 +60,13 @@ async function screenMesh(screen){
   return new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
 }
 function lights(scene){
-  scene.add(new THREE.HemisphereLight('#ffffff','#9cafa0',2));
-  for(const [pos,power] of [[[20,250,160],2.4],[[-220,100,-180],1.1],[[360,30,20],.7],[[30,-300,60],1.9]]){
-    const light=new THREE.DirectionalLight('#ffffff',power);light.position.fromArray(pos);scene.add(light);
-  }
+  scene.add(new THREE.HemisphereLight('#eef4ff','#aca192',.72));
+  const key=new THREE.DirectionalLight('#fff1d9',2.65);
+  key.position.set(-115,95,-145);
+  const fill=new THREE.DirectionalLight('#dce9ff',.85);
+  fill.position.set(90,85,125);
+  scene.add(key,fill,key.target);
+  return key;
 }
 const surface=color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:0});
 export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=()=>{}}){
@@ -304,28 +307,28 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
     // specs
     profile:{keep:p=>!['connectors','supports'].includes(p.group),view:[0,.02,1],annotate:'height'},
     // the whole left half of the chosen size from above, thumbs included, like the size cards
-    layout:{keep:p=>['case','frame','cap','screen'].includes(p.kind)||p.group==='display',view:[0,1,.0001],up:[0,0,-1],annotate:'pitch'},
-    controller:{keep:p=>p.group==='mcu',view:[.55,1.25,.9]},
+    layout:{keep:p=>['case','frame','cap','screen','pcb'].includes(p.kind)||['switches','mcu','display'].includes(p.group),view:[0,1,.0001],up:[0,0,-1],annotate:'pitch'},
     display:{keep:p=>p.group==='display'||p.kind==='screen',view:[.25,1.5,.85]},
     stack:{keep:p=>STACK.includes(p.group)||p.kind==='battery'||p.kind==='screen',view:[1,.42,1.25],explode:1},
     pcb:{keep:p=>p.group==='pcb',view:[0,1,.0001],up:[0,0,-1]},
   };
   let target=null;
   async function preview(kind,value,{width=160,height=110,ink='#20212a'}={}){
-    // dimensioned art follows a 3× phone screen too, so its labels stay sharp
-    const spec=KINDS[kind],dpr=Math.min(devicePixelRatio,spec.annotate?3:2),W=Math.round(width*dpr),H=Math.round(height*dpr);
-    const look={...state.look,frame:{...state.look.frame}},theme=state.theme,s=new THREE.Scene();lights(s);
+    // The spec sheet keeps thin contacts and dimension lines legible on standard and Retina screens.
+    const spec=KINDS[kind],dpr=value==='spec'?Math.min(3,Math.max(2,devicePixelRatio)):Math.min(2,devicePixelRatio),W=Math.round(width*dpr),H=Math.round(height*dpr);
+    const look={...state.look,frame:{...state.look.frame}},theme=state.theme,s=new THREE.Scene(),keyLight=lights(s);
+    s.environment=scene.environment;s.environmentIntensity=.38;
     if(kind==='size')look.size=value;else if(kind==='case')look.case=value;else if(kind==='keys')look.keys=value;else if(kind==='frame')look.frame.left=value;
-    const pack=await load(look.size),picked=[],made=[],mat=c=>{const m=surface(c);made.push(m);return m;};
+    const pack=await load(look.size),picked=[],made=[],mat=(c,group)=>{const m=studioMaterial(c,group);made.push(m);return m;};
     for(const o of objects){
       const p=o.userData;if(p.side!=='left'||(p.v&&!p.v.includes(look.size))||(p.cs&&!p.cs.includes(look.case))||(p.rf&&look.case==='rim')||!o.geometry&&p.kind!=='case'||!spec.keep(p))continue;
       let g=o.geometry,material=o.material,rot=o.rotation.y,y=p.base[1]+(spec.explode?p.e*spec.explode:0);
       if(p.kind==='case'){g=pack.mesh(`left-case-${look.case}-${p.group}`);material=mat(p.group==='base'?theme.base:look.case==='level'?theme.frame.body:theme.plate);}
       if(p.kind==='pcb')g=pack.mesh('left-pcb');
-      if(p.kind==='frame'){g=common.mesh(`left-frame-${look.frame.left}${look.case==='rim'?'-rim':''}`);material=framePalette({...look,own:{left:kind==='frame'?false:look.own?.left}},theme,'left').map(mat);}
-      if(p.kind==='cap'){const [variant,turn]=common.presets[look.keys].left[p.k],cap=common.caps[variant],key=common.layout.left[p.k];g=common.mesh(cap.mesh);rot=THREE.MathUtils.degToRad(key.angle+turn);y=cap.seat;material=mat(capColor(theme.keycaps,key));}
+      if(p.kind==='frame'){g=common.mesh(`left-frame-${look.frame.left}${look.case==='rim'?'-rim':''}`);material=framePalette({...look,own:{left:kind==='frame'?false:look.own?.left}},theme,'left').map(c=>mat(c,'lid'));}
+      if(p.kind==='cap'){const [variant,turn]=common.presets[look.keys].left[p.k],cap=common.caps[variant],key=common.layout.left[p.k];g=common.mesh(cap.mesh);rot=THREE.MathUtils.degToRad(key.angle+turn);y=cap.seat;material=mat(capColor(theme.keycaps,key),'keycaps');}
       if(material===o.material&&p.kind!=='screen'){
-        const plain=m=>mat(m.color);
+        const plain=m=>mat(m.color,p.group);
         material=Array.isArray(material)?material.map(plain):plain(material);
       }
       const m=new THREE.Mesh(g,material);m.position.set(p.p[0],y,p.p[2]);m.rotation.y=rot;m.userData={kind:p.kind,group:p.group,k:p.k,r:p.r};s.add(m);picked.push(m);
@@ -333,6 +336,14 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
     const focus=new THREE.Box3();
     if(spec.focus)focus.set(new THREE.Vector3(...spec.focus[0]),new THREE.Vector3(...spec.focus[1]));
     else for(const m of picked)if(!spec.focusKind||m.userData.kind===spec.focusKind)focus.expandByObject(m);
+    if(kind==='layout'&&renderer.shadowMap.enabled){
+      const center=focus.getCenter(new THREE.Vector3()),radius=focus.getSize(new THREE.Vector3()).length()/2;
+      keyLight.target.position.copy(center);keyLight.position.add(center);
+      keyLight.castShadow=true;
+      Object.assign(keyLight.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:1,far:400});
+      keyLight.shadow.camera.updateProjectionMatrix();keyLight.shadow.mapSize.set(1024,1024);keyLight.shadow.normalBias=.08;
+      for(const mesh of picked)mesh.castShadow=mesh.receiveShadow=true;
+    }
     const body=focus.clone(),aspect=width/height,ahead=new THREE.Vector3(...spec.view).normalize(),cam=new THREE.OrthographicCamera();
     cam.up.set(...(spec.up||[0,1,0]));cam.position.copy(ahead);cam.lookAt(0,0,0);cam.updateMatrixWorld();
     const right=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
@@ -343,17 +354,20 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
       const frame=box(picked.find(m=>m.userData.kind==='frame')),low=Math.min(...picked.filter(m=>m.userData.kind==='case').map(m=>box(m).min.y));
       dims.push({side:'right',a:new THREE.Vector3(body.max.x,low,body.max.z),b:new THREE.Vector3(frame.max.x,frame.max.y,frame.max.z),label:mmText(frame.max.y-low)});
     }else if(spec.annotate==='pitch'){
-      // the main grid by column (thumbs aside), each column's keys from the top
-      const grid=new Map();for(const m of picked)if(m.userData.kind==='cap'&&m.userData.r[1]!=='3'){const col=+m.userData.r[2];if(!grid.has(col))grid.set(col,[]);grid.get(col).push(box(m));}
-      for(const keys of grid.values())keys.sort((a,b)=>a.min.z-b.min.z);
-      const cols=[...grid.keys()].sort((a,b)=>a-b),[a,b]=grid.get(cols[0]),p=grid.get(cols.at(-2))[0],q=grid.get(cols.at(-1))[0],y=body.max.y;
-      // row pitch: top edge to top edge of the outer column's first two keys, on the left
-      dims.push({side:'left',a:new THREE.Vector3(a.min.x,y,a.min.z),b:new THREE.Vector3(b.min.x,y,b.min.z),label:mmText(b.min.z-a.min.z)});
-      // column pitch: left edge to left edge of the two inner columns' top keys, above
-      dims.push({side:'top',a:new THREE.Vector3(p.min.x,y,p.min.z),b:new THREE.Vector3(q.min.x,y,q.min.z),label:mmText(q.min.x-p.min.x)});
+      // Pitch is centre-to-centre at the switch stems, independent of the keycap profile.
+      const grid=new Map();
+      for(const m of picked)if(m.userData.kind==='cap'&&m.userData.r[1]!=='3'){
+        const col=Number(m.userData.r[2]);
+        if(!grid.has(col))grid.set(col,[]);
+        grid.get(col).push(m.position);
+      }
+      for(const keys of grid.values())keys.sort((a,b)=>a.z-b.z);
+      const cols=[...grid.keys()].sort((a,b)=>a-b),[a,b]=grid.get(cols[0]),p=grid.get(cols.at(-2))[0],q=grid.get(cols.at(-1))[0];
+      dims.push({side:'left',a,b,label:mmText(b.z-a.z)});
+      dims.push({side:'top',a:p,b:q,label:mmText(q.x-p.x)});
     }
     // labels keep fixed room in CSS pixels; an annotated drawing sits at the bottom left of its box, like the card's text
-    const fontPx=height>=110?11:10,font=k=>`500 ${fontPx*k}px "JetBrains Mono", ui-monospace, monospace`,GAP=7,TICK=3.5,SPACE=5;
+    const fontPx=height>=110?11:10,font=k=>`500 ${fontPx*k}px "JetBrains Mono", ui-monospace, monospace`,GAP=5,TICK=3,SPACE=3;
     const meter=document.createElement('canvas').getContext('2d');meter.font=font(1);
     const room={left:3,right:3,top:3,bottom:3};
     for(const d of dims){const w=Math.ceil(meter.measureText(d.label).width);
@@ -373,6 +387,7 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
     Object.assign(cam,{left:-half*aspect,right:half*aspect,top:half,bottom:-half,near:1,far:2000});cam.updateProjectionMatrix();
     target??=new THREE.WebGLRenderTarget(W,H,{samples:4,colorSpace:THREE.SRGBColorSpace});target.setSize(W,H);
     renderer.setRenderTarget(target);renderer.clear();renderer.render(s,cam);renderer.setRenderTarget(null);
+    if(keyLight.castShadow)keyLight.shadow.dispose();
     const px=new Uint8Array(W*H*4);await renderer.readRenderTargetPixelsAsync(target,0,0,W,H,px);
     // rows bottom-up and colours premultiplied by the antialiased edges' alpha
     const out=document.createElement('canvas');out.width=W;out.height=H;const ctx=out.getContext('2d'),img=ctx.createImageData(W,H);
