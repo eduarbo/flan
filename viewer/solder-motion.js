@@ -54,7 +54,7 @@ export function fitMotion(lang,{title,alt,caption,live=false}){
 export function fitCaption(prefix,lang){
  const es=lang==='es';
  if(prefix==='K')return es?'El zócalo se suelda por el reverso. El switch entra desde la cara contraria después de colocar la placa de switches. Aquí se ve solo la unión con la PCB.':'Solder the socket underneath. Insert the switch from the opposite face after fitting the switch plate. This cutaway shows the PCB connection.';
- if(prefix==='U1')return es?'De abajo hacia arriba se ven las dos tiras, los pines redondos y el controlador. Mira ambos extremos para comprobar que el controlador quedó paralelo a la PCB.':'From the PCB up, the two socket strips receive the round pins and the controller. Sight along both ends to check the controller sits parallel to the board.';
+ if(prefix==='U1')return es?'Las dos barras negras mantienen los pines alineados. El lado corto entra en los zócalos y el largo atraviesa el nice!nano. Aquí se ven las puntas antes de recortarlas.':'The two black bars keep the pins aligned. Short posts enter the sockets and long tails pass through the nice!nano. Tails shown before trimming.';
  if(prefix==='J2')return es?'Suelda las colas cortas a la pantalla. Deja libres los cinco postes largos. Aquí el zócalo queda en la PCB y el cabezal queda en la pantalla, lista para el paso de ensamble.':'Solder the short tails to the display. Leave the five long posts free. This step ends with the socket on the PCB and the header on the separate display, ready for assembly.';
  return '';
 }
@@ -62,7 +62,7 @@ export const fitArt=(prefix,side)=>side+'-'+prefix.toLowerCase()+'-motion';
 export function solderMotion(prefix,side,lang){
  const es=lang==='es';
  const {figure,strip}=fitMotion(lang,{title:es?'Cómo encaja':'How it fits',
-  alt:prefix==='K'?(es?'Zócalo por debajo de la PCB y switch por encima.':'Socket below the PCB and switch above it.'):prefix==='U1'?(es?'Pines, controlador y zócalos alineados sobre U1.':'Pins, controller and sockets aligned at U1.')
+  alt:prefix==='K'?(es?'Zócalo por debajo de la PCB y switch por encima.':'Socket below the PCB and switch above it.'):prefix==='U1'?(es?'Dos tiras de 12 pines entre los zócalos U1 y el controlador.':'Two 12-pin headers between the U1 sockets and the controller.')
    :(es?'Cabezal soldado a la pantalla y separado del zócalo J2 de la PCB.':'Header soldered to the display and held clear of J2 on the PCB.'),
   caption:fitCaption(prefix,lang)});
  strip.dataset.guideArt=fitArt(prefix,side);strip.src=partURL(strip.dataset.guideArt);

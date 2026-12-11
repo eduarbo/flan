@@ -1924,7 +1924,7 @@
     },
     {
       "path": "viewer/solder-guide.js",
-      "sha256": "f662855a3948e657119ad288dcae77eeb7713b9b6e9b46e992284d22839a94fa"
+      "sha256": "0821fad33ac3af88ecf3d1ec8e00558f3af1362175480ea1505bb33e8bf12f57"
     },
     {
       "path": "viewer/solder-guide-styles.js",
@@ -1932,11 +1932,11 @@
     },
     {
       "path": "viewer/guide-parts.js",
-      "sha256": "d144a2c4fe064a68786747ce21d645212705fa2a2056a27975e4892c5c14ead1"
+      "sha256": "13957d8ce9b7e6a412be8939c02cbd1c3152fd1f8fe0e6f93e054cd145b07740"
     },
     {
       "path": "viewer/solder-motion.js",
-      "sha256": "9d9812eac8fdbba14a3d68087926ea3b5dd8e7d0b434f1ba906cf89f43951325"
+      "sha256": "908cc4087bcfacbf648537f6f7bd1f1c963f1b2dca3a1e47de5868871eac72fc"
     },
     {
       "path": "viewer/build-guide-art.cjs",
@@ -1944,7 +1944,7 @@
     },
     {
       "path": "viewer/guide-art-render.js",
-      "sha256": "1cacc8389247d304b163a4e589e48497dbb987414011add26489ebb9d8198f5e"
+      "sha256": "76864af103106512edd5e599fb3b66e1855eb118bb82153548e802ec4769e085"
     },
     {
       "path": "viewer/solder-photo.js",
@@ -2380,7 +2380,7 @@
     },
     {
       "path": "docs/explore/assets/solder/part-left-u1-motion.webp",
-      "sha256": "a9c4c9e43f6437e4ba6f52d85bb8ef98cbb928e47374f011e13045bd663b1df0"
+      "sha256": "06e833852b554f9c950e5f4abeb3f151a2fb297d282794341be83f6149c37297"
     },
     {
       "path": "docs/explore/assets/solder/part-left-u1.webp",
@@ -2416,7 +2416,7 @@
     },
     {
       "path": "docs/explore/assets/solder/part-pins.webp",
-      "sha256": "88892ceb2472a6d084562a591c3de2f293b616998412f9c37acbcb5defd1129c"
+      "sha256": "50ce7e49f53f42d3f90763ab8d7f4298a4b187aaf8c34c30826228c00d70acb3"
     },
     {
       "path": "docs/explore/assets/solder/part-plug.webp",
@@ -2448,7 +2448,7 @@
     },
     {
       "path": "docs/explore/assets/solder/part-right-u1-motion.webp",
-      "sha256": "4d1de44d463f93af6e637a4e614b32ef54b191867819743b2653c7a83172a004"
+      "sha256": "f3a3f651371acb853aa676d4de20d832c3c645114bfec6844bfa6b0da5acd17a"
     },
     {
       "path": "docs/explore/assets/solder/part-right-u1.webp",
@@ -2468,7 +2468,7 @@
     },
     {
       "path": "docs/explore/assets/solder/part-strip.webp",
-      "sha256": "1300cc3a0da3ef8d642fe3612fc165fd1c331b860ff0a6e5ad9343af3c493051"
+      "sha256": "b13786642ad1ae0c0bb580f2e7081d9a91f5a5f2f1a7d1b31b5ce56a2f677c51"
     },
     {
       "path": "docs/explore/assets/solder/part-switch.webp",
@@ -2496,7 +2496,7 @@
     },
     {
       "path": "viewer/part-illustrations.js",
-      "sha256": "82211fc85bfe584d60cda7d0628b4c5f38a0c05b368c04dc95e0a077adaced71"
+      "sha256": "61e22e63843821408b549984c917f9709ccb0858113fd718c287021b7669a94f"
     },
     {
       "path": "viewer/build-package.js",
@@ -2504,7 +2504,7 @@
     },
     {
       "path": "design/build-parts.json",
-      "sha256": "e3c9b925425143b6d714709e9c593f2e7d24e0246cbe19bfe89f6453ceac2c78"
+      "sha256": "093ad14755cf604719a4dd66df38d2f3ad870d2c6526bc669c1b34945f067586"
     },
     {
       "path": "viewer/i18n.js",
@@ -2712,7 +2712,7 @@
     },
     {
       "path": "viewer/explorer.js",
-      "sha256": "2b4db1120ab527916263d17812f40fc0e89627266582c930f0f779014989cf05"
+      "sha256": "fb64aba55a64e7b5d3c7bcc8bd9f1e608e92e53d9e343b259e6c6cf913d7248b"
     },
     {
       "path": "viewer/selection-outline.js",
@@ -2783,7 +2783,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "fbc48dc8451a9dd87f1f8f24ea8b1e137336591afc2b4b0da9054f4867c47dc5",
+  "viewer_sha256": "61c53e30f6f0cd7dd698a0af1c35158daf6aa6dfeacf272c9120525b2d59448c",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3103,8 +3103,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "da734fd05eb39d7bb1cbf58d66fdc8e2f4b28229cd050573de2cc44499092d6a",
-    "bytes": 94595711
+    "sha256": "9725ea2e0a3cb77be9412298b363bea374ad749ca09b833210c6c9a21db7cdea",
+    "bytes": 94803410
   },
   "still": {
     "look": {
@@ -3747,7 +3747,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "4eac96613ea1d74be62eeeb9fce83413e856c1dc061ca6273122cb9b2881a4d6",
+  "offline_sha256": "1d4972208a4b9808a1151ec53f9f0371876182fdf7bb8984558792b414c08d2c",
   "printing": {
     "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
     "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
@@ -3797,8 +3797,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1846924,
-  "offline_bytes": 125382383,
+  "online_bytes": 1850941,
+  "offline_bytes": 125643060,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"

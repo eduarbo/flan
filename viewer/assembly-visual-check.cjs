@@ -67,7 +67,8 @@ async function checkRimPath(){
   const guide=page.locator('.solder-map');assert.equal(await guide.locator('#step [aria-pressed=true]').getAttribute('data-step'),'5');
   assert(await guide.locator('#workbench-tools').isHidden());assert(await guide.locator('#final-inspection').isHidden());
   assert.equal(await guide.locator('#part figure').count(),3);
-  assert.match(await guide.locator('#part').innerText(),/2 × Tiras Mill-Max.*24 × Pines redondos/s);
+  assert.match(await guide.locator('#part').innerText(),/2 × Zócalo Samtec SL · 12 contactos.*2 × Tira macho BBL · 12 pines fijos/s);
+  assert.match(await guide.locator('#instruction').innerText(),/Si al soltarlo.*no lo sueldes.*BBL-112-G-E.*sostenerse rectas sin ayuda/s);
   assert.equal(await guide.locator('.fit-motion').getAttribute('data-pose'),'seated');
   await guide.getByRole('button',{name:'Repetir',exact:true}).click();
   assert.notEqual(await guide.locator('.fit-viewport img').evaluate(el=>getComputedStyle(el).animationName),'none');

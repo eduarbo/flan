@@ -54,7 +54,16 @@ The male header's **short solder tails enter the display PCB**; its **long matin
 
 The [nice!view drawing](https://nicekeyboards.com/docs/nice-view/pinout-schematic/) places the contact row 1.3 mm from the end. This corrects the older 2.4 mm model misalignment.
 
-For the controller, cut the selected **315-43-164-41-003000** Mill-Max strip into four 12-contact strips and use **3320-0-00-15-00-00-03-0** round pins. Lower the nice!nano over the pins as far as it goes and solder it level. Its PCB underside then sits at **Z9.28 mm** (measured), 3.88 mm above the main PCB. Loose pin length does not establish that separation. [Purchasing BOM](parts.md#removable-connectors).
+## Controller clearance
+
+The original **3.88 mm** controller spacing (underside Z9.28 mm) is the prototype and CAD reference. The [current U1 pair](parts.md#removable-connectors) gives **3.8862 mm nominal** from the SL-19 socket (0.083 in) and BBL-E header (0.070 in). The CAD socket bodies still represent the old envelopes. The soldering guide shows the individual mating strips.
+
+| U1 assembly | Board gap | Clearance to seated nice!view | Color rim Talavera frame at USB-C |
+|---|---:|---:|---|
+| SL-19 + BBL-E | 3.886 mm | 0.334 mm | 0.114 mm clearance |
+| Mill-Max 315-003 + BBL-E | 4.191 mm | 0.029 mm | **Interference** on both halves |
+
+The Mill-Max insulator alone measures 1.803 mm, but the socket rises **2.413 mm** above the board. Combining it with BBL-E causes interference. The [FreeCAD check](../tools/freecad/check_u1_fit.py) uses the rounded USB mouth, the seated display, and a 0.5 mm solder envelope above the nice!nano. These nominal results for both Flan36 halves do not include manufacturing tolerances. Check engagement, USB access, frame seating and display clearance on the actual parts.
 
 ## Historical lower-connector study
 

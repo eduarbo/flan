@@ -4,7 +4,7 @@
 
 **One complete split keyboard. Quantities cover both halves of Flan36; [other sizes](#quantities-by-size) change only the per-key parts and a few screws.**
 
-This is the purchasing BOM for the revI boards, an original design by Eduardo Ruiz. The display uses the connector supplied with nice!view; the controller sockets and pins are specified below. Assembly: [build guide](build.md).
+This is the purchasing BOM for the revI boards, an original design by Eduardo Ruiz. The display uses the connector supplied with nice!view; the controller uses two pairs of [socket strips and fixed headers](#removable-connectors) per half. Assembly: [build guide](build.md).
 
 [Custom PCBs](electronics.md) · [Quantities by size](#quantities-by-size) · [Typeractive shopping list](#typeractive-shopping-list) · [Power and reset switches](#power-and-reset-switches) · [Controllers](#controllers) · [Displays](#displays) · [Switches](#switches-and-hot-swap) · [Battery](#battery) · [Connectors](#removable-connectors) · [Small parts](#small-electrical-parts) · [Printed parts](#printed-parts)
 
@@ -35,7 +35,7 @@ Every key has its own diode. The added fasteners (H6 on Flan42, H7 on Flan46, H6
 
 | Item | Quantity / store selection | Assembly note |
 |---|---|---|
-| [nice!nano v2](https://typeractive.xyz/products/nice-nano) | **2 units** | Install with the specified Mill-Max sockets/pins at Z9.28 mm |
+| [nice!nano v2](https://typeractive.xyz/products/nice-nano) | **2 units** | Use the [matched U1 strips](#removable-connectors) and check frame clearance |
 | [nice!view](https://typeractive.xyz/products/nice-view) | **2 units** | Use each display's supplied 5-pin socket and header; 7.00 mm board separation |
 | [Choc v1 switches](https://typeractive.xyz/products/choc-switches) | **4 packs of 10**; Pro Red baseline | 36 required, 4 spares |
 | [Kailh hot-swap sockets](https://typeractive.xyz/products/hotswap-sockets) | **4 packs of 10; select Choc** | Do not select MX |
@@ -64,11 +64,11 @@ Each Flan size uses **one SW1 and one SW2 per half**. Choose one offer per row. 
 | Item | Quantity | Selection |
 |---|---:|---|
 | [Adafruit 1570](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1570/5054546) | **2** | Protected 1S 100 mAh LiPo; keep the nice!nano BOOST jumper open |
-| [Mill-Max 315-43-164-41-003000](https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/315-43-164-41-003000/1212143) | **1 strip of 64** | Cut four 12-contact strips, using sacrificial contacts at the cuts |
-| [Mill-Max 3320-0-00-15-00-00-03-0](https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/3320-0-00-15-00-00-03-0/4147392) | **50** | Round pins; 48 used, 2 spares |
+| [Samtec SL-114-G-19](https://www.digikey.com/en/products/detail/samtec-inc/SL-114-G-19/6693893) | **4** | Female socket strips for U1. Reduce each from 14 to 12 contacts. [No-cut option and fit checks](#removable-connectors) |
+| [Samtec BBL-112-G-E](https://www.digikey.com/en/products/detail/samtec-inc/BBL-112-G-E/1099342) | **4** | Male strips for the nice!nanos. Each holds 12 round pins in a permanent carrier. |
 | [Essentra RBS-5BK](https://www.digikey.com/en/products/detail/essentra-components/RBS-5BK/1878940) | **8** | Adhesive feet, Ø12.7 × 1.6 mm; DigiKey RPC1381-ND |
 
-The 64-position strip replaces the unavailable 12-position version in the same 315 family and suffix. The exact PCM12SMTR alternative is obsolete; check stock if you choose it. Prices and availability were checked on October 10, 2026 and can change at checkout. Lithium batteries require an eligible US ground service; do not select an air or prohibited postal service. Custom PCBs and printed parts are separate.
+Group U1 with the feet and any other DigiKey items. Compare delivered totals before adding a supplier. Four pairs cover both halves. A fifth pair is an optional spare. For inexpensive parts, the [per-key packs](#quantities-by-size) and [switch packs](#power-and-reset-switches) already include spares. The exact PCM12SMTR alternative is obsolete; check stock if you choose it. Prices and availability can change at checkout. Lithium batteries require an eligible US ground service; do not select an air or prohibited postal service. Custom PCBs and printed parts are separate.
 
 ## Supply check 2026-10-20
 
@@ -79,7 +79,7 @@ Recheck the exact selection, availability and final shipping/tax total at checko
 | Supplier / line | Observed result |
 |---|---|
 | Typeractive: nice!nano v2, nice!view, Pro Red, Choc sockets, diodes, white battery jack | All selected variants marked available in the supplier's product data. Two controllers, two displays, four packs each of switches/sockets/diodes and one jack pack: **US$128** before shipping/tax. Product links are above. |
-| DigiKey: Adafruit 1570, PCM12SMTR, TL3342F160QG/TR, 315-43-164-41-003000, 3320-0-00-15-00-00-03-0 | All five selected lines listed in stock. The PCM12SMTR is obsolete. Exact product links are above. |
+| DigiKey: Adafruit 1570, PCM12SMTR, TL3342F160QG/TR, 315-43-164-41-003000, 3320-0-00-15-00-00-03-0 | All five lines were listed in stock on this date. The Mill-Max pair has since been retired from the buying list. PCM12SMTR is obsolete. |
 | [NBK SLH-M2-6](https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SLH/SLH-M2/SLH-M2-6/?SelectedLanguage=en-US) | Exact low-head reference: Ø3.8 × 1.3 mm head, M2 × 6. Catalog pack of **50**, US$27.54; six used. |
 | [NBK SSH-M2-4](https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/ornament/SSH/SSH-M2/SSH-M2-4/?SelectedLanguage=en-US) | Exact ultra-low-head reference: Ø4 × 1.1 mm head, M2 × 4. Catalog pack of **10**, US$15.91; four used. |
 
@@ -146,10 +146,15 @@ These are nominal clearances, not maximum finished-pack tolerances. Confirm prot
 
 ## Removable connectors
 
+**U1 · Use two matching pairs per half.** The [Samtec BBL-112-G-E](https://www.samtec.com/products/bbl-112-g-e) male strip keeps all 12 pins parallel. For each strip, use a [Samtec SL-112-G-19](https://www.samtec.com/products/sl-112-g-19) socket as supplied, or prepare the SL-114-G-19 from the DigiKey list. Count from the end you will keep, cut through position 13, then check that all 12 retained sockets are straight and the plastic is intact. Keep cut debris away from the board. Leave the male carrier in place.
 
-**Selected controller connectors:** 1 × 64-position Mill-Max **315-43-164-41-003000** strip, cut into **four 12-contact strips**, and **50 × 3320-0-00-15-00-00-03-0** round pins. Reserve sacrificial contacts at each cut; 64 positions cover the 48 installed contacts and cut losses. The strip has the same 315-family geometry and suffix as the earlier 315-43-112-41-003000 reference. [315-family drawing](https://media.digikey.com/pdf/Data%20Sheets/Mill%20Max%20PDFs/310,%20311,%20315%20Series%20(in.).pdf) · [3320 pin drawing](https://www.mouser.com/datasheet/2/273/3320-0-00-15-00-00-03-0-780142.pdf).
+**Check before soldering.** The [SL drawing](https://suddendocs.samtec.com/catalog_english/sl.pdf) specifies style **-19** for the low stack. Its Ø0.41–0.51 mm opening range and 1.65–3.56 mm insertion range accept the [BBL style E](https://suddendocs.samtec.com/catalog_english/bbl.pdf) round Ø0.46 mm post, 2.67 mm long. Pitch is 2.54 mm. The resulting **3.89 mm nominal separation** is close to the first build's 3.88 mm. The [clearance check](level-stack.md#controller-clearance) leaves only 0.11 mm in the modeled Color rim frame. Retention, cut integrity and fit with delivered parts remain unverified. [Assembly and checks](build.md#install-the-selected-connectors).
 
-The round pin is nominally Ø0.020 in (0.508 mm), within the socket's Ø0.015–0.022 in accepted range. Its **6.35 mm length does not set the board separation**. Push the pins into the soldered strips, lower the nice!nano over them as far as it goes and keep it level while soldering. Its underside then sits at **Z9.28 mm** (measured), **3.88 mm above the main PCB top at Z5.40 mm**. Verify engagement and insulation before applying power. The Typeractive 310 and taller EZ-Solder kits are not selected substitutes; do not force square pins into turned sockets.
+**If you already have Mill-Max strips.** The [315-43-164-41-003000](https://www.mill-max.com/products/datasheet/315-43-164-41-003000) accepts Ø0.381–0.559 mm. The [3320-0-00-15-00-00-03-0](https://www.mill-max.com/products/datasheet/3320-0-00-15-00-00-03-0) loose pin is Ø0.508 mm. The old guide assumed a pin in that range would stand upright. Loose pins were reported on a build. A diameter check cannot establish retention.
+
+With power disconnected, try a spare pin in an unused socket offcut. Use tweezers to insert it straight until you feel the contact engage. Release it and check for tilt or free movement. Compare another contact if needed. Stop if it will not grip. Do not force a square pin in, solder a loose connection in place or use the new BBL on the old sockets. [Pin seating illustration](https://docs.splitkb.com/product-guides/aurora-series/build-guide/microcontrollers).
+
+A kit can replace both lines if it provides the same fit and retention. The [Typeractive EZ-Solder kit](https://typeractive.xyz/products/ez-machine-sockets-and-headers) includes sockets and headers for one controller, but its listing does not establish the required height. The [splitkb set](https://splitkb.com/products/mill-max-low-profile-sockets) pairs BBL with the taller Mill-Max 315-003. Neither kit is qualified for this case.
 
 <a href="https://typeractive.xyz/products/5-pin-sockets"><img src="https://cdn.shopify.com/s/files/1/0618/5674/3655/products/nice-view-sockets.jpg?v=1671232737" width="210" alt="5-Pin Sockets — supplier product photo"></a>
 

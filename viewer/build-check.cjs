@@ -70,13 +70,19 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   assert.equal(await count('switch'),54,'printing one half does not shrink whole-build shopping');
   await page.click('#print-half [data-value=both]');await page.click('#print-scope [data-value=complete]');
   const csv=fs.readFileSync(await download('#build-csv'),'utf8');assert.match(csv,/"54","60","6"/);assert.match(csv,/301230/);assert.match(csv,/"DigiKey","54","Cut Tape · SMC Diode Solutions · 1655-1N4148WCT-ND"/);assert.match(csv,/https:\/\/typeractive.xyz/);
-  const plan=fs.readFileSync(await download('#build-plan'),'utf8');assert.match(plan,/Flan54/);assert.match(plan,/HASL/);assert.match(plan,/3.88 mm/);assert.match(plan,/54 keys/);assert.match(plan,/one data cable in turn/);assert.match(plan,/Q–P positions in the alphabetic block/);assert.match(plan,/left-flan|flan54-left/);
+  const plan=fs.readFileSync(await download('#build-plan'),'utf8');assert.match(plan,/Flan54/);assert.match(plan,/HASL/);assert.match(plan,/3\.89 mm/);assert.match(plan,/54 keys/);assert.match(plan,/one data cable in turn/);assert.match(plan,/Q–P positions in the alphabetic block/);assert.match(plan,/left-flan|flan54-left/);
   for(const [asin,reference] of [['B07SJWWYZP','PCM12SMTR'],['B07HCF49KC','TL3342F160QG']]){
    const line=csv.split('\r\n').find(x=>x.includes(asin));
    assert.ok(line?.includes('"DigiKey","2"') && line.includes(reference));
    assert.ok(plan.includes(asin) && plan.includes(reference));
   }
   assert.match(csv,/Terminal spacing unverified/);assert.match(plan,/Terminal spacing unverified/);
+  for(const [id,ref] of [['strip','SL-114-G-19'],['pins','BBL-112-G-E']]){
+   assert.equal(await count(id),4);
+   assert.match(csv.split('\r\n').find(line=>line.includes('/'+ref+'/')),/"DigiKey","4","4"/);
+   assert(plan.includes(ref));
+  }
+  assert(!csv.includes('3320-0-') && !plan.includes('Push the 24 round pins'));
   const powerLine=text=>text.split('\r\n').find(line=>line.includes('B07SJWWYZP'));
   assert.ok(powerLine(csv).includes(gikfun) && powerLine(csv).includes('1 × 20'));assert.ok(plan.includes(gikfun));
   const planPage=await context.newPage();await planPage.goto('file://'+path.join(out,'Flan54-build-plan.html'));

@@ -192,30 +192,37 @@
       "id": "strip",
       "supplier": "DigiKey",
       "name": {
-        "en": "Mill-Max 315-43-164-41-003000",
-        "es": "Mill-Max 315-43-164-41-003000"
+        "en": "Samtec SL-114-G-19 · socket strip, 14 → 12",
+        "es": "Samtec SL-114-G-19 · tira hembra, 14 → 12"
       },
-      "quantity": 1,
-      "url": "https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/315-43-164-41-003000/1212143",
+      "quantity": 4,
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/SL-114-G-19/6693893",
       "note": {
-        "en": "One 64-contact strip. Cut four 12-contact strips; allow sacrificial contacts.",
-        "es": "Una tira de 64 contactos. Corta cuatro tiras de 12; reserva contactos para los cortes."
+        "en": "Two per half. Cut through contact 13 and keep 12 intact. For a no-cut option use SL-112-G-19 instead. Order a fifth pair for a spare if needed.",
+        "es": "Dos por mitad. Corta por el contacto 13 y conserva 12 intactos. La SL-112-G-19 viene con 12 y no requiere corte. Para tener un repuesto, pide un quinto par."
+      },
+      "fit": {
+        "en": "U1 · Use only with BBL-112-G-E. Test fit first.",
+        "es": "U1 · Usa con BBL-112-G-E. Prueba en seco."
       }
     },
     {
       "id": "pins",
       "supplier": "DigiKey",
       "name": {
-        "en": "Mill-Max 3320-0-00-15-00-00-03-0 pins",
-        "es": "Pines Mill-Max 3320-0-00-15-00-00-03-0"
+        "en": "Samtec BBL-112-G-E · 12-pin male header",
+        "es": "Samtec BBL-112-G-E · tira macho de 12 pines"
       },
-      "quantity": 48,
-      "url": "https://www.digikey.com/en/products/detail/mill-max-manufacturing-corp/3320-0-00-15-00-00-03-0/4147392",
+      "quantity": 4,
+      "url": "https://www.digikey.com/en/products/detail/samtec-inc/BBL-112-G-E/1099342",
       "note": {
-        "en": "Round pins. Buy 50: 48 installed, two spares.",
-        "es": "Pines redondos. Compra 50: se usan 48 y quedan dos repuestos."
+        "en": "Two per half. Keep the plastic carrier. Short posts enter the SL-19 socket. The 3.89 mm stack is nominal. Physical fit in Flan is unverified.",
+        "es": "Dos por mitad. Conserva el plástico que alinea los pines. El lado corto entra en el zócalo SL-19. Separación nominal de 3,89 mm. Falta probar el ajuste físico en Flan."
       },
-      "buy": 50
+      "fit": {
+        "en": "U1 · Fixed round pins. Do not mix with Mill-Max 315-003.",
+        "es": "U1 · Pines redondos fijos. No mezcles con Mill-Max 315-003."
+      }
     },
     {
       "id": "feet",

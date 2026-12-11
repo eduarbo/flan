@@ -24,9 +24,9 @@ export function createPartIllustrations({preview,parts,material}){
    wire([[-2,0,-length/2],[-3,0,-length/2-5],[1,1,-length/2-8],[4,1,-length/2-7]],red),
    wire([[2,0,-length/2],[1,0,-length/2-4],[3,1,-length/2-6],[5,1,-length/2-7]],dark),box(4,3,3,'#eeeadd',[5,1,-length/2-8])]);
  }
- const strip=[box(3,2.8,30,dark)];
- for(let i=0;i<12;i++){strip.push(ring(.65,.2,gold,[0,1.5,i*2.54-14]),cylinder(.25,3,silver,[0,-2,i*2.54-14]));}render('strip',strip);
- render('pins',[-2,0,2].flatMap((x,i)=>[cylinder(.25,7,silver,[x,i*.4,0]),cylinder(.45,.8,gold,[x,1+i*.4,0])]));
+ const row=controllerRow({box,cylinder,ring},0,0,0);
+ render('strip',row.socket,[1,.68,-.52]);
+ render('pins',row.header,[1,.45,-.52]);
  render('feet',[-1,1].flatMap(x=>[-1,1].map(z=>cylinder(6.35,1.6,dark,[x*7,0,z*7]))));
  render('cable',[wire([[-8,0,5],[-12,0,12],[-10,0,20],[0,0,22],[10,0,18],[8,0,12],[0,0,12],[-2,0,6],[6,0,0]],dark,.7),
   box(3,1.6,5,dark,[-8,0,2]),box(2.7,1.2,2,silver,[-8,0,-1]),box(3,1.6,5,dark,[6,0,-2]),box(2.7,1.2,2,silver,[6,0,-5])]);
@@ -41,4 +41,21 @@ export function createPartIllustrations({preview,parts,material}){
   box(.9,.9,16,silver,[7,0,0]),box(5,.9,.9,silver,[9,0,-7.5]),box(3,3,7,gold,[2,0,7]),box(.7,.7,10,silver,[2,0,-1])]);
  for(const geometry of temporary)geometry.dispose();
  return Object.freeze(images);
+}
+
+// Samtec SL style 19 and BBL style E, in mm. Both views use the same 12-position strips.
+export function controllerRow({box,cylinder,ring},x,boardTop,zCenter){
+ const pitch=2.54,length=12*pitch,face=boardTop+.083*25.4,top=face+.070*25.4;
+ const gold='#cb9a42',metal='#bbc1c5',short=.105*25.4,long=.125*25.4;
+ const socket=[box(pitch,1.27,length,'#354858',[x,face-1.27/2-.25,zCenter])];
+ const header=[box(pitch,top-face,length,'#202429',[x,(top+face)/2,zCenter])];
+ for(let i=0;i<12;i++){
+  const z=zCenter+(i-5.5)*pitch;
+  socket.push(cylinder(.37,2.08,gold,[x,boardTop-1.04,z]),
+   cylinder(.66,face-boardTop-.25,gold,[x,(face+boardTop-.25)/2,z]),
+   ring(.67,.23,gold,[x,face-.23,z]));
+  header.push(cylinder(.23,short,gold,[x,face-short/2,z]),
+   cylinder(.23,long,metal,[x,top+long/2,z]));
+ }
+ return {socket,header};
 }

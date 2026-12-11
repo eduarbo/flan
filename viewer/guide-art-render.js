@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {createPreviewRenderer} from './previews.js';
 import {fitArt,atlasSide} from './solder-motion.js';
-import {createPartIllustrations} from './part-illustrations.js';
+import {createPartIllustrations,controllerRow} from './part-illustrations.js';
 import boards from '../design/solder-boards.json';
 
 export async function render({parts,shapes}){
@@ -31,7 +31,7 @@ export async function render({parts,shapes}){
  function primitive(g,color,position){return {geometry:g,material:material(color),position};}
  const box=(x,y,z,c,p)=>primitive(new THREE.BoxGeometry(x,y,z),c,p);
  const cyl=(r,h,c,p)=>primitive(new THREE.CylinderGeometry(r,r,h,24),c,p);
- const metal='#aab4bd',coal='#293538',brass='#b8934a';
+ const metal='#aab4bd',coal='#293538';
  const card=(id,entries,dir)=>{preview.image(entries,dir,{width:300,height:195});images[id]=renderer.domElement.toDataURL('image/webp',.94);};
  const toolArm=angle=>new THREE.BoxGeometry(1.2,1.5,29).rotateY(angle);
  card('tweezers',[primitive(toolArm(.10),metal,[-1.45,0,0]),primitive(toolArm(-.10),metal,[1.45,0,0])]);
@@ -65,10 +65,14 @@ export async function render({parts,shapes}){
   pcb.material.clippingPlanes=[new THREE.Plane(new THREE.Vector3(1,0,0),-(xCenter-11)),
    new THREE.Plane(new THREE.Vector3(-1,0,0),xCenter+11),new THREE.Plane(new THREE.Vector3(0,0,1),-(zCenter-21)),
    new THREE.Plane(new THREE.Vector3(0,0,-1),zCenter+23)];
-  const rows=model(get('mcu-sockets'));
-  const contacts=pads.flatMap(([x,z])=>[primitive(new THREE.TorusGeometry(.50,.12,8,18).rotateX(Math.PI/2),brass,[x,7.84,z]),cyl(.23,2.8,metal,[x,4.5,z])]);
-  const pins=pads.map(([x,z])=>cyl(.254,6.35,metal,[x,6.65,z]));
-  const stacks={U1:[[pcb,0],[rows,5],...contacts.map(e=>[e,5]),...pins.map(e=>[e,13]),[model(get('mcu')),21]],
+  const ring=(r,t,c,p)=>primitive(new THREE.TorusGeometry(r,t,10,32).rotateX(Math.PI/2),c,p);
+  const strips=[...new Set(pads.map(([x])=>x))].map(x=>{
+   const row=pads.filter(p=>p[0]===x).map(p=>p[1]).sort((a,b)=>a-b);
+   if(row.length!==12||row.some((z,i)=>Math.abs(z-row[0]-2.54*i)>.001))throw Error('U1 pad spacing');
+   return controllerRow({box,cylinder:cyl,ring},x,5.4,(row[0]+row[11])/2);
+  });
+  const stacks={U1:[[pcb,0],...strips.flatMap(row=>row.socket.map(e=>[e,5])),
+    ...strips.flatMap(row=>row.header.map(e=>[e,13])),[model(get('mcu')),21]],
    J2:[[pcb,0],[sockets,4],[header,11],[module,19]]};
   const keyParts=parts.filter(p=>p.side===side&&p.name.endsWith(' K01'));
   const socket=keyParts.find(p=>p.name.includes('Hot-swap')),keyBoard=model(get('pcb')),kx=socket.position[0],kz=socket.position[2];

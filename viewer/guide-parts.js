@@ -3,7 +3,7 @@
 const names={
  diode:['Diodo 1N4148W · raya en K','1N4148W diode · stripe at K'],socket:['Zócalo Kailh Choc','Kailh Choc socket'],switch:['Switch Choc','Choc switch'],
  reset:['Pulsador de reset','Reset button'],power:['Interruptor deslizante','Power switch'],jack:['Jack JST PH de la PCB','PCB jack · JST PH'],plug:['Enchufe JST PH de la batería','Battery plug · JST PH'],
- strip:['Tiras Mill-Max de 12 contactos','12-contact Mill-Max strips'],pins:['Pines redondos Mill-Max','Mill-Max round pins'],nano:['Controlador nice!nano v2','nice!nano v2 controller'],
+ strip:['Zócalo Samtec SL · 12 contactos','Samtec SL socket · 12 contacts'],pins:['Tira macho BBL · 12 pines fijos','BBL header · 12 fixed pins'],nano:['Controlador nice!nano v2','nice!nano v2 controller'],
  'view-socket':['Zócalo hembra · 5 contactos','Female socket · 5 contacts'],header:['Conector macho · 5 pines','Male header · 5 pins'],view:['Pantalla nice!view','nice!view display'],
  'adafruit-1570':['Batería Adafruit 1570','Adafruit 1570 battery'],'301230':['Batería 301230','301230 battery'],
  tweezers:['Pinzas de precisión','Tweezers'],meter:['Multímetro con puntas','Multimeter and probes'],loupe:['Lupa','Magnifier'],iron:['Cautín','Soldering iron'],solder:['Estaño para electrónica','Electronics solder'],cable:['Cable USB-C de datos','USB-C data cable'],

@@ -2,7 +2,7 @@
 
 **Start here:** [purchasing sequence and checks](first-build.md). For another size, use its own PCBs/firmware and the [per-size quantities](parts.md#quantities-by-size); test every key of that size.
 
-[Gerber/drill packages and ordering instructions](electronics.md#order-the-two-pcbs) and [compiled UF2 firmware](firmware.md) are available. Both boards pass DRC, ERC and schematic parity with no disconnected nets. The [purchasing BOM](parts.md) specifies the supplied nice!view connector and exact Mill-Max controller sockets/pins.
+[Gerber/drill packages and ordering instructions](electronics.md#order-the-two-pcbs) and [compiled UF2 firmware](firmware.md) are available. Both boards pass DRC, ERC and schematic parity with no disconnected nets. The [purchasing BOM](parts.md) specifies the supplied nice!view connector and Samtec controller socket and header strips.
 
 [Follow the illustrated guide](https://flankbd.com/explore/#build-solder). Select your size and half. The underside view is already mirrored as you would see it on the bench.
 
@@ -16,7 +16,15 @@ Eduardo printed the Color rim case, plate and frame in PLA on a Bambu Lab X2D wi
 
 ## Install the selected connectors
 
-Cut the Mill-Max **315-43-164-41-003000** 64-position strip into **four 12-contact strips**, allowing sacrificial contacts at the cuts. Use **48 of the 50 supplied 3320-0-00-15-00-00-03-0 round pins**. Solder the strips to the PCB, push the round pins into them, lower the controller over the pins as far as it goes, keep it level and solder the pins from above. This puts the controller's PCB underside at **Z9.28 mm** (measured), **3.88 mm above the main PCB top at Z5.40 mm** (its USB receptacle sits at Z8.2–11.4 mm). Inspect seating, engagement and insulation before power-up.
+**U1 · Fit one half first.** Disconnect the battery and USB. If you already have Mill-Max 315-003 sockets, [check a spare pin first](parts.md#removable-connectors). Adding a BBL strip to those sockets raises the controller into the Color rim frame.
+
+![Two rows of sockets, two retained 12-pin headers and the nice!nano, in assembly order](images/assembly-u1.png)
+
+1. Place two **Samtec SL-112-G-19** sockets in U1, openings up. If starting with **SL-114-G-19**, first trim each to 12 intact contacts as shown in the [parts guide](parts.md#removable-connectors).
+2. Seat the **short posts (2.67 mm)** of two **BBL-112-G-E** strips in the sockets. Press evenly on the carriers. Both strips must stay upright, parallel and secure when released. Stop if either rocks or needs force.
+3. Lower the nice!nano onto the **long tails (3.18 mm)**, components up and USB-C toward the board arrow. Leave B+ and B− near the port empty. Check RAW, RST and VCC against U1. Measure the gap at both ends, nominally **3.89 mm** from the top of the main PCB to the bottom of the controller.
+4. Tack opposite corners of each board and recheck seating. Solder the socket tails below the main PCB and the male tails above the controller. Keep solder out of the sockets. Leave BOOST open. Trim only the exposed controller tails after soldering. Keep the entire joint within **0.5 mm** above the controller, as modeled in the [clearance check](level-stack.md#controller-clearance).
+5. Check continuity through each of the 24 connections and inspect for bridges. After fitting J2, check that the screen and frame seat without pressure and an unpowered USB-C plug enters freely. Repeat on the other half only after this one fits.
 
 Use the **5 mm socket and 2 mm header supplied with each nice!view**. The display PCB underside is **Z12.40 mm**, giving **7.00 mm** board separation; its glass top is **Z14.30 mm** under the **Z14.50 mm** Solid and Level frames and Level roof. The Color rim frame holds the display 0.20 mm higher, under its **Z14.85 mm** face. Insert the male header's short solder tails into the display and keep the long mating posts free until final assembly. Trim **only free solder tails** to at most **0.30 mm above the display PCB**, with a **0.50 mm maximum joint envelope**; keep the mating posts intact. The socket's free tails may protrude at most **1.00 mm below the main PCB**. Inspect for solder bridges and test frame clearance before final assembly.
 

@@ -27,10 +27,19 @@ const steps=[
   ['Mete el JST PH en J1 desde la cara de teclas, con la boca hacia las teclas, y suelda los dos pines por el reverso. Al revés, la batería quedaría con la polaridad invertida.','Insert the JST PH at J1 from the key side, its opening toward the keys, and solder both pins on the underside. Reversed, it would swap the battery polarity.'],
   ['Con la placa desconectada, usa continuidad para ver qué contacto del jack llega al pad 1 (BAT+).','With the board unpowered, use continuity to find which jack contact reaches pad 1 (BAT+).'],
   ['Mide la polaridad del enchufe de la batería antes de conectarlo. Su positivo debe coincidir con ese contacto.','Measure the polarity of the battery plug before connecting it. Its positive must meet that contact.']]],
- ['U1',false,['Zócalos del controlador','Controller sockets'],[
-  ['Pon las dos tiras de 12 contactos en U1, con las bocas hacia arriba. Fija un extremo de cada tira, nivélalas y suelda sus patillas por el reverso.','Place both 12-contact strips in U1, openings up. Tack one end of each, level them, then solder their tails on the underside.'],
-  ['Mete los 24 pines redondos en los zócalos. Baja el nice!nano sobre ellos hasta el fondo, con los componentes hacia arriba y el USB-C hacia la flecha. Deja libres B+ y B−, los dos orificios más próximos al USB-C.','Push the 24 round pins into the sockets. Lower the nice!nano over them as far as it goes, components up and USB-C toward the arrow. Leave the two holes closest to USB-C, B+ and B−, empty.'],
-  ['Comprueba que quede nivelado, con unos 3,88 mm entre la cara inferior del controlador y la cara superior de la PCB, y luego suelda los pines al controlador por arriba. Deja abierto el puente de carga BOOST.','Check that it sits level, its underside 3.88 mm above the PCB, then solder the pins to the controller from above. Leave the BOOST charging jumper open.']]],
+ ['U1',false,['Zócalos y tiras del controlador','Controller sockets and headers'],[
+  ['Si ya tienes Mill-Max 315-003, prueba un pin de repuesto con pinzas en un contacto sobrante. Si al soltarlo baila o se cae, no lo sueldes. No añadas BBL a esos zócalos. En el modelo, el USB-C choca con el marco Color rim.',
+   'Already have Mill-Max 315-003 sockets? Use tweezers to try a spare pin in an unused contact. If it rocks or falls out when released, do not solder it. Adding BBL headers to those sockets puts USB-C in the way of the Color rim frame.'],
+  ['Desconecta USB y batería. Corta cada SL-114-G-19 por el contacto 13 y conserva 12 intactos. Si usas SL-112-G-19, ya trae 12. Pon dos zócalos en U1 con las bocas hacia arriba.',
+   'Disconnect USB and battery. Cut each SL-114-G-19 through contact 13 to leave 12 intact, or use SL-112-G-19 as supplied. Place two sockets in U1 with the openings up.'],
+  ['Encaja el lado corto (2,67 mm) de cada BBL-112-G-E en un zócalo. Conserva la barra que alinea los 12 pines. Presiona parejo y suelta. Ambas tiras deben sostenerse rectas sin ayuda. Si se ladean o bailan, detente.',
+   'Seat the short end (2.67 mm) of each BBL-112-G-E in a socket. Keep the bar holding the 12 pins. Press evenly and let go. Both headers must stand straight on their own. Stop if either tilts or rocks.'],
+  ['Baja el nice!nano sobre las puntas largas, con los componentes arriba y el USB-C hacia la flecha. Deja libres B+ y B− junto al puerto. Comprueba en ambos extremos que las placas queden paralelas, a unos 3,89 mm.',
+   'Lower the nice!nano over the long tails, components up and USB-C toward the arrow. Leave B+ and B− beside the port empty. Check both ends for parallel boards about 3.89 mm apart.'],
+  ['Fija dos esquinas opuestas de cada placa y revisa la altura. Suelda los zócalos por debajo de la PCB y las tiras macho por arriba del nice!nano. Deja BOOST abierto. Recorta solo las puntas soldadas de arriba. Limita a 0,5 mm el saliente total, incluido el estaño.',
+   'Tack opposite corners on each board and recheck the height. Solder the sockets under the PCB and the headers on top of the nice!nano. Leave BOOST open. Trim only the soldered tails on top. Keep the entire joint within 0.5 mm above the board.'],
+  ['Sin alimentar, comprueba la continuidad de los 24 contactos. Tras montar J2, comprueba que entren la pantalla, el marco y la clavija USB-C sin forzarlos. Repite en la otra mitad.',
+   'With power disconnected, check continuity across all 24 contacts. After installing J2, test the screen, frame and USB-C plug for a free fit before repeating on the other half.']]],
  ['J2',false,['Zócalo de la pantalla','Display socket'],[
   ['Introduce el zócalo hembra en J2 desde la cara de teclas y suelda por el reverso. Sus patillas pueden sobresalir hasta 1 mm por debajo de la PCB.','Insert the female socket into J2 from the key side and solder on the underside. Its tails may stand up to 1 mm below the PCB.'],
   ['Mete las cinco colas cortas del conector macho por detrás de la pantalla. Suéldalas por la cara del cristal y recórtalas a 0.3 mm o menos. Conserva los postes largos, que son los que entran en J2.','Insert the five short header tails from behind the display. Solder them on the glass side and trim them to 0.3 mm or less. Keep the long posts, which plug into J2.'],
@@ -55,7 +64,7 @@ export function solderStep(index,lang,{battery}={}){
  return {prefix,back,title:pick(lang,names),face:faceOf(lang,back),
   lines:lines.map(line=>pick(lang,line)),
   closeup:closeups[prefix]?pick(lang,closeups[prefix]):'',caption:fitCaption(prefix,lang),
-  parts:stepParts(prefix,battery),quantity:prefix==='U1'?{strip:2,pins:24,nano:1}:{}};
+  parts:stepParts(prefix,battery),quantity:prefix==='U1'?{strip:2,pins:2,nano:1}:{}};
 }
 // Every step of both halves, for the saved and printed build plan.
 export function solderSteps(size,lang,appearance={}){
