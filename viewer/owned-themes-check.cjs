@@ -6,7 +6,7 @@ const silver='Bambu ABS/Silver',yellow='Bambu PLA Basic/Sunflower Yellow';
 const owned=[silver,yellow,'Bambu PLA Basic/Jade White','Bambu PLA Basic/Red','Bambu PLA Basic/Cocoa Brown','Bambu PETG HF/Black'];
 
 (async()=>{
- const {themeParts}=await import('./owned-themes.js'),{themeSpace}=await import('./theme-space.js'),{spoolById}=await import('./filament-swatches.js'),{recipeId,themeFromId}=await import('./pinned-themes.js');
+ const {themeParts}=await import('./owned-themes.js'),{themeProposals}=await import('./theme-proposals.js'),{spoolById}=await import('./filament-swatches.js'),{recipeId,themeFromId}=await import('./pinned-themes.js');
  const spools=owned.map(spoolById),[silverSpool,yellowSpool,white]=spools,black=spoolById('Bambu PLA Basic/Black'),lookOf=roles=>roles.map(s=>s.hex).join();
  // Every look the parts allow, found the slow way. The frame and its three inlays are one print.
  const frame=[2,3,6,7];
@@ -18,26 +18,33 @@ const owned=[silver,yellow,'Bambu PLA Basic/Jade White','Bambu PLA Basic/Red','B
   const apart=rows.filter(roles=>roles[0].hex!==roles[1].hex);
   return new Set((apart.length?apart:rows).map(lookOf));
  }
+ // A short list of looks that differ, whatever the collection: all of them when the locks leave thirty or fewer.
  let checked=0;
- const some=[white,black,spools[5],silverSpool],three={base:silverSpool,plate:yellowSpool,thumbs:white};
- for(const [list,sets] of [[[white],[{}]],[some,[{},{frame:silverSpool},{detail:spools[5],keycaps:white},{base:yellowSpool,secondary:black}]],[[...spools,black],[three,{...three,accent:silverSpool}]],[spools.slice(1),[{...three,frame:silverSpool},three]]])for(const locks of sets)for(const cap of [undefined,400]){
-  const space=themeSpace(list,locks,{cap}),expected=everyLook(list,locks),seen=new Set();
-  assert.equal(space.total,expected.size);
-  for(let i=0;i<space.pages;i++)for(const recipe of space.page(i)){
+ const all=[...spools,black],some=[white,black,spools[5],silverSpool],three={base:silverSpool,plate:yellowSpool,thumbs:white},narrow={...three,keycaps:black,frame:white,accent:yellowSpool,detail:black};
+ for(const [list,sets] of [[[white],[{}]],[[white,black],[{},{base:white}]],[some,[{},{frame:silverSpool},{detail:spools[5],keycaps:white},{base:yellowSpool,secondary:black}]],[all,[three,{...three,accent:silverSpool},narrow,{...narrow,secondary:white}]],[spools.slice(1),[{...three,frame:silverSpool},three]]])for(const locks of sets){
+  const proposals=themeProposals(list,locks),expected=everyLook(list,locks),seen=new Set();
+  assert(expected.size<=30?proposals.length===expected.size:proposals.length>=30&&proposals.length<=120,[proposals.length,expected.size].join(' of '));
+  for(const recipe of proposals){
    const look=lookOf(recipe.roles);assert(expected.has(look)&&!seen.has(look),'a proposal repeats or breaks a lock');seen.add(look);
-   assert.equal(new Set(frame.map(i=>recipe.roles[i].material)).size,1,'the frame is one print');
    for(const [part,spool] of Object.entries(locks))assert.equal(recipe.roles[themeParts.indexOf(part)],spool);
   }
-  assert.equal(seen.size,space.total);checked+=seen.size;
+  checked+=seen.size;
  }
+ const {catalogSpools}=await import('./filament-swatches.js');
+ for(const list of [all,catalogSpools.slice(0,400)]){
+  const proposals=themeProposals(list),big=new Set(proposals.map(({roles:[base,plate,,,keys]})=>lookOf([base,plate,keys])));
+  assert(proposals.length<=120);assert.equal(big.size,proposals.length,'each one differs in its case, plate or keys');
+  assert(proposals.every(({roles})=>new Set(roles.map(s=>s.hex)).size<=4),'four spools at most');
+  if(list===all)for(const i of [0,1,4])assert.equal(new Set(proposals.map(({roles})=>roles[i].hex)).size,new Set(all.map(s=>s.hex)).size,'every color gets its turn');
+ }
+ const steps=[{},{base:black},{base:black,plate:white},{base:black,plate:white,keycaps:spools[3],thumbs:white,frame:black,accent:white,detail:white},narrow].map(locks=>themeProposals(all,locks).length);
+ assert.deepEqual(steps,[...steps].sort((a,b)=>b-a),'locks never add themes');
  // Earlier pins keep their id; a pin also carries the slots with a spool of their own.
  const six='spools:'+[0,1,2,3,4,2].map(i=>owned[i]).join('|');assert.equal(recipeId(themeFromId(six)),six);
- for(const recipe of themeSpace(spools,{},{held:{'left/base':silverSpool,'right/accent':spools[5]}}).page(3)){
+ for(const recipe of themeProposals(spools,{},{'left/base':silverSpool,'right/accent':spools[5]})){
   const again=themeFromId(recipeId(recipe));assert.deepEqual([again.roles,again.held],[recipe.roles,recipe.held]);assert.equal(recipe.parts.frame.material,'PETG','the frame follows the inlay held on one half');
  }
- for(const recipe of themeSpace(spools).page(0))assert.deepEqual(themeFromId(recipeId(recipe)).spools.map(s=>s.id),recipe.spools.map(s=>s.id));
- assert.equal(themeSpace([]).total,0);
- const {catalogSpools}=await import('./filament-swatches.js'),many=themeSpace(catalogSpools.slice(0,60));assert.equal(many.page(Math.floor(many.pages/2)).length,6,'a page far into millions opens on its own');
+ assert.equal(themeProposals([]).length,0);
  const server=await require('./serve-docs.cjs')(),base=process.env.FLAN36_EXPLORER_URL||server.base+'explore/';
  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'flan-owned-check-'));
  const browser=await chromium.launch({executablePath:process.env.FLAN36_BROWSER,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
@@ -53,21 +60,22 @@ const owned=[silver,yellow,'Bambu PLA Basic/Jade White','Bambu PLA Basic/Red','B
   const idOf=(c,side,slot,hex)=>c.part_filaments?.[side]?.[slot]||c.filaments?.[side]?.[hex.toLowerCase()];
   assert.equal(await cards.count(),6);assert.equal(await part('base').locator('b').innerText(),'Purple','a part shows what it has now, also when that spool is not owned');
   // Numbered pages keep their themes, also after a reload and after locking a part and unlocking it.
-  const whole=themeSpace(spools),last=whole.pages,count=n=>new Intl.NumberFormat('es-MX').format(n),total=()=>page.locator('#owned-total').innerText(),lastSlot=()=>page.locator('#owned-page-list button').last().innerText();
-  assert.equal(await total(),count(whole.total)+' combinaciones');assert.equal(await lastSlot(),count(last));
+  const whole=themeProposals(spools).length,last=Math.ceil(whole/6),total=()=>page.locator('#owned-total').innerText(),lastSlot=()=>page.locator('#owned-page-list button').last().innerText();
+  assert.equal(await total(),whole+' temas');assert.equal(await lastSlot(),String(last));
   const number=n=>page.locator('#owned-page-list [data-page="'+n+'"]'),current=()=>page.locator('#owned-page-list [aria-current]').innerText(),pages={1:await titles()};
-  for(const n of [2,3,4]){await page.click('#owned-next');pages[n]=await titles();assert.equal(await current(),String(n));assert.equal(await lastSlot(),count(last),'the total never grows');}
+  for(const n of [2,3,4]){await page.click('#owned-next');pages[n]=await titles();assert.equal(await current(),String(n));assert.equal(await lastSlot(),String(last),'the total never grows');}
   await number(2).click();assert.deepEqual(await titles(),pages[2]);assert(await number(2).evaluate(node=>node===document.activeElement));
   await page.reload();await ready();await page.click('#nav-customize');await page.click('#editor-tabs [data-panel=themes]');
   assert.equal(await current(),'2');assert.deepEqual(await titles(),pages[2]);
   await number(4).click();assert.deepEqual(await titles(),pages[4]);
-  await cards.first().click();await page.evaluate(()=>flan36.settled());await part('base').locator('.theme-part-lock').click();assert.equal(await current(),'1');assert.notEqual(await lastSlot(),count(last));
+  await cards.first().click();await page.evaluate(()=>flan36.settled());await part('base').locator('.theme-part-lock').click();assert.equal(await current(),'1');assert.notEqual(await lastSlot(),String(last));
   await page.click('#free-parts');assert.equal(await current(),'4');assert.deepEqual(await titles(),pages[4]);
   // The gap takes a page number; the last page is one tap away.
   const gap=page.getByRole('button',{name:'Ir a la página…'}),field=page.getByRole('textbox',{name:'Ir a la página…'}),fits=()=>page.locator('#owned-page-list').evaluate(node=>[...node.children].reduce((sum,child)=>sum+child.offsetWidth,0)<=node.clientWidth);
-  await gap.first().click();await field.fill('1234');await field.press('Enter');assert.equal(await current(),count(1234));assert(await fits());
-  assert.deepEqual((await titles()).length,6);await gap.first().click();await field.press('Escape');assert.equal(await current(),count(1234));assert(await fits());
-  await number(last).click();assert.equal(await current(),count(last));assert(await page.locator('#owned-next').isDisabled());assert(await fits());
+  await gap.first().click();await field.fill('9');await field.press('Enter');assert.equal(await current(),'9');assert(await fits());
+  await gap.first().click();await field.press('Escape');assert.equal(await current(),'9');
+  await gap.first().click();await field.fill('999');await field.press('Enter');assert.equal(await current(),String(last));
+  await number(last).click();assert.equal(await current(),String(last));assert(await page.locator('#owned-next').isDisabled());assert(await fits());
   await number(1).click();assert.deepEqual(await titles(),pages[1]);
   // Choosing a spool puts it on the part and keeps it in every proposal.
   for(const [id,spool] of [['base',silver],['plate',yellow]]){
@@ -141,6 +149,6 @@ const owned=[silver,yellow,'Bambu PLA Basic/Jade White','Bambu PLA Basic/Red','B
   for(const row of read('Flan/Filaments.csv').trim().split('\n').slice(1)){const [plate]=row.split(',');if(!plates.has(plate))plates.set(plate,[]);plates.get(plate).push(row);}
   assert(plates.size>1);
   for(const rows of plates.values())assert.equal(new Set(rows.map(row=>/Bambu ABS/.test(row))).size,1,'ABS never shares a plate with PLA or PETG');
-  assert.deepEqual(errors,[]);console.log('PASS: '+checked+' proposals, all counted up front and without repeats, any page on its own, locked parts, one polymer per frame, spools left out, reload and separate ABS plates in the 3MF.');
+  assert.deepEqual(errors,[]);console.log('PASS: '+checked+' proposals, few and without repeats, every color in turn, fewer with each lock, locked parts, one polymer per frame, spools left out, reload and separate ABS plates in the 3MF.');
  }finally{await browser.close();server.close();fs.rmSync(scratch,{recursive:true,force:true});}
 })().catch(error=>{console.error(error);process.exitCode=1;});

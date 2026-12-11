@@ -25,15 +25,13 @@ export function themeHistory(){
  };
 }
 // The first page, the last and as many around the open one as fit in `room` pixels; null stands for a gap.
-const wide=page=>page===null?36:Math.max(36,String(page+1).length*9+14);
 export function pageSlots(at,total,room){
- let slots;const fits=list=>list.reduce((sum,page)=>sum+wide(page),0)<=room;
+ let slots;
  for(const reach of [2,1,0]){
   const from=Math.max(0,Math.min(at-reach,total-1-2*reach)),around=Array.from({length:Math.min(total,2*reach+1)},(_,i)=>from+i);
   // A gap that would hide a single page shows that page.
   slots=[...new Set([0,...around,total-1])].flatMap((page,i,all)=>{const jump=i?page-all[i-1]:1;return jump===2?[page-1,page]:jump>2?[null,page]:[page];});
-  if(fits(slots))return slots;
+  if(slots.length*36<=room)break;
  }
- // On the narrowest screens the last page gives way; the gap still takes any number.
- return at>0&&at<total-1?[0,null,at,null]:slots;
+ return slots;
 }

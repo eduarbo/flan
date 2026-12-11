@@ -2508,7 +2508,7 @@
     },
     {
       "path": "viewer/i18n.js",
-      "sha256": "f5f66ef1888cbe13bea3f6a854bb153d3f4ab0961fed5a3058b72de3f87c0d6d"
+      "sha256": "73c95697b5a02654e5eb2d303b64edd5d1791ad58fcc89960b0e95931b2d70d0"
     },
     {
       "path": "viewer/config.js",
@@ -2644,15 +2644,15 @@
     },
     {
       "path": "viewer/owned-theme-choices.js",
-      "sha256": "4be5a9ed41b7eee44af9d694ca1625af608ff7cd2e681fe9b041e86421b0ac0d"
+      "sha256": "3aaf9f24a211a26e85298992c200e0c96c95113eed8cbaf3069d778c433792f5"
     },
     {
       "path": "viewer/theme-history.js",
-      "sha256": "d1001975158b0b9059d35b3ed5ddd53997281365cc495a998999fbea6753c45b"
+      "sha256": "748d16751e913a49403c7a7e4ed955632864f76d30e74ed91019b676bf68a38f"
     },
     {
-      "path": "viewer/theme-space.js",
-      "sha256": "66a3049da80b68ab3c4528c5790ed098a51c22d7202bf3ec3bd9eaf43a07ed58"
+      "path": "viewer/theme-proposals.js",
+      "sha256": "c9e9056ec3e3b25852e67f371ff651c89366f2363c4117d42b3c504493998bb5"
     },
     {
       "path": "viewer/pinned-themes.js",
@@ -2732,7 +2732,7 @@
     },
     {
       "path": "viewer/build.mjs",
-      "sha256": "e908760609f9a754c92608f12cf8aaa11185963799c40508fb844f5ee601f398"
+      "sha256": "d540be2b8e920b776fee51db4b240c7d8561b4a0b65e92f6d645a075712fa6f2"
     },
     {
       "path": "viewer/home/tokens.js",
@@ -2775,7 +2775,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "961936ad07eb68e1eb99fd2f63b6a13d9428bfbc52626b90341663d9cff824d7",
+  "viewer_sha256": "cb5c5c8c2d1a7d1300ab67e7858f98151c2bd8e57a72f4658d768b12d52fc507",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3095,8 +3095,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "59ec84fbc1f25e7ece4f6e72f90e2b622dd53669e09f6a014f6b195b4c898a2d",
-    "bytes": 94702870
+    "sha256": "476f68e5d42abddd6619309837af07b47fcb5ae9934699668d4c1ccb156caa56",
+    "bytes": 94702120
   },
   "still": {
     "look": {
@@ -3739,7 +3739,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "9ddf0472573aa085b9b8ef08a2e39052adc5446ad3f8dcfff6e352027297eae5",
+  "offline_sha256": "84f5131f184e4f260a91aae77c24e7c10e1be3554f652687bf9719234cb33f2a",
   "printing": {
     "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
     "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
@@ -3789,8 +3789,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1828082,
-  "offline_bytes": 125552697,
+  "online_bytes": 1826437,
+  "offline_bytes": 125551052,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"

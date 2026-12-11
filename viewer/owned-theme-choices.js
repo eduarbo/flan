@@ -1,23 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {frameParts,partOf,partOrder,themeParts} from './owned-themes.js';
-import {themeSpace} from './theme-space.js';
+import {themeProposals} from './theme-proposals.js';
 import {themeHistory,pageSlots} from './theme-history.js';
 import {spoolById} from './filament-swatches.js';
 import {filamentReel,filamentLabel} from './filament-identity.js';
 import {spoolRows} from './filament-picker.js';
 import {skipSpools,watchSpools} from './owned-spools.js';
 import {themePins,recipeId,pinnedStrip} from './pinned-themes.js';
-import {t,language,onLanguage} from './i18n.js';
+import {t,onLanguage} from './i18n.js';
 
 const padlock='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path class="open" d="M5.2 7V4.9a2.8 2.8 0 0 1 5.4-1"/><path class="closed" d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>';
+const perPage=6;
 function element(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;}
 
 export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots,partSpools,assignSlots,preview,onChange}){
  const section=$('owned-themes'),grid=$('owned-theme-grid'),previous=$('owned-previous'),next=$('owned-next'),detail=$('owned-theme-detail'),free=$('free-parts'),mix=$('theme-mix'),numbers=$('owned-page-list');
  const history=themeHistory();
- let page=0,inventory='',mixKey='',cards=[],visible=false,frame=0,spools=[],ownedIds=new Set(),skipped=new Set(),locks=history.locks(),space=themeSpace([]);
+ let page=0,inventory='',mixKey='',cards=[],visible=false,frame=0,spools=[],ownedIds=new Set(),skipped=new Set(),locks=history.locks(),proposals=[],pages=0;
  const pins=themePins(onChange),renderPins=pinnedStrip($('pinned-themes'),$('pinned-theme-grid'),apply);
- const pin=$('pin-theme'),remove=$('unpin-theme'),partName=part=>t('spool.role.'+part),number=n=>new Intl.NumberFormat(language()==='es'?'es-MX':'en').format(n);
+ const pin=$('pin-theme'),remove=$('unpin-theme'),partName=part=>t('spool.role.'+part);
  function togglePin(){
   const recipe=shownRecipe();if(!recipe)return;
   const ok=pins.toggle(recipe);
@@ -207,7 +208,7 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
  }
  function show(){
   const mixed=new Set(spools.map(s=>s.material)).size>1;
-  cards=space.page(page).map(recipe=>{
+  cards=proposals.slice(page*perPage,(page+1)*perPage).map(recipe=>{
    const button=element('button','preview-card'),image=element('img'),colors=element('span','theme-colors');
    button.type='button';button.dataset.recipe=recipe.material;
    image.width=240;image.height=160;image.alt='';
@@ -218,29 +219,29 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
   });
   grid.replaceChildren(...cards.map(card=>card.button));
   if(!cards.length){const empty=element('p','micro',t('mix.none'));empty.dataset.t='mix.none';grid.append(empty);}
-  previous.disabled=page===0;next.disabled=page>=space.pages-1;
-  $('owned-pages').hidden=$('owned-total').hidden=space.pages<2;
+  previous.disabled=page===0;next.disabled=page>=pages-1;
+  $('owned-pages').hidden=$('owned-total').hidden=pages<2;
   if(spools.length)history.save(mixKey,locks,page);
   drawPages();
   return sync();
  }
  function pageButton(at){
-  const button=element('button','',at===null?'…':number(at+1));button.type='button';
+  const button=element('button','',at===null?'…':at+1);button.type='button';
   if(at===null){button.title=t('library.goto');button.onclick=askPage;}
   else{
    button.dataset.page=at+1;if(at===page)button.setAttribute('aria-current','page');
    button.onclick=()=>open(at);
   }
-  button.setAttribute('aria-label',at===null?t('library.goto'):t('library.page',{n:number(at+1)}));return button;
+  button.setAttribute('aria-label',at===null?t('library.goto'):t('library.page',{n:at+1}));return button;
  }
  function drawPages(){
-  numbers.replaceChildren(...pageSlots(page,Math.max(1,space.pages),numbers.clientWidth||270).map(pageButton));
-  $('owned-total').textContent=t('library.combinations',{n:number(space.total)+(space.more?'+':'')});
+  numbers.replaceChildren(...pageSlots(page,Math.max(1,pages),numbers.clientWidth||270).map(pageButton));
+  $('owned-total').textContent=t('library.proposals',{n:proposals.length});
  }
  let room=0;
  new ResizeObserver(()=>{if(numbers.clientWidth!==room&&!numbers.querySelector('input')){room=numbers.clientWidth;drawPages();}}).observe(numbers);
  onLanguage(drawPages);
- function open(at,focus=true){page=Math.max(0,Math.min(space.pages-1,at));show();if(focus)numbers.querySelector('[aria-current]').focus({preventScroll:true});}
+ function open(at,focus=true){page=Math.max(0,Math.min(pages-1,at));show();if(focus)numbers.querySelector('[aria-current]').focus({preventScroll:true});}
  // A gap turns into a field for the page number, between the first page and the last.
  function askPage(){
   const field=element('input');field.type='text';field.inputMode='numeric';field.enterKeyHint='go';field.setAttribute('aria-label',t('library.goto'));
@@ -249,12 +250,12 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
    if(go&&at)open(at-1,focus);else{drawPages();if(focus)numbers.querySelector('[aria-current]').focus({preventScroll:true});}
   };
   field.onkeydown=event=>{if(event.key==='Enter'||event.key==='Escape'){event.preventDefault();event.stopPropagation();close(event.key==='Enter',true);}};
-  field.onblur=()=>close(true,false);numbers.replaceChildren(pageButton(0),field,pageButton(space.pages-1));field.focus({preventScroll:true});
+  field.onblur=()=>close(true,false);numbers.replaceChildren(pageButton(0),field,pageButton(pages-1));field.focus({preventScroll:true});
  }
  const used=()=>spools.filter(spool=>!skipped.has(spool.id));
  function restart(){
   const {held,whole,key}=plan();mixKey=key;
-  space=themeSpace(used(),whole,{held});page=Math.min(Math.max(0,space.pages-1),history.page(key));return show();
+  proposals=themeProposals(used(),whole,held);pages=Math.ceil(proposals.length/perPage);page=Math.min(Math.max(0,pages-1),history.page(key));return show();
  }
  function turn(step,button,other){page+=step;show();if(button.disabled)other.focus({preventScroll:true});}
  previous.onclick=()=>turn(-1,previous,next);
