@@ -4,7 +4,7 @@ import {filamentReel,filamentLabel} from './filament-identity.js';
 import {catalogSpools,spoolById} from './filament-swatches.js';
 import {printThemes} from './preset-filaments.js';
 import {t,language} from './i18n.js';
-import {ownedSpools,onlyInTab,toggleSpool,watchSpools} from './owned-spools.js';
+import {ownedSpools,onlyInTab,skippedSpools,toggleSpool,watchSpools} from './owned-spools.js';
 import {ownedThemeChoices} from './owned-theme-choices.js';
 const say=(en,es)=>language()==='es'?es:en;
 
@@ -33,7 +33,7 @@ export function createSpoolLibrary({$,getThemeUses,getCurrentUses,selectionLabel
   note.hidden=!filtered;
   // The filter only filters: with no spools marked yet it says how to start instead of opening My spools.
   if(filtered)note.textContent=!owned.size?t('library.printable'):count?t('library.showing',{n:count}):t('library.none');
-  return themesPanel.update(owned);
+  return themesPanel.update(owned,skippedSpools());
  }
  function open(trigger){
   const dialog=element('dialog','filament-picker spool-library');dialog.setAttribute('aria-labelledby','library-title');

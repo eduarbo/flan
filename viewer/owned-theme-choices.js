@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {themeParts,themeStream} from './owned-themes.js';
+import {themeHistory,pageSlots} from './theme-history.js';
 import {spoolById} from './filament-swatches.js';
 import {filamentReel,filamentLabel} from './filament-identity.js';
 import {spoolRows} from './filament-picker.js';
+import {skipSpools,watchSpools} from './owned-spools.js';
 import {themePins,recipeId,pinnedStrip} from './pinned-themes.js';
 import {t} from './i18n.js';
 
@@ -10,8 +12,9 @@ const padlock='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" wid
 function element(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;}
 
 export function ownedThemeChoices({$,apply,scope,currentRecipe,partSpools,assignPart,preview,onChange}){
- const section=$('owned-themes'),grid=$('owned-theme-grid'),previous=$('owned-previous'),next=$('owned-next'),detail=$('owned-theme-detail'),free=$('free-parts');
- let page=0,inventory='',cards=[],visible=false,frame=0,spools=[],ownedIds=new Set(),locks={},stream=()=>[];
+ const section=$('owned-themes'),grid=$('owned-theme-grid'),previous=$('owned-previous'),next=$('owned-next'),detail=$('owned-theme-detail'),free=$('free-parts'),mix=$('theme-mix'),numbers=$('owned-page-list');
+ const history=themeHistory();
+ let page=0,visited=0,inventory='',cards=[],visible=false,frame=0,spools=[],ownedIds=new Set(),skipped=new Set(),locks=history.locks(),stream=()=>[];
  const pins=themePins(onChange),renderPins=pinnedStrip($('pinned-themes'),$('pinned-theme-grid'),apply);
  const pin=$('pin-theme'),remove=$('unpin-theme'),partName=part=>t('spool.role.'+part);
  function togglePin(){
@@ -43,18 +46,42 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,partSpools,assign
   restart();
  }
  function choosePart(part,trigger){
-  const dialog=element('dialog','filament-picker part-picker'),header=element('div','dialog-heading'),title=element('h2','title',partName(part)),close=element('button','',t('library.done'));
-  title.id='part-picker-title';title.tabIndex=-1;dialog.setAttribute('aria-labelledby',title.id);close.type='button';close.onclick=()=>dialog.close();header.append(title,close);
-  const body=element('div','dialog-body'),pick=spool=>{dialog.close();setLock(part,spool);if(spool)assignPart(part,spool);};
+  const {dialog,body,show}=spoolDialog(partName(part),trigger),pick=spool=>{dialog.close();setLock(part,spool);if(spool)assignPart(part,spool);};
   const any=element('button','part-any',t('parts.any'));any.type='button';any.dataset.spool='';any.setAttribute('aria-pressed',String(!locks[part]));any.onclick=()=>pick(null);
-  const list=[...spools].sort((a,b)=>a.material.localeCompare(b.material)||a.lab[0]-b.lab[0]);
-  const {grid:rows}=spoolRows(list,spool=>{
+  const {grid:rows}=spoolRows(byMaterial(),spool=>{
    const button=element('button');button.type='button';button.dataset.spool=spool.id;button.setAttribute('aria-pressed',String(locks[part]===spool));
    button.append(filamentReel(spool),filamentLabel(spool));button.onclick=()=>pick(spool);return button;
   });
-  body.append(any,rows);dialog.append(header,body);document.body.append(dialog);
+  body.append(any,rows);show();
+ }
+ // The owned spools the proposals may use. One left out stays in My spools, and can still be put on a part by hand.
+ mix.onclick=()=>{
+  const {dialog,body,show}=spoolDialog(t('mix.title'),mix),all=element('button','part-any',t('mix.all'));
+  dialog.classList.add('mix-picker');all.type='button';
+  const {grid:rows}=spoolRows(byMaterial(),spool=>{
+   const button=element('button'),mark=element('span','library-mark');button.type='button';button.dataset.spool=spool.id;mark.setAttribute('aria-hidden','true');
+   button.append(filamentReel(spool),filamentLabel(spool),mark);
+   button.onclick=()=>use([spool],skipped.has(spool.id));return button;
+  },spools.length);
+  function use(list,on){
+   // Leaving a spool out also takes it off the parts locked to it.
+   if(!on)for(const part of themeParts)if(list.includes(locks[part]))locks={...locks,[part]:null};
+   skipSpools(list,!on);
+  }
+  all.onclick=()=>use(spools.filter(spool=>skipped.has(spool.id)),true);
+  function marks(){
+   for(const button of rows.children){const on=!skipped.has(button.dataset.spool);button.setAttribute('aria-pressed',String(on));button.lastChild.textContent=on?'✓':'+';}
+   all.setAttribute('aria-pressed',String(!spools.some(spool=>skipped.has(spool.id))));
+  }
+  marks();const unwatch=watchSpools(marks);dialog.addEventListener('close',unwatch,{once:true});
+  body.append(all,rows);show();
+ };
+ const byMaterial=()=>[...spools].sort((a,b)=>a.material.localeCompare(b.material)||a.lab[0]-b.lab[0]);
+ function spoolDialog(name,trigger){
+  const dialog=element('dialog','filament-picker part-picker'),header=element('div','dialog-heading'),title=element('h2','title',name),close=element('button','',t('library.done')),body=element('div','dialog-body');
+  title.id='part-picker-title';title.tabIndex=-1;dialog.setAttribute('aria-labelledby',title.id);close.type='button';close.onclick=()=>dialog.close();header.append(title,close);
   dialog.addEventListener('close',()=>{dialog.remove();trigger.focus({preventScroll:true});},{once:true});
-  dialog.showModal();title.focus({preventScroll:true});
+  return {dialog,body,show(){dialog.append(header,body);document.body.append(dialog);dialog.showModal();title.focus({preventScroll:true});}};
  }
  function describe(recipe){
   const [base,plate,frame,accent,keycaps,thumbs]=recipe.roles.length===3?[recipe.roles[0],recipe.roles[0],recipe.roles[0],recipe.roles[2],recipe.roles[1],recipe.roles[2]]:recipe.roles;
@@ -87,6 +114,7 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,partSpools,assign
    lock.setAttribute('aria-pressed',String(Boolean(locked)));lock.title=t(locked?'parts.unlock':'parts.lock',{part:partName(part)});lock.setAttribute('aria-label',lock.title);
   }
   free.hidden=!Object.values(locks).some(Boolean);
+  mix.hidden=spools.length<2;mix.querySelector('b').textContent=t('mix.count',{n:used().length,total:spools.length});
  }
  function sync(){
   const side=scope(),target=t(side==='both'?'seg.both':'side.'+side);
@@ -102,6 +130,7 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,partSpools,assign
    const label=recipe.material+' · '+describe(recipe)+', '+target;
    button.title=label;button.setAttribute('aria-label',label);
   }
+  for(const button of numbers.children)button.setAttribute('aria-label',t('library.page',{n:button.dataset.page}));
   detail.textContent=selected?describe(selected):'';
   schedule();
   return selected?t('library.title'):null;
@@ -118,19 +147,31 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,partSpools,assign
    return {button,image,recipe};
   });
   grid.replaceChildren(...cards.map(card=>card.button));
+  if(!cards.length){const empty=element('p','micro',t('mix.none'));empty.dataset.t='mix.none';grid.append(empty);}
   previous.disabled=page===0;next.disabled=!stream(page+1).length;
   $('owned-pages').hidden=previous.disabled&&next.disabled;
+  if(cards.length){visited=Math.max(visited,page+1);history.save(used(),locks,Array.from({length:visited},(_,i)=>stream(i)),page);}
+  numbers.replaceChildren(...pageSlots(page,visited).map(slot=>{
+   const button=element('button','',slot.gap?'…':String(slot.page+1));button.type='button';button.dataset.page=slot.page+1;
+   if(slot.page===page)button.setAttribute('aria-current','page');
+   button.onclick=()=>{page=slot.page;show();numbers.querySelector('[aria-current]').focus({preventScroll:true});};
+   return button;
+  }));
   return sync();
  }
- function restart(){page=0;stream=themeStream(spools,locks);return show();}
+ const used=()=>spools.filter(spool=>!skipped.has(spool.id));
+ function restart(){
+  const past=history.open(used(),locks);
+  page=past.at;visited=past.pages.length;stream=themeStream(used(),locks,past.pages);return show();
+ }
  function turn(step,button,other){page+=step;show();if(button.disabled)other.focus({preventScroll:true});}
  previous.onclick=()=>turn(-1,previous,next);
  next.onclick=()=>turn(1,next,previous);
  return {
-  update(owned){
-   const ids=JSON.stringify([...owned].sort());
+  update(owned,left){
+   const ids=JSON.stringify([[...owned].sort(),[...left].sort()]);
    if(ids!==inventory){
-    inventory=ids;ownedIds=owned;spools=[...owned].map(spoolById);
+    inventory=ids;ownedIds=owned;skipped=left;spools=[...owned].map(spoolById);
     for(const [part,spool] of Object.entries(locks))if(spool&&!owned.has(spool.id))locks[part]=null;
     section.hidden=!spools.length;
     return restart();

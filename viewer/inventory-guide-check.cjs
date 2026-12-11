@@ -111,7 +111,9 @@ const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
   for(const code of ['10200','10100']){
    await library.getByRole('searchbox').fill(code);await library.locator('[data-owned-spool]').click();
   }
-  await library.getByRole('button',{name:'Probar temas'}).click();await page.click('#owned-next');
+  await library.getByRole('button',{name:'Probar temas'}).click();
+  // The locked parts survive the reload.
+  assert.equal(await page.locator('#theme-parts .locked').count(),5);await page.click('#free-parts');await page.click('#owned-next');
   const recipe=choices.locator('[data-recipe=PLA]').first();await recipe.click();
   const themeName=await page.locator('#theme-current').innerText(),saved=(await config()).filaments;
   assert.equal(themeName,'Mis bobinas');
