@@ -6,10 +6,20 @@ from pathlib import Path
 
 # These models use a rectangular, square bed and the existing Flan plate layout.
 MODELS = ('A1 mini', 'A1', 'P1P', 'P1S', 'P2S', 'X1', 'X1 Carbon', 'X1E', 'X2D')
-MATERIALS = ('Bambu PLA Basic', 'Bambu PLA Matte', 'Generic PLA', 'Generic PETG', 'Bambu PETG HF')
+NOZZLES = ('0.2', '0.4', '0.6', '0.8')
+ROOT = Path(__file__).resolve().parents[1]
+# One profile per Bambu range in the catalog; every other brand uses the generic one for its type.
+GENERICS = ('Generic PLA', 'Generic PLA-CF', 'Generic PETG', 'Generic PETG-CF', 'Generic ABS', 'Generic ASA',
+            'Generic PC', 'Generic PA', 'Generic PA-CF')
+
+
+def catalog_materials():
+    ranges = json.loads((ROOT / 'design/filament-ranges.json').read_text())
+    return ('Bambu PLA Basic', 'Bambu PLA Matte', *(r['series'] for r in ranges if r['brand'] == 'Bambu Lab'), *GENERICS)
 
 
 def build(root):
+    families = catalog_materials()
     manifest = json.loads((root / 'BBL.json').read_text())
 
     def load(kind):
@@ -23,25 +33,36 @@ def build(root):
 
     machines, processes, filaments = (load(k) for k in ('machine', 'process', 'filament'))
     filaments = {name: inherited(filaments, name) for name, profile in filaments.items()
-                 if profile.get('instantiation') == 'true' and name.split(' @')[0] in MATERIALS}
+                 if profile.get('instantiation') == 'true' and name.split(' @')[0] in families}
+    materials = {}
+    for name, profile in filaments.items():
+        family, _, suffix = name.partition(' @')
+        entry = materials.setdefault(family, {'id': profile['filament_id'], 'type': profile['filament_type'][0], 'printers': {}})
+        assert (entry['id'], entry['type']) == (profile['filament_id'], profile['filament_type'][0]), name
+        entry['printers'][suffix] = profile['compatible_printers']
+    assert set(materials) == set(families), set(families) - set(materials)
+    # Keep the printers Flan offers, as "<model> <nozzle>" under the profile that names them.
+    for family, entry in materials.items():
+        served = {}
+        for suffix, printers in entry['printers'].items():
+            names = [f'{model} {size}' for model in MODELS for size in NOZZLES if f'Bambu Lab {model} {size} nozzle' in printers]
+            if names:
+                served[suffix] = names
+        everyone = [name for names in served.values() for name in names]
+        assert len(everyone) == len(set(everyone)), (family, 'two profiles for one printer')
+        entry['printers'] = served
     result = {}
     for model in MODELS:
         nozzles = {}
-        for diameter in ('0.2', '0.4', '0.6', '0.8'):
+        for diameter in NOZZLES:
             name = f'Bambu Lab {model} {diameter} nozzle'
             machine = inherited(machines, name)
             process = machine['default_print_profile']
             assert name in inherited(processes, process)['compatible_printers'], (name, process)
-            materials = {}
-            for material in MATERIALS:
-                matches = [key for key, p in filaments.items() if key.split(' @')[0] == material
-                           and name in p.get('compatible_printers', [])]
-                assert len(matches) == 1, (name, material, matches)
-                materials[material] = matches[0]
             points = [tuple(map(float, p.strip().split('x'))) for p in machine['printable_area']]
             bed = int(points[2][0])
             assert points == [(0, 0), (bed, 0), (bed, bed), (0, bed)]
-            nozzles[diameter] = {'machine': name, 'process': process, 'materials': materials}
+            nozzles[diameter] = {'machine': name, 'process': process}
         # Keep dual-extruder parts reachable by either extruder, including AMS remapping.
         areas = machine.get('extruder_printable_area', [])
         left = max((min(float(p.split('x')[0]) for p in area.split(',')) for area in areas), default=0)
@@ -50,14 +71,12 @@ def build(root):
                          'headRadius': float(machine['extruder_clearance_max_radius']),
                          'gantryHeight': float(machine['extruder_clearance_height_to_rod']),
                          'nozzles': nozzles}
-    ids = {material: next(p['filament_id'] for name, p in filaments.items() if name.split(' @')[0] == material)
-           for material in MATERIALS}
-    return {'vendorVersion': manifest['version'], 'filamentIds': ids, 'models': result}
+    return {'vendorVersion': manifest['version'], 'materials': {name: materials[name] for name in families}, 'models': result}
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('profiles', type=Path)
     args = parser.parse_args()
-    target = Path(__file__).resolve().parents[1] / 'design/bambu-presets.json'
+    target = ROOT / 'design/bambu-presets.json'
     target.write_text(json.dumps(build(args.profiles), indent=2) + '\n')

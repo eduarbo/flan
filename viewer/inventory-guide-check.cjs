@@ -17,14 +17,22 @@ const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
   const guide=page.locator('#build-assembly .solder-map');
   assert.match(await guide.locator('#face').textContent(),/Flan46.*Izquierda.*Reverso/);
   assert.equal(await guide.locator('#map text').count(),23);
+  // Every diode is drawn in place with its stripe on the cathode: to the right at each position of this view.
+  assert.match(await guide.locator('#instruction').textContent(),/La orientación importa/);
+  const stripes=await guide.locator('#map .diode').evaluateAll(nodes=>nodes.map(g=>{const at=r=>r.getBoundingClientRect(),rects=g.querySelectorAll('rect'),body=at(rects[2]),stripe=at(rects[3]);return stripe.x+stripe.width/2-body.x-body.width/2;}));
+  assert.equal(stripes.length,23);assert(stripes.every(offset=>offset>0));
+  assert.equal(await guide.locator('#detail svg').count(),2);
   // A user reading the close-up must be able to advance without scrolling back to the toolbar.
-  await guide.locator('#detail svg').evaluate(node=>node.scrollIntoView({block:'start',behavior:'instant'}));
+  await guide.locator('#detail svg').first().evaluate(node=>node.scrollIntoView({block:'start',behavior:'instant'}));
   const nextPoint=await guide.locator('#next').evaluate(button=>{
    const box=button.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
    return {x,y,visible:button.contains(button.getRootNode().elementFromPoint(x,y))};   // the label is a span inside the button
   });
   assert(nextPoint.visible);await page.mouse.click(nextPoint.x,nextPoint.y);
   assert.equal(await guide.locator('#step [aria-pressed=true]').getAttribute('data-step'),'1');
+  // The sockets repeat one joint, so the board marks both pads of all 23 and there is no close-up to page through.
+  assert.equal(await guide.locator('#map [data-ref]').count(),23);assert.equal(await guide.locator('#map circle').count(),23*2*2);
+  assert(await guide.locator('#detail').isHidden());
   for(const direction of ['prev','next']){
    const title=await guide.locator('#heading').boundingBox(),controls=await guide.locator('#controls').boundingBox();
    assert(title.y>=controls.y+controls.height&&title.y<controls.y+controls.height+65);
@@ -32,7 +40,7 @@ const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
   }
   await guide.locator('#side [data-side=right]').click();await guide.locator('#step [data-step="4"]').click();
   assert.match(await guide.locator('#face').textContent(),/Derecha.*Cara de teclas/);
-  assert.match(await guide.locator('#detail').textContent(),/Pin 1 positivo/);
+  assert.match(await guide.locator('#detail').textContent(),/1 BAT\+.*2 GND/);
   for(const half of ['left','right']){
    await guide.locator('#side [data-side='+half+']').click();
    const padLabels=await guide.locator('#detail [data-pin]').evaluateAll(labels=>labels.map(label=>({
@@ -43,7 +51,7 @@ const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
    const pads=['1','2'].map(n=>pins.find(p=>p[2]===n));
    await guide.locator('#detail svg image[href^="data:image/"]').waitFor({state:'attached'});
    for(const [i,tag] of ['1 BAT+','2 GND'].entries()){
-    const label=padLabels.find(l=>l.text===tag);assert(Math.abs(label.y-pads[i][1])<.1);assert(label.x>pads[i][0]+1);
+    const label=padLabels.find(l=>l.text===tag);assert(Math.abs(label.y-pads[i][1])<.1);assert((label.x-pads[i][0])*(half==='left'?1:-1)>1);   // outside the jack, whose opening faces the keys
    }
   }
   await page.click('#nav-customize');await page.click('#editor-tabs [data-panel=themes]');await page.click('#my-spools');
@@ -59,7 +67,9 @@ const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
   }
   for(const [brand,line] of [['SUNLU','PETG'],['Overture','PETG'],['ELEGOO','Rapid PETG'],['Bambu Lab','PETG HF']]){
    await search.fill('Black');await library.getByRole('group',{name:'Marca',exact:true}).getByRole('button',{name:brand,exact:true}).click();
-   await library.getByRole('group',{name:'Línea de filamento'}).getByRole('button',{name:line,exact:true}).click();
+   await library.getByRole('group',{name:'Material',exact:true}).getByRole('button',{name:'PETG',exact:true}).click();
+   const ranges=library.getByRole('group',{name:'Línea de filamento'});
+   if(await ranges.isVisible())await ranges.getByRole('button',{name:line,exact:true}).click();
    const row=library.locator('[data-owned-spool]').first();assert.match(await row.innerText(),/Black/);
    const badge=await row.locator('.filament-series b').evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
    assert.match(badge,/data:image\/png/);
@@ -68,15 +78,20 @@ const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
   await library.getByRole('button',{name:'Probar temas'}).click();
   const choices=page.locator('#owned-theme-grid');
   await library.waitFor({state:'detached'});
-  assert.equal(await choices.locator('[data-recipe=PLA]').count(),3);
-  assert.equal(await choices.locator('[data-recipe=PETG]').count(),1);
+  assert.equal(await choices.locator('[data-recipe]').count(),6);
   await choices.locator('img[src^="data:image/png"]').first().waitFor({state:'visible'});
   await choices.locator('[data-recipe=PLA]').first().click();
-  await choices.locator('[data-recipe=PETG]').click();
-  assert.equal(await choices.locator('[data-recipe=PETG]').getAttribute('aria-pressed'),'true');
+  assert.equal(await choices.locator('[data-recipe=PLA]').first().getAttribute('aria-pressed'),'true');
+  for(const part of ['base','plate','frame','keycaps','thumbs']){
+   await page.click('#theme-parts [data-theme-part='+part+'] .theme-part-spool');await page.click('dialog.part-picker [data-spool="Bambu PETG HF/Black"]');
+  }
   assert.equal(await page.locator('dialog[open]').count(),0);
   const config=()=>page.evaluate(()=>flan36.snapshot().configuration);
-  for(const half of ['left','right'])assert.deepEqual((await config()).filaments[half],{'#000000':'Bambu PETG HF/Black'});
+  const black=await config(),petg='Bambu PETG HF/Black',bound=(half,slot,hex,c=black)=>c.part_filaments?.[half]?.[slot]||c.filaments[half][hex];
+  for(const half of ['left','right']){
+   const cs=black.cases[half],frame=black.frames[half];
+   for(const [slot,hex] of [['base',cs.base_color],['plate',cs.plate_color],['frame',frame.color],...Object.entries(frame.accents),...Object.entries(black.keycaps[half]).map(([ref,key])=>[ref,key.color])])assert.equal(bound(half,slot,hex),petg,slot);
+  }
   await page.click('#quick-print-open');await page.click('#print-printer [data-value="X2D"]');await page.click('#print-scope [data-value=shells]');
   const download=page.waitForEvent('download');await page.click('#print-project');const file=path.join(scratch,'shells.3mf');
   await (await download).saveAs(file);
@@ -88,10 +103,10 @@ const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
   assert.equal((await picker.locator('h3').first().innerText()).toLowerCase(),'mis bobinas');
   const ids=await picker.locator('[data-spool]').evaluateAll(rows=>rows.map(r=>r.dataset.spool));
   assert.equal(ids.length,new Set(ids).size);assert.equal(await picker.locator('h3 + .spool-grid').first().locator('button').count(),4);
-  await picker.getByRole('searchbox').fill('Black PETG HF');assert.equal(await picker.locator('[data-spool]').count(),1);
+  await picker.getByRole('searchbox').fill('Black Bambu PETG HF');assert.equal(await picker.locator('[data-spool]').count(),1);
   await picker.locator('[data-spool]').click();
   await page.reload();await page.waitForFunction(()=>window.flan36?.settled);
-  assert.equal((await config()).filaments.left['#000000'],'Bambu PETG HF/Black');
+  assert.equal(bound('left','base','#000000',await config()),petg);
   await page.click('#nav-customize');await page.click('#editor-tabs [data-panel=themes]');await page.click('#my-spools');
   for(const code of ['10200','10100']){
    await library.getByRole('searchbox').fill(code);await library.locator('[data-owned-spool]').click();
@@ -99,7 +114,7 @@ const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
   await library.getByRole('button',{name:'Probar temas'}).click();await page.click('#owned-next');
   const recipe=choices.locator('[data-recipe=PLA]').first();await recipe.click();
   const themeName=await page.locator('#theme-current').innerText(),saved=(await config()).filaments;
-  assert.match(themeName,/^PLA · /);
+  assert.equal(themeName,'Mis bobinas');
   await page.click('#owned-previous');
   assert.equal(await choices.locator('[aria-pressed=true]').count(),0);
   assert.equal(await page.locator('#theme-current').innerText(),themeName);

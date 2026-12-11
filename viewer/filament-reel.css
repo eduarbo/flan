@@ -10,14 +10,19 @@
 .filament-label > strong { font-size: 14px; font-weight: 600; }
 .filament-series { margin-top: 2px; font-size: 12px; font-weight: 400; }
 .filament-series b { font-weight: 550; }
-.filament-series [data-brand="Bambu Lab"] { --brand-mark: url(__BRAND_BAMBU__); }
-.filament-series [data-brand="Polymaker"] { --brand-mark: url(__BRAND_POLYMAKER__); }
-.filament-series [data-brand="Overture"] { --brand-mark: url(__BRAND_OVERTURE__); }
-.filament-series [data-brand="SUNLU"] { --brand-mark: url(__BRAND_SUNLU__); }
-.filament-series [data-brand="ELEGOO"] { --brand-mark: url(__BRAND_ELEGOO__); }
+[data-brand="Bambu Lab"] { --brand-mark: url(__BRAND_BAMBU__); }
+[data-brand="Polymaker"] { --brand-mark: url(__BRAND_POLYMAKER__); }
+[data-brand="Overture"] { --brand-mark: url(__BRAND_OVERTURE__); }
+/* SUNLU's logo is its name, so it stands in for the word. Both of these need white behind them. */
+[data-brand="SUNLU"] { --brand-mark: url(__BRAND_SUNLU__); --brand-tile: #fff; --brand-ratio: 3.2; }
+[data-brand="ELEGOO"] { --brand-mark: url(__BRAND_ELEGOO__); }
+[data-brand="Prusament"] { --brand-mark: url(__BRAND_PRUSAMENT__); --brand-tile: #fff; }
+.brand-logo, .filament-series [data-brand]::before { width: calc(var(--brand-size) * var(--brand-ratio, 1)); height: var(--brand-size); background: var(--brand-mark) center / contain no-repeat var(--brand-tile, transparent); border-radius: 3px; }
+.brand-logo { --brand-size: 20px; flex: none; }
+.brand-logo[data-brand="SUNLU"] { --brand-size: 18px; }
+.brand-logo[data-brand="SUNLU"] + span, .filament-series [data-brand="SUNLU"] { font-size: 0; }
 .filament-series [data-brand]::before {
-  content: ""; display: inline-block; width: 15px; height: 15px; margin-inline-end: 4px;
-  vertical-align: -3px; background: var(--brand-mark) center / contain no-repeat;
+  --brand-size: 15px; content: ""; display: inline-block; margin-inline-end: 4px; vertical-align: -3px;
 }
 .filament-state { margin-inline-end: .35em; }
 .filament-swatch { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; color: rgb(128 128 128 / .45); }

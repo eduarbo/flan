@@ -2,13 +2,13 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "89359af2a565124741bedd41660b67155074ce74aa2ecefffd7db2f3a2b1cfb4",
-    "bytes": 162396
+    "sha256": "deb25b630bf0c429c30d0511d294ea55953f3eb08991f6f41eb41d990891845f",
+    "bytes": 209705
   },
   "engine": {
-    "path": "docs/assets/home-engine-e39422e32583114c.js",
-    "sha256": "e39422e32583114c8f5e5725d0b3d26683bce8ed185af1abd00d1e748316bf6b",
-    "bytes": 645481
+    "path": "docs/assets/home-engine-545b16b28418b877.js",
+    "sha256": "545b16b28418b8774125a74253e477b048405f24b8cd209f7fb0663e00bc640f",
+    "bytes": 692351
   },
   "controller": {
     "path": "docs/assets/spec-nice-nano-v2.webp",
@@ -2029,7 +2029,7 @@
     },
     {
       "path": "viewer/pinned-themes.js",
-      "sha256": "1da4329b5bb073463d491bab4e3dd86d05d1846e51c07a33694b0f8af3344f2c"
+      "sha256": "af372a41ea74c2671a5a810306985f750c4473df58cedcd5116da851d2a6225f"
     },
     {
       "path": "viewer/pinned-themes.css",
@@ -2037,11 +2037,11 @@
     },
     {
       "path": "viewer/owned-themes.js",
-      "sha256": "f82e06dafd7ba50bb345b0a2220689a28fa460931b2c13e49d9fa730269d3ae4"
+      "sha256": "bb3f63deb42e9b2edc15a63e619e97c1db63724f96a271efa994584672afadb9"
     },
     {
       "path": "design/filament-ranges.json",
-      "sha256": "10e03aab77f14bce95c623662855c7afd1d4db3b6c0bf83863e04c69266eb6b4"
+      "sha256": "1f7fd7a77a82640a6abf9528af4e76e0afcb8005468e1c279111eb5e9288542e"
     },
     {
       "path": "viewer/home/options.js",
@@ -2053,7 +2053,7 @@
     },
     {
       "path": "viewer/home/model.js",
-      "sha256": "bb480d2bd1430f91152ffaa64f5e5cde5628f3776780074f8e2e01fd7aac4fd4"
+      "sha256": "61d408f19dadc17c5d2dd08c6145a2a96771cff9d2539708ecd3b1fcf1264216"
     },
     {
       "path": "tools/render_home_controller.py",
@@ -2097,11 +2097,11 @@
     },
     {
       "path": "viewer/preset-filaments.js",
-      "sha256": "8c3ed64fa5ba1f1502a251ddb6b82c0c7aced257b32606fd3829c658884c06fc"
+      "sha256": "2a921c975f9159b6e41b30842f72ac94db161d450f16d9b0525395944f14a362"
     },
     {
       "path": "viewer/filament-swatches.js",
-      "sha256": "e0e15b5239df8ad76cea805fab6630a6c49749feba5f3d408dcab2305f9b40db"
+      "sha256": "f8f4035194c99ea72b9f81f15433a959d76e9ac2c74b3b8a217977f51e41ae89"
     },
     {
       "path": "design/preset-filaments.json",

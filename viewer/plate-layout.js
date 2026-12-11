@@ -41,13 +41,16 @@ function pack(parts,area,gap,tower,rows=false){
  return items;
 }
 
+// ABS, ASA, nylon and PC need a hotter bed and chamber than PLA or PETG, so they never share a bed with them.
+const mixesHeat=parts=>parts.length>1&&new Set(parts.flatMap(part=>part.hot||[])).size>1;
+
 // Estimate recurring changes from the printed height of each filament, including
 // the shallow face-down inlays. Object sequence only changes at color boundaries.
 function makePlate(parts,context){
  const {area,mode,machine,tower,layerHeight}=context;
  const heights=new Map();
  for(const part of parts)for(const [slot,z] of part.heights)heights.set(slot,Math.max(z,heights.get(slot)||0));
- if(heights.size>(mode==='manual'?1:4))return null;
+ if(heights.size>(mode==='manual'?1:4)||mixesHeat(parts))return null;
  const mixed=heights.size>1,sorted=[...parts].sort(byArea);
  let best=null;
  function consider(sequence,gap,changes,keepout){
@@ -94,7 +97,7 @@ function planBatch(parts,context){
 // spool can share that group's layers; only groups need full head clearance.
 function groupedKeys(keys,context){
  const {machine,mode,area}=context;
- if(!machine||mode==='manual'||keys.some(key=>key.size[2]+1>=machine.gantryHeight))return null;
+ if(!machine||mode==='manual'||mixesHeat(keys)||keys.some(key=>key.size[2]+1>=machine.gantryHeight))return null;
  const colors=new Map();
  for(const key of keys){
   const slot=key.slots[0];

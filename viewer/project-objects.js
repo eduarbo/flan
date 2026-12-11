@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {partMaterialSlot,setupOf,spoolById,spoolFor} from './filament-swatches.js';
 import {printPlacement} from './print-pose.js';
+import {runsHot} from './printer-presets.js';
 
 export function projectSetup(config){
  return {...setupOf(config),...(config.print_setup?.split_keycaps?{split_keycaps:true}:{})};
@@ -25,12 +26,13 @@ export function projectObject({part,count,family},materials,spools,config){
   const color=(part.colors[m.role]||part.colors.body).toUpperCase();
   const spool=spoolById(part.spool)||spoolFor(config,part.side,color,partMaterialSlot(part,m.role)),key=spool?.id||color;
   let slot=spools.findIndex(s=>s.key===key);
-  if(slot<0){slot=spools.length;spools.push({key,color,series:spool?.series,material:spool?.material,name:spool?.name,label:spool?spool.series+' · '+spool.name:color});}
+  if(slot<0){slot=spools.length;spools.push({key,color,series:spool?.series,material:spool?.material,type:spool?.type,name:spool?.name,label:spool?spool.series+' · '+spool.name:color});}
   let z=pose[11];
   for(let axis=0;axis<3;axis++){
    const f=pose[axis*3+2];z+=f*((f<0?m.minimum:m.maximum)[axis]+placement.shift[axis]);
   }
   heights.set(slot,Math.max(z,heights.get(slot)||0));return slot;
  });
- return {name:part.id,family,part,count,size:placement.size,slots:[...heights.keys()],heights,placement,materialSlots};
+ const slots=[...heights.keys()];
+ return {name:part.id,family,part,count,size:placement.size,slots,heights,placement,materialSlots,hot:[...new Set(slots.map(slot=>runsHot(spools[slot].material)))]};
 }

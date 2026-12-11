@@ -172,5 +172,2264 @@
       "Burgundy Red": "#9C2129",
       "Purple": "#603BA0"
     }
+  },
+  {
+    "series": "Bambu PLA Lite",
+    "brand": "Bambu Lab",
+    "line": "PLA Lite",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000",
+      "Gray": "#999D9D",
+      "Dark Gray": "#8C8B8C",
+      "White": "#FFFFFF",
+      "Red": "#C6001A",
+      "Orange": "#FF671F",
+      "Yellow": "#EFE255",
+      "Sunflower Yellow": "#FFB549",
+      "Green": "#00BB31",
+      "Cyan": "#4DAFDA",
+      "Blue": "#004EA8",
+      "Matte Beige": "#ECC3B2",
+      "Cocoa Brown": "#745335"
+    }
+  },
+  {
+    "series": "Bambu PLA Tough+",
+    "brand": "Bambu Lab",
+    "line": "PLA Tough+",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000",
+      "Gray": "#AFB1AE",
+      "Silver": "#959698",
+      "White": "#FFFFFF",
+      "Orange": "#DC3A27",
+      "Yellow": "#F4D53F",
+      "Cyan": "#009BD8"
+    }
+  },
+  {
+    "series": "Bambu PLA Tough",
+    "brand": "Bambu Lab",
+    "line": "PLA Tough",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#F9F7F4",
+      "Black": "#25282A",
+      "Gray": "#515A6C",
+      "Silver": "#898D8D",
+      "Vermilion Red": "#DD3C22",
+      "Orange": "#FF7F41",
+      "Yellow": "#FEDB00",
+      "Pine Green": "#00482B",
+      "Light Blue": "#0085AD",
+      "Lavender Blue": "#6667AB"
+    }
+  },
+  {
+    "series": "Bambu PLA Pure",
+    "brand": "Bambu Lab",
+    "line": "PLA Pure",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Pure White": "#FFFFFF",
+      "Absolute Black": "#000000",
+      "Milky Pink": "#F7CED7",
+      "Apricot": "#FFB673",
+      "Baby Blue": "#A4DBE8"
+    }
+  },
+  {
+    "series": "Bambu PLA Silk+",
+    "brand": "Bambu Lab",
+    "line": "PLA Silk+",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Titan Gray": "#5F6367",
+      "Silver": "#C8C8C8",
+      "White": "#FFFFFF",
+      "Candy Red": "#D02727",
+      "Rose Gold": "#BA9594",
+      "Pink": "#F7ADA6",
+      "Champagne": "#F3CFB2",
+      "Gold": "#F4A925",
+      "Candy Green": "#018814",
+      "Mint": "#96DCB9",
+      "Baby Blue": "#A8C6EE",
+      "Blue": "#008BDA",
+      "Purple": "#8671CB"
+    }
+  },
+  {
+    "series": "Bambu PLA Silk",
+    "brand": "Bambu Lab",
+    "line": "PLA Silk",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Silver": "#EAECEB",
+      "White": "#FFFFFF",
+      "Pink": "#EEB1C1",
+      "Copper": "#5E4B3C",
+      "Gold": "#E5B03D",
+      "Green": "#4CE4A0",
+      "Blue": "#147BD1",
+      "Purple": "#854CE4"
+    }
+  },
+  {
+    "series": "Bambu PLA Translucent",
+    "brand": "Bambu Lab",
+    "line": "PLA Translucent",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Red": "#B50011",
+      "Cherry Pink": "#F5B6CD",
+      "Orange": "#F74E02",
+      "Mellow Yellow": "#F5DBAB",
+      "Light Jade": "#96D8AF",
+      "Ice Blue": "#B8CDE9",
+      "Blue": "#0047BB",
+      "Teal": "#009FA1",
+      "Purple": "#8344B0",
+      "Lavender": "#B8ACD6"
+    }
+  },
+  {
+    "series": "Bambu PLA Metal",
+    "brand": "Bambu Lab",
+    "line": "PLA Metal",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Iron Gray Metallic": "#43403D",
+      "Iridium Gold Metallic": "#B39B84",
+      "Oxide Green Metallic": "#1D7C6A",
+      "Cobalt Blue Metallic": "#39699E",
+      "Copper Brown Metallic": "#AA6443"
+    }
+  },
+  {
+    "series": "Bambu PLA Galaxy",
+    "brand": "Bambu Lab",
+    "line": "PLA Galaxy",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Brown": "#684A43",
+      "Green": "#3B665E",
+      "Nebulae": "#424379",
+      "Purple": "#594177"
+    }
+  },
+  {
+    "series": "Bambu PLA Sparkle",
+    "brand": "Bambu Lab",
+    "line": "PLA Sparkle",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Onyx Black Sparkle": "#2D2B28",
+      "Slate Gray Sparkle": "#8E9089",
+      "Crimson Red Sparkle": "#792B36",
+      "Classic Gold Sparkle": "#CEA629",
+      "Alpine Green Sparkle": "#3F5443",
+      "Royal Purple Sparkle": "#483D8B"
+    }
+  },
+  {
+    "series": "Bambu PLA Marble",
+    "brand": "Bambu Lab",
+    "line": "PLA Marble",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White Marble": "#F7F3F0",
+      "Red Granite": "#AD4E38"
+    }
+  },
+  {
+    "series": "Bambu PLA Wood",
+    "brand": "Bambu Lab",
+    "line": "PLA Wood",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White Oak": "#D6CCA3",
+      "Black Walnut": "#4F3F24",
+      "Rosewood": "#4C241C",
+      "Ochre Yellow": "#C98935",
+      "Classic Birch": "#918669",
+      "Clay Brown": "#995F11"
+    }
+  },
+  {
+    "series": "Bambu PLA Glow",
+    "brand": "Bambu Lab",
+    "line": "PLA Glow",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Glow Pink": "#F17B8F",
+      "Glow Orange": "#FF9D5B",
+      "Glow Yellow": "#F8FF80",
+      "Glow Green": "#A1FFAC",
+      "Glow Blue": "#7AC0E9"
+    }
+  },
+  {
+    "series": "Bambu PLA Palette",
+    "brand": "Bambu Lab",
+    "line": "PLA Palette",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#FFFFFF",
+      "Key": "#000000",
+      "Magenta": "#E24585",
+      "Yellow": "#FCE300",
+      "Cyan": "#0090DA"
+    }
+  },
+  {
+    "series": "Bambu PLA Dynamic",
+    "brand": "Bambu Lab",
+    "line": "PLA Dynamic",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "UV Color Changing - White to Coral": "#FFFFFF"
+    }
+  },
+  {
+    "series": "Bambu PLA Aero",
+    "brand": "Bambu Lab",
+    "line": "PLA Aero",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#FFFFFF",
+      "Black": "#000000",
+      "Gray": "#CDCECA"
+    }
+  },
+  {
+    "series": "Bambu PLA-CF",
+    "brand": "Bambu Lab",
+    "line": "PLA-CF",
+    "material": "PLA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000",
+      "Lava Gray": "#4D5054",
+      "Burgundy Red": "#951E23",
+      "Matcha Green": "#5C9748",
+      "Jeans Blue": "#6E88BC",
+      "Royal Blue": "#2842AD",
+      "Iris Purple": "#69398E"
+    }
+  },
+  {
+    "series": "Bambu PETG Basic",
+    "brand": "Bambu Lab",
+    "line": "PETG Basic",
+    "material": "PETG",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Gray": "#7F7E83",
+      "Misty Blue": "#688197",
+      "Red": "#D6001C",
+      "Orange": "#FF671F",
+      "Yellow": "#FCE300",
+      "Dark Beige": "#DBC8B6",
+      "Sunflower Yellow": "#FFB81C",
+      "Green": "#009639",
+      "Pine Green": "#034638",
+      "Bright Green": "#97D700",
+      "Reflex Blue": "#001489",
+      "Navy Blue": "#0086D6",
+      "Purple": "#8A75D1",
+      "Hot Pink": "#F277C6",
+      "Dark Brown": "#4F2C1D"
+    }
+  },
+  {
+    "series": "Bambu PETG Matte",
+    "brand": "Bambu Lab",
+    "line": "PETG Matte",
+    "material": "PETG",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#FFFFFF",
+      "Black": "#000000",
+      "Gray": "#7F7E83",
+      "Red": "#D6001C",
+      "Orange": "#FF671F",
+      "Yellow": "#FFD100",
+      "Lime": "#C0DF16",
+      "Avocado Green": "#BCE194",
+      "Baby Blue": "#B9D9EB",
+      "Cyan": "#00A9E0",
+      "Dark Blue": "#003087",
+      "Turquoise": "#00C7B1",
+      "Pink": "#FABBCB",
+      "Rose Beige": "#F0BDA5",
+      "Violet": "#A7A4E0",
+      "Hot Pink": "#EF4A81",
+      "Caramel": "#BF9474"
+    }
+  },
+  {
+    "series": "Bambu PETG Translucent",
+    "brand": "Bambu Lab",
+    "line": "PETG Translucent",
+    "material": "PETG",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Translucent Gray": "#8E8E8E",
+      "Clear": "#E4E7E3",
+      "Translucent Pink": "#F9C1BD",
+      "Translucent Orange": "#FF911A",
+      "Translucent Olive": "#748C45",
+      "Translucent Teal": "#77EDD7",
+      "Translucent Light Blue": "#61B0FF",
+      "Translucent Purple": "#D6ABFF",
+      "Translucent Brown": "#C9A381"
+    }
+  },
+  {
+    "series": "Bambu PETG-CF",
+    "brand": "Bambu Lab",
+    "line": "PETG-CF",
+    "material": "PETG",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000",
+      "Titan Gray": "#565656",
+      "Brick Red": "#9F332A",
+      "Malachite Green": "#16B08E",
+      "Indigo Blue": "#324585",
+      "Violet Purple": "#583061"
+    }
+  },
+  {
+    "series": "Bambu ABS",
+    "brand": "Bambu Lab",
+    "line": "ABS",
+    "material": "ABS",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#FFFFFF",
+      "Black": "#000000",
+      "Silver": "#87909A",
+      "Red": "#D32941",
+      "Orange": "#FF6A13",
+      "Yellow": "#FCE900",
+      "Beige": "#DFD1A7",
+      "Tangerine Yellow": "#FFC72C",
+      "Bambu Green": "#00AE42",
+      "Mint": "#7AE1BF",
+      "Olive": "#789D4A",
+      "Blue": "#0A2CA5",
+      "Azure": "#489FDF",
+      "Navy Blue": "#0C2340",
+      "Purple": "#AF1685",
+      "Lavender": "#7248BD"
+    }
+  },
+  {
+    "series": "Bambu ABS-GF",
+    "brand": "Bambu Lab",
+    "line": "ABS-GF",
+    "material": "ABS",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#FFFFFF",
+      "Black": "#000000",
+      "Gray": "#C6C6C6",
+      "Red": "#E83100",
+      "Orange": "#F48438",
+      "Yellow": "#FFE133",
+      "Green": "#61BF36",
+      "Blue": "#0C3B95"
+    }
+  },
+  {
+    "series": "Bambu ASA",
+    "brand": "Bambu Lab",
+    "line": "ASA",
+    "material": "ASA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#FFFAF2",
+      "Black": "#000000",
+      "Gray": "#8A949E",
+      "Red": "#E02928",
+      "Green": "#00A6A0",
+      "Blue": "#2140B4"
+    }
+  },
+  {
+    "series": "Bambu ASA-Aero",
+    "brand": "Bambu Lab",
+    "line": "ASA-Aero",
+    "material": "ASA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#F5F1DD"
+    }
+  },
+  {
+    "series": "Bambu ASA-CF",
+    "brand": "Bambu Lab",
+    "line": "ASA-CF",
+    "material": "ASA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000"
+    }
+  },
+  {
+    "series": "Bambu PC",
+    "brand": "Bambu Lab",
+    "line": "PC",
+    "material": "PC",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#FFFFFF",
+      "Black": "#000000",
+      "Clear Black": "#686865",
+      "Transparent": "#E4E7E3"
+    }
+  },
+  {
+    "series": "Bambu PC FR",
+    "brand": "Bambu Lab",
+    "line": "PC FR",
+    "material": "PC",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Gray": "#A8A8AA"
+    }
+  },
+  {
+    "series": "Bambu PA6-GF",
+    "brand": "Bambu Lab",
+    "line": "PA6-GF",
+    "material": "PA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "White": "#EAEAE4",
+      "Gray": "#353533",
+      "Black": "#000000",
+      "Orange": "#FF4800",
+      "Yellow": "#FFCE00",
+      "Lime": "#C5ED48",
+      "Blue": "#75AED8",
+      "Brown": "#5B492F"
+    }
+  },
+  {
+    "series": "Bambu PA6-CF",
+    "brand": "Bambu Lab",
+    "line": "PA6-CF",
+    "material": "PA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000"
+    }
+  },
+  {
+    "series": "Bambu PAHT-CF",
+    "brand": "Bambu Lab",
+    "line": "PAHT-CF",
+    "material": "PA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000"
+    }
+  },
+  {
+    "series": "Bambu PPA-CF",
+    "brand": "Bambu Lab",
+    "line": "PPA-CF",
+    "material": "PA",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000"
+    }
+  },
+  {
+    "series": "Bambu PET-CF",
+    "brand": "Bambu Lab",
+    "line": "PET-CF",
+    "material": "PET",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000"
+    }
+  },
+  {
+    "series": "Bambu PPS-CF",
+    "brand": "Bambu Lab",
+    "line": "PPS-CF",
+    "material": "PPS",
+    "source": "https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/resources/profiles/BBL/filament/filaments_color_codes.json",
+    "colors": {
+      "Black": "#000000"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Satin",
+    "brand": "Polymaker",
+    "line": "Panchroma Satin",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Blue": "#0162A6",
+      "Green": "#5EAB71",
+      "Grey": "#797E89",
+      "Orange": "#FE9217",
+      "Polymaker Teal": "#61BBC1",
+      "Purple": "#9272C1",
+      "Red": "#DA1521",
+      "White": "#F5F0EC",
+      "Yellow": "#F4C131",
+      "Black": "#302E30"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Silk",
+    "brand": "Polymaker",
+    "line": "Panchroma Silk",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#363538",
+      "Blue": "#4999C9",
+      "Brass": "#968162",
+      "Bronze": "#AF6B4C",
+      "Chrome": "#85898B",
+      "Gold": "#C49449",
+      "Green": "#55B687",
+      "Light Blue": "#4CC1CB",
+      "Lime": "#C4CF4C",
+      "Magenta": "#AA538E",
+      "Orange": "#EB6232",
+      "Peridot Green": "#7F865B",
+      "Quartz Pink": "#DBBBBB",
+      "Purple": "#786BB0",
+      "Red": "#C1443F",
+      "Rose": "#CF6076",
+      "Rose Gold": "#CBB0B1",
+      "Silver": "#BCC2C8",
+      "Teal": "#66C2B6",
+      "White": "#DFE4E4",
+      "Yellow": "#EEC810",
+      "Dark Blue": "#23599A",
+      "Gunmetal Grey": "#676B6A",
+      "Periwinkle": "#768EC7"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Metallic",
+    "brand": "Polymaker",
+    "line": "Panchroma Metallic",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Gold": "#DA9F1D",
+      "Silver": "#7A838E",
+      "Bronze": "#926043",
+      "Blue": "#2C3449",
+      "Green": "#434D43"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Starlight",
+    "brand": "Polymaker",
+    "line": "Panchroma Starlight",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Mars": "#962E31",
+      "Mercury": "#33322D",
+      "Meteor": "#2F3117",
+      "Nebula": "#462F32",
+      "Neptune": "#113148",
+      "Twilight": "#1E3445",
+      "Aurora": "#314530",
+      "Comet": "#1F312A",
+      "Jupiter": "#774718",
+      "Midnight": "#475A64",
+      "Pulsar": "#5C7BC1"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Galaxy",
+    "brand": "Polymaker",
+    "line": "Panchroma Galaxy",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#161617",
+      "Dark Blue": "#18192D",
+      "Dark Green": "#13484D",
+      "Dark Red": "#451E14",
+      "Dark Grey": "#4E5658"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Celestial",
+    "brand": "Polymaker",
+    "line": "Panchroma Celestial",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Blue": "#6ADCF7",
+      "Green": "#6FE2D2",
+      "Purple": "#9678C8",
+      "White": "#DCDAD0",
+      "Light Yellow": "#D7CE89",
+      "Light Pink": "#C3ADB8",
+      "Yellow": "#F4C76A"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Neon",
+    "brand": "Polymaker",
+    "line": "Panchroma Neon",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Pink": "#FF3670",
+      "Green": "#00F263",
+      "Yellow": "#E5DB2E",
+      "Orange": "#FF7800",
+      "Magenta": "#F21185",
+      "Red": "#FE2D42"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Luminous",
+    "brand": "Polymaker",
+    "line": "Panchroma Luminous",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Blue": "#5FA8C2",
+      "Green": "#BFEB8C",
+      "Orange": "#FEBE5F",
+      "Pink": "#FE9176",
+      "Yellow": "#EEDC48"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Translucent",
+    "brand": "Polymaker",
+    "line": "Panchroma Translucent",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Cyan": "#08ABFB",
+      "Magenta": "#D93B90",
+      "Yellow": "#F9ED3D",
+      "Grey": "#9199A4",
+      "Natural": "#E8E6D0"
+    }
+  },
+  {
+    "series": "Polymaker Panchroma Marble",
+    "brand": "Polymaker",
+    "line": "Panchroma Marble",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Sandstone": "#C1BE97",
+      "Slate Grey": "#94B9C2",
+      "White": "#D7D4DA",
+      "Limestone": "#BCBEBE",
+      "Brick": "#CD7456"
+    }
+  },
+  {
+    "series": "Polymaker PolyLite PLA",
+    "brand": "Polymaker",
+    "line": "PolyLite PLA",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#030305",
+      "White": "#DDD7D3",
+      "Grey": "#8B8E96",
+      "Red": "#D90102",
+      "Blue": "#013178",
+      "Green": "#30A45F",
+      "Yellow": "#F3AA01",
+      "Orange": "#F36201",
+      "Purple": "#6447A5",
+      "Polymaker Teal": "#48B9C2",
+      "Natural": "#DFD3C3",
+      "Brown": "#4B2A17",
+      "Pink": "#F1A1AF",
+      "Magenta": "#F24574",
+      "Beige": "#C2AB72",
+      "Cream": "#EED1A8",
+      "Wine Red": "#D60212",
+      "Olive Green": "#948902",
+      "Jungle Green": "#4E742D",
+      "Lime Green": "#D5D701",
+      "Lemon Yellow": "#EED230",
+      "Stone Blue": "#487BA2",
+      "Aqua Blue": "#5EBDDB",
+      "Azure Blue": "#0061D5",
+      "Steel Grey": "#5D5E63",
+      "Dark Blue": "#041B3D",
+      "Olive Brown": "#A79565",
+      "Dark Gray Green": "#4C5F46",
+      "Cold White": "#EAECF5",
+      "Dark Grey": "#6E8393",
+      "Galaxy Dark Grey": "#5B6068",
+      "Neon Pink": "#FF3670",
+      "Neon Green": "#00F263",
+      "Neon Yellow": "#E5DB2E",
+      "Neon Orange": "#FF7800",
+      "Neon Magenta": "#F21185",
+      "Neon Red": "#FE2D42",
+      "Silk Blue": "#1A72BD",
+      "Silk Lime": "#A4D111"
+    }
+  },
+  {
+    "series": "Polymaker PolyTerra PLA",
+    "brand": "Polymaker",
+    "line": "PolyTerra PLA",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Matte Muted White": "#BBADA4",
+      "Matte Muted Green": "#777E71",
+      "Matte Muted Blue": "#5F778E",
+      "Matte Muted Purple": "#7C5C78",
+      "Matte Muted Red": "#D84B2E",
+      "Matte Charcoal Black": "#2F2E30",
+      "Matte Cotton White": "#F4EFEB",
+      "Matte Fossil Grey": "#8A8C94",
+      "Matte Lava Red": "#ED2F2E",
+      "Matte Sapphire Blue": "#0163A6",
+      "Matte Arctic Teal": "#61BCC3",
+      "Matte Lime Green": "#D7D602",
+      "Matte Army Purple": "#36364A",
+      "Matte Ash Grey": "#485155",
+      "Matte Electric Indigo": "#6858A9",
+      "Matte Pastel Periwinkle": "#ADB4E6",
+      "Matte Sky Blue": "#1AC5FC",
+      "Matte Lotus Pink": "#DD76C0",
+      "Matte Forest Green": "#60AD70",
+      "Matte Sunrise Orange": "#F88B17",
+      "Matte Savannah Yellow": "#F3C432",
+      "Matte Lavender Purple": "#9572BF",
+      "Matte Pastel Peach": "#F6BF8B",
+      "Matte Pastel Banana": "#F7D475",
+      "Matte Pastel Candy": "#F0D6D9",
+      "Matte Pastel Mint": "#D2DEBB",
+      "Matte Earth Brown": "#7C594A",
+      "Matte Sakura Pink": "#EAADBD",
+      "Matte Pastel Peanut": "#BF9573",
+      "Matte Pastel Ice": "#A4D0DF",
+      "Matte Pastel Watermelon": "#EE474B",
+      "Matte Army Red": "#BF312E",
+      "Matte Army Blue": "#2E4462",
+      "Matte Army Dark Green": "#5F6244",
+      "Matte Army Light Green": "#AB8C02",
+      "Matte Army Brown": "#795A4D",
+      "Matte Wood Brown": "#AB7449",
+      "Matte Army Beige": "#DBBAA5"
+    }
+  },
+  {
+    "series": "Polymaker PolyTerra PLA+",
+    "brand": "Polymaker",
+    "line": "PolyTerra PLA+",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Satin Yellow": "#F4C131",
+      "Satin Orange": "#FE9217",
+      "Satin Purple": "#9272C1",
+      "Satin Polymaker Teal": "#61BBC1",
+      "Satin Black": "#030305",
+      "Satin White": "#F5F0EC",
+      "Satin Grey": "#797E89",
+      "Satin Blue": "#0064B9",
+      "Satin Green": "#5EAB71",
+      "Satin Red": "#DA1521"
+    }
+  },
+  {
+    "series": "Polymaker PolyLite PLA Pro",
+    "brand": "Polymaker",
+    "line": "PolyLite PLA Pro",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#161619",
+      "White": "#EBECED",
+      "Grey": "#8D8E93",
+      "Red": "#ED2F20",
+      "Blue": "#013276",
+      "Army Green": "#665A30",
+      "Silver": "#8A8D95",
+      "Green": "#31A45F",
+      "Yellow": "#F0AB01",
+      "Orange": "#FE8E1B",
+      "Purple": "#6547A5",
+      "Polymaker Teal": "#5FC7CF",
+      "Pink": "#EE92AA",
+      "Army Beige": "#C28D5E",
+      "Light Blue": "#A8D4E8",
+      "Light Green": "#C0DDA3",
+      "Light Yellow": "#F4DA78",
+      "Dark Purple": "#2C1C30",
+      "Brown": "#634232",
+      "Magenta": "#EF2F64",
+      "Light Red": "#DC605A",
+      "Gold": "#A66301",
+      "Bronze": "#AE6840",
+      "Metallic Blue": "#2D3449",
+      "Blue-Green": "#022B33",
+      "Metallic Red": "#8D352C",
+      "Metallic Magenta": "#743063",
+      "Cold White": "#D6D5DC",
+      "Dark Grey": "#545859",
+      "Metallic Chrome": "#505A5D",
+      "Metallic Black": "#0C0E0C"
+    }
+  },
+  {
+    "series": "Polymaker PLA Pro",
+    "brand": "Polymaker",
+    "line": "PLA Pro",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "White": "#E2DEDB",
+      "Black": "#0C0E0C",
+      "Grey": "#959FA1",
+      "Blue": "#003287",
+      "Red": "#E20010",
+      "Yellow": "#F4C032",
+      "Orange": "#F97429",
+      "Purple": "#6C5BB1",
+      "Polymaker Teal": "#50DAE4",
+      "Green": "#2D9E59",
+      "Army Beige": "#D0B082",
+      "Army Green": "#757330",
+      "Blue-Green": "#113B41",
+      "Brown": "#7E5B45",
+      "Cold White": "#D9DAE0",
+      "Dark Grey": "#707674",
+      "Dark Purple": "#564C6D",
+      "Light Blue": "#B2DEEF",
+      "Light Green": "#AEDE9C",
+      "Light Red": "#EF6063",
+      "Light Yellow": "#EEE96F",
+      "Magenta": "#FB3D7C",
+      "Pink": "#F2BDD0"
+    }
+  },
+  {
+    "series": "Polymaker PolyMax PLA",
+    "brand": "Polymaker",
+    "line": "PolyMax PLA",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#181718",
+      "White": "#EFECEB",
+      "Grey": "#8D8E93",
+      "Red": "#ED2F20",
+      "Blue": "#013178",
+      "Green": "#31A45F",
+      "Yellow": "#F0AB01",
+      "Orange": "#FE8E1B",
+      "Purple": "#6647A3",
+      "Polymaker Teal": "#4ABAC2",
+      "Pink": "#F02F63",
+      "FDE Beige": "#90755D"
+    }
+  },
+  {
+    "series": "Polymaker PolySonic PLA",
+    "brand": "Polymaker",
+    "line": "PolySonic PLA",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "White": "#E2DEDB",
+      "Black": "#0C0E0C",
+      "Grey": "#73767D",
+      "Blue": "#00307E",
+      "Red": "#E62216",
+      "Yellow": "#F4C032",
+      "Orange": "#F97429",
+      "Purple": "#6C5BB1",
+      "Polymaker Teal": "#50DAE4",
+      "Green": "#2D9E59"
+    }
+  },
+  {
+    "series": "Polymaker HT-PLA",
+    "brand": "Polymaker",
+    "line": "HT-PLA",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#070707",
+      "White": "#F3F3F1",
+      "Grey": "#6C7477",
+      "Blue": "#0F5EA0",
+      "Red": "#AC0200",
+      "Green": "#05AF47",
+      "Teal": "#5FCCB7",
+      "Yellow": "#F0C940",
+      "Orange": "#DC6E38",
+      "Brown": "#4D2D1C"
+    }
+  },
+  {
+    "series": "Polymaker HT-PLA-GF",
+    "brand": "Polymaker",
+    "line": "HT-PLA-GF",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#18191B",
+      "White": "#EFF0EB",
+      "Grey": "#91999F",
+      "Blue": "#084989",
+      "Army Green": "#61583C",
+      "Power Tool Yellow": "#F6B649",
+      "Power Tool Red": "#CA4140",
+      "Power Tool Green": "#CECF45",
+      "Power Tool Teal": "#215966"
+    },
+    "type": "PLA-CF"
+  },
+  {
+    "series": "Polymaker PolyLite PLA-CF",
+    "brand": "Polymaker",
+    "line": "PolyLite PLA-CF",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#302F31"
+    },
+    "type": "PLA-CF"
+  },
+  {
+    "series": "Polymaker Wood PLA",
+    "brand": "Polymaker",
+    "line": "Wood PLA",
+    "material": "PLA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Wood": "#A8754B"
+    }
+  },
+  {
+    "series": "Polymaker PETG",
+    "brand": "Polymaker",
+    "line": "PETG",
+    "material": "PETG",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#070908",
+      "White": "#F8FAF8",
+      "Grey": "#A7AEB2",
+      "Red": "#C23320",
+      "Orange": "#DC7C40",
+      "Blue": "#1B3B99",
+      "Yellow": "#FBE95C",
+      "Dark Grey": "#363D40",
+      "Teal": "#74CABF",
+      "Silver": "#707478",
+      "Green": "#38B837",
+      "Electric Blue": "#3E8CE4",
+      "Purple": "#6947B8",
+      "Dark Blue": "#081B36",
+      "Lime": "#F8FF6B",
+      "Dark Green": "#223622",
+      "Magenta": "#DC5D8C",
+      "Pink": "#F5BEE9",
+      "Dark Purple": "#352A3B",
+      "Army Brown": "#1F1813"
+    }
+  },
+  {
+    "series": "Polymaker PolyLite PETG",
+    "brand": "Polymaker",
+    "line": "PolyLite PETG",
+    "material": "PETG",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#161618",
+      "White": "#EEEBEA",
+      "Grey": "#8C8D93",
+      "Red": "#D92B1C",
+      "Green": "#007A44",
+      "Yellow": "#EEA800",
+      "Blue": "#013178",
+      "Purple": "#6347A5",
+      "Orange": "#F37715",
+      "Polymaker Teal": "#0091A5",
+      "Clear": "#DBD5D6",
+      "Silver": "#5F5E5F",
+      "Gold": "#A85D00",
+      "Translucent Red": "#BE0017",
+      "Translucent Blue": "#01062F",
+      "Translucent Green": "#005F2F",
+      "Dark Blue": "#151C2F",
+      "Dark Green": "#2C342D",
+      "Magenta": "#C1015B",
+      "Pink": "#EE94A5",
+      "Lime": "#D8DB00",
+      "Electric Blue": "#0076C1",
+      "Dark Grey": "#6C6D71",
+      "Dark Purple": "#2E1A47",
+      "Transparent": "#DAD5D2"
+    }
+  },
+  {
+    "series": "Polymaker PolyMax PETG",
+    "brand": "Polymaker",
+    "line": "PolyMax PETG",
+    "material": "PETG",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#181718",
+      "White": "#EFECEB"
+    }
+  },
+  {
+    "series": "Polymaker Fiberon PETG-rCF08",
+    "brand": "Polymaker",
+    "line": "Fiberon PETG-rCF08",
+    "material": "PETG",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#312F2F"
+    },
+    "type": "PETG-CF"
+  },
+  {
+    "series": "Polymaker PolyLite ABS",
+    "brand": "Polymaker",
+    "line": "PolyLite ABS",
+    "material": "ABS",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#16161A",
+      "White": "#F0EBE8",
+      "Grey": "#8C8D93",
+      "Red": "#F3442B",
+      "Green": "#479161",
+      "Yellow": "#EDA900",
+      "Blue": "#003276",
+      "Purple": "#6545A5",
+      "Orange": "#F57517",
+      "Teal": "#01ACBA",
+      "Dark Grey": "#474648",
+      "Pink": "#FFA7C4",
+      "Lime": "#C4D100",
+      "Light Blue": "#8EDBEB",
+      "Gold": "#BD6200",
+      "Galaxy Orange": "#F57517",
+      "Galaxy Purple": "#6545A5",
+      "Galaxy Dark Grey": "#474648",
+      "Galaxy Teal": "#2DCCD3",
+      "Neon Magenta": "#F6162E",
+      "Neon Orange": "#FE602B",
+      "Neon Yellow": "#FFC001",
+      "Neon Green": "#77F0A2",
+      "Metallic Blue": "#0D2441",
+      "Metallic Green": "#3D441E",
+      "Dark Purple": "#46394E",
+      "Galaxy Black": "#212721",
+      "Natural": "#F7F5ED",
+      "Polymaker Teal": "#0094A4"
+    }
+  },
+  {
+    "series": "Polymaker ASA",
+    "brand": "Polymaker",
+    "line": "ASA",
+    "material": "ASA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#17161A",
+      "White": "#DBD7D6",
+      "Grey": "#8D8E92",
+      "Red": "#D82B1C",
+      "Blue": "#003576",
+      "Natural": "#DFD3C3",
+      "Orange": "#F37716",
+      "Purple": "#5F4793",
+      "Army Green": "#5C5E31",
+      "Polymaker Teal": "#0094A4",
+      "Green": "#2E784D",
+      "Yellow": "#EEC000",
+      "Army Brown": "#624234",
+      "Galaxy Blue": "#012C61",
+      "Galaxy Red": "#BF1A11",
+      "Galaxy Green": "#2E764C",
+      "Dark Grey": "#48474A",
+      "Pop Blue": "#008DC3",
+      "Pop Pink": "#D83076",
+      "Pop Green": "#77D730",
+      "Jet Black": "#161618",
+      "Olive Brown": "#A79565",
+      "Dark Gray Green": "#4C5F46",
+      "Dark Purple": "#46394E",
+      "Galaxy Black": "#212721"
+    }
+  },
+  {
+    "series": "Polymaker PolyLite ASA",
+    "brand": "Polymaker",
+    "line": "PolyLite ASA",
+    "material": "ASA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#17161A",
+      "White": "#DBD7D6",
+      "Grey": "#8D8E92",
+      "Red": "#D82B1C",
+      "Blue": "#003576",
+      "Natural": "#DFD3C3",
+      "Orange": "#F37716",
+      "Purple": "#5F4793",
+      "Army Green": "#4E5E28"
+    }
+  },
+  {
+    "series": "Polymaker Fiberon ASA-CF08",
+    "brand": "Polymaker",
+    "line": "Fiberon ASA-CF08",
+    "material": "ASA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#000000",
+      "Navy Blue": "#30548E",
+      "Light Grey": "#ADC4D6",
+      "Dark Grey": "#4D5E70",
+      "Desert Sand": "#CEB69C",
+      "Dark Red": "#855261"
+    }
+  },
+  {
+    "series": "Polymaker PolyMax PC",
+    "brand": "Polymaker",
+    "line": "PolyMax PC",
+    "material": "PC",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#181617",
+      "White": "#DDD7D3",
+      "Grey": "#A5A5AB",
+      "Red": "#DA2A1E",
+      "Blue": "#005DAB"
+    }
+  },
+  {
+    "series": "Polymaker PolyLite PC",
+    "brand": "Polymaker",
+    "line": "PolyLite PC",
+    "material": "PC",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Transparent": "#DAD5D4"
+    }
+  },
+  {
+    "series": "Polymaker Fiberon PA6-GF25",
+    "brand": "Polymaker",
+    "line": "Fiberon PA6-GF25",
+    "material": "PA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Grey": "#75787B"
+    },
+    "type": "PA-CF"
+  },
+  {
+    "series": "Polymaker Fiberon PA6-CF20",
+    "brand": "Polymaker",
+    "line": "Fiberon PA6-CF20",
+    "material": "PA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#312F2F"
+    },
+    "type": "PA-CF"
+  },
+  {
+    "series": "Polymaker Fiberon PA12-CF10",
+    "brand": "Polymaker",
+    "line": "Fiberon PA12-CF10",
+    "material": "PA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#302E2F"
+    },
+    "type": "PA-CF"
+  },
+  {
+    "series": "Polymaker Fiberon PA612-CF15",
+    "brand": "Polymaker",
+    "line": "Fiberon PA612-CF15",
+    "material": "PA",
+    "source": "https://wiki.polymaker.com/polymaker-products/more-about-our-products/hex-codes-and-transmission-distances",
+    "colors": {
+      "Black": "#302E2F"
+    },
+    "type": "PA-CF"
+  },
+  {
+    "series": "Overture PLA Professional",
+    "brand": "Overture",
+    "line": "PLA Professional",
+    "material": "PLA",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "Digital Blue": "#0099E6",
+      "White": "#E8E4DF",
+      "Light Gray": "#74777D",
+      "Yellow": "#FFCD1A",
+      "Pink": "#F092B3",
+      "Green": "#0CCF81",
+      "Purple": "#C157FF",
+      "Dark Blue": "#003B80",
+      "Red": "#FF0505",
+      "Orange": "#FF852E",
+      "Space Gray": "#969BA2",
+      "Black": "#0D110E",
+      "Fresh Red": "#F00000",
+      "Brown": "#AB713E",
+      "Army Green": "#695A28",
+      "Silver Metal": "#C9D0D4",
+      "Wine": "#800020",
+      "Royal Gold": "#E3B145",
+      "Copper": "#BB8330",
+      "Bronze": "#704515",
+      "Moonlight Silver": "#D5DCDD",
+      "Chocolate": "#50311E",
+      "Olive Green": "#B0BE50",
+      "Light Green": "#BCD69B",
+      "Gray Blue": "#8FBBC1",
+      "Light Blue": "#99F1FF",
+      "Highlight Yellow": "#EBFF57"
+    }
+  },
+  {
+    "series": "Overture Super PLA+",
+    "brand": "Overture",
+    "line": "Super PLA+",
+    "material": "PLA",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "Orange": "#FF7A33",
+      "Black": "#000000",
+      "Light Gray": "#BAC8C9",
+      "White": "#FFFFFF",
+      "Red": "#E60000",
+      "Pink": "#FF5786",
+      "Sakura Pink": "#FFCCCD",
+      "Light Brown": "#B8AF99",
+      "Yellow": "#FFD342",
+      "Green": "#00D17A",
+      "Dark Blue": "#183681",
+      "Purple": "#8761C1"
+    }
+  },
+  {
+    "series": "Overture Matte PLA",
+    "brand": "Overture",
+    "line": "Matte PLA",
+    "material": "PLA",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "White": "#E6DEDE",
+      "Light Brown": "#EDD5A6",
+      "Black": "#000000",
+      "Yellow": "#F88F0F",
+      "Blue": "#005DA4",
+      "Light Gray": "#BAC4C4",
+      "Orange": "#F3C102",
+      "Green": "#519F62",
+      "Pink": "#FFE0E1",
+      "Light Blue": "#99FFFA",
+      "Grass Green": "#CEFF5C",
+      "Purple": "#8C69B5",
+      "Chocolate": "#9F826F",
+      "Army Green": "#525234",
+      "Olive Green": "#A88704",
+      "Navy Blue": "#072E4E",
+      "Skin": "#F0DDC2",
+      "Brick Red": "#D22D2F",
+      "Wood": "#AF7643",
+      "Lilac": "#ECD1FF",
+      "Butter Yellow": "#FCFAA6",
+      "Baby Pink": "#FFE0E0",
+      "Bamboo Green": "#A1D66B",
+      "Turquoise": "#60F0E7",
+      "Beige": "#E7EFD7",
+      "Red": "#8F0F1B",
+      "Pastel Red": "#EB3B41",
+      "Light Green": "#AFDEB9"
+    }
+  },
+  {
+    "series": "Overture Silk PLA",
+    "brand": "Overture",
+    "line": "Silk PLA",
+    "material": "PLA",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "Copper": "#641501",
+      "Neon Green": "#91C800",
+      "Gold": "#B76701",
+      "White": "#DDD4CA",
+      "Purple": "#150074",
+      "Fresh Red": "#CC0201",
+      "Red": "#C8030B",
+      "Gray": "#394658",
+      "Blue": "#0353BA",
+      "Green": "#018E63",
+      "Silver": "#818FA0"
+    }
+  },
+  {
+    "series": "Overture Rock PLA",
+    "brand": "Overture",
+    "line": "Rock PLA",
+    "material": "PLA",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "White": "#FFFFFF",
+      "Fossil Rock": "#C2C0BA",
+      "Sedimentary Rock": "#C4B199",
+      "Mars Red": "#D76D3B",
+      "Slate Gray": "#638BA1",
+      "Marigold Yellow": "#FFDA47",
+      "Muted Gray": "#CED2D4",
+      "Moonlight Gray": "#E4E6E7",
+      "Mist Gray": "#F2F3EC",
+      "Haze Gray": "#C3D2DA",
+      "Turquoise Blue": "#A3EAFF",
+      "Turquoise Green": "#86DACD"
+    }
+  },
+  {
+    "series": "Overture Easy PLA",
+    "brand": "Overture",
+    "line": "Easy PLA",
+    "material": "PLA",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "White": "#FFFFFF",
+      "Black": "#000000",
+      "Red": "#FF2C29",
+      "Space Gray": "#B2B8B8",
+      "Rock White": "#EDF0F2",
+      "Glow Orange": "#FF9C66",
+      "Glow Red": "#FF7D7A",
+      "Glow Blue": "#5EB7D4",
+      "Glow Yellow": "#EBFF6B",
+      "Shimmer Dark Green": "#008059",
+      "Shimmer Silver Green": "#9ECB86",
+      "Shimmer Bronze": "#81BA6D",
+      "Shimmer Purple": "#906482",
+      "Caramel": "#A88D5D",
+      "Green": "#4DFF64",
+      "Orange": "#FF5F2E",
+      "Yolk Yellow": "#FFE357",
+      "Pine Green": "#00A5A8",
+      "Magenta": "#FD3DB5",
+      "Purple": "#7B49A2",
+      "Cobalt Blue": "#274DA0",
+      "Sky Blue": "#3BC9ED",
+      "Beige": "#F7F6ED",
+      "Yellow": "#FCFF66",
+      "Pink": "#FFC0CB",
+      "Digital Blue": "#0696EF"
+    }
+  },
+  {
+    "series": "Overture Air PLA",
+    "brand": "Overture",
+    "line": "Air PLA",
+    "material": "PLA",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "Wood": "#E6C49E",
+      "White": "#EDD5B7",
+      "Black": "#000000",
+      "Light Gray": "#AFAEAB",
+      "Orange": "#FD9106",
+      "Neon Green": "#C0D904",
+      "Yellow": "#F5C001"
+    }
+  },
+  {
+    "series": "Overture ABS",
+    "brand": "Overture",
+    "line": "ABS",
+    "material": "ABS",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "Natural": "#F8F8EE",
+      "White": "#FFFFFF",
+      "Green": "#3D9441",
+      "Purple": "#7142A3",
+      "Black": "#000000",
+      "Grass Green": "#C4D802",
+      "Diamond Orange": "#FF8133",
+      "Diamond Purple": "#A04ED0",
+      "Diamond Gray": "#8C8C8C",
+      "Gray": "#CACAC9",
+      "Blue": "#00628F",
+      "Glow Green": "#EBEFEE",
+      "Yellow": "#FFFF47",
+      "Dark Red": "#FF311F"
+    }
+  },
+  {
+    "series": "Overture ASA",
+    "brand": "Overture",
+    "line": "ASA",
+    "material": "ASA",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "Black": "#000000",
+      "Natural": "#F1E6B3",
+      "Gray": "#B5B9BA",
+      "Olive Green": "#6B7550",
+      "Green": "#01AA5E",
+      "Yellow": "#FFE802",
+      "Brown": "#785F53",
+      "Diamond Blue": "#324485",
+      "Diamond Red": "#C01616",
+      "Diamond Green": "#26A648",
+      "White": "#FFFFFF",
+      "Blue": "#002979",
+      "Red": "#AF251E",
+      "Orange": "#FF9A40"
+    }
+  },
+  {
+    "series": "Overture PC Professional",
+    "brand": "Overture",
+    "line": "PC Professional",
+    "material": "PC",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "White": "#FFFFFF",
+      "Black": "#000000",
+      "Light Gray": "#E3E8E7",
+      "Blue": "#0378D0"
+    }
+  },
+  {
+    "series": "Overture Easy Nylon",
+    "brand": "Overture",
+    "line": "Easy Nylon",
+    "material": "PA",
+    "source": "https://wiki.overture3d.com/en/Basics/HexCode",
+    "colors": {
+      "Black": "#000000",
+      "Gray": "#808E93"
+    }
+  },
+  {
+    "series": "Prusament PLA",
+    "brand": "Prusament",
+    "line": "PLA",
+    "material": "PLA",
+    "source": "https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314",
+    "colors": {
+      "Anthracite Grey": "#3F4647",
+      "Army Green": "#5E6344",
+      "Azure Blue": "#0682AC",
+      "Lime Green": "#A7B852",
+      "Ms. Pink": "#E34A93",
+      "My Silverness": "#AEB8C0",
+      "Oh My Gold": "#CE9F2D",
+      "Pearl White": "#D0D7D6",
+      "Royal Blue": "#04518E",
+      "Viva La Bronze": "#B38E3E",
+      "Blood Red": "#990303",
+      "Chalky Blue": "#6F9AAA",
+      "Galaxy Green": "#426639",
+      "Galaxy Purple": "#0F0939",
+      "Galaxy Silver": "#999A9F",
+      "Gentleman's Grey": "#354046",
+      "Gravity Grey": "#9FA4A7",
+      "Jet Black": "#24292A",
+      "Lipstick Red": "#D03036",
+      "Marble Grey": "#B0B4B4",
+      "Noctua Beige": "#E7CEB4",
+      "Noctua Brown": "#653525",
+      "Opal Green": "#075B49",
+      "Pearl Mouse": "#A49D8D",
+      "Pineapple Yellow": "#EFD006",
+      "Pistachio Green": "#93A683",
+      "Prusa Galaxy Black": "#3D3E3C",
+      "Pristine White": "#E6EAED",
+      "Prusa Orange": "#FE6E31",
+      "Prusa Pro Green": "#00C389",
+      "Simply Green": "#70A640",
+      "Vanilla White": "#D9D4C4",
+      "Mystic Brown": "#482E31",
+      "Mystic Green": "#555845"
+    }
+  },
+  {
+    "series": "Prusament Woodfill",
+    "brand": "Prusament",
+    "line": "Woodfill",
+    "material": "PLA",
+    "source": "https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314",
+    "colors": {
+      "Chocolate Brown": "#543C27",
+      "Linden Light": "#DFBF9F",
+      "Pastel Brown": "#916E47"
+    }
+  },
+  {
+    "series": "Prusament PETG",
+    "brand": "Prusament",
+    "line": "PETG",
+    "material": "PETG",
+    "source": "https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314",
+    "colors": {
+      "Anthracite Grey": "#3F4646",
+      "Carmine Red Transparent": "#B5422F",
+      "Chalky Blue": "#6F9AA9",
+      "Clear": "#E4E7E3",
+      "Jet Black": "#292B2B",
+      "Jungle Green": "#007248",
+      "Lipstick Red": "#BB2E32",
+      "Mango Yellow": "#F2B706",
+      "Matte Black": "#303635",
+      "Neon Green Transparent": "#A6EC5E",
+      "Ocean Blue": "#1A4C54",
+      "Pistachio Green": "#93A682",
+      "Prusa Galaxy Black": "#494546",
+      "Prusa Orange": "#EB5403",
+      "Prusa Orange Transparent": "#F17230",
+      "Prusa Pro Green": "#00FA9A",
+      "Shimmering Violet": "#1D1991",
+      "Signal White": "#E5E0E1",
+      "Sky Blue": "#346CE3",
+      "Terracotta Light": "#B87F69",
+      "Ultramarine Blue Transparent": "#2B3B60",
+      "Urban Grey": "#95908C",
+      "Yellow Gold": "#9A8523"
+    }
+  },
+  {
+    "series": "Prusament ASA",
+    "brand": "Prusament",
+    "line": "ASA",
+    "material": "ASA",
+    "source": "https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314",
+    "colors": {
+      "Jet Black": "#292824",
+      "Lipstick Red": "#D03036",
+      "Natural": "#D6D6CB",
+      "Olive Green": "#617512",
+      "Prusa Galaxy Black": "#3E413E",
+      "Prusa Orange": "#F55927",
+      "Prusa Pro Green": "#00FA9A",
+      "Sapphire Blue": "#3B4467",
+      "Signal White": "#E3DFD7"
+    }
+  },
+  {
+    "series": "Prusament PC Blend",
+    "brand": "Prusament",
+    "line": "PC Blend",
+    "material": "PC",
+    "source": "https://help.prusa3d.com/article/hueforge-filament-transparency-values-and-hexcodes_762314",
+    "colors": {
+      "Jet Black": "#24292A",
+      "Natural": "#DFDFD1",
+      "Prusa Orange": "#EA5E19",
+      "Urban Grey": "#999595",
+      "Prusa Pro Green": "#5AECCB"
+    }
+  },
+  {
+    "series": "SUNLU PLA",
+    "brand": "SUNLU",
+    "line": "PLA",
+    "material": "PLA",
+    "source": "https://store.sunlu.com/products/over-6kg-of-pla-pla-meta-3d-filaments-1kg-2-2lbs-fit-most-of-fdm-printer",
+    "colors": {
+      "Black": "#000000",
+      "Roasted Chestnut Black": "#1D0E07",
+      "Midnight Black": "#28334A",
+      "White": "#FFFFFF",
+      "Ceramic White": "#F4F9FF",
+      "Bone White": "#EEE7D4",
+      "Beige": "#F0E0D6",
+      "Grey": "#75787B",
+      "Red": "#BC2726",
+      "Magenta": "#C52E79",
+      "Lavender Purple": "#685BC7",
+      "Klein Blue": "#1729AB",
+      "Cyan": "#00A3E0",
+      "Yellow": "#FFF13F",
+      "Vivid Yellow": "#EAC642",
+      "Sunny Orange": "#ED7334",
+      "Green": "#1DAA27",
+      "Olive Green": "#5A6D3D",
+      "Oak": "#C2B29A",
+      "Coffee Brown": "#362111"
+    }
+  },
+  {
+    "series": "SUNLU PLA+",
+    "brand": "SUNLU",
+    "line": "PLA+",
+    "material": "PLA",
+    "source": "https://store.sunlu.com/products/over-6kg-bundle-sale-pla-and-pla-plus-pla-meta-macaron-filament1kg-roll",
+    "colors": {
+      "Black": "#000000",
+      "Roasted Chestnut Black": "#1D0E07",
+      "Midnight Black": "#28334A",
+      "White": "#FFFFFF",
+      "Ceramic White": "#F4F9FF",
+      "Bone White": "#EEE7D4",
+      "Beige": "#F0E0D6",
+      "Grey": "#75787B",
+      "Red": "#BC2726",
+      "Magenta": "#C52E79",
+      "Lavender Purple": "#685BC7",
+      "Klein Blue": "#1729AB",
+      "Cyan": "#00A3E0",
+      "Yellow": "#FFF13F",
+      "Vivid Yellow": "#EAC642",
+      "Sunny Orange": "#ED7334",
+      "Green": "#1DAA27",
+      "Olive Green": "#5A6D3D",
+      "Oak": "#C2B29A",
+      "Coffee Brown": "#362111"
+    }
+  },
+  {
+    "series": "SUNLU High Speed PLA",
+    "brand": "SUNLU",
+    "line": "High Speed PLA",
+    "material": "PLA",
+    "source": "https://store.sunlu.com/products/moq-6-rolls-high-speed-pla-filament-1kg",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Grey": "#75787B",
+      "Red": "#BC2726",
+      "Klein Blue": "#1729AB",
+      "Yellow": "#FFF13F",
+      "Green": "#1DAA27",
+      "Sky Blue": "#4CCBFE",
+      "Lavender Purple": "#685BC7",
+      "Pink": "#FF89C0",
+      "Sunny Orange": "#ED7334",
+      "Olive Green": "#5A6D3D",
+      "Coral Pink": "#FF8674",
+      "Mocha Mousse": "#A47B67",
+      "Jelly Green": "#72DBD4"
+    }
+  },
+  {
+    "series": "SUNLU High Speed PLA+ 2.0",
+    "brand": "SUNLU",
+    "line": "High Speed PLA+ 2.0",
+    "material": "PLA",
+    "source": "https://store.sunlu.com/products/moq-6kg-high-speed-pla-2-0hspla-plus-2-0-high-speed-3d-printer-filament-1kg",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Grey": "#75787B",
+      "Red": "#BC2726",
+      "Yellow": "#FFF13F",
+      "Blue": "#2556BC",
+      "Green": "#1DAA27",
+      "Olive Green": "#5A6D3D",
+      "Pink": "#E67C99",
+      "Orange": "#EF8646"
+    }
+  },
+  {
+    "series": "SUNLU High Speed Matte PLA",
+    "brand": "SUNLU",
+    "line": "High Speed Matte PLA",
+    "material": "PLA",
+    "source": "https://store.sunlu.com/products/moq-6kg-high-speed-matte-pla-3d-printer-filament-1kg",
+    "colors": {
+      "Black": "#1F2123",
+      "White": "#FFFFF9",
+      "Grey": "#63666A",
+      "Sky Blue": "#AEEAFF",
+      "Chocolate": "#906557",
+      "Sunny Orange": "#FF8C54",
+      "Sakura Pink": "#FFE0E8",
+      "Lemon Yellow": "#F2F0A1",
+      "Cherry Red": "#FD404B",
+      "Mint Green": "#00C7B1",
+      "Olive Green": "#5A6D3D"
+    }
+  },
+  {
+    "series": "SUNLU Silk PLA+",
+    "brand": "SUNLU",
+    "line": "Silk PLA+",
+    "material": "PLA",
+    "source": "https://store.sunlu.com/products/over-6kg-of-sunlu-silk-pla-3d-printer-filament-1-75mm-1kg-2-2lbs",
+    "colors": {
+      "Black": "#1D1C1B",
+      "White": "#FFFFF9",
+      "Grey": "#7F95A5",
+      "Red": "#E13E52",
+      "Black Jade": "#3D493E",
+      "Brass": "#FFAE11",
+      "Red Copper": "#A45E49",
+      "Bronze": "#779E7C",
+      "Candy Dandy": "#FB637E",
+      "Light Gold": "#F1BE48",
+      "Silver": "#91A2C0",
+      "Yellow": "#F7DE02",
+      "Green": "#04C7B1",
+      "Purple": "#904896",
+      "Blue": "#00AAEA",
+      "Orange": "#FF7F32",
+      "Pink": "#FFC2D8",
+      "Dark Purple": "#485CC7"
+    }
+  },
+  {
+    "series": "SUNLU High Speed Matte PETG",
+    "brand": "SUNLU",
+    "line": "High Speed Matte PETG",
+    "material": "PETG",
+    "source": "https://store.sunlu.com/products/high-speed-matte-petg-3d-printer-filament-1kg",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Grey": "#75787B",
+      "Red": "#BC2726",
+      "Lavender Purple": "#685BC7",
+      "Klein Blue": "#1729AB",
+      "Mocha Mousse": "#A47B67",
+      "Sky Blue": "#4CCBFE",
+      "Magenta": "#C52E79",
+      "Coral Pink": "#FF8674",
+      "Sunny Orange": "#ED7334",
+      "Yellow": "#FFF13F",
+      "Olive Green": "#5A6D3D",
+      "Green": "#1DAA27",
+      "Mint Green": "#4CA98F"
+    }
+  },
+  {
+    "series": "SUNLU ABS",
+    "brand": "SUNLU",
+    "line": "ABS",
+    "material": "ABS",
+    "source": "https://store.sunlu.com/products/over-6kg-bundle-sale-abs-filament-1kg-roll",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Beige": "#F0E0D6",
+      "Grey": "#75787B",
+      "Red": "#BC2726",
+      "Magenta": "#C52E79",
+      "Lavender Purple": "#685BC7",
+      "Klein Blue": "#1729AB",
+      "Cyan": "#00A3E0",
+      "Yellow": "#FFF13F",
+      "Vivid Yellow": "#EAC642",
+      "Sunny Orange": "#ED7334",
+      "Green": "#1DAA27",
+      "Olive Green": "#5A6D3D",
+      "Oak": "#C2B29A",
+      "Coffee Brown": "#362111",
+      "Silver": "#888F98",
+      "Golden": "#BDA261"
+    }
+  },
+  {
+    "series": "SUNLU ASA",
+    "brand": "SUNLU",
+    "line": "ASA",
+    "material": "ASA",
+    "source": "https://store.sunlu.com/products/sunlu-asa-filament-1-75mm",
+    "colors": {
+      "Black": "#000000",
+      "Natural": "#F4F2EB",
+      "White": "#FFFFFF",
+      "Grey": "#75787B",
+      "Red": "#BC2726",
+      "Klein Blue": "#1729AB",
+      "Yellow": "#FFF13F",
+      "Green": "#1DAA27",
+      "Lavender Purple": "#685BC7",
+      "Mocha Mousse": "#A47B67"
+    }
+  },
+  {
+    "series": "ELEGOO PLA",
+    "brand": "ELEGOO",
+    "line": "PLA",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/pla-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Grey": "#8F949B",
+      "Neon Green": "#08E327",
+      "Dark Blue": "#2240AF",
+      "Red": "#EA140E",
+      "Yellow": "#FBEC07",
+      "Orange": "#FD7C18",
+      "Pink": "#F9B0BD",
+      "Purple": "#603BA0",
+      "Translucent": "#FDFCF1",
+      "Sky Blue": "#32D0EC",
+      "Sea Green": "#08B690",
+      "Space Grey": "#7E7E7E",
+      "Wood Color": "#B19870",
+      "Brown": "#9E6A4B",
+      "Beige": "#F4E0B8",
+      "Copper Filled": "#895837"
+    }
+  },
+  {
+    "series": "ELEGOO PLA Basic",
+    "brand": "ELEGOO",
+    "line": "PLA Basic",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/pla-basic-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Black": "#000000",
+      "Red": "#B92C1F",
+      "Yellow": "#FFEA31",
+      "Cyan": "#3AA2FF",
+      "Purple": "#725AEF",
+      "Cocoa Brown": "#665345",
+      "Hot Pink": "#FF5D8E",
+      "Sunflower Yellow": "#FBB404",
+      "Cobalt Blue": "#1341D2",
+      "Apple Green": "#C2DE31",
+      "Turquoise Green": "#23C5C5",
+      "White": "#F7F7F2",
+      "Grey": "#B2B3BF",
+      "Beige": "#FBE4C4",
+      "Pink": "#FF98B2",
+      "Translucent": "#FDFCF1",
+      "Green": "#00B35F",
+      "Misty Blue": "#586D83",
+      "Orange": "#FD7C18",
+      "Deep Grey": "#545859",
+      "Light Cyan": "#47D7AC",
+      "Magenta": "#EC008C",
+      "Cream Yellow": "#EFDBB2",
+      "Dark Green": "#304F42",
+      "Olive Green": "#445A3E"
+    }
+  },
+  {
+    "series": "ELEGOO PLA Plus",
+    "brand": "ELEGOO",
+    "line": "PLA Plus",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/elegoo-pla-plus-3d-printer-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Grey": "#8F949B",
+      "Neon Green": "#08E327",
+      "Dark Blue": "#2240AF",
+      "Red": "#EA140E",
+      "Yellow": "#FBEC07",
+      "Orange": "#FD7C18",
+      "Sky Blue": "#32D0EC",
+      "Sea Green": "#08B690",
+      "Space Grey": "#7E7E7E",
+      "Translucent": "#FDFCF1",
+      "Pink": "#F9B0BD",
+      "Purple": "#603BA0",
+      "Beige": "#F4E0B8",
+      "Wood Color": "#B19870",
+      "Brown": "#9E6A4B",
+      "Oak Wood Color": "#C3B39B",
+      "Mango Yellow": "#FFC82E",
+      "True Green": "#20AB2A",
+      "Bone White": "#EEE7D4",
+      "Pumpkin Orange": "#ED7536",
+      "Sakura Pink": "#FFE0E6",
+      "Chocolate Brown": "#73412D",
+      "Coffee Brown": "#382412",
+      "Chestnut Black": "#3A302E",
+      "Midnight Black": "#2B354C"
+    }
+  },
+  {
+    "series": "ELEGOO Rapid PLA Plus",
+    "brand": "ELEGOO",
+    "line": "Rapid PLA Plus",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/elegoo-rapid-pla-plus-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Grey": "#8F949B",
+      "Blue": "#2240AF",
+      "Green": "#08E327",
+      "Red": "#EA140E",
+      "Orange": "#FD7C18",
+      "Yellow": "#FBEC07",
+      "Silver": "#9F9F9F",
+      "Brown": "#9E6A4B",
+      "Beige": "#F4E0B8",
+      "Ocean Blue": "#03A4E0",
+      "Mango Yellow": "#FFC82E",
+      "Teal Green": "#03A598",
+      "True Green": "#20AB2A",
+      "Sakura Pink": "#FFE0E6",
+      "Chocolate Brown": "#73412D",
+      "Coffee Brown": "#382412",
+      "Chestnut Black": "#3A302E",
+      "Midnight Black": "#2B354C"
+    }
+  },
+  {
+    "series": "ELEGOO PLA Pro",
+    "brand": "ELEGOO",
+    "line": "PLA Pro",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/pla-pro-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Burgundy Red": "#9C2129",
+      "Blue": "#2240AF",
+      "Light Blue": "#339BF7",
+      "Green": "#08E327",
+      "Yellow": "#FBEC07",
+      "Grey": "#8F949B",
+      "Purple": "#603BA0",
+      "Silver": "#9F9F9F",
+      "True Red": "#C31C31",
+      "Neon Green": "#08E327",
+      "Beige": "#F4E0B8",
+      "Hot Pink": "#FF5D8E"
+    }
+  },
+  {
+    "series": "ELEGOO PLA Matte",
+    "brand": "ELEGOO",
+    "line": "PLA Matte",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/pla-matte-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Navy Blue": "#2D3F6F",
+      "Black": "#090909",
+      "White": "#F6F6F6",
+      "Ruby Red": "#BB2C2E",
+      "Teal Green": "#74CDC7",
+      "Sunshine Yellow": "#F7D863",
+      "Slate Grey": "#969799",
+      "Lavender Purple": "#9D85D1",
+      "Sakura Pink": "#F9C2D5",
+      "Ice Blue": "#B3F3FD",
+      "Beige": "#F4E0B8",
+      "Mint Green": "#DBEBBA",
+      "Earth Brown": "#805947",
+      "Orange": "#F78D52"
+    }
+  },
+  {
+    "series": "ELEGOO PLA Silk",
+    "brand": "ELEGOO",
+    "line": "PLA Silk",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/elegoo-silk-pla-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Gold": "#FFD10E",
+      "Silver Grey": "#DBDDE2",
+      "Copper": "#B2744F",
+      "White": "#FFFFFF",
+      "Coral Pink": "#F4717D",
+      "Mint Green": "#53D8D4",
+      "Holly Green": "#408E67",
+      "Red": "#ED646B",
+      "Sky Blue": "#24D3F5",
+      "Bluish Purple": "#6054CF",
+      "Peach Pink": "#F29CB0",
+      "True Red": "#C31C31"
+    }
+  },
+  {
+    "series": "ELEGOO PLA Metallic",
+    "brand": "ELEGOO",
+    "line": "PLA Metallic",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/pla-metal-filament-1-75-mm-colored-1-kg",
+    "colors": {
+      "Gold": "#706457",
+      "Bronze": "#614638",
+      "Blue": "#3A4E6A",
+      "Green": "#415C51"
+    }
+  },
+  {
+    "series": "ELEGOO PLA Translucent",
+    "brand": "ELEGOO",
+    "line": "PLA Translucent",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/pla-translucent",
+    "colors": {
+      "Crystal White": "#FDFCF1",
+      "Light Grey": "#898D8D",
+      "Red": "#C5003E",
+      "Yellow": "#FFD100",
+      "Light Blue": "#5BC2E7",
+      "Green": "#008755",
+      "Pink": "#F67599",
+      "Light Purple": "#8B84D7",
+      "Rose Red": "#DA1984"
+    }
+  },
+  {
+    "series": "ELEGOO PLA Wood",
+    "brand": "ELEGOO",
+    "line": "PLA Wood",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/pla-wood",
+    "colors": {
+      "Wood filled": "#9D8058",
+      "Light Brown": "#D7C4B4",
+      "Walnut Wood": "#77504A",
+      "Rosewood": "#523530",
+      "Tan Birch": "#F2E9DD",
+      "Medium Brown": "#885A40"
+    }
+  },
+  {
+    "series": "ELEGOO PLA Glow",
+    "brand": "ELEGOO",
+    "line": "PLA Glow",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/pla-glow",
+    "colors": {
+      "Blue": "#80CBF7",
+      "Green": "#ADE589",
+      "Yellow": "#F6F05C",
+      "Orange": "#FFA067",
+      "Pink": "#FF766D"
+    }
+  },
+  {
+    "series": "ELEGOO PLA-CF",
+    "brand": "ELEGOO",
+    "line": "PLA-CF",
+    "material": "PLA",
+    "source": "https://us.elegoo.com/products/pla-cf-filament-1-75mm-black-1kg",
+    "colors": {
+      "Black": "#000000",
+      "Grey": "#858590",
+      "Red": "#AE494B",
+      "Blue": "#2E437D",
+      "Green": "#0F775F",
+      "Purple": "#69419A",
+      "Brown": "#5C3D31"
+    },
+    "type": "PLA-CF"
+  },
+  {
+    "series": "ELEGOO PETG HF",
+    "brand": "ELEGOO",
+    "line": "PETG HF",
+    "material": "PETG",
+    "source": "https://us.elegoo.com/products/petg-hf",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Grey": "#8F949B",
+      "Red": "#EA140E",
+      "Blue": "#2240AF",
+      "Green": "#00B35F",
+      "Yellow": "#FBEC07",
+      "Orange": "#FD7C18",
+      "Brown": "#9E6A4B",
+      "Beige": "#F4E0B8",
+      "Transparent": "#F3F3F3",
+      "Space Grey": "#7E7E7E"
+    }
+  },
+  {
+    "series": "ELEGOO PETG Pro",
+    "brand": "ELEGOO",
+    "line": "PETG Pro",
+    "material": "PETG",
+    "source": "https://us.elegoo.com/products/petg-pro-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Blue": "#2240AF",
+      "Grey": "#8F949B",
+      "Silver": "#9F9F9F",
+      "Pink": "#F67599",
+      "Red": "#EA140E",
+      "Olive Green": "#25460F",
+      "Burgundy Red": "#9C2129",
+      "Light Blue": "#339BF7",
+      "Green": "#00B35F",
+      "Yellow": "#FBEC07",
+      "Purple": "#603BA0"
+    }
+  },
+  {
+    "series": "ELEGOO PETG Translucent",
+    "brand": "ELEGOO",
+    "line": "PETG Translucent",
+    "material": "PETG",
+    "source": "https://us.elegoo.com/products/petg-translucent",
+    "colors": {
+      "Blue": "#4A92D3",
+      "Green": "#46B8A7",
+      "Orange": "#DF6428",
+      "Purple": "#976BB9",
+      "Grey": "#7D7D7D",
+      "Olive Green": "#5C7443",
+      "Amber": "#B16D3A",
+      "Pink": "#D18F97"
+    }
+  },
+  {
+    "series": "ELEGOO PETG Glitter",
+    "brand": "ELEGOO",
+    "line": "PETG Glitter",
+    "material": "PETG",
+    "source": "https://us.elegoo.com/products/petg-glitter",
+    "colors": {
+      "Black": "#707372",
+      "Blue": "#006298",
+      "Orange": "#FF7F41",
+      "Light Grey": "#B2B4B2",
+      "Light Pink": "#CCA1A6",
+      "Light Purple": "#C6A1CF",
+      "Light Brown": "#DDA46F",
+      "Teal Green": "#00685E",
+      "Purple Pink": "#B580D1",
+      "Olive Green": "#708573",
+      "Olive Yellow": "#BBB323"
+    }
+  },
+  {
+    "series": "ELEGOO PETG-CF",
+    "brand": "ELEGOO",
+    "line": "PETG-CF",
+    "material": "PETG",
+    "source": "https://us.elegoo.com/products/petg-cf-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Black": "#000000",
+      "Grey": "#858590",
+      "Green": "#0F775F",
+      "Red": "#AE494B",
+      "Purple": "#69419A",
+      "Blue": "#2E437D"
+    },
+    "type": "PETG-CF"
+  },
+  {
+    "series": "ELEGOO PETG-GF",
+    "brand": "ELEGOO",
+    "line": "PETG-GF",
+    "material": "PETG",
+    "source": "https://us.elegoo.com/products/petg-gf-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Black": "#0C0908",
+      "Grey": "#858590",
+      "White": "#FFFFFF"
+    },
+    "type": "PETG-CF"
+  },
+  {
+    "series": "ELEGOO ABS",
+    "brand": "ELEGOO",
+    "line": "ABS",
+    "material": "ABS",
+    "source": "https://us.elegoo.com/products/abs-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Black": "#000000",
+      "White": "#FFFFFF",
+      "Red": "#B92C1F",
+      "Grey": "#8F949B",
+      "Blue": "#171C8F",
+      "Orange": "#FF4C00",
+      "Yellow": "#F5E215",
+      "Green": "#00AC1D",
+      "Purple": "#A506B4",
+      "Pink": "#F77D7F",
+      "Cyan": "#8DE2B8",
+      "Olive Green": "#589C00",
+      "Sky Blue": "#36A7F7",
+      "Orange Yellow": "#E3BF1F",
+      "Navy Blue": "#0B0635"
+    }
+  },
+  {
+    "series": "ELEGOO ASA",
+    "brand": "ELEGOO",
+    "line": "ASA",
+    "material": "ASA",
+    "source": "https://us.elegoo.com/products/asa-filament-1-75mm-colored-1kg",
+    "colors": {
+      "Deep Black": "#000000",
+      "Warm White": "#FFFAF2",
+      "Blue": "#2240AF",
+      "Teal Green": "#03A598",
+      "Grey": "#8F949B",
+      "Red": "#EA140E"
+    }
+  },
+  {
+    "series": "ELEGOO ASA-CF",
+    "brand": "ELEGOO",
+    "line": "ASA-CF",
+    "material": "ASA",
+    "source": "https://us.elegoo.com/products/asa-cf",
+    "colors": {
+      "Black": "#000000",
+      "Grey": "#858590",
+      "Red": "#AE494B",
+      "Blue": "#2E437D",
+      "Green": "#0F775F",
+      "Sand": "#95866F"
+    }
   }
 ]

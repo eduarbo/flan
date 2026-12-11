@@ -73,5 +73,284 @@
     "White": "33100",
     "Yellow": "33400",
     "Cream": "33401"
+  },
+  "Bambu PLA Lite": {
+    "Black": "16100",
+    "Gray": "16101",
+    "Dark Gray": "16102",
+    "White": "16103",
+    "Red": "16200",
+    "Orange": "16301",
+    "Yellow": "16400",
+    "Sunflower Yellow": "16401",
+    "Green": "16501",
+    "Cyan": "16600",
+    "Blue": "16601",
+    "Matte Beige": "16700",
+    "Cocoa Brown": "16800"
+  },
+  "Bambu PLA Tough+": {
+    "Black": "12104",
+    "Gray": "12105",
+    "Silver": "12106",
+    "White": "12107",
+    "Orange": "12301",
+    "Yellow": "12401",
+    "Cyan": "12601"
+  },
+  "Bambu PLA Tough": {
+    "White": "12100",
+    "Black": "12101",
+    "Gray": "12102",
+    "Silver": "12103",
+    "Vermilion Red": "12200",
+    "Orange": "12300",
+    "Yellow": "12400",
+    "Pine Green": "12500",
+    "Light Blue": "12600",
+    "Lavender Blue": "12700"
+  },
+  "Bambu PLA Pure": {
+    "Pure White": "17100",
+    "Absolute Black": "17101",
+    "Milky Pink": "17200",
+    "Apricot": "17300",
+    "Baby Blue": "17600"
+  },
+  "Bambu PLA Silk+": {
+    "Titan Gray": "13108",
+    "Silver": "13109",
+    "White": "13110",
+    "Candy Red": "13205",
+    "Rose Gold": "13206",
+    "Pink": "13207",
+    "Champagne": "13404",
+    "Gold": "13405",
+    "Candy Green": "13506",
+    "Mint": "13507",
+    "Baby Blue": "13603",
+    "Blue": "13604",
+    "Purple": "13702"
+  },
+  "Bambu PLA Silk": {
+    "Silver": "13104",
+    "White": "13105",
+    "Pink": "13202",
+    "Copper": "13300",
+    "Gold": "13401",
+    "Green": "13502",
+    "Blue": "13601",
+    "Purple": "13701"
+  },
+  "Bambu PLA Translucent": {
+    "Red": "13210",
+    "Cherry Pink": "13211",
+    "Orange": "13301",
+    "Mellow Yellow": "13410",
+    "Light Jade": "13510",
+    "Ice Blue": "13610",
+    "Blue": "13611",
+    "Teal": "13612",
+    "Purple": "13710",
+    "Lavender": "13711"
+  },
+  "Bambu PLA Metal": {
+    "Iron Gray Metallic": "13100",
+    "Iridium Gold Metallic": "13400",
+    "Oxide Green Metallic": "13500",
+    "Cobalt Blue Metallic": "13600",
+    "Copper Brown Metallic": "13800"
+  },
+  "Bambu PLA Galaxy": {
+    "Brown": "13203",
+    "Green": "13503",
+    "Nebulae": "13504",
+    "Purple": "13602"
+  },
+  "Bambu PLA Sparkle": {
+    "Onyx Black Sparkle": "13101",
+    "Slate Gray Sparkle": "13102",
+    "Crimson Red Sparkle": "13200",
+    "Classic Gold Sparkle": "13402",
+    "Alpine Green Sparkle": "13501",
+    "Royal Purple Sparkle": "13700"
+  },
+  "Bambu PLA Marble": {
+    "White Marble": "13103",
+    "Red Granite": "13201"
+  },
+  "Bambu PLA Wood": {
+    "White Oak": "13106",
+    "Black Walnut": "13107",
+    "Rosewood": "13204",
+    "Ochre Yellow": "13403",
+    "Classic Birch": "13505",
+    "Clay Brown": "13801"
+  },
+  "Bambu PLA Glow": {
+    "Glow Pink": "15200",
+    "Glow Orange": "15300",
+    "Glow Yellow": "15400",
+    "Glow Green": "15500",
+    "Glow Blue": "15600"
+  },
+  "Bambu PLA Palette": {
+    "White": "18100",
+    "Key": "18101",
+    "Magenta": "18200",
+    "Yellow": "18400",
+    "Cyan": "18600"
+  },
+  "Bambu PLA Dynamic": {
+    "UV Color Changing - White to Coral": "15100"
+  },
+  "Bambu PLA Aero": {
+    "White": "14102",
+    "Black": "14103",
+    "Gray": "14104"
+  },
+  "Bambu PLA-CF": {
+    "Black": "14100",
+    "Lava Gray": "14101",
+    "Burgundy Red": "14200",
+    "Matcha Green": "14500",
+    "Jeans Blue": "14600",
+    "Royal Blue": "14601",
+    "Iris Purple": "14700"
+  },
+  "Bambu PETG Basic": {
+    "Black": "30105",
+    "White": "30106",
+    "Gray": "30107",
+    "Misty Blue": "30108",
+    "Red": "30201",
+    "Orange": "30301",
+    "Yellow": "30402",
+    "Dark Beige": "30403",
+    "Sunflower Yellow": "30404",
+    "Green": "30502",
+    "Pine Green": "30503",
+    "Bright Green": "30504",
+    "Reflex Blue": "30603",
+    "Navy Blue": "30604",
+    "Purple": "30701",
+    "Hot Pink": "30702",
+    "Dark Brown": "30800"
+  },
+  "Bambu PETG Matte": {
+    "White": "35100",
+    "Black": "35101",
+    "Gray": "35102",
+    "Red": "35200",
+    "Orange": "35300",
+    "Yellow": "35400",
+    "Lime": "35500",
+    "Avocado Green": "35501",
+    "Baby Blue": "35600",
+    "Cyan": "35601",
+    "Dark Blue": "35602",
+    "Turquoise": "35603",
+    "Pink": "35700",
+    "Rose Beige": "35701",
+    "Violet": "35702",
+    "Hot Pink": "35703",
+    "Caramel": "35801"
+  },
+  "Bambu PETG Translucent": {
+    "Translucent Gray": "32100",
+    "Clear": "32101",
+    "Translucent Pink": "32200",
+    "Translucent Orange": "32300",
+    "Translucent Olive": "32500",
+    "Translucent Teal": "32501",
+    "Translucent Light Blue": "32600",
+    "Translucent Purple": "32700",
+    "Translucent Brown": "32800"
+  },
+  "Bambu PETG-CF": {
+    "Black": "31100",
+    "Titan Gray": "31101",
+    "Brick Red": "31200",
+    "Malachite Green": "31500",
+    "Indigo Blue": "31600",
+    "Violet Purple": "31700"
+  },
+  "Bambu ABS": {
+    "White": "40100",
+    "Black": "40101",
+    "Silver": "40102",
+    "Red": "40200",
+    "Orange": "40300",
+    "Yellow": "40400",
+    "Beige": "40401",
+    "Tangerine Yellow": "40402",
+    "Bambu Green": "40500",
+    "Mint": "40501",
+    "Olive": "40502",
+    "Blue": "40600",
+    "Azure": "40601",
+    "Navy Blue": "40602",
+    "Purple": "40700",
+    "Lavender": "40701"
+  },
+  "Bambu ABS-GF": {
+    "White": "41100",
+    "Black": "41101",
+    "Gray": "41102",
+    "Red": "41200",
+    "Orange": "41300",
+    "Yellow": "41400",
+    "Green": "41500",
+    "Blue": "41600"
+  },
+  "Bambu ASA": {
+    "White": "45100",
+    "Black": "45101",
+    "Gray": "45102",
+    "Red": "45200",
+    "Green": "45500",
+    "Blue": "45600"
+  },
+  "Bambu ASA-Aero": {
+    "White": "46100"
+  },
+  "Bambu ASA-CF": {
+    "Black": "46101"
+  },
+  "Bambu PC": {
+    "White": "60100",
+    "Black": "60101",
+    "Clear Black": "60102",
+    "Transparent": "60103"
+  },
+  "Bambu PC FR": {
+    "Black": "63100",
+    "White": "63101",
+    "Gray": "63102"
+  },
+  "Bambu PA6-GF": {
+    "White": "72102",
+    "Gray": "72103",
+    "Black": "72104",
+    "Orange": "72200",
+    "Yellow": "72400",
+    "Lime": "72500",
+    "Blue": "72600",
+    "Brown": "72800"
+  },
+  "Bambu PA6-CF": {
+    "Black": "72100"
+  },
+  "Bambu PAHT-CF": {
+    "Black": "70100"
+  },
+  "Bambu PPA-CF": {
+    "Black": "73100"
+  },
+  "Bambu PET-CF": {
+    "Black": "71100"
+  },
+  "Bambu PPS-CF": {
+    "Black": "76100"
   }
 }

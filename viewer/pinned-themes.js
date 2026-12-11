@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {spoolById} from './filament-swatches.js';
-import {ownedRecipe} from './owned-themes.js';
+import {ownedRecipe,printableFrame,themeParts} from './owned-themes.js';
 
 const prefix='flan.pinned-theme.v1/';
 export const recipeId=recipe=>'spools:'+recipe.roles.map(spool=>spool.id).join('|');
@@ -8,11 +8,12 @@ export const recipeId=recipe=>'spools:'+recipe.roles.map(spool=>spool.id).join('
 export function themeFromId(id){
  if(typeof id!=='string'||!id.startsWith('spools:')||id.length>500)return null;
  const spools=id.slice(7).split('|').map(spoolById);
- if(spools.length!==3||spools.some(spool=>!spool||spool.material!==spools[0]?.material))return null;
- if(new Set(spools.map(spool=>spool.hex)).size!==new Set(spools.map(spool=>spool.id)).size)return null;
+ if(!spools.every(Boolean)||![3,themeParts.length].includes(spools.length))return null;
+ if(spools.length===3?spools.some(spool=>spool.material!==spools[0].material):!printableFrame(spools))return null;
  const recipe=ownedRecipe(...spools);
  recipe.id=id;
- recipe.name=recipe.material+' · '+[...new Set(spools.map(spool=>spool.name))].join(' / ');
+ const named=spools.length===3?spools:[recipe.parts.base,recipe.parts.plate,recipe.keys.base];
+ recipe.name=recipe.material+' · '+[...new Set(named.map(spool=>spool.name))].join(' / ');
  return recipe;
 }
 

@@ -1,11 +1,2996 @@
 {
   "vendorVersion": "02.09.00.74",
-  "filamentIds": {
-    "Bambu PLA Basic": "GFA00",
-    "Bambu PLA Matte": "GFA01",
-    "Generic PLA": "GFL99",
-    "Generic PETG": "GFG99",
-    "Bambu PETG HF": "GFG02"
+  "materials": {
+    "Bambu PLA Basic": {
+      "id": "GFA00",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P1S 0.4 nozzle": [
+          "P1S 0.4"
+        ],
+        "BBL P1S 0.6 nozzle": [
+          "P1S 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "X1 Carbon 0.4",
+          "X1E 0.4",
+          "X1E 0.6"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.6 nozzle": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PLA Matte": {
+      "id": "GFA01",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P1S 0.4 nozzle": [
+          "P1S 0.4"
+        ],
+        "BBL P1S 0.6 nozzle": [
+          "P1S 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "X1 Carbon 0.4",
+          "X1E 0.4",
+          "X1E 0.6"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PETG HF": {
+      "id": "GFG02",
+      "type": "PETG",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1 0.8 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL A1M 0.8 nozzle": [
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P 0.4 nozzle": [
+          "P1P 0.4"
+        ],
+        "BBL P1S 0.4 nozzle": [
+          "P1S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "X1 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1P 0.2",
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PLA Lite": {
+      "id": "GFA18",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 Carbon 0.4",
+          "X1E 0.4",
+          "X1E 0.6"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.8",
+          "X1 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PLA Tough+": {
+      "id": "GFA10",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "X1 Carbon 0.4",
+          "X1E 0.4",
+          "X1E 0.6"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PLA Tough": {
+      "id": "GFA09",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA Pure": {
+      "id": "GFA19",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1 0.8 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL A1M 0.8 nozzle": [
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.8 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.6 nozzle": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PLA Silk+": {
+      "id": "GFA06",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P1S 0.4 nozzle": [
+          "P1S 0.4"
+        ],
+        "BBL P1S 0.6 nozzle": [
+          "P1S 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "X1 Carbon 0.6"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PLA Silk": {
+      "id": "GFA05",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA Translucent": {
+      "id": "GFA17",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1 0.8 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL A1M 0.8 nozzle": [
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.8 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.6 nozzle": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PLA Metal": {
+      "id": "GFA02",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA Galaxy": {
+      "id": "GFA15",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 Carbon 0.4",
+          "X1E 0.4",
+          "X1E 0.6"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.8",
+          "X1 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA Sparkle": {
+      "id": "GFA08",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA Marble": {
+      "id": "GFA07",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA Wood": {
+      "id": "GFA16",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4",
+          "X1E 0.6"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA Glow": {
+      "id": "GFA12",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1 0.2 nozzle": [
+          "X1 0.2"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 Carbon 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1E 0.2 nozzle": [
+          "X1E 0.2"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA Palette": {
+      "id": "GFA20",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1 0.4 nozzle": [
+          "A1 0.4"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL A1M 0.4 nozzle": [
+          "A1 mini 0.4"
+        ],
+        "BBL P1P": [
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.4 nozzle": [
+          "P1P 0.4"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P1S 0.4 nozzle": [
+          "P1S 0.4"
+        ],
+        "BBL P1S 0.6 nozzle": [
+          "P1S 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "X1E 0.6"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.4 nozzle": [
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.6 nozzle": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PLA Dynamic": {
+      "id": "GFA13",
+      "type": "PLA",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 Carbon 0.4",
+          "X1E 0.4",
+          "X1E 0.6"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.8",
+          "X1 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA Aero": {
+      "id": "GFA11",
+      "type": "PLA-AERO",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X1": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PLA-CF": {
+      "id": "GFA50",
+      "type": "PLA-CF",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.8 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4"
+        ],
+        "BBL A1M 0.8 nozzle": [
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4"
+        ],
+        "BBL P1P 0.8 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PETG Basic": {
+      "id": "GFG00",
+      "type": "PETG",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1 0.8 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL A1M 0.4 nozzle": [
+          "A1 mini 0.4"
+        ],
+        "BBL A1M 0.8 nozzle": [
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1P 0.4",
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1P 0.2",
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PETG Matte": {
+      "id": "GFG03",
+      "type": "PETG",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1 0.8 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL A1M 0.4 nozzle": [
+          "A1 mini 0.4"
+        ],
+        "BBL A1M 0.8 nozzle": [
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2",
+          "P1S 0.2"
+        ],
+        "BBL P1P 0.4 nozzle": [
+          "P1P 0.4",
+          "P1S 0.4"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8",
+          "P1S 0.6",
+          "P1S 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "X1 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PETG Translucent": {
+      "id": "GFG01",
+      "type": "PETG",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1 0.8 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL A1M 0.8 nozzle": [
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1P 0.4",
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1P 0.2",
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1P 0.6",
+          "P1S 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1P 0.8",
+          "P1S 0.8",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.8",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PETG-CF": {
+      "id": "GFG50",
+      "type": "PETG-CF",
+      "printers": {
+        "BBL A1 0.4 nozzle": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.8 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.4 nozzle": [
+          "A1 mini 0.4"
+        ],
+        "BBL P1P": [
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.4 nozzle": [
+          "P1P 0.4"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1C 0.4 nozzle": [
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu ABS": {
+      "id": "GFB00",
+      "type": "ABS",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P1S 0.4 nozzle": [
+          "P1S 0.4"
+        ],
+        "BBL P1S 0.6 nozzle": [
+          "P1S 0.6"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 Carbon 0.4"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "P1S 0.8",
+          "X1 0.8",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6"
+        ],
+        "BBL X1E 0.2 nozzle": [
+          "X1E 0.2"
+        ],
+        "BBL X1E 0.8 nozzle": [
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu ABS-GF": {
+      "id": "GFB50",
+      "type": "ABS-GF",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu ASA": {
+      "id": "GFB01",
+      "type": "ASA",
+      "printers": {
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1 0.4 nozzle": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.6 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1 0.2 nozzle": [
+          "X1 0.2"
+        ],
+        "BBL X1 0.6 nozzle": [
+          "X1 0.6"
+        ],
+        "BBL X1C": [
+          "P1P 0.6",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "P1P 0.2",
+          "P1S 0.2",
+          "X1 Carbon 0.2"
+        ],
+        "BBL X1C 0.4 nozzle": [
+          "P1P 0.4",
+          "P1P 0.8",
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 Carbon 0.4"
+        ],
+        "BBL X1E": [
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1E 0.2 nozzle": [
+          "X1E 0.2"
+        ],
+        "BBL X1E 0.4 nozzle": [
+          "X1E 0.4"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu ASA-Aero": {
+      "id": "GFB02",
+      "type": "ASA-AERO",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu ASA-CF": {
+      "id": "GFB51",
+      "type": "ASA-CF",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4"
+        ],
+        "BBL A1 0.6 nozzle": [
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 Carbon 0.4",
+          "X1E 0.4"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PC": {
+      "id": "GFC00",
+      "type": "PC",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "X1 0.4",
+          "X1 Carbon 0.4"
+        ],
+        "BBL P1S": [
+          "P1S 0.4"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "X1 0.2",
+          "X1 Carbon 0.2"
+        ],
+        "BBL P1S 0.2 nozzle": [
+          "P1S 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "X1 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL P1S 0.6 nozzle": [
+          "P1S 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "X1 0.8",
+          "X1 Carbon 0.8"
+        ],
+        "BBL P1S 0.8 nozzle": [
+          "P1S 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4"
+        ],
+        "BBL X1E 0.2 nozzle": [
+          "X1E 0.2"
+        ],
+        "BBL X1E 0.6 nozzle": [
+          "X1E 0.6"
+        ],
+        "BBL X1E 0.8 nozzle": [
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PC FR": {
+      "id": "GFC01",
+      "type": "PC",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P1S": [
+          "P1S 0.4"
+        ],
+        "BBL P1S 0.2 nozzle": [
+          "P1S 0.2"
+        ],
+        "BBL P1S 0.6 nozzle": [
+          "P1S 0.6"
+        ],
+        "BBL P1S 0.8 nozzle": [
+          "P1S 0.8"
+        ],
+        "BBL P2S 0.4 nozzle": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "X1 0.4",
+          "X1 Carbon 0.4"
+        ],
+        "BBL X1C 0.2 nozzle": [
+          "X1 0.2",
+          "X1 Carbon 0.2"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "X1 0.6",
+          "X1 Carbon 0.6"
+        ],
+        "BBL X1C 0.8 nozzle": [
+          "X1 0.8",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4"
+        ],
+        "BBL X1E 0.2 nozzle": [
+          "X1E 0.2"
+        ],
+        "BBL X1E 0.6 nozzle": [
+          "X1E 0.6"
+        ],
+        "BBL X1E 0.8 nozzle": [
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PA6-GF": {
+      "id": "GFN08",
+      "type": "PA-GF",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PA6-CF": {
+      "id": "GFN05",
+      "type": "PA6-CF",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1P 0.4",
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PAHT-CF": {
+      "id": "GFN04",
+      "type": "PA-CF",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4"
+        ],
+        "BBL P1P 0.6 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4"
+        ],
+        "BBL P2S 0.6 nozzle": [
+          "P2S 0.6"
+        ],
+        "BBL P2S 0.8 nozzle": [
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ],
+        "BBL X2D 0.8 nozzle": [
+          "X2D 0.8"
+        ]
+      }
+    },
+    "Bambu PPA-CF": {
+      "id": "GFN06",
+      "type": "PPA-CF",
+      "printers": {
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1P 0.4",
+          "P1S 0.4",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4"
+        ],
+        "BBL X1C 0.6 nozzle": [
+          "P1P 0.6",
+          "P1P 0.8",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PET-CF": {
+      "id": "GFT01",
+      "type": "PET-CF",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Bambu PPS-CF": {
+      "id": "GFT02",
+      "type": "PPS-CF",
+      "printers": {
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ]
+      }
+    },
+    "Generic PLA": {
+      "id": "GFL99",
+      "type": "PLA",
+      "printers": {
+        "": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Generic PLA-CF": {
+      "id": "GFL98",
+      "type": "PLA-CF",
+      "printers": {
+        "": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Generic PETG": {
+      "id": "GFG99",
+      "type": "PETG",
+      "printers": {
+        "": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2",
+          "X1E 0.2"
+        ],
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL A1M 0.2 nozzle": [
+          "A1 mini 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Generic PETG-CF": {
+      "id": "GFG98",
+      "type": "PETG-CF",
+      "printers": {
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1M": [
+          "A1 mini 0.4",
+          "A1 mini 0.6",
+          "A1 mini 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X1C": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Generic ABS": {
+      "id": "GFB99",
+      "type": "ABS",
+      "printers": {
+        "": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2"
+        ],
+        "BBL X1E 0.2 nozzle": [
+          "X1E 0.2"
+        ],
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Generic ASA": {
+      "id": "GFB98",
+      "type": "ASA",
+      "printers": {
+        "": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "0.2 nozzle": [
+          "P1S 0.2",
+          "X1 0.2",
+          "X1 Carbon 0.2"
+        ],
+        "BBL X1E 0.2 nozzle": [
+          "X1E 0.2"
+        ],
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Generic PC": {
+      "id": "GFC99",
+      "type": "PC",
+      "printers": {
+        "": [
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8"
+        ],
+        "BBL P1S": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "0.2 nozzle": [
+          "X1 0.2",
+          "X1 Carbon 0.2"
+        ],
+        "BBL P1S 0.2 nozzle": [
+          "P1S 0.2"
+        ],
+        "BBL P2S 0.2 nozzle": [
+          "P2S 0.2"
+        ],
+        "BBL X1E 0.2 nozzle": [
+          "X1E 0.2"
+        ],
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL A1 0.2 nozzle": [
+          "A1 0.2"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P1P 0.2 nozzle": [
+          "P1P 0.2"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.2 nozzle": [
+          "X2D 0.2"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Generic PA": {
+      "id": "GFN99",
+      "type": "PA",
+      "printers": {
+        "": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8",
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    },
+    "Generic PA-CF": {
+      "id": "GFN98",
+      "type": "PA-CF",
+      "printers": {
+        "": [
+          "P1S 0.4",
+          "P1S 0.6",
+          "P1S 0.8",
+          "X1 0.4",
+          "X1 0.6",
+          "X1 0.8",
+          "X1 Carbon 0.4",
+          "X1 Carbon 0.6",
+          "X1 Carbon 0.8"
+        ],
+        "BBL A1": [
+          "A1 0.4",
+          "A1 0.6",
+          "A1 0.8"
+        ],
+        "BBL X1E": [
+          "X1E 0.4",
+          "X1E 0.6",
+          "X1E 0.8"
+        ],
+        "BBL P1P": [
+          "P1P 0.4",
+          "P1P 0.6",
+          "P1P 0.8"
+        ],
+        "BBL P2S": [
+          "P2S 0.4",
+          "P2S 0.6",
+          "P2S 0.8"
+        ],
+        "BBL X2D": [
+          "X2D 0.6",
+          "X2D 0.8"
+        ],
+        "BBL X2D 0.4 nozzle": [
+          "X2D 0.4"
+        ]
+      }
+    }
   },
   "models": {
     "A1 mini": {
@@ -18,47 +3003,19 @@
       "nozzles": {
         "0.2": {
           "machine": "Bambu Lab A1 mini 0.2 nozzle",
-          "process": "0.10mm Standard @BBL A1M 0.2 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL A1M 0.2 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL A1M 0.2 nozzle",
-            "Generic PLA": "Generic PLA @BBL A1M 0.2 nozzle",
-            "Generic PETG": "Generic PETG @BBL A1M 0.2 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL A1M 0.2 nozzle"
-          }
+          "process": "0.10mm Standard @BBL A1M 0.2 nozzle"
         },
         "0.4": {
           "machine": "Bambu Lab A1 mini 0.4 nozzle",
-          "process": "0.20mm Standard @BBL A1M",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL A1M",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL A1M",
-            "Generic PLA": "Generic PLA @BBL A1M",
-            "Generic PETG": "Generic PETG @BBL A1M",
-            "Bambu PETG HF": "Bambu PETG HF @BBL A1M"
-          }
+          "process": "0.20mm Standard @BBL A1M"
         },
         "0.6": {
           "machine": "Bambu Lab A1 mini 0.6 nozzle",
-          "process": "0.30mm Standard @BBL A1M 0.6 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL A1M",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL A1M",
-            "Generic PLA": "Generic PLA @BBL A1M",
-            "Generic PETG": "Generic PETG @BBL A1M",
-            "Bambu PETG HF": "Bambu PETG HF @BBL A1M 0.8 nozzle"
-          }
+          "process": "0.30mm Standard @BBL A1M 0.6 nozzle"
         },
         "0.8": {
           "machine": "Bambu Lab A1 mini 0.8 nozzle",
-          "process": "0.40mm Standard @BBL A1M 0.8 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL A1M",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL A1M",
-            "Generic PLA": "Generic PLA @BBL A1M",
-            "Generic PETG": "Generic PETG @BBL A1M",
-            "Bambu PETG HF": "Bambu PETG HF @BBL A1M 0.8 nozzle"
-          }
+          "process": "0.40mm Standard @BBL A1M 0.8 nozzle"
         }
       }
     },
@@ -72,47 +3029,19 @@
       "nozzles": {
         "0.2": {
           "machine": "Bambu Lab A1 0.2 nozzle",
-          "process": "0.10mm Standard @BBL A1 0.2 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL A1 0.2 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL A1 0.2 nozzle",
-            "Generic PLA": "Generic PLA @BBL A1 0.2 nozzle",
-            "Generic PETG": "Generic PETG @BBL A1 0.2 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL A1 0.2 nozzle"
-          }
+          "process": "0.10mm Standard @BBL A1 0.2 nozzle"
         },
         "0.4": {
           "machine": "Bambu Lab A1 0.4 nozzle",
-          "process": "0.20mm Standard @BBL A1",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL A1",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL A1",
-            "Generic PLA": "Generic PLA @BBL A1",
-            "Generic PETG": "Generic PETG @BBL A1",
-            "Bambu PETG HF": "Bambu PETG HF @BBL A1"
-          }
+          "process": "0.20mm Standard @BBL A1"
         },
         "0.6": {
           "machine": "Bambu Lab A1 0.6 nozzle",
-          "process": "0.30mm Strength @BBL A1 0.6 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL A1",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL A1",
-            "Generic PLA": "Generic PLA @BBL A1",
-            "Generic PETG": "Generic PETG @BBL A1",
-            "Bambu PETG HF": "Bambu PETG HF @BBL A1 0.8 nozzle"
-          }
+          "process": "0.30mm Strength @BBL A1 0.6 nozzle"
         },
         "0.8": {
           "machine": "Bambu Lab A1 0.8 nozzle",
-          "process": "0.40mm Standard @BBL A1 0.8 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL A1",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL A1",
-            "Generic PLA": "Generic PLA @BBL A1",
-            "Generic PETG": "Generic PETG @BBL A1",
-            "Bambu PETG HF": "Bambu PETG HF @BBL A1 0.8 nozzle"
-          }
+          "process": "0.40mm Standard @BBL A1 0.8 nozzle"
         }
       }
     },
@@ -126,47 +3055,19 @@
       "nozzles": {
         "0.2": {
           "machine": "Bambu Lab P1P 0.2 nozzle",
-          "process": "0.10mm Standard @BBL P1P 0.2 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P1P 0.2 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P1P 0.2 nozzle",
-            "Generic PLA": "Generic PLA @BBL P1P 0.2 nozzle",
-            "Generic PETG": "Generic PETG @BBL P1P 0.2 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.2 nozzle"
-          }
+          "process": "0.10mm Standard @BBL P1P 0.2 nozzle"
         },
         "0.4": {
           "machine": "Bambu Lab P1P 0.4 nozzle",
-          "process": "0.20mm Standard @BBL P1P",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P1P",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P1P",
-            "Generic PLA": "Generic PLA @BBL P1P",
-            "Generic PETG": "Generic PETG @BBL P1P",
-            "Bambu PETG HF": "Bambu PETG HF @BBL P1P 0.4 nozzle"
-          }
+          "process": "0.20mm Standard @BBL P1P"
         },
         "0.6": {
           "machine": "Bambu Lab P1P 0.6 nozzle",
-          "process": "0.30mm Standard @BBL P1P 0.6 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P1P 0.6 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P1P 0.6 nozzle",
-            "Generic PLA": "Generic PLA @BBL P1P",
-            "Generic PETG": "Generic PETG @BBL P1P",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.8 nozzle"
-          }
+          "process": "0.30mm Standard @BBL P1P 0.6 nozzle"
         },
         "0.8": {
           "machine": "Bambu Lab P1P 0.8 nozzle",
-          "process": "0.40mm Standard @BBL P1P 0.8 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P1P",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P1P",
-            "Generic PLA": "Generic PLA @BBL P1P",
-            "Generic PETG": "Generic PETG @BBL P1P",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.8 nozzle"
-          }
+          "process": "0.40mm Standard @BBL P1P 0.8 nozzle"
         }
       }
     },
@@ -180,47 +3081,19 @@
       "nozzles": {
         "0.2": {
           "machine": "Bambu Lab P1S 0.2 nozzle",
-          "process": "0.10mm Standard @BBL X1C 0.2 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C 0.2 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C 0.2 nozzle",
-            "Generic PLA": "Generic PLA @0.2 nozzle",
-            "Generic PETG": "Generic PETG @0.2 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.2 nozzle"
-          }
+          "process": "0.10mm Standard @BBL X1C 0.2 nozzle"
         },
         "0.4": {
           "machine": "Bambu Lab P1S 0.4 nozzle",
-          "process": "0.20mm Standard @BBL X1C",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P1S 0.4 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P1S 0.4 nozzle",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL P1S 0.4 nozzle"
-          }
+          "process": "0.20mm Standard @BBL X1C"
         },
         "0.6": {
           "machine": "Bambu Lab P1S 0.6 nozzle",
-          "process": "0.30mm Standard @BBL X1C 0.6 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P1S 0.6 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P1S 0.6 nozzle",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.8 nozzle"
-          }
+          "process": "0.30mm Standard @BBL X1C 0.6 nozzle"
         },
         "0.8": {
           "machine": "Bambu Lab P1S 0.8 nozzle",
-          "process": "0.40mm Standard @BBL X1C 0.8 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C 0.8 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C 0.8 nozzle",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.8 nozzle"
-          }
+          "process": "0.40mm Standard @BBL X1C 0.8 nozzle"
         }
       }
     },
@@ -234,47 +3107,19 @@
       "nozzles": {
         "0.2": {
           "machine": "Bambu Lab P2S 0.2 nozzle",
-          "process": "0.10mm Standard @BBL P2S 0.2 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P2S 0.2 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P2S 0.2 nozzle",
-            "Generic PLA": "Generic PLA @BBL P2S 0.2 nozzle",
-            "Generic PETG": "Generic PETG @BBL P2S 0.2 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL P2S 0.2 nozzle"
-          }
+          "process": "0.10mm Standard @BBL P2S 0.2 nozzle"
         },
         "0.4": {
           "machine": "Bambu Lab P2S 0.4 nozzle",
-          "process": "0.20mm Standard @BBL P2S",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P2S",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P2S",
-            "Generic PLA": "Generic PLA @BBL P2S",
-            "Generic PETG": "Generic PETG @BBL P2S",
-            "Bambu PETG HF": "Bambu PETG HF @BBL P2S 0.4 nozzle"
-          }
+          "process": "0.20mm Standard @BBL P2S"
         },
         "0.6": {
           "machine": "Bambu Lab P2S 0.6 nozzle",
-          "process": "0.30mm Standard @BBL P2S 0.6 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P2S 0.6 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P2S 0.6 nozzle",
-            "Generic PLA": "Generic PLA @BBL P2S",
-            "Generic PETG": "Generic PETG @BBL P2S",
-            "Bambu PETG HF": "Bambu PETG HF @BBL P2S 0.6 nozzle"
-          }
+          "process": "0.30mm Standard @BBL P2S 0.6 nozzle"
         },
         "0.8": {
           "machine": "Bambu Lab P2S 0.8 nozzle",
-          "process": "0.40mm Standard @BBL P2S 0.8 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL P2S 0.8 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL P2S 0.8 nozzle",
-            "Generic PLA": "Generic PLA @BBL P2S",
-            "Generic PETG": "Generic PETG @BBL P2S",
-            "Bambu PETG HF": "Bambu PETG HF @BBL P2S 0.8 nozzle"
-          }
+          "process": "0.40mm Standard @BBL P2S 0.8 nozzle"
         }
       }
     },
@@ -288,47 +3133,19 @@
       "nozzles": {
         "0.2": {
           "machine": "Bambu Lab X1 0.2 nozzle",
-          "process": "0.10mm Standard @BBL X1C 0.2 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C 0.2 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C 0.2 nozzle",
-            "Generic PLA": "Generic PLA @0.2 nozzle",
-            "Generic PETG": "Generic PETG @0.2 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.2 nozzle"
-          }
+          "process": "0.10mm Standard @BBL X1C 0.2 nozzle"
         },
         "0.4": {
           "machine": "Bambu Lab X1 0.4 nozzle",
-          "process": "0.20mm Standard @BBL X1C",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C"
-          }
+          "process": "0.20mm Standard @BBL X1C"
         },
         "0.6": {
           "machine": "Bambu Lab X1 0.6 nozzle",
-          "process": "0.30mm Standard @BBL X1 0.6 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.8 nozzle"
-          }
+          "process": "0.30mm Standard @BBL X1 0.6 nozzle"
         },
         "0.8": {
           "machine": "Bambu Lab X1 0.8 nozzle",
-          "process": "0.40mm Standard @BBL X1 0.8 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.8 nozzle"
-          }
+          "process": "0.40mm Standard @BBL X1 0.8 nozzle"
         }
       }
     },
@@ -342,47 +3159,19 @@
       "nozzles": {
         "0.2": {
           "machine": "Bambu Lab X1 Carbon 0.2 nozzle",
-          "process": "0.10mm Standard @BBL X1C 0.2 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C 0.2 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C 0.2 nozzle",
-            "Generic PLA": "Generic PLA @0.2 nozzle",
-            "Generic PETG": "Generic PETG @0.2 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.2 nozzle"
-          }
+          "process": "0.10mm Standard @BBL X1C 0.2 nozzle"
         },
         "0.4": {
           "machine": "Bambu Lab X1 Carbon 0.4 nozzle",
-          "process": "0.20mm Standard @BBL X1C",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C"
-          }
+          "process": "0.20mm Standard @BBL X1C"
         },
         "0.6": {
           "machine": "Bambu Lab X1 Carbon 0.6 nozzle",
-          "process": "0.30mm Standard @BBL X1C 0.6 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C 0.6 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C 0.6 nozzle",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.6 nozzle"
-          }
+          "process": "0.30mm Standard @BBL X1C 0.6 nozzle"
         },
         "0.8": {
           "machine": "Bambu Lab X1 Carbon 0.8 nozzle",
-          "process": "0.40mm Standard @BBL X1C 0.8 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C 0.8 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C 0.8 nozzle",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.8 nozzle"
-          }
+          "process": "0.40mm Standard @BBL X1C 0.8 nozzle"
         }
       }
     },
@@ -396,47 +3185,19 @@
       "nozzles": {
         "0.2": {
           "machine": "Bambu Lab X1E 0.2 nozzle",
-          "process": "0.10mm Standard @BBL X1C 0.2 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C 0.2 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C 0.2 nozzle",
-            "Generic PLA": "Generic PLA @0.2 nozzle",
-            "Generic PETG": "Generic PETG @0.2 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.2 nozzle"
-          }
+          "process": "0.10mm Standard @BBL X1C 0.2 nozzle"
         },
         "0.4": {
           "machine": "Bambu Lab X1E 0.4 nozzle",
-          "process": "0.20mm Standard @BBL X1C",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C"
-          }
+          "process": "0.20mm Standard @BBL X1C"
         },
         "0.6": {
           "machine": "Bambu Lab X1E 0.6 nozzle",
-          "process": "0.30mm Standard @BBL X1C 0.6 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.8 nozzle"
-          }
+          "process": "0.30mm Standard @BBL X1C 0.6 nozzle"
         },
         "0.8": {
           "machine": "Bambu Lab X1E 0.8 nozzle",
-          "process": "0.40mm Standard @BBL X1C 0.8 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X1C 0.8 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X1C 0.8 nozzle",
-            "Generic PLA": "Generic PLA",
-            "Generic PETG": "Generic PETG",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X1C 0.8 nozzle"
-          }
+          "process": "0.40mm Standard @BBL X1C 0.8 nozzle"
         }
       }
     },
@@ -450,47 +3211,19 @@
       "nozzles": {
         "0.2": {
           "machine": "Bambu Lab X2D 0.2 nozzle",
-          "process": "0.10mm Standard @BBL X2D 0.2 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X2D 0.2 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X2D 0.2 nozzle",
-            "Generic PLA": "Generic PLA @BBL X2D 0.2 nozzle",
-            "Generic PETG": "Generic PETG @BBL X2D 0.2 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X2D 0.2 nozzle"
-          }
+          "process": "0.10mm Standard @BBL X2D 0.2 nozzle"
         },
         "0.4": {
           "machine": "Bambu Lab X2D 0.4 nozzle",
-          "process": "0.20mm Standard @BBL X2D",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X2D 0.4 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X2D 0.4 nozzle",
-            "Generic PLA": "Generic PLA @BBL X2D 0.4 nozzle",
-            "Generic PETG": "Generic PETG @BBL X2D 0.4 nozzle",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X2D 0.4 nozzle"
-          }
+          "process": "0.20mm Standard @BBL X2D"
         },
         "0.6": {
           "machine": "Bambu Lab X2D 0.6 nozzle",
-          "process": "0.30mm Standard @BBL X2D 0.6 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X2D 0.6 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X2D",
-            "Generic PLA": "Generic PLA @BBL X2D",
-            "Generic PETG": "Generic PETG @BBL X2D",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X2D"
-          }
+          "process": "0.30mm Standard @BBL X2D 0.6 nozzle"
         },
         "0.8": {
           "machine": "Bambu Lab X2D 0.8 nozzle",
-          "process": "0.40mm Standard @BBL X2D 0.8 nozzle",
-          "materials": {
-            "Bambu PLA Basic": "Bambu PLA Basic @BBL X2D 0.8 nozzle",
-            "Bambu PLA Matte": "Bambu PLA Matte @BBL X2D 0.8 nozzle",
-            "Generic PLA": "Generic PLA @BBL X2D",
-            "Generic PETG": "Generic PETG @BBL X2D",
-            "Bambu PETG HF": "Bambu PETG HF @BBL X2D 0.8 nozzle"
-          }
+          "process": "0.40mm Standard @BBL X2D 0.8 nozzle"
         }
       }
     }

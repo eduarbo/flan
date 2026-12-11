@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {filamentFilters} from './filament-picker.js';
+import {filamentFilters,spoolRows} from './filament-picker.js';
 import {filamentReel,filamentLabel} from './filament-identity.js';
 import {catalogSpools,spoolById} from './filament-swatches.js';
 import {printThemes} from './preset-filaments.js';
@@ -44,7 +44,7 @@ export function createSpoolLibrary({$,getThemeUses,getCurrentUses,selectionLabel
   const {filters,matches,search}=filamentFilters(render);
   const views=element('div','library-views'),all=element('button','',t('library.catalog')),mine=element('button');
   const themes=element('button','',t('library.try'));
-  let view='all',focusThemes=false;
+  let view='all',focusThemes=false,drawn=[];
   for(const [button,name] of [[all,'all'],[mine,'mine']]){
    button.onclick=()=>{view=name;render();};views.append(button);
   }
@@ -67,19 +67,20 @@ export function createSpoolLibrary({$,getThemeUses,getCurrentUses,selectionLabel
    }
    const groups=mineOnly?[[null,list]]:[[t('library.forDesign'),list.filter(s=>current.has(s.id))],[t('library.more'),list.filter(s=>!current.has(s.id))]];
    let nextFocus;
-   for(const [name,spools] of groups){
+   // Marking a spool redraws the list: keep as many rows as were showing, so it stays in place.
+   const before=keepFocus===true?drawn.map(rows=>rows?.shown()):[];drawn=[];
+   for(const [i,[name,spools]] of groups.entries()){
     if(!spools.length)continue;
     if(name)results.append(element('h3','',name));
-    const grid=element('div','spool-grid');
-    for(const spool of spools){
+    drawn[i]=spoolRows(spools,spool=>{
      const button=element('button'),active=owned.has(spool.id);
      button.type='button';button.dataset.ownedSpool=spool.id;button.setAttribute('aria-pressed',String(active));
      const mark=element('span','library-mark',active?'✓':'+');mark.setAttribute('aria-hidden','true');
      button.append(filamentReel(spool),filamentLabel(spool),mark);
      button.onclick=()=>toggleSpool(spool);
-     grid.append(button);if(spool.id===focusId)nextFocus=button;
-    }
-    results.append(grid);
+     if(spool.id===focusId)nextFocus=button;return button;
+    },before[i]);
+    results.append(drawn[i].grid);
    }
    if(!list.length)results.append(element('p','micro',t(mineOnly&&!owned.size?'library.empty':'library.noResults')));
    if(focusId)(nextFocus||mine).focus({preventScroll:true});

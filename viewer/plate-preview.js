@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {planPlates} from './plate-layout.js';
+import {withoutProfile} from './printer-presets.js';
 import {projectEntries,projectObject,projectSetup} from './project-objects.js';
 import {language,t} from './i18n.js';
 
@@ -89,6 +90,10 @@ export function createPlatePreview({$,getConfig,selection,loadShapes,entriesFor,
   const reason=p.slots.size===1?'mono':p.sequence==='by object'?'groups':'tower';
   const frameDown=p.parts.some(part=>part.family==='Display frames'&&part.slots.length>1);
   const note=element('p','pp-reason',t('pp.'+reason)+(frameDown?' '+t('pp.frameDown'):''));
+  const missing=withoutProfile(setup,[...p.slots].map(slot=>spools[slot])),limits=[];
+  if(missing.length)limits.push(t('pp.noProfile',{materials:missing.join(', '),printer:setup.printer,nozzle:setup.nozzle}));
+  const clash=p.parts.find(part=>part.hot.length>1);
+  if(clash)limits.push(t('pp.mixedHeat',{part:partLabel(clash)}));
   const palette=element('ul','pp-palette');
   for(const slot of p.slots){
    const spool=spools[slot],li=element('li'),words=element('span'),name=spool.label.split(' · ');
@@ -111,7 +116,7 @@ export function createPlatePreview({$,getConfig,selection,loadShapes,entriesFor,
     drawBed(canvas,p,setup.bed,spools,images,selected);
    };
   }
-  detail.append(summary,list);body.append(note,palette,detail);card.append(caption,figure,body);host.replaceChildren(nav,card);
+  detail.append(summary,list);body.append(note,...limits.map(text=>element('p','pp-reason pp-limit',text)),palette,detail);card.append(caption,figure,body);host.replaceChildren(nav,card);
   host.hidden=false;status.hidden=true;
   if(focus){const b=nav.children[index];b.focus({preventScroll:true});nav.scrollLeft=Math.max(0,b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2);}
  }

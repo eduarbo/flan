@@ -2,16 +2,17 @@
 import stock from '../design/preset-filaments.json' with {type:'json'};
 import designs from '../design/themes.json' with {type:'json'};
 import keycaps from '../design/keycap-themes.json' with {type:'json'};
-import {rankedSwatchDistances,bindSpool,assignPartSpool,colorFields} from './filament-swatches.js';
+import {rankedSwatchDistances,catalogSpools,bindSpool,assignPartSpool,colorFields} from './filament-swatches.js';
 
 import {contrastRatio} from './home/tokens.js';
 
 export const presetStock=stock;
-const available=new Set(Object.entries(stock.available).flatMap(([series,names])=>names.map(name=>series+'/'+name)));
+const stocked=new Set(Object.entries(stock.available).flatMap(([series,names])=>names.map(name=>series+'/'+name)));
+const available=catalogSpools.filter(spool=>stocked.has(spool.id));
 const rankings=new Map();
 function availableByDistance(color){
  const hex=color.toLowerCase();
- if(!rankings.has(hex))rankings.set(hex,rankedSwatchDistances(hex).filter(({spool})=>available.has(spool.id)));
+ if(!rankings.has(hex))rankings.set(hex,rankedSwatchDistances(hex,available));
  return rankings.get(hex);
 }
 export const presetSpool=color=>availableByDistance(color)[0].spool;

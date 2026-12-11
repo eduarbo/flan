@@ -2,6 +2,7 @@
 // The home page's live keyboard: packs from viewer/home-build.mjs, coloured by theme exactly as the
 // explorer's applyTheme() does, with an intro that separates the layers and a gentle standby motion.
 // Built as the page's 3D engine, a script of its own (viewer/home-build.mjs): home/app.js loads it alongside the mesh packs.
+import {plateColor} from '../owned-themes.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {windowLighting,studioMaterial,studioFloor} from '../studio.js';
@@ -144,7 +145,7 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
       let colors=null;
       if(p.kind==='case'){
         const style=look.case,group=p.group;o.geometry=pack.mesh(`${p.side}-case-${style}-${group}`);
-        colors=[group==='base'?theme.base:style==='level'?theme.frame.body:theme.plate];
+        colors=[group==='base'?theme.base:plateColor(theme,style)];
       }else if(p.kind==='pcb'){o.geometry=pack.mesh(`${p.side}-pcb`);colors=[common.masks.find(m=>m[0]==='green')[1]];}
       else if(p.kind==='frame'){o.geometry=common.mesh(`${p.side}-frame-${look.frame[p.side]}${look.case==='rim'?'-rim':''}`);colors=framePalette(look,theme,p.side);}
       else if(p.kind==='cap'){
@@ -323,7 +324,7 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
     for(const o of objects){
       const p=o.userData;if(p.side!=='left'||(p.v&&!p.v.includes(look.size))||(p.cs&&!p.cs.includes(look.case))||(p.rf&&look.case==='rim')||!o.geometry&&p.kind!=='case'||!spec.keep(p))continue;
       let g=o.geometry,material=o.material,rot=o.rotation.y,y=p.base[1]+(spec.explode?p.e*spec.explode:0);
-      if(p.kind==='case'){g=pack.mesh(`left-case-${look.case}-${p.group}`);material=mat(p.group==='base'?theme.base:look.case==='level'?theme.frame.body:theme.plate);}
+      if(p.kind==='case'){g=pack.mesh(`left-case-${look.case}-${p.group}`);material=mat(p.group==='base'?theme.base:plateColor(theme,look.case));}
       if(p.kind==='pcb')g=pack.mesh('left-pcb');
       if(p.kind==='frame'){g=common.mesh(`left-frame-${look.frame.left}${look.case==='rim'?'-rim':''}`);material=framePalette({...look,own:{left:kind==='frame'?false:look.own?.left}},theme,'left').map(c=>mat(c,'lid'));}
       if(p.kind==='cap'){const [variant,turn]=common.presets[look.keys].left[p.k],cap=common.caps[variant],key=common.layout.left[p.k];g=common.mesh(cap.mesh);rot=THREE.MathUtils.degToRad(key.angle+turn);y=cap.seat;material=mat(capColor(theme.keycaps,key),'keycaps');}

@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {ownedThemes} from './owned-themes.js';
+import {themeParts,themeStream} from './owned-themes.js';
 import {spoolById} from './filament-swatches.js';
+import {filamentReel,filamentLabel} from './filament-identity.js';
+import {spoolRows} from './filament-picker.js';
 import {themePins,recipeId,pinnedStrip} from './pinned-themes.js';
 import {t} from './i18n.js';
 
-export function ownedThemeChoices({$,apply,scope,currentRecipe,preview,onChange}){
- const section=$('owned-themes'),grid=$('owned-theme-grid'),previous=$('owned-previous'),next=$('owned-next'),detail=$('owned-theme-detail');
- let page=0,inventory='',cards=[],visible=false,frame=0,inventorySpools=[],ownedIds=new Set();
+const padlock='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path class="open" d="M5.2 7V4.9a2.8 2.8 0 0 1 5.4-1"/><path class="closed" d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>';
+function element(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;}
+
+export function ownedThemeChoices({$,apply,scope,currentRecipe,partSpools,assignPart,preview,onChange}){
+ const section=$('owned-themes'),grid=$('owned-theme-grid'),previous=$('owned-previous'),next=$('owned-next'),detail=$('owned-theme-detail'),free=$('free-parts');
+ let page=0,inventory='',cards=[],visible=false,frame=0,spools=[],ownedIds=new Set(),locks={},stream=()=>[];
  const pins=themePins(onChange),renderPins=pinnedStrip($('pinned-themes'),$('pinned-theme-grid'),apply);
- const pin=$('pin-theme'),remove=$('unpin-theme');
+ const pin=$('pin-theme'),remove=$('unpin-theme'),partName=part=>t('spool.role.'+part);
  function togglePin(){
   const recipe=currentRecipe();if(!recipe)return;
   const ok=pins.toggle(recipe);
@@ -16,9 +21,44 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,preview,onChange}
   if(ok&&document.activeElement===document.body)(section.hidden?$('my-spools'):pin).focus({preventScroll:true});
  }
  pin.onclick=remove.onclick=togglePin;
+ // Each part shows its spool in the current design. Locked, it keeps that spool in every proposal.
+ const tiles=themeParts.map(part=>{
+  const tile=element('div','theme-part'),choose=element('button','theme-part-spool'),words=element('span'),name=element('b'),lock=element('button','theme-part-lock');
+  tile.dataset.themePart=part;choose.type=lock.type='button';choose.setAttribute('aria-haspopup','dialog');lock.innerHTML=padlock;
+  const role=element('small');words.append(role,name);tile.append(choose,lock);
+  choose.onclick=()=>choosePart(part,choose);
+  lock.onclick=()=>{
+   const spool=tile.spool;
+   if(locks[part])setLock(part,null);else if(spool)setLock(part,spool);else choosePart(part,lock);
+  };
+  return {part,tile,choose,lock,role,name,words};
+ });
+ $('theme-parts').append(...tiles.map(x=>x.tile));
+ free.onclick=()=>{locks={};restart();$('theme-parts').querySelector('.theme-part-lock').focus({preventScroll:true});};
+ const frameParts={frame:'accent',accent:'frame'};
+ function setLock(part,spool){
+  locks={...locks,[part]:spool};
+  // The frame is one print: a new polymer on its body releases a lock on its accent, and the other way round.
+  const other=frameParts[part];if(spool&&locks[other]&&locks[other].material!==spool.material)locks[other]=null;
+  restart();
+ }
+ function choosePart(part,trigger){
+  const dialog=element('dialog','filament-picker part-picker'),header=element('div','dialog-heading'),title=element('h2','title',partName(part)),close=element('button','',t('library.done'));
+  title.id='part-picker-title';title.tabIndex=-1;dialog.setAttribute('aria-labelledby',title.id);close.type='button';close.onclick=()=>dialog.close();header.append(title,close);
+  const body=element('div','dialog-body'),pick=spool=>{dialog.close();setLock(part,spool);if(spool)assignPart(part,spool);};
+  const any=element('button','part-any',t('parts.any'));any.type='button';any.dataset.spool='';any.setAttribute('aria-pressed',String(!locks[part]));any.onclick=()=>pick(null);
+  const list=[...spools].sort((a,b)=>a.material.localeCompare(b.material)||a.lab[0]-b.lab[0]);
+  const {grid:rows}=spoolRows(list,spool=>{
+   const button=element('button');button.type='button';button.dataset.spool=spool.id;button.setAttribute('aria-pressed',String(locks[part]===spool));
+   button.append(filamentReel(spool),filamentLabel(spool));button.onclick=()=>pick(spool);return button;
+  });
+  body.append(any,rows);dialog.append(header,body);document.body.append(dialog);
+  dialog.addEventListener('close',()=>{dialog.remove();trigger.focus({preventScroll:true});},{once:true});
+  dialog.showModal();title.focus({preventScroll:true});
+ }
  function describe(recipe){
-  const [base,keys,accent]=recipe.roles;
-  return [t('spool.role.base')+' · '+base.name,t('spool.role.keycaps')+' · '+keys.name,t('spool.role.accent')+' · '+accent.name].join(' / ');
+  const [base,plate,frame,accent,keycaps,thumbs]=recipe.roles.length===3?[recipe.roles[0],recipe.roles[0],recipe.roles[0],recipe.roles[2],recipe.roles[1],recipe.roles[2]]:recipe.roles;
+  return themeParts.map((part,i)=>partName(part)+' · '+[base,plate,frame,accent,keycaps,thumbs][i].name).join(' / ');
  }
  function draw(){
   frame=0;if(!visible||section.hidden)return;
@@ -35,52 +75,65 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,preview,onChange}
  }
  function schedule(){if(visible&&!frame)frame=requestAnimationFrame(draw);}
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();}).observe(section);
+ function syncParts(){
+  const now=partSpools();
+  for(const {part,tile,choose,lock,role,name,words} of tiles){
+   const locked=locks[part],shown=locked||(ownedIds.has(now[part]?.id)?now[part]:null),key=[part,shown?.id].join();
+   tile.spool=shown;tile.classList.toggle('locked',Boolean(locked));
+   role.textContent=partName(part);name.textContent=shown?shown.name:t('parts.any');
+   if(tile.dataset.key!==key){tile.dataset.key=key;choose.replaceChildren(shown?filamentReel(shown):element('i','part-any-mark'),words);}
+   choose.title=shown?shown.series+' · '+shown.name:'';
+   choose.setAttribute('aria-label',t('parts.choose',{part:partName(part)})+' · '+name.textContent);
+   lock.setAttribute('aria-pressed',String(Boolean(locked)));lock.title=t(locked?'parts.unlock':'parts.lock',{part:partName(part)});lock.setAttribute('aria-label',lock.title);
+  }
+  free.hidden=!Object.values(locks).some(Boolean);
+ }
  function sync(){
   const side=scope(),target=t(side==='both'?'seg.both':'side.'+side);
   const applied=currentRecipe(),id=applied&&recipeId(applied),pinned=pins.has(id);
   const selected=applied&&(pinned||applied.spools.every(spool=>ownedIds.has(spool.id)))?applied:null;
-  renderPins(pins.all(),id);
+  renderPins(pins.all(),id);syncParts();
   pin.disabled=!selected;
   pin.setAttribute('aria-pressed',String(pinned));pin.textContent=t(pinned?'pins.on':'pins.pin');
   remove.hidden=!pinned;
   for(const {button,recipe} of cards){
-   const active=Boolean(selected&&recipe.roles.every((spool,i)=>spool.id===selected.roles[i].id));
+   const active=Boolean(selected&&recipe.roles.every((spool,i)=>spool===selected.roles[i]));
    button.setAttribute('aria-pressed',String(active));
-   const label=recipe.material+' · '+recipe.roles[0].name+', '+describe(recipe)+', '+target;
+   const label=recipe.material+' · '+describe(recipe)+', '+target;
    button.title=label;button.setAttribute('aria-label',label);
   }
   detail.textContent=selected?describe(selected):'';
   schedule();
-  return selected?selected.material+' · '+selected.roles[0].name:null;
+  return selected?t('library.title'):null;
  }
  function show(){
-  cards=ownedThemes(inventorySpools,page).map(recipe=>{
-   const button=document.createElement('button'),image=document.createElement('img'),name=document.createElement('span'),material=document.createElement('small');
-   button.type='button';button.className='preview-card';button.dataset.recipe=recipe.material;
+  const mixed=new Set(spools.map(s=>s.material)).size>1;
+  cards=stream(page).map(recipe=>{
+   const button=element('button','preview-card'),image=element('img'),colors=element('span','theme-colors');
+   button.type='button';button.dataset.recipe=recipe.material;
    image.width=240;image.height=160;image.alt='';
-   name.textContent=recipe.roles[0].name;material.textContent=recipe.material;
-   button.append(image,name,material);button.onclick=()=>apply(recipe);
+   colors.append(...[...new Set(recipe.roles.map(s=>s.hex))].map(hex=>{const dot=element('i');dot.style.background=hex;return dot;}));
+   button.append(image,colors);if(mixed)button.append(element('small','',recipe.material));
+   button.onclick=()=>apply(recipe);
    return {button,image,recipe};
   });
   grid.replaceChildren(...cards.map(card=>card.button));
-  previous.disabled=page===0;
+  previous.disabled=page===0;next.disabled=!stream(page+1).length;
+  $('owned-pages').hidden=previous.disabled&&next.disabled;
   return sync();
  }
- previous.onclick=()=>{if(page>0){page--;show();if(previous.disabled)next.focus({preventScroll:true});}};
- next.onclick=()=>{page++;show();};
+ function restart(){page=0;stream=themeStream(spools,locks);return show();}
+ function turn(step,button,other){page+=step;show();if(button.disabled)other.focus({preventScroll:true});}
+ previous.onclick=()=>turn(-1,previous,next);
+ next.onclick=()=>turn(1,next,previous);
  return {
   update(owned){
    const ids=JSON.stringify([...owned].sort());
    if(ids!==inventory){
-    inventory=ids;ownedIds=owned;inventorySpools=[...owned].map(spoolById);page=0;
-    section.hidden=!inventorySpools.length;
-    const byMaterial=new Map();
-    for(const spool of inventorySpools){
-     if(!byMaterial.has(spool.material))byMaterial.set(spool.material,new Set());
-     byMaterial.get(spool.material).add(spool.hex);
-    }
-    $('owned-pages').hidden=![...byMaterial.values()].some(colors=>colors.size>3);
-    return show();
+    inventory=ids;ownedIds=owned;spools=[...owned].map(spoolById);
+    for(const [part,spool] of Object.entries(locks))if(spool&&!owned.has(spool.id))locks[part]=null;
+    section.hidden=!spools.length;
+    return restart();
    }
    return sync();
   },

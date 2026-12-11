@@ -28,7 +28,7 @@ const ids=['Bambu PLA Basic/Jade White','Bambu PLA Matte/Ash Gray','Bambu PLA Ba
   const starting=await explorer.evaluate(()=>flan36.snapshot().configuration);
   assert.equal(starting.variant,'flan46');assert.equal(starting.cases.left.style,'solid');
   assert.equal(starting.filaments.left['#9b9ea0'],'Bambu PLA Matte/Ash Gray');
-  for(const id of ids)await library.locator('[data-owned-spool="'+id+'"]').click();
+  for(const id of ids){await library.getByRole('searchbox').fill(id);await library.locator('[data-owned-spool="'+id+'"]').click();}
   await library.getByRole('button',{name:'Probar temas'}).click();
   const gallery=explorer.locator('#owned-theme-grid'),pins=explorer.locator('#pinned-theme-grid button');
   const settle=()=>explorer.evaluate(()=>flan36.settled());
@@ -37,7 +37,8 @@ const ids=['Bambu PLA Basic/Jade White','Bambu PLA Matte/Ash Gray','Bambu PLA Ba
   await explorer.locator('#pin-theme').click();await pins.first().waitFor();
   const firstId=await pins.first().getAttribute('data-pinned-theme');
   const source=await explorer.evaluate(()=>flan36.snapshot().configuration);
-  await explorer.locator('#owned-next').click();await gallery.locator('[data-recipe=PETG]').click();await settle();
+  await explorer.locator('#theme-parts [data-theme-part=base] .theme-part-spool').click();await explorer.locator('dialog.part-picker [data-spool="Bambu PETG HF/Black"]').click();await settle();
+  await gallery.locator('[data-recipe]').first().click();await settle();
   await explorer.locator('#pin-theme').click();assert.equal(await pins.count(),2);
   const homePins=home.locator('#home-pin-grid button');
   await home.waitForFunction(()=>document.querySelectorAll('#home-pin-grid button').length===2);
@@ -50,7 +51,7 @@ const ids=['Bambu PLA Basic/Jade White','Bambu PLA Matte/Ash Gray','Bambu PLA Ba
   assert(await home.locator('#home-filament-example').isHidden());
   await homePins.first().click();await home.waitForFunction(()=>document.getElementById('v-theme').textContent.includes('PETG'));
   const dark=await liveHome();
-  await homePins.last().click();await home.waitForFunction(()=>document.getElementById('v-theme').textContent.includes('PLA'));
+  await homePins.last().click();await home.waitForFunction(()=>!document.getElementById('v-theme').textContent.includes('PETG'));
   assert.notDeepEqual(await liveHome(),dark);
   const sameLook=await home.locator('#open').getAttribute('href');
   assert.equal(new URL(sameLook,base).searchParams.get('theme'),firstId);

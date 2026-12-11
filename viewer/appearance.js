@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {decorateFilamentDisclosure,filamentReel,filamentLabel,flatSwatch} from './filament-identity.js';
-import {ownedRecipe} from './owned-themes.js';
+import {ownedRecipe,frameMate,plateColor,themeParts} from './owned-themes.js';
 import {createSpoolLibrary} from './spool-library.js';
 import {chooseFilament} from './filament-picker.js';
-import {assignPartSpool,bindSpool,commonPartSpool,closestSwatch,colorFields,mapThemeToSpools,spoolFor} from './filament-swatches.js';
+import {assignPartSpool,commonPartSpool,closestSwatch,colorFields,mapThemeToSpools,spoolFor} from './filament-swatches.js';
 import {enhanceColorInput} from './color-input.js';
 import {printThemes,printableTheme,bindPresetColors,presetSpool} from './preset-filaments.js';
 import {copy} from './config.js';
@@ -12,12 +12,15 @@ import {framePalette,finishes} from './finishes.js';
 import {themeName,labelThemeButton} from './home/options.js';
 import {t,tOr,onLanguage,language} from './i18n.js';
 export {savedKey} from './storage.js';
+// The spool a recipe gives to one part of a half: a case or frame slot, or a key by its reference.
+const recipeSpool=(recipe,slot)=>recipe.parts[slot]||(slot[1]==='3'?recipe.keys.thumbs[Number(slot[2])]:recipe.keys.base);
 export function applyTheme(config,source,sides){
  const c=copy(config),theme=source.spools||printThemes.includes(source)?source:printableTheme(source);
  c.filaments??={};
  for(const side of sides){
   const base=c.cases[side],frame=c.frames[side];
-  Object.assign(base,{base_color:theme.base,plate_color:base.style==='level'?theme.frame.body:theme.plate,match_frame:true});
+  const plate=plateColor(theme,base.style);
+  Object.assign(base,{base_color:theme.base,plate_color:plate,match_frame:theme.base===theme.frame.body&&(base.style!=='level'||plate===theme.frame.body)});
   frame.color=theme.frame.body;
   frame.accents=Object.fromEntries(['detail','accent','secondary'].map(role=>[role,theme.frame[role]]));
   for(const [ref,key] of Object.entries(c.keycaps[side])){
@@ -25,7 +28,10 @@ export function applyTheme(config,source,sides){
   }
   if(c.part_filaments)delete c.part_filaments[side];
   c.filaments[side]={};
-  if(theme.spools){for(const spool of theme.spools)bindSpool(c,[side],spool);}
+  if(theme.roles){
+   const slots=colorFields(c,side).map(([,,,slot])=>slot);
+   for(const spool of theme.spools)assignPartSpool(c,side,slots.filter(slot=>recipeSpool(theme,slot)===spool),spool);
+  }
   else bindPresetColors(c,side,colorFields(c,side).map(([record,field])=>record[field]));
  }
  return c;
@@ -54,24 +60,45 @@ export function createAppearance({$,get,apply,targets,recipePreview,catalog,prin
  function matchesTheme(theme){
   return sides().every(side=>{
    const c=get(),cs=c.cases[side],f=c.frames[side];
-   return cs.base_color.toLowerCase()===theme.base&&cs.plate_color.toLowerCase()===(cs.style==='level'?theme.frame.body:theme.plate)
+   return cs.base_color.toLowerCase()===theme.base&&cs.plate_color.toLowerCase()===plateColor(theme,cs.style)
     &&f.color.toLowerCase()===theme.frame.body&&['detail','accent','secondary'].every(role=>f.accents[role].toLowerCase()===theme.frame[role])
     &&catalog.layout[side].every(key=>c.keycaps[side][key.ref].color.toLowerCase()===paletteColor(theme.keycaps,key))
     &&colorFields(c,side).every(([record,field,,slot])=>{
      const hex=record[field],assigned=spoolFor(c,side,hex,slot);
      if(!theme.roles)return !assigned||assigned===presetSpool(hex);
-     return assigned&&theme.spools.includes(assigned);
+     return assigned===recipeSpool(theme,slot);
     });
   });
  }
  function currentRecipe(){
   const c=get(),side=sides()[0],frame=c.frames[side];
-  const roles=[['base',c.cases[side].base_color],['detail',frame.accents.detail],['accent',frame.accents.accent]].map(([slot,color])=>spoolFor(c,side,color,slot));
-  if(!roles.every(spool=>spool&&spool.material===roles[0].material))return null;
-  const recipe=ownedRecipe(...roles);
-  return matchesTheme(recipe)?recipe:null;
+  const slots=partSpools(side),detail=spoolFor(c,side,frame.accents.detail,'detail');
+  for(const roles of [themeParts.map(part=>slots[part]),[slots.base,detail,slots.accent]]){
+   const recipe=roles.every(Boolean)&&ownedRecipe(...roles);
+   if(recipe&&matchesTheme(recipe))return recipe;
+  }
+  return null;
  }
- const library=createSpoolLibrary({$,onInventoryChange:sync,choices:{apply:theme=>apply(applyTheme(get(),theme,sides())),scope:()=>themeSide,currentRecipe,onChange:sync,preview:recipePreview},getCurrentUses:()=>printUses(get()),getThemeUses:theme=>printUses(applyTheme(get(),theme,sides())),
+ // The spool on each part of the theme, taking the first key and the first thumb for theirs.
+ const partKeys=(side,thumbs)=>catalog.layout[side].filter(key=>(key.row===3)===thumbs).map(key=>key.ref);
+ function partSpools(side=sides()[0]){
+  const c=get(),cs=c.cases[side],frame=c.frames[side],key=thumbs=>{const ref=partKeys(side,thumbs)[0];return spoolFor(c,side,c.keycaps[side][ref].color,ref);};
+  return {base:spoolFor(c,side,cs.base_color,'base'),plate:spoolFor(c,side,cs.plate_color,'plate'),frame:spoolFor(c,side,frame.color,'frame'),
+   accent:spoolFor(c,side,frame.accents.accent,'accent'),keycaps:key(false),thumbs:key(true)};
+ }
+ // Put one spool on one part. The frame prints in one piece, so its other colors follow a change of polymer.
+ function assignPart(part,spool){
+  const now=partSpools(),others=[now.keycaps,now.base,now.plate,now.thumbs],slotsOf=side=>({accent:['accent','secondary'],keycaps:partKeys(side,false),thumbs:partKeys(side,true)})[part]||[part];
+  let next=assignThemeParts(get(),sides().flatMap(side=>slotsOf(side).map(slot=>[side,slot])),spool);
+  if(part==='accent'&&now.frame?.material!==spool.material)next=assignThemeParts(next,sides().map(side=>[side,'frame']),frameMate(spool,others));
+  if(part==='accent'||part==='frame')for(const side of sides()){
+   const frame=next.frames[side],body=spoolFor(next,side,frame.color,'frame');
+   const stray=['detail','accent','secondary'].filter(slot=>spoolFor(next,side,frame.accents[slot],slot)?.material!==body.material);
+   if(stray.length)next=assignThemeParts(next,stray.map(slot=>[side,slot]),frameMate(body,others));
+  }
+  apply(next);
+ }
+ const library=createSpoolLibrary({$,onInventoryChange:sync,choices:{apply:theme=>apply(applyTheme(get(),theme,sides())),scope:()=>themeSide,currentRecipe,partSpools,assignPart,onChange:sync,preview:recipePreview},getCurrentUses:()=>printUses(get()),getThemeUses:theme=>printUses(applyTheme(get(),theme,sides())),
   selectionLabel:()=>{const {scope,half}=printSelection();return [t('kit.'+scope),t('print.'+(get().print_setup?.mode||'ams')),t(half==='both'?'seg.both':'side.'+half)].join(' · ');}});
  for(const b of $('theme-target').children)b.onclick=()=>{themeSide=b.dataset.side;sync();};
  const inputs=[];

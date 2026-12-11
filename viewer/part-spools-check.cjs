@@ -17,6 +17,8 @@ const halves=['left','right'];
   await page.addInitScript(ids=>{
    localStorage.setItem('flan.lang','es');
    for(const id of ids)localStorage.setItem('flan.spools.v1/'+id,'1');
+   // Pins saved when the plate and frame always followed the case.
+   for(const roles of [[ids[0],ids[2],ids[3]],[ids[1],ids[1],ids[1]]])localStorage.setItem('flan.pinned-theme.v1/spools:'+roles.join('|'),'1');
   },[red,petg,'Bambu PLA Basic/Jade White','Bambu PLA Basic/Sunflower Yellow']);
   const snapshot=()=>page.evaluate(()=>flan36.snapshot().configuration);
   const panel=async()=>{
@@ -47,18 +49,18 @@ const halves=['left','right'];
   await page.goto(base+'?diagnostics#theme-filaments');await page.waitForFunction(()=>window.flan36?.settled);await page.evaluate(()=>flan36.settled());
   assert(await row('plate').isVisible());
   assert.equal(await page.locator('#spool-view [data-view=parts]').getAttribute('aria-pressed'),'true');
-  const generated=page.locator('#owned-theme-grid [data-recipe=PLA]').filter({has:page.getByText('Red',{exact:true})});
-  await generated.click();await page.click('#pin-theme');
+  const pinned=id=>page.locator('#pinned-theme-grid [data-pinned-theme^="spools:'+id+'|"]');
+  await pinned(red).click();
   const start=await snapshot();
   for(const slot of ['base','plate','frame'])assert.equal(await row(slot).getAttribute('data-spool'),red);
   await change('plate',petg);verifyPlateOnly(start,await snapshot(),halves);
   await page.click('#undo');await page.waitForFunction(()=>document.querySelector('[data-part=plate]').dataset.spool==='Bambu PLA Basic/Red');
   await page.click('#themes-grid [data-theme=flan]');
   const preset=await snapshot();await change('plate',petg);verifyPlateOnly(preset,await snapshot(),halves);
-  await page.click('#pinned-theme-grid button');assert.equal(await row('plate').getAttribute('data-spool'),red);
+  await pinned(red).click();assert.equal(await row('plate').getAttribute('data-spool'),red);
   const tune=page.locator('[aria-controls=tune-themes][aria-expanded=false]');if(await tune.count())await tune.click();
   await page.click('#theme-target [data-side=left]');await change('plate',petg);verifyPlateOnly(start,await snapshot(),['left']);
-  await page.click('#theme-target [data-side=both]');await page.click('#pinned-theme-grid button');
+  await page.click('#theme-target [data-side=both]');await pinned(red).click();
   await page.click('#spool-view [data-view=spools]');assert.match(await row('base').innerText(),/Base.*Placa.*Marco/);
   await change('base',petg);const bulk=await snapshot();
   for(const side of halves){
@@ -79,7 +81,7 @@ const halves=['left','right'];
   await page.click('#editor-tabs [data-panel=themes]');await page.click('#spool-view [data-view=parts]');
   await change('plate',petg);const independent=await snapshot();verifyPlateOnly(linked,independent,halves);
   for(const side of halves)assert.equal(independent.cases[side].match_frame,false);
-  await page.click('#spool-view [data-view=parts]');await page.click('#owned-theme-grid [data-recipe=PETG]');await change('plate',pla);
+  await page.click('#spool-view [data-view=parts]');await pinned(petg).click();await change('plate',pla);
   const exact=await snapshot();
   for(const side of halves){
    for(const slot of ['base','frame','plate'])assert.equal(idFor(exact,side,slot,'#000000'),slot==='plate'?pla:petg);
@@ -107,6 +109,6 @@ const halves=['left','right'];
   const capsFile=await download('#print-project','keycaps.3mf');
   const csv=cp.execFileSync('unzip',['-p',capsFile,'Metadata/Flan/Keycaps.csv'],{encoding:'utf8'}).trim().split('\n');
   assert(csv[0].endsWith(',spool'));assert(csv.slice(1).every(line=>line.endsWith(','+petg)));
-  assert.deepEqual(errors,[]);console.log('PASS: generated, preset and pinned themes, separate plate, one half, undo, bulk edits, same-color PLA/PETG, theme round trip, reload and actual 3MF extruders.');
+  assert.deepEqual(errors,[]);console.log('PASS: preset and pinned themes, separate plate, one half, undo, bulk edits, same-color PLA/PETG, theme round trip, reload and actual 3MF extruders.');
  }finally{await browser.close();server.close();fs.rmSync(scratch,{recursive:true,force:true});}
 })().catch(error=>{console.error(error);process.exitCode=1;});

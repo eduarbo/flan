@@ -103,12 +103,16 @@ const read=(file,entry)=>cp.execFileSync('unzip',['-p',file,entry],{encoding:'ut
   await p.click('#match-theme-spools');assert(await p.locator('#match-theme-spools').isHidden());const matched=await snap();assert(Object.keys(matched.filaments.left).length>=3);
   await p.click('#theme-spool-list button:first-child');const dlg=p.locator('dialog.filament-picker');
   const choices=dlg.locator('button[data-spool]');
-  assert(await choices.count()>100);
+  assert(await choices.count()>=60);
+  // The list draws as it scrolls, also after a jump to its end.
+  const drawn=await choices.count();await dlg.locator('.dialog-body').evaluate(body=>{body.scrollTop=body.scrollHeight;});
+  await p.waitForFunction(n=>document.querySelectorAll('dialog.filament-picker button[data-spool]').length>n,drawn);
   assert.equal(await choices.locator('.filament-reel').count(),await choices.count());
   assert.equal(await dlg.locator('button[data-spool][aria-pressed=true]').count(),1);
   await dlg.getByRole('group',{name:'Color family',exact:true}).locator('[data-value=purple]').click();
   assert(await dlg.getByRole('group',{name:'Filament range',exact:true}).isHidden());
   await dlg.getByRole('group',{name:'Brand',exact:true}).locator('[data-value=Polymaker]').click();
+  await dlg.getByRole('group',{name:'Material',exact:true}).locator('[data-value=PLA]').click();
   await dlg.getByRole('group',{name:'Filament range',exact:true}).locator('[data-value="Polymaker Panchroma Matte"]').click();
   assert(await dlg.locator('button[data-spool]').count()>=2);await dlg.getByRole('searchbox').fill('Lavender');
   await dlg.locator('[data-spool="Polymaker Panchroma Matte/Lavender Purple"]').click();

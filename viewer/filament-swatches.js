@@ -44,9 +44,9 @@ function oklab(hex){
 // Keep named colors under the family printed on the spool. For names such as
 // Periwinkle and Mauve, use the manufacturer's swatch in perceptual color space.
 const namedFamilies=[
- ['neutral',/white|black|gr[ae]y|charcoal|silver/i],['pink',/pink|magenta|sakura/i],
+ ['neutral',/white(?! oak)|black(?! walnut)|gr[ae]y|charcoal|silver/i],['pink',/pink|magenta|sakura|rose gold/i],
  ['purple',/purple|indigo|lavender|plum/i],['brown',/brown|beige|tan$|caramel|terracotta|chocolate/i],
- ['red',/red|burgundy/i],['orange',/orange/i],['yellow',/yellow|gold/i],
+ ['red',/red|burgundy/i],['orange',/orange/i],['yellow',/yellow|(?<!rose )gold/i],
  ['teal',/teal|turquoise|aqua|cyan/i],['green',/green|olive/i],['blue',/blue/i]
 ];
 export function hueFamily(spool){
@@ -68,9 +68,10 @@ const ranges={'Bambu PLA Matte':matte,'Bambu PLA Basic':basic,'Polymaker Panchro
 export const filamentRanges=[...Object.entries(ranges).map(([series,colors])=>({
  series,colors,brand:series.startsWith('Bambu ')?'Bambu Lab':'Polymaker',line:series.slice(series.indexOf(' ')+1),material:'PLA'
 })),...extraRanges];
-export const catalogSpools=filamentRanges.flatMap(({series,brand,line,material,colors})=>{
- const finish=line.endsWith(' Matte')?'matte':'basic';
- return Object.entries(colors).map(([name,hex])=>({id:series+'/'+name,name,series,brand,line,finish,material,hex,lab:oklab(hex)}));
+const matteLine=/matte|rock|polyterra|wood|aero|-GF|-r?CF/i;
+export const catalogSpools=filamentRanges.flatMap(({series,brand,line,material,type,colors})=>{
+ const finish=matteLine.test(line)?'matte':'basic';
+ return Object.entries(colors).map(([name,hex])=>({id:series+'/'+name,name,series,brand,line,finish,material,type,hex,lab:oklab(hex)}));
 });
 const byId=new Map(catalogSpools.map(s=>[s.id,s]));
 export const spoolById=id=>byId.get(id);
@@ -82,13 +83,16 @@ export function commonPartSpool(config,targets,hex){
  const choices=targets.map(([side,slot])=>spoolFor(config,side,hex,slot));
  return choices.every(choice=>choice===choices[0])?choices[0]:undefined;
 }
-export function rankedSwatchDistances(hex){
+export function rankedSwatchDistances(hex,spools=catalogSpools){
  const target=oklab(hex);
  const distance=s=>s.lab.reduce((sum,v,i)=>sum+(v-target[i])**2,0);
- return catalogSpools.map(spool=>({spool,d:distance(spool)})).sort((a,b)=>a.d-b.d);
+ return spools.map(spool=>({spool,d:distance(spool)})).sort((a,b)=>a.d-b.d);
 }
 export const rankedSwatches=hex=>rankedSwatchDistances(hex).map(x=>x.spool);
-export const closestSwatch=hex=>rankedSwatches(hex).find(spool=>spool.material==='PLA');
+// Suggest everyday PLA. Silk, glow, carbon and engineering plastics are for choosing on purpose.
+const everydayLines=new Set(['Bambu PLA Matte','Bambu PLA Basic','Polymaker Panchroma Matte','Polymaker Panchroma Basic','Overture PLA','SUNLU PLA+ 2.0']);
+const everyday=catalogSpools.filter(spool=>everydayLines.has(spool.series));
+export const closestSwatch=hex=>rankedSwatchDistances(hex,everyday)[0].spool;
 export function bindSpool(config,sides,spool){
  config.filaments??={};
  for(const side of sides){config.filaments[side]??={};config.filaments[side][spool.hex.toLowerCase()]=spool.id;}

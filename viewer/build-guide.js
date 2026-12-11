@@ -327,7 +327,7 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
   const checkedDate=new Intl.DateTimeFormat(language(),{dateStyle:'medium',timeZone:'UTC'}).format(new Date(presetStock.checked+'T00:00:00Z'));
   const filaments=details('filament-guide',say('Match your filaments','Elige tus filamentos'),[
    node('p','micro',say('Preset spools were listed in stock in the US on '+checkedDate+'. Compare a printed sample in your light before buying.','Las bobinas de los temas figuraban disponibles en EE. UU. el '+checkedDate+'. Compara una muestra impresa con tu luz antes de comprar.')),
-   palette,edit,...Object.entries(swatchSources).map(([label,url])=>link(label+' ↗',url))
+   palette,edit,...[...new Set(uses.map(({hex,chosen})=>(chosen||closestSwatch(hex)).series))].map(series=>link(series+' ↗',swatchSources[series]))
   ]);
   if(scope==='caps'){
    fitHost.replaceChildren(filaments,details('build-fit-details',say('Check keycap fit','Prueba el ajuste de las teclas'),[
