@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {seeThrough} from './filament-finish.js';
 
 const LOOKS={
+  basic:{roughness:.5},
   satin:{roughness:.46},
   gloss:{roughness:.42,clearcoat:.25,clearcoatRoughness:.3},
   matte:{roughness:.94,specularIntensity:.55},
@@ -12,14 +13,22 @@ const LOOKS={
   sparkle:{roughness:.52,metalness:.18,clearcoat:.3,clearcoatRoughness:.3},
   stone:{roughness:.86},wood:{roughness:.96,specularIntensity:.5},fiber:{roughness:.88,specularIntensity:.7},
   glow:{roughness:.66},
-  // thickness in mm: how far the picture behind a wall shifts
-  translucent:{roughness:.25,transmission:.82,thickness:2.4},
-  clear:{roughness:.12,transmission:.95,thickness:2.4},
+  // thickness in mm: how far the picture behind a wall shifts. Their skin is glossy; HAZE below blurs what is behind.
+  translucent:{roughness:.13,transmission:.82,thickness:2.4},
+  clear:{roughness:.08,transmission:.95,thickness:2.4},
 };
+// How far direct light wraps past the lit side as it scatters inside printed plastic.
+const WRAP={basic:.18,satin:.18,gloss:.14,matte:.24,silk:.1,metallic:.06,sparkle:.14,stone:.2,wood:.24,fiber:.1,glow:.3,translucent:.5,clear:.2};
 // Share of a see-through part's far side that hides what is behind it, and of the key light it stops (in quarters).
 const VEIL={translucent:.24,clear:.1},SHADE={translucent:.5,clear:.25};
-// Light that scatters inside the plastic and comes back out on every side, also the shaded ones.
-const SCATTER={translucent:.16,clear:.03};
+// Light that scatters inside the plastic and comes back out on every side, and the share of the light behind a wall
+// that comes through it.
+const SCATTER={translucent:.14,clear:.025},BACK={translucent:.28,clear:.06};
+// Share of what is behind still seen for each extra wall thickness crossed when a wall is seen at a slant; how blurred
+// it is through one wall (as a roughness) and how fast that grows with the path.
+const KEEP={translucent:.88,clear:.97},HAZE={translucent:.25,clear:.12},BLUR={translucent:.5,clear:.15},PATH_MAX=3.5;
+// The glossy skin reflects the room more than the scene's soft fill.
+const GLOSS={translucent:2.2,clear:3};
 
 // Grain in the part's own millimetres, so it stays put as the keyboard turns.
 const NOISE=`
@@ -48,8 +57,8 @@ const THROUGH=(()=>{
   chunk=replaced(chunk,'return textureBicubic( transmissionSamplerMap, fragCoord.xy, lod );',
     `vec4 seen=textureBicubic(transmissionSamplerMap,fragCoord.xy,lod);float cover=clamp(seen.a*2.-1.,0.,1.);
      return vec4(max(seen.rgb-(1.-cover),vec3(0.)),cover);`);
-  // One wall tints light less than the color of a whole spool.
-  chunk=replaced(chunk,'transmittance = diffuseColor * volumeAttenuation(','transmittance = sqrt(diffuseColor) * volumeAttenuation(');
+  // One wall tints light less than the color of a whole spool; a wall seen at a slant is crossed over a longer path.
+  chunk=replaced(chunk,'transmittance = diffuseColor * volumeAttenuation(','transmittance = pow(diffuseColor,vec3(.4*flanPath)) * volumeAttenuation(');
   return replaced(chunk,'return vec4( ( 1.0 - F ) * attenuatedColor, 1.0 - ( 1.0 - transmittedLight.a ) * transmittanceFactor );',
     'flanOpen=(1.-F)*transmittance*(1.-transmittedLight.a);return vec4((1.-F)*attenuatedColor,1.);');
 })();
@@ -65,14 +74,32 @@ const PAGE=`#include <premultiplied_alpha_fragment>
     }else gl_FragColor=vec4(gl_FragColor.rgb+flanPage*(open-least),1.-least);
   }`;
 
-function shade(look,contact,through){
+// Light that enters printed plastic comes out a little further on, so the lit side's edge softens. `flanAround` and
+// `flanBack` gather the light around a see-through part and behind its wall.
+function lit(shader,wrap){
+  const chunk=replaced(THREE.ShaderChunk.lights_physical_pars_fragment,'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+    `float flanFacing=dot(geometryNormal,directLight.direction);
+    reflectedLight.directDiffuse+=directLight.color*saturate((flanFacing+${wrap.toFixed(2)})/${(1+wrap).toFixed(2)})*BRDF_Lambert(material.diffuseColor);
+    flanAround+=directLight.color*(.5+.5*flanFacing);flanBack+=directLight.color*saturate(-flanFacing);`);
+  shader.fragmentShader=replaced(shader.fragmentShader,'#include <lights_physical_pars_fragment>','vec3 flanAround=vec3(0.),flanBack=vec3(0.);\n'+chunk);
+}
+function crossing(look){
+  const chunk=replaced(replaced(THREE.ShaderChunk.transmission_fragment,'material.thickness = thickness;',
+    `flanPath=clamp(1./max(abs(dot(normal,geometryViewDir)),.01),1.,${PATH_MAX.toFixed(1)});
+    material.thickness=thickness*flanPath;material.transmission*=pow(${KEEP[look].toFixed(2)},flanPath-1.);`),
+    'n, v, material.roughness, material.diffuseColor',`n, v, min(1.,${HAZE[look].toFixed(2)}*pow(flanPath,${BLUR[look].toFixed(2)})), material.diffuseColor`);
+  return chunk+`\ntotalDiffuse+=material.diffuseColor*RECIPROCAL_PI*(${SCATTER[look].toFixed(3)}*(flanAround+irradiance)+${BACK[look].toFixed(3)}*flanBack);`;
+}
+function shade(look,{contact,through,wrap}){
   const grain=GRAIN[look];
   return shader=>{
     if(contact){contact.surface(shader);siftedShadow(shader,true);}
+    if(wrap!==undefined)lit(shader,wrap);
     if(through){
       shader.uniforms.flanPage=pageLight;
-      shader.fragmentShader='uniform vec3 flanPage;\nvec3 flanOpen=vec3(0.);\n'+replaced(replaced(shader.fragmentShader,'#include <premultiplied_alpha_fragment>',PAGE),'#include <transmission_pars_fragment>',THROUGH);
-      shader.fragmentShader=replaced(shader.fragmentShader,'#include <transmission_fragment>',`#include <transmission_fragment>\ntotalDiffuse+=material.diffuseColor*${SCATTER[look].toFixed(3)};`);
+      shader.fragmentShader='uniform vec3 flanPage;\nvec3 flanOpen=vec3(0.);\nfloat flanPath=1.;\n'+replaced(replaced(shader.fragmentShader,'#include <premultiplied_alpha_fragment>',PAGE),'#include <transmission_pars_fragment>',THROUGH);
+      shader.fragmentShader=replaced(shader.fragmentShader,'#include <transmission_fragment>',crossing(look));
+      shader.fragmentShader=replaced(shader.fragmentShader,'#include <lights_fragment_maps>',`#include <lights_fragment_maps>\nradiance*=${GLOSS[look].toFixed(1)};`);
     }
     if(grain){
       shader.vertexShader='varying vec3 flanPoint;\n'+replaced(shader.vertexShader,'#include <begin_vertex>','#include <begin_vertex>\nflanPoint=position;');
@@ -80,17 +107,19 @@ function shade(look,contact,through){
     }
   };
 }
-// `base` is the part's own surface, which plain filament keeps. `flat` is for browsers that render on the CPU:
-// see-through parts blend there instead of showing a blurred picture of what is behind them.
-export function filamentMaterial(color,look='basic',{base={},contact,flat=false}={}){
-  const through=seeThrough(look),props={...base,...LOOKS[look]};
+// `base` is the part's own surface; a part that is not `printed` (the PCB, switches, screws) keeps it. `flat` is for
+// browsers that render on the CPU: see-through parts blend there instead of showing a blurred picture of what is behind them.
+export function filamentMaterial(color,look='basic',{base={},contact,flat=false,printed=false}={}){
+  const through=seeThrough(look),props={...base,...(printed||look!=='basic'?LOOKS[look]:{})};
   if(flat&&through){const {transmission,thickness,...rest}=props;Object.assign(props,rest);delete props.transmission;delete props.thickness;}
   const m=new THREE.MeshPhysicalMaterial({color,ior:1.47,...props});
   if(flat&&through)Object.assign(m,{transparent:true,opacity:look==='clear'?.38:.62});
   if(look==='glow'){m.emissive.copy(m.color);m.emissiveIntensity=.16;}
   m.userData.look=look;
-  const lit=through&&!flat;
-  if(contact||lit||GRAIN[look]){m.onBeforeCompile=shade(look,contact,lit);m.customProgramCacheKey=()=>`flan ${look} ${Boolean(contact)} ${lit}`;}
+  const lit=through&&!flat,wrap=(printed&&!flat)||lit?WRAP[look]??.18:undefined;
+  if(contact||lit||wrap!==undefined||GRAIN[look]){
+    m.onBeforeCompile=shade(look,{contact,through:lit,wrap});m.customProgramCacheKey=()=>`flan ${look} ${Boolean(contact)} ${lit} ${wrap}`;
+  }
   return m;
 }
 

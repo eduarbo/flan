@@ -2,13 +2,13 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "f10a103ef456686a35b01c7e489a52af736563b5a7c9f1a69710e5882833838c",
+    "sha256": "124480e1d77a7b205ad880b8d2ef2ebee81f5e2d7a0a262d7f4f851afa361c2e",
     "bytes": 214522
   },
   "engine": {
-    "path": "docs/assets/home-engine-b3aae70f00612c91.js",
-    "sha256": "b3aae70f00612c91c3076e16f73108b9e2c3b124a397cb512abc3b3cc3d79284",
-    "bytes": 705834
+    "path": "docs/assets/home-engine-128fbfe9820b366e.js",
+    "sha256": "128fbfe9820b366e6ba2b17563988acbda29b46aa7a324f59c37043e5e3fbee0",
+    "bytes": 707587
   },
   "controller": {
     "path": "docs/assets/spec-nice-nano-v2.webp",
@@ -18,13 +18,13 @@
   "posters": [
     {
       "path": "docs/assets/home-poster.webp",
-      "sha256": "9152593c5df992172ae8cc45a349272ded15d6043ca91e1a5be36bad18aaea23",
-      "bytes": 153190
+      "sha256": "f721102d9c3b11ceab179d59c25a277cdd3f17eef4b6d7215897c01c70351a0b",
+      "bytes": 154334
     },
     {
       "path": "docs/assets/home-poster-800.webp",
-      "sha256": "f404448533c68836641ca74c8b666f3bb025d311aade65bde9e603e443382634",
-      "bytes": 60158
+      "sha256": "edf6bb7b4e15ff1521a87d28570b988e5d87624ebc21e9528964e3907038de2b",
+      "bytes": 60874
     }
   ],
   "packs": {
@@ -2061,7 +2061,7 @@
     },
     {
       "path": "viewer/studio.js",
-      "sha256": "8d26a30e14961f5e67378c91bab79421ad6d3fcccf5fa759537c5c60f551662f"
+      "sha256": "198ae03697fe64ebf19638d67c6423950cb744a2bb39f652990f1b12173d66c3"
     },
     {
       "path": "viewer/configurator/home.html",
@@ -2109,7 +2109,7 @@
     },
     {
       "path": "viewer/filament-material.js",
-      "sha256": "72fd0efd627be4b6c4bee66b7ed3f964cd4c7223c099b89f775157e7ae7f585a"
+      "sha256": "e054a2305693f6cbbc7b8ad3d91ef0d82501dfba17532f32bf792a0c41c6e716"
     },
     {
       "path": "design/preset-filaments.json",

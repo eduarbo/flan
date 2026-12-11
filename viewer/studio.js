@@ -14,7 +14,7 @@ const SURFACES={
   battery:{roughness:.3,metalness:.55},connectors:{roughness:.5},
   metal:{roughness:.34,metalness:1},
 };
-const METAL=/magnet|screw|washer/i;
+const METAL=/magnet|screw|washer/i,PRINTED_PARTS=new Set(['base','plate','lid','keycaps']);
 // The Talavera lighting study places a low warm panel behind the left half and a wide cool fill in front.
 const KEY_OFFSET=new THREE.Vector3(-230,160,-150),FILL_OFFSET=new THREE.Vector3(120,230,300);
 const WINDOW_DIRECTION=KEY_OFFSET.clone().normalize(),FILL_DIRECTION=FILL_OFFSET.clone().normalize();
@@ -132,7 +132,7 @@ export function windowLighting(renderer,scene,lightweight){
 
 // `look` is the filament of a printed part (filament-finish.js).
 export function studioMaterial(color,kind,contact,look){
-  return filamentMaterial(color,look,{base:SURFACES[kind]||PRINTED,contact});
+  return filamentMaterial(color,look,{base:SURFACES[kind]||PRINTED,contact,printed:PRINTED_PARTS.has(kind)});
 }
 
 export function studioFloor(scene,contact){

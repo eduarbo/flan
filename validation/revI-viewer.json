@@ -2532,7 +2532,7 @@
     },
     {
       "path": "viewer/studio.js",
-      "sha256": "8d26a30e14961f5e67378c91bab79421ad6d3fcccf5fa759537c5c60f551662f"
+      "sha256": "198ae03697fe64ebf19638d67c6423950cb744a2bb39f652990f1b12173d66c3"
     },
     {
       "path": "viewer/contact-light.js",
@@ -2608,7 +2608,7 @@
     },
     {
       "path": "viewer/filament-material.js",
-      "sha256": "72fd0efd627be4b6c4bee66b7ed3f964cd4c7223c099b89f775157e7ae7f585a"
+      "sha256": "e054a2305693f6cbbc7b8ad3d91ef0d82501dfba17532f32bf792a0c41c6e716"
     },
     {
       "path": "viewer/preset-filaments.js",
@@ -2783,7 +2783,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "cc932fb70cbc36775d505b25823fd78c4fcb66dde77f1b765bd5e69936a28af8",
+  "viewer_sha256": "fbc48dc8451a9dd87f1f8f24ea8b1e137336591afc2b4b0da9054f4867c47dc5",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3103,8 +3103,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "6e9dbd0c264f0225f100ca626fd4ccb845499aab848873c58457f578ae6b8531",
-    "bytes": 94709001
+    "sha256": "da734fd05eb39d7bb1cbf58d66fdc8e2f4b28229cd050573de2cc44499092d6a",
+    "bytes": 94595711
   },
   "still": {
     "look": {
@@ -3114,10 +3114,10 @@
       "keys": "original",
       "frame": "snes,phone"
     },
-    "fingerprint": "045c16cf542dd46bddaca6c60c1b6d4f471071c25b0226b82d1ed17f53520399",
+    "fingerprint": "8ae2703c704611c62d4682a9ea18f3be06105767991d789a27c2e824ff041b33",
     "published": [
-      "docs/explore/assets/still-wide-47e6fbe0f0e1b115.webp",
-      "docs/explore/assets/still-tall-c79864f87e8f8472.webp"
+      "docs/explore/assets/still-wide-ca8bb28e794c0bc4.webp",
+      "docs/explore/assets/still-tall-6a5047399182c1e2.webp"
     ]
   },
   "plate_preview": {
@@ -3747,7 +3747,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "77f4eb7df17a5b856d73a174499613d658626fd8127fe6c75957c1b083a4c86a",
+  "offline_sha256": "4eac96613ea1d74be62eeeb9fce83413e856c1dc061ca6273122cb9b2881a4d6",
   "printing": {
     "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
     "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
@@ -3797,8 +3797,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1845171,
-  "offline_bytes": 125569786,
+  "online_bytes": 1846924,
+  "offline_bytes": 125382383,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"
