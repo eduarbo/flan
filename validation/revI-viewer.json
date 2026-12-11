@@ -2508,7 +2508,7 @@
     },
     {
       "path": "viewer/i18n.js",
-      "sha256": "16836d77430cf7c009e08a318df14126ff8e5dc7cc533dff4b13c8a5a09efd3b"
+      "sha256": "f5f66ef1888cbe13bea3f6a854bb153d3f4ab0961fed5a3058b72de3f87c0d6d"
     },
     {
       "path": "viewer/config.js",
@@ -2556,7 +2556,7 @@
     },
     {
       "path": "viewer/appearance.js",
-      "sha256": "7fd4d0a8a5ae8a5950619a349c3bb4cf4441480390c674873cf7adc5879e35d8"
+      "sha256": "349bef867e07b35ce4e0265183075a7e87ef7bd0437c52e951a004995bbfcacc"
     },
     {
       "path": "viewer/printing.js",
@@ -2616,7 +2616,7 @@
     },
     {
       "path": "viewer/spool-library.js",
-      "sha256": "abf0c30b692866ce6d48823303672088d1c4ac39777b156f8d398e763b37ae19"
+      "sha256": "cf4b1be02eeb0074c371444002057f76b383fb153c398f4d67c501dc8c768cfe"
     },
     {
       "path": "viewer/quick-print.js",
@@ -2640,19 +2640,23 @@
     },
     {
       "path": "viewer/owned-themes.js",
-      "sha256": "0854927f759fcab2616233c400ae0e642fecfb2b459c0be6544b17a446b89c86"
+      "sha256": "9a04454e1eed301d5d9376ccd73471c8bb048ed0ff1634295d03cfd80e3c759c"
     },
     {
       "path": "viewer/owned-theme-choices.js",
-      "sha256": "a9c59edd7495960660b0f7e576e50046e5c897a77b63effe982f59ec21f2d012"
+      "sha256": "4be5a9ed41b7eee44af9d694ca1625af608ff7cd2e681fe9b041e86421b0ac0d"
     },
     {
       "path": "viewer/theme-history.js",
-      "sha256": "dafee5dde40dabcba079056933b47b0347d83dd23dc86d5951d646f0638caa91"
+      "sha256": "d1001975158b0b9059d35b3ed5ddd53997281365cc495a998999fbea6753c45b"
+    },
+    {
+      "path": "viewer/theme-space.js",
+      "sha256": "66a3049da80b68ab3c4528c5790ed098a51c22d7202bf3ec3bd9eaf43a07ed58"
     },
     {
       "path": "viewer/pinned-themes.js",
-      "sha256": "af372a41ea74c2671a5a810306985f750c4473df58cedcd5116da851d2a6225f"
+      "sha256": "b448e8f74009f15c471b6f87776ae222658b5b23889ffa7397010b9f72620ca5"
     },
     {
       "path": "viewer/pinned-themes.css",
@@ -2720,15 +2724,15 @@
     },
     {
       "path": "viewer/style.css",
-      "sha256": "79f4df0112c545dc6ac471b1df650e7c82d97d8a64dca8a8caa80dc4a5e1cbff"
+      "sha256": "0e32d8bb3ee9a274b9ebe6600520685e3f16f8d16f3c4a9420c8a58a505e23a6"
     },
     {
       "path": "viewer/template.html",
-      "sha256": "0e9d145d5e054f1cf782ca7da4d13b8d66ac471d7a4623fdf27870b0d858e1da"
+      "sha256": "5649619589e7362e1e46aec1ae7e30256dba6f9352236f49758a81c756961c60"
     },
     {
       "path": "viewer/build.mjs",
-      "sha256": "34bf00db68efeffe92e12a8e902266d565a235c3648adce493f4553d4424607f"
+      "sha256": "e908760609f9a754c92608f12cf8aaa11185963799c40508fb844f5ee601f398"
     },
     {
       "path": "viewer/home/tokens.js",
@@ -2771,7 +2775,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "01d01b2ae609278a8225ddd4117798b9364816d458abe35831bce5923843fdc7",
+  "viewer_sha256": "961936ad07eb68e1eb99fd2f63b6a13d9428bfbc52626b90341663d9cff824d7",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3091,8 +3095,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "07498488710f26a7ac0fe6ce386b985a21908ddae58430c380abeab51d0c421b",
-    "bytes": 94698577
+    "sha256": "59ec84fbc1f25e7ece4f6e72f90e2b622dd53669e09f6a014f6b195b4c898a2d",
+    "bytes": 94702870
   },
   "still": {
     "look": {
@@ -3735,7 +3739,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "407dd8054bbc92c56bed4d35e7177157fe9d57dbc0aa86c02b58a2fc49cc0059",
+  "offline_sha256": "9ddf0472573aa085b9b8ef08a2e39052adc5446ad3f8dcfff6e352027297eae5",
   "printing": {
     "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
     "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
@@ -3785,8 +3789,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1817716,
-  "offline_bytes": 125542331,
+  "online_bytes": 1828082,
+  "offline_bytes": 125552697,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"

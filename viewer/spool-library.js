@@ -99,7 +99,7 @@ export function createSpoolLibrary({$,getThemeUses,getCurrentUses,selectionLabel
   filtered=!filtered;update();
  };
  watchSpools(()=>{onInventoryChange();manager?.();});
- return {sync(config,options){
+ return {locks:themesPanel.locks,sync(config,options){
   if(config!==context||options!==selection){context=config;selection=options;requirements=null;}
   return update();
  }};

@@ -1,16 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {spoolById} from './filament-swatches.js';
-import {ownedRecipe,printableFrame,themeParts} from './owned-themes.js';
+import {ownedRecipe,printableFrame} from './owned-themes.js';
 
 const prefix='flan.pinned-theme.v1/';
-export const recipeId=recipe=>'spools:'+recipe.roles.map(spool=>spool.id).join('|');
+// Three, six or eight spools, then the single slots with their own: spools:a|b|…~spool@left/base,right/K01.
+// The detail and secondary are written only when they do not follow the rest, so earlier pins keep their id.
+export function recipeId({roles,held,parts}){
+ const follows=roles.length===8&&(({detail,secondary})=>detail===parts.detail&&secondary===parts.secondary)(ownedRecipe(roles.slice(0,6)).parts);
+ const apart=new Map();
+ for(const [slot,spool] of Object.entries(held))apart.set(spool.id,[...apart.get(spool.id)||[],slot]);
+ return 'spools:'+(follows?roles.slice(0,6):roles).map(spool=>spool.id).join('|')+[...apart].map(([id,slots])=>'~'+id+'@'+slots.join()).join('');
+}
 
 export function themeFromId(id){
- if(typeof id!=='string'||!id.startsWith('spools:')||id.length>500)return null;
- const spools=id.slice(7).split('|').map(spoolById);
- if(!spools.every(Boolean)||![3,themeParts.length].includes(spools.length))return null;
- if(spools.length===3?spools.some(spool=>spool.material!==spools[0].material):!printableFrame(spools))return null;
- const recipe=ownedRecipe(...spools);
+ if(typeof id!=='string'||!id.startsWith('spools:')||id.length>6000)return null;
+ const [main,...apart]=id.slice(7).split('~'),spools=main.split('|').map(spoolById),held={};
+ if(!spools.every(Boolean)||![3,6,8].includes(spools.length))return null;
+ for(const group of apart){
+  const [name,slots]=group.split('@'),spool=spoolById(name);if(!spool||!slots)return null;
+  for(const slot of slots.split(',')){if(!/^(left|right)\/\w+$/.test(slot))return null;held[slot]=spool;}
+ }
+ const recipe=ownedRecipe(spools,held);
+ if(spools.length===3&&spools.some(spool=>spool.material!==spools[0].material)||!printableFrame(recipe))return null;
  recipe.id=id;
  const named=spools.length===3?spools:[recipe.parts.base,recipe.parts.plate,recipe.keys.base];
  recipe.name=recipe.material+' · '+[...new Set(named.map(spool=>spool.name))].join(' / ');

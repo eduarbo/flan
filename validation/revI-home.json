@@ -2,8 +2,8 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "deb25b630bf0c429c30d0511d294ea55953f3eb08991f6f41eb41d990891845f",
-    "bytes": 209705
+    "sha256": "8bc79e7b2d38c9b82313c04bf9a4be20e026febde2f762f65737773f4453a964",
+    "bytes": 210520
   },
   "engine": {
     "path": "docs/assets/home-engine-545b16b28418b877.js",
@@ -2029,7 +2029,7 @@
     },
     {
       "path": "viewer/pinned-themes.js",
-      "sha256": "af372a41ea74c2671a5a810306985f750c4473df58cedcd5116da851d2a6225f"
+      "sha256": "b448e8f74009f15c471b6f87776ae222658b5b23889ffa7397010b9f72620ca5"
     },
     {
       "path": "viewer/pinned-themes.css",
@@ -2037,7 +2037,7 @@
     },
     {
       "path": "viewer/owned-themes.js",
-      "sha256": "0854927f759fcab2616233c400ae0e642fecfb2b459c0be6544b17a446b89c86"
+      "sha256": "9a04454e1eed301d5d9376ccd73471c8bb048ed0ff1634295d03cfd80e3c759c"
     },
     {
       "path": "design/filament-ranges.json",
