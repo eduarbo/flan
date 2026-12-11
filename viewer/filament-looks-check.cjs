@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Each kind of filament has its own surface, and a see-through case shows what it holds.
+// FLAN36_SITE_URL=https://flankbd.com/ checks the live site, where the page's policy blocks the analytics script Cloudflare adds.
 // FLAN36_PLAYWRIGHT_MODULE=... FLAN36_BROWSER=... FLAN36_BROWSER_ANGLE=metal node viewer/filament-looks-check.cjs
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
@@ -32,7 +33,7 @@ const LOOKS={
  try{
   // Shares of the keyboard that change from below when the board, and then the case, are hidden.
   async function seen(theme,extra=''){
-   const page=await browser.newPage({viewport:{width:1300,height:850},reducedMotion:'reduce'});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300));});
+   const page=await browser.newPage({viewport:{width:1300,height:850},reducedMotion:'reduce'});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('static.cloudflareinsights.com'))errors.push(m.text().slice(0,300));});
    await page.goto(base+'explore/?diagnostics&size=flan36&case=solid&keys=original&frame=gameboy&theme='+encodeURIComponent(theme)+extra);
    await page.waitForFunction(()=>window.flan36?.settled,null,{timeout:90000});await page.evaluate(()=>flan36.settled());
    await page.click('[data-view=bottom]');await page.evaluate(()=>flan36.settled());await page.waitForTimeout(500);
