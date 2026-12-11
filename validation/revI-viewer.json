@@ -2508,7 +2508,7 @@
     },
     {
       "path": "viewer/i18n.js",
-      "sha256": "73c95697b5a02654e5eb2d303b64edd5d1791ad58fcc89960b0e95931b2d70d0"
+      "sha256": "2e35ba46b8dd2126fcf534b9d189f4ededbd927080137527923eec3f241c6eb3"
     },
     {
       "path": "viewer/config.js",
@@ -2644,11 +2644,11 @@
     },
     {
       "path": "viewer/owned-theme-choices.js",
-      "sha256": "3aaf9f24a211a26e85298992c200e0c96c95113eed8cbaf3069d778c433792f5"
+      "sha256": "004fbaa0e343e31f2e7159d84802531e56fa91a42d313cb7579b0c5215326d58"
     },
     {
       "path": "viewer/theme-history.js",
-      "sha256": "748d16751e913a49403c7a7e4ed955632864f76d30e74ed91019b676bf68a38f"
+      "sha256": "0c7332df7f4ed6f2417f28a7a70ebc29264aab1f22d883be7b9343816e4d9a14"
     },
     {
       "path": "viewer/theme-proposals.js",
@@ -2656,11 +2656,11 @@
     },
     {
       "path": "viewer/pinned-themes.js",
-      "sha256": "b448e8f74009f15c471b6f87776ae222658b5b23889ffa7397010b9f72620ca5"
+      "sha256": "2fc1cd6285f574e63e25f3213c620300057a4784ed68f779d13e2b004a656b24"
     },
     {
       "path": "viewer/pinned-themes.css",
-      "sha256": "3a836b91e26e71c7b20e3b08654b65aa3b02fc9f2daedbd32ebaf22488dc8f7c"
+      "sha256": "785106ac3571b8047d921cf525a39dc25fc57114084b35f7a9a0a1dbda2881c6"
     },
     {
       "path": "viewer/thumbs/filament-brand-sunlu.png",
@@ -2724,11 +2724,11 @@
     },
     {
       "path": "viewer/style.css",
-      "sha256": "0e32d8bb3ee9a274b9ebe6600520685e3f16f8d16f3c4a9420c8a58a505e23a6"
+      "sha256": "6869c4e22cf712334a8931adc78a0e05e20790fa1d9b3125e203a109e3d476c7"
     },
     {
       "path": "viewer/template.html",
-      "sha256": "5649619589e7362e1e46aec1ae7e30256dba6f9352236f49758a81c756961c60"
+      "sha256": "9e4d14bf56dd8020e48b59ccc1f5ad1715c7315f0dbe98b65e682dea896cfcf2"
     },
     {
       "path": "viewer/build.mjs",
@@ -2775,7 +2775,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "cb5c5c8c2d1a7d1300ab67e7858f98151c2bd8e57a72f4658d768b12d52fc507",
+  "viewer_sha256": "cca19f55a71569ce56a393d06f26602c5c0ef57a674e02755676e8bdd307ed94",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3095,8 +3095,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "476f68e5d42abddd6619309837af07b47fcb5ae9934699668d4c1ccb156caa56",
-    "bytes": 94702120
+    "sha256": "fe7147f635ecaf5b8d059df66669360cf7ef90dba56bc6c6fea09a1a46fd47e2",
+    "bytes": 94704095
   },
   "still": {
     "look": {
@@ -3739,7 +3739,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "84f5131f184e4f260a91aae77c24e7c10e1be3554f652687bf9719234cb33f2a",
+  "offline_sha256": "a56fdd4cba9d76adfa46cd1eee7147aeb7c176db15bf672c8f83904610f73793",
   "printing": {
     "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
     "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
@@ -3789,8 +3789,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1826437,
-  "offline_bytes": 125551052,
+  "online_bytes": 1831633,
+  "offline_bytes": 125556248,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"

@@ -106,12 +106,12 @@
   <section id="panel-themes" class="sec" role="tabpanel" aria-labelledby="themes-title">
     <div class="sec-head"><h2 id="themes-title" class="lab" data-t="theme">Theme</h2><button class="tune" aria-expanded="false" aria-controls="tune-themes"><span id="theme-current" class="cur"></span><span class="act" data-label="Per half" data-t="act.themes">Per half</span></button></div>
     <section id="pinned-themes" class="pinned-themes" aria-labelledby="pins-title" hidden>
-      <div class="owned-theme-head"><h3 class="lab" id="pins-title" data-t="pins.title">Pinned themes</h3><button id="unpin-theme" type="button" hidden data-t="pins.remove">Unpin</button></div>
+      <div class="owned-theme-head"><h3 class="lab" id="pins-title" data-t="pins.title">Favorites</h3></div>
       <div id="pinned-theme-grid" class="pin-strip" role="group" aria-labelledby="pins-title"></div>
     </section>
     <div class="spool-library-bar"><button id="my-spools" type="button" aria-haspopup="dialog"><span id="library-icon" aria-hidden="true"></span><span data-t="library.title">My spools</span><span id="library-count" class="library-count">0</span></button><button id="printable-filter" type="button" aria-pressed="false" aria-controls="themes-grid"></button></div>
     <section id="owned-themes" aria-labelledby="owned-themes-title" hidden>
-      <div class="owned-theme-head"><h3 class="lab" id="owned-themes-title" data-t="library.themes">Themes from my spools</h3><div class="owned-theme-tools"><button id="pin-theme" type="button" aria-pressed="false" disabled></button></div></div>
+      <div class="owned-theme-head"><h3 class="lab" id="owned-themes-title" data-t="library.themes">Themes from my spools</h3><button id="like-mix" type="button" hidden><span data-t="pins.mix">Save this mix</span></button></div>
       <div id="owned-theme-grid" class="preview-grid" role="group" aria-labelledby="owned-themes-title"></div>
       <nav id="owned-pages" aria-label="Pages of combinations" data-t-label="library.pages" hidden>
         <button type="button" id="owned-previous" aria-controls="owned-theme-grid" data-t-label="library.previous" data-t-title="library.previous" aria-label="Previous combinations">←</button><span id="owned-page-list"></span><button type="button" id="owned-next" aria-controls="owned-theme-grid" data-t-label="library.next" data-t-title="library.next" aria-label="More combinations">→</button>
@@ -119,7 +119,11 @@
       <p id="owned-total" class="micro" hidden></p>
       <div class="theme-parts-head"><p class="micro" id="theme-parts-hint" data-t="parts.hint">Lock a part or choose its spool. The rest keeps changing.</p><button id="free-parts" type="button" hidden data-t="parts.free">Unlock all</button></div>
       <div id="theme-parts" class="theme-parts" role="group" aria-labelledby="theme-parts-hint"></div>
-      <button id="theme-mix" type="button" aria-haspopup="dialog" hidden><span data-t="mix.title">Spools to combine</span><b></b><span aria-hidden="true">›</span></button>
+      <div id="mix" hidden>
+        <div class="theme-parts-head"><p class="micro" id="mix-hint" data-t="mix.hint">Tap a spool to leave it out. Its padlock chooses the parts it is for.</p><button id="mix-all" type="button" hidden data-t="mix.all">Use all</button></div>
+        <div id="mix-spools" class="theme-parts" role="group" aria-labelledby="mix-hint"></div>
+        <button id="mix-more" type="button" hidden></button>
+      </div>
       <p id="owned-theme-detail" class="sr-only" role="status"></p>
     </section>
     <p id="pin-status" class="micro" role="status"></p>

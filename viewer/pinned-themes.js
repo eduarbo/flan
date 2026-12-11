@@ -70,8 +70,14 @@ export function recipeChip(recipe,apply){
  return button;
 }
 
+export function likeButton(){
+ const button=document.createElement('button');button.type='button';button.className='like';
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C6.4 16.3 3.2 13 3.2 9.2a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3c0 3.8-3.2 7.1-8.8 11.1Z"/></svg>';
+ return button;
+}
+
 // More pins than fit page with the arrows beside the title (or a swipe); the edge that hides some fades.
-const PAGER={en:['Previous pinned themes','Next pinned themes'],es:['Temas fijados anteriores','Temas fijados siguientes']};
+const PAGER={en:['Previous favorites','Next favorites'],es:['Favoritos anteriores','Favoritos siguientes']};
 function pager(section,grid){
  let head=section.querySelector('.owned-theme-head');
  if(!head){
@@ -102,7 +108,8 @@ function pager(section,grid){
  return later;
 }
 
-export function pinnedStrip(section,grid,apply){
+// `like` makes the heart that takes a theme out of the strip; without it the strip only applies themes.
+export function pinnedStrip(section,grid,apply,like){
  let list='';const paged=pager(section,grid);
  return (recipes,active)=>{
   const ids=JSON.stringify(recipes.map(theme=>theme.id));
@@ -110,11 +117,12 @@ export function pinnedStrip(section,grid,apply){
    list=ids;
    grid.replaceChildren(...recipes.map(recipe=>{
     const button=recipeChip(recipe,apply);button.dataset.pinnedTheme=recipe.id;
-    return button;
+    if(!like)return button;
+    const chip=document.createElement('div');chip.className='pin-chip';chip.append(button,like(recipe));return chip;
    }));
   }
   section.hidden=!recipes.length;
-  for(const button of grid.children)button.setAttribute('aria-pressed',String(button.dataset.pinnedTheme===active));
+  for(const button of grid.querySelectorAll('[data-pinned-theme]'))button.setAttribute('aria-pressed',String(button.dataset.pinnedTheme===active));
   paged();
  };
 }

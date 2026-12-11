@@ -5,27 +5,40 @@ import {themeHistory,pageSlots} from './theme-history.js';
 import {spoolById} from './filament-swatches.js';
 import {filamentReel,filamentLabel} from './filament-identity.js';
 import {spoolRows} from './filament-picker.js';
-import {skipSpools,watchSpools} from './owned-spools.js';
-import {themePins,recipeId,pinnedStrip} from './pinned-themes.js';
+import {skipSpools} from './owned-spools.js';
+import {themePins,recipeId,pinnedStrip,likeButton} from './pinned-themes.js';
 import {t,onLanguage} from './i18n.js';
 
 const padlock='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path class="open" d="M5.2 7V4.9a2.8 2.8 0 0 1 5.4-1"/><path class="closed" d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>';
-const perPage=6;
+const perPage=6,folded=24;
 function element(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;}
 
 export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots,partSpools,assignSlots,preview,onChange}){
- const section=$('owned-themes'),grid=$('owned-theme-grid'),previous=$('owned-previous'),next=$('owned-next'),detail=$('owned-theme-detail'),free=$('free-parts'),mix=$('theme-mix'),numbers=$('owned-page-list');
+ const section=$('owned-themes'),grid=$('owned-theme-grid'),previous=$('owned-previous'),next=$('owned-next'),detail=$('owned-theme-detail'),free=$('free-parts'),mix=$('mix'),shelf=$('mix-spools'),everySpool=$('mix-all'),more=$('mix-more'),numbers=$('owned-page-list');
  const history=themeHistory();
- let page=0,inventory='',mixKey='',cards=[],visible=false,frame=0,spools=[],ownedIds=new Set(),skipped=new Set(),locks=history.locks(),proposals=[],pages=0;
- const pins=themePins(onChange),renderPins=pinnedStrip($('pinned-themes'),$('pinned-theme-grid'),apply);
- const pin=$('pin-theme'),remove=$('unpin-theme'),partName=part=>t('spool.role.'+part);
- function togglePin(){
-  const recipe=shownRecipe();if(!recipe)return;
-  const ok=pins.toggle(recipe);
-  $('pin-status').textContent=ok?'':t('pins.failed');
-  if(ok&&document.activeElement===document.body)(section.hidden?$('my-spools'):pin).focus({preventScroll:true});
+ let page=0,inventory='',mixKey='',cards=[],visible=false,frame=0,spools=[],ownedIds=new Set(),skipped=new Set(),locks=history.locks(),only=history.only(),proposals=[],pages=0,shelfSpools=[],unfolded=false;
+ const partName=part=>t('spool.role.'+part),likeMix=$('like-mix'),strip=$('pinned-theme-grid');
+ // A heart on every card and on every favorite. The one beside the title is for a mix made by hand, with no card in view.
+ const pins=themePins(onChange),renderPins=pinnedStrip($('pinned-themes'),strip,apply,recipe=>{
+  const heart=likeButton();
+  heart.onclick=()=>{
+   const at=[...strip.children].indexOf(heart.parentElement);like(recipe,grid);
+   (strip.children[Math.min(at,strip.children.length-1)]?.querySelector('.like')||$('my-spools')).focus({preventScroll:true});
+  };
+  return heart;
+ });
+ likeMix.prepend(likeButton().firstChild);
+ likeMix.onclick=()=>{const recipe=shownRecipe();if(recipe)like(recipe,likeMix.parentElement);if(likeMix.hidden)(grid.querySelector('button')||$('my-spools')).focus({preventScroll:true});};
+ // The strip of favorites above comes and goes; what was tapped stays under the finger.
+ function like(recipe,anchor){
+  steady(anchor,()=>{$('pin-status').textContent=pins.toggle(recipe)?'':t('pins.failed');});
  }
- pin.onclick=remove.onclick=togglePin;
+ function steady(anchor,change){
+  const top=()=>anchor.getBoundingClientRect().top,before=top();change();
+  let scroller=anchor.parentElement;while(scroller&&!(scroller.scrollHeight>scroller.clientHeight&&/auto|scroll/.test(getComputedStyle(scroller).overflowY)))scroller=scroller.parentElement;
+  if(scroller)scroller.scrollTop+=top()-before;
+ }
+ function drawHeart(heart,on,name){heart.setAttribute('aria-pressed',String(on));heart.title=t(on?'pins.remove':'pins.like');heart.setAttribute('aria-label',heart.title+' · '+name);}
  // Each part shows its spool in the current design. Locked, it keeps that spool in every proposal.
  // A lock covers a whole part, or single slots when halves or keys differ; those get tiles of their own.
  const fixed=$('theme-parts'),tiles=partOrder.map(makeTile),rows=new Set();let apart=[];
@@ -37,8 +50,8 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
   words.append(role,name);tile.append(choose,lock);
   choose.onclick=()=>chooseSpool(view,choose);
   lock.onclick=()=>{
-   if(view.locked)release(view);
-   else if(view.slots.every(x=>x.spool))lockSlots(view.slots);
+   if(view.locked)steady(fixed,()=>release(view));
+   else if(view.slots.every(x=>x.spool))steady(fixed,()=>lockSlots(view.slots));
    else chooseSpool(view,lock);
    if(!lock.isConnected||tile.hidden)fixed.querySelector('.theme-part:not([hidden]) .theme-part-lock').focus({preventScroll:true});
   };
@@ -46,7 +59,7 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
  }
  function lockButton(){const lock=element('button','theme-part-lock');lock.type='button';lock.innerHTML=padlock;return lock;}
  function drawLock(lock,locked,part){lock.setAttribute('aria-pressed',String(locked));lock.title=t(locked?'parts.unlock':'parts.lock',{part});lock.setAttribute('aria-label',lock.title);}
- free.onclick=()=>{locks={};restart();fixed.querySelector('.theme-part-lock').focus({preventScroll:true});};
+ free.onclick=()=>{steady(fixed,()=>{locks={};restart();});fixed.querySelector('.theme-part-lock').focus({preventScroll:true});};
  const isLocked=(slots,spool)=>slots.every(x=>(locks[x.key]||locks[x.part])===spool);
  // Lock some slots to one spool, or each to the one it has now.
  function lockSlots(slots,spool){
@@ -95,28 +108,57 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
   },
   follow(members,from,to){const slots=slotsOf(members);if(isLocked(slots,from))lockSlots(slots,to);}
  };
- // The owned spools the proposals may use. One left out stays in My spools, and can still be put on a part by hand.
- mix.onclick=()=>{
-  const {dialog,body,show}=spoolDialog(t('mix.title'),mix),all=element('button','part-any',t('mix.all'));
-  dialog.classList.add('mix-picker');all.type='button';
-  const {grid:rows}=spoolRows(byMaterial(),spool=>{
-   const button=element('button'),mark=element('span','library-mark');button.type='button';button.dataset.spool=spool.id;mark.setAttribute('aria-hidden','true');
-   button.append(filamentReel(spool),filamentLabel(spool),mark);
-   button.onclick=()=>use([spool],skipped.has(spool.id));return button;
-  },spools.length);
-  function use(list,on){
-   // Leaving a spool out also takes it off the parts locked to it.
-   if(!on)locks=Object.fromEntries(Object.entries(locks).filter(([,spool])=>!list.includes(spool)));
-   skipSpools(list,!on);
+ // Every owned spool, with the parts it is locked to. A ticked one may go on any other part; unticked, it goes only on
+ // its own parts, or nowhere. One left out stays in My spools, and can still be put on a part by hand.
+ const ticked=({id})=>!skipped.has(id)&&!only.has(id),lockedTo=spool=>Object.values(locks).includes(spool);
+ function makeSpool(spool){
+  const tile=element('div','theme-part mix-spool'),use=element('button','theme-part-spool'),words=element('span'),state=element('small'),lock=lockButton();
+  tile.dataset.mixSpool=spool.id;use.type='button';use.title=spool.series+' · '+spool.name;words.append(element('b','',spool.name),state);use.append(filamentReel(spool),words);tile.append(use,lock);
+  use.onclick=()=>steady(tile,()=>{
+   const {id}=spool;
+   if(!ticked(spool)){only.delete(id);if(skipped.has(id))skipSpools([spool],false);else restart();}
+   else if(lockedTo(spool)){only.add(id);restart();}
+   else skipSpools([spool],true);
+  });
+  lock.setAttribute('aria-haspopup','dialog');lock.onclick=()=>placeSpool(spool,lock);
+  return {spool,tile,use,state,lock};
+ }
+ function syncMix(groups){
+  const list=byMaterial(),ids=list.map(s=>s.id).join(),all=partSlots();
+  mix.hidden=spools.length<2;
+  if(shelf.dataset.ids!==ids){shelf.dataset.ids=ids;shelfSpools=list.map(makeSpool);shelf.replaceChildren(...shelfSpools.map(x=>x.tile));}
+  for(const [i,{spool,tile,use,state,lock}] of shelfSpools.entries()){
+   const on=ticked(spool),parts=[...partOrder.filter(part=>locks[part]===spool&&all.some(x=>x.part===part&&!locks[x.key])).map(partName),...groups.filter(group=>group.spool===spool).map(group=>group.title)].join(', ');
+   tile.hidden=!unfolded&&i>=folded;tile.classList.toggle('locked',Boolean(parts));tile.classList.toggle('out',!on&&!parts);
+   state.textContent=parts?t(on?'mix.also':'mix.only',{parts}):on?spool.series:t('mix.out');
+   use.setAttribute('aria-pressed',String(on));drawLock(lock,Boolean(parts),spool.name);lock.title=t('mix.place',{name:spool.name});lock.setAttribute('aria-label',lock.title);
   }
-  all.onclick=()=>use(spools.filter(spool=>skipped.has(spool.id)),true);
-  function marks(){
-   for(const button of rows.children){const on=!skipped.has(button.dataset.spool);button.setAttribute('aria-pressed',String(on));button.lastChild.textContent=on?'✓':'+';}
-   all.setAttribute('aria-pressed',String(!spools.some(spool=>skipped.has(spool.id))));
-  }
-  marks();const unwatch=watchSpools(marks);dialog.addEventListener('close',unwatch,{once:true});
-  body.append(all,rows);show();
- };
+  everySpool.hidden=!spools.some(unused);more.hidden=unfolded||list.length<=folded;more.textContent=t('mix.more',{n:list.length});
+ }
+ const unused=spool=>skipped.has(spool.id)&&!lockedTo(spool);
+ everySpool.onclick=()=>{skipSpools(spools.filter(unused),false);shelf.querySelector('button').focus({preventScroll:true});};
+ more.onclick=()=>{unfolded=true;sync();shelf.children[folded].querySelector('button').focus({preventScroll:true});};
+ // The parts one spool is for. Chosen from here it stays off the others.
+ function placeSpool(spool,trigger){
+  const {dialog,body,show}=spoolDialog(t('mix.where',{name:spool.name}),trigger),parts=element('div','theme-parts');
+  const draws=partOrder.map(part=>{
+   const tile=element('div','theme-part'),button=element('button','theme-part-spool place'),words=element('span'),name=element('b');
+   const slots=()=>partSlots().filter(x=>x.part===part),on=()=>isLocked(slots(),spool);
+   button.type='button';button.dataset.place=part;button.innerHTML=padlock;button.prepend(words);words.append(element('small','',partName(part)),name);tile.append(button);parts.append(tile);
+   button.onclick=()=>{
+    if(on())release({slots:slots()});
+    else{if(!lockedTo(spool)&&!skipped.has(spool.id))only.add(spool.id);lockSlots(slots(),spool);assignSlots(slots(),spool);}
+    for(const draw of draws)draw();
+   };
+   return ()=>{
+    const now=[...new Set(slots().map(x=>locks[x.key]||locks[part]||x.spool))],one=now.length===1&&now[0];
+    button.querySelector('i')?.remove();button.prepend(one?filamentReel(one):element('i','part-any-mark'));
+    name.textContent=one?one.name:t(now.length>1?'mixed':'parts.any');button.setAttribute('aria-pressed',String(on()));tile.classList.toggle('locked',on());
+   };
+  });
+  for(const draw of draws)draw();
+  dialog.classList.add('place-picker');body.append(parts);show();
+ }
  const byMaterial=()=>[...spools].sort((a,b)=>a.material.localeCompare(b.material)||a.lab[0]-b.lab[0]);
  function spoolDialog(name,trigger){
   const dialog=element('dialog','filament-picker part-picker'),header=element('div','dialog-heading'),title=element('h2','title',name),close=element('button','',t('library.done')),body=element('div','dialog-body');
@@ -177,7 +219,7 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
   for(const [i,group] of groups.entries()){apart[i].slots=all.filter(x=>group.keys.includes(x.key));drawTile(apart[i],group.title,true,group.spool,false);}
   for(const draw of rows)draw();
   free.hidden=!Object.keys(locks).length;
-  mix.hidden=spools.length<2;mix.querySelector('b').textContent=t('mix.count',{n:used().length,total:spools.length});
+  syncMix(groups);
  }
  const heldNow=()=>Object.fromEntries(partSlots().filter(x=>locks[x.key]).map(x=>[x.key,locks[x.key]]));
  // What the proposals depend on: the spools, the parts locked and the slots locked on their own.
@@ -193,11 +235,10 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
   const applied=shownRecipe(),id=applied&&recipeId(applied),pinned=pins.has(id);
   const selected=applied&&(pinned||applied.spools.every(spool=>ownedIds.has(spool.id)||kept.has(spool)))?applied:null;
   renderPins(pins.all(),id);syncParts();
-  pin.disabled=!selected;
-  pin.setAttribute('aria-pressed',String(pinned));pin.textContent=t(pinned?'pins.on':'pins.pin');
-  remove.hidden=!pinned;
-  for(const {button,recipe} of cards){
-   const active=Boolean(selected&&recipeId(recipe)===id);
+  likeMix.hidden=!selected||pinned||cards.some(({recipe})=>recipeId(recipe)===id);
+  for(const [i,recipe] of pins.all().entries())drawHeart(strip.children[i].querySelector('.like'),true,recipe.name);
+  for(const {button,heart,recipe} of cards){
+   const active=Boolean(selected&&recipeId(recipe)===id);drawHeart(heart,pins.has(recipeId(recipe)),describe(recipe));
    button.setAttribute('aria-pressed',String(active));
    const label=recipe.material+' · '+describe(recipe)+', '+target;
    button.title=label;button.setAttribute('aria-label',label);
@@ -209,19 +250,19 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
  function show(){
   const mixed=new Set(spools.map(s=>s.material)).size>1;
   cards=proposals.slice(page*perPage,(page+1)*perPage).map(recipe=>{
-   const button=element('button','preview-card'),image=element('img'),colors=element('span','theme-colors');
+   const card=element('div','theme-card'),button=element('button','preview-card'),image=element('img'),colors=element('span','theme-colors'),heart=likeButton();
    button.type='button';button.dataset.recipe=recipe.material;
    image.width=240;image.height=160;image.alt='';
    colors.append(...[...new Set(recipe.spools.map(s=>s.hex))].map(hex=>{const dot=element('i');dot.style.background=hex;return dot;}));
    button.append(image,colors);if(mixed)button.append(element('small','',recipe.material));
-   button.onclick=()=>apply(recipe);
-   return {button,image,recipe};
+   button.onclick=()=>apply(recipe);heart.onclick=()=>like(recipe,card);card.append(button,heart);
+   return {card,button,heart,image,recipe};
   });
-  grid.replaceChildren(...cards.map(card=>card.button));
+  grid.replaceChildren(...cards.map(({card})=>card));
   if(!cards.length){const empty=element('p','micro',t('mix.none'));empty.dataset.t='mix.none';grid.append(empty);}
   previous.disabled=page===0;next.disabled=page>=pages-1;
   $('owned-pages').hidden=$('owned-total').hidden=pages<2;
-  if(spools.length)history.save(mixKey,locks,page);
+  if(spools.length)history.save(mixKey,locks,only,page);
   drawPages();
   return sync();
  }
@@ -252,8 +293,10 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
   field.onkeydown=event=>{if(event.key==='Enter'||event.key==='Escape'){event.preventDefault();event.stopPropagation();close(event.key==='Enter',true);}};
   field.onblur=()=>close(true,false);numbers.replaceChildren(pageButton(0),field,pageButton(pages-1));field.focus({preventScroll:true});
  }
- const used=()=>spools.filter(spool=>!skipped.has(spool.id));
+ // What the parts without a lock may take. With nothing ticked, spools set aside for one part serve the rest too.
+ function used(){const on=spools.filter(ticked);return on.length?on:spools.filter(spool=>only.has(spool.id));}
  function restart(){
+  for(const id of only)if(!lockedTo(spoolById(id)))only.delete(id);
   const {held,whole,key}=plan();mixKey=key;
   proposals=themeProposals(used(),whole,held);pages=Math.ceil(proposals.length/perPage);page=Math.min(Math.max(0,pages-1),history.page(key));return show();
  }
@@ -272,6 +315,6 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
    }
    return sync();
   },
-  focus(){const button=grid.querySelector('[aria-pressed=true]')||grid.querySelector('button');button?.focus();}
+  focus(){const button=grid.querySelector('.preview-card[aria-pressed=true]')||grid.querySelector('button');button?.focus();}
  };
 }

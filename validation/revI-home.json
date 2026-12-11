@@ -2,8 +2,8 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "8bc79e7b2d38c9b82313c04bf9a4be20e026febde2f762f65737773f4453a964",
-    "bytes": 210520
+    "sha256": "d650d5ca6af8c587e3b6cb97c7d6aea7ea0af1042a3a979b1eadfee1251aab66",
+    "bytes": 211524
   },
   "engine": {
     "path": "docs/assets/home-engine-545b16b28418b877.js",
@@ -2005,7 +2005,7 @@
     },
     {
       "path": "viewer/home/app.js",
-      "sha256": "a33e8433b864961a6baaf8d38e17e409b601d2458dd6f4354c0a7ab85911bf15"
+      "sha256": "2ae70b44a690a81b8252c561dd61298f6d9700c80e31b629645b8bf3859307fb"
     },
     {
       "path": "viewer/home/displays.js",
@@ -2029,11 +2029,11 @@
     },
     {
       "path": "viewer/pinned-themes.js",
-      "sha256": "b448e8f74009f15c471b6f87776ae222658b5b23889ffa7397010b9f72620ca5"
+      "sha256": "2fc1cd6285f574e63e25f3213c620300057a4784ed68f779d13e2b004a656b24"
     },
     {
       "path": "viewer/pinned-themes.css",
-      "sha256": "3a836b91e26e71c7b20e3b08654b65aa3b02fc9f2daedbd32ebaf22488dc8f7c"
+      "sha256": "785106ac3571b8047d921cf525a39dc25fc57114084b35f7a9a0a1dbda2881c6"
     },
     {
       "path": "viewer/owned-themes.js",
@@ -2089,7 +2089,7 @@
     },
     {
       "path": "viewer/home/template.html",
-      "sha256": "585fed732760b03e25d3e356cddc68ebd67bf81c116edb3a9fcbbd77de59e175"
+      "sha256": "7a2902f61890905cf985e3b606b7f217fc8e97e2a7ee5956adb9a59e6676b445"
     },
     {
       "path": "design/themes.json",

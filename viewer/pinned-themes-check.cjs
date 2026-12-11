@@ -30,16 +30,28 @@ const ids=['Bambu PLA Basic/Jade White','Bambu PLA Matte/Ash Gray','Bambu PLA Ba
   assert.equal(starting.filaments.left['#9b9ea0'],'Bambu PLA Matte/Ash Gray');
   for(const id of ids){await library.getByRole('searchbox').fill(id);await library.locator('[data-owned-spool="'+id+'"]').click();}
   await library.getByRole('button',{name:'Probar temas'}).click();
-  const gallery=explorer.locator('#owned-theme-grid'),pins=explorer.locator('#pinned-theme-grid button');
+  const gallery=explorer.locator('#owned-theme-grid'),pins=explorer.locator('#pinned-theme-grid [data-pinned-theme]'),hearts=gallery.locator('.like'),on=heart=>heart.getAttribute('aria-pressed');
   const settle=()=>explorer.evaluate(()=>flan36.settled());
   await gallery.locator('img[src^="data:image/png"]').first().waitFor();
   await gallery.locator('[data-recipe=PLA]').first().click();await settle();
-  await explorer.locator('#pin-theme').click();await pins.first().waitFor();
+  // A heart on every card, whichever theme is on the keyboard; the list stays where it is as the favorites appear above.
+  assert.equal(await hearts.count(),await gallery.locator('.preview-card').count());
+  const where=()=>hearts.first().evaluate(async node=>{await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));return node.getBoundingClientRect().top;}),before=await where();
+  await hearts.first().click();await pins.first().waitFor();assert(Math.abs(await where()-before)<2);
+  assert.equal(await on(hearts.first()),'true');assert(await explorer.locator('#like-mix').isHidden());
+  const applied=await explorer.evaluate(()=>flan36.snapshot().configuration);await hearts.nth(2).click();assert.equal(await pins.count(),2);
+  assert.deepEqual(await explorer.evaluate(()=>flan36.snapshot().configuration),applied,'a heart does not change the design');
+  await explorer.click('#owned-next');for(const heart of await hearts.all())assert.equal(await on(heart),'false');
+  await explorer.click('#owned-previous');assert.deepEqual(await Promise.all([0,1,2,3].map(i=>on(hearts.nth(i)))),['true','false','true','false']);
+  await hearts.nth(2).click();assert.equal(await pins.count(),1);assert.equal(await on(hearts.nth(2)),'false');
   const firstId=await pins.first().getAttribute('data-pinned-theme');
   const source=await explorer.evaluate(()=>flan36.snapshot().configuration);
   await explorer.locator('#theme-parts [data-theme-part=base] .theme-part-spool').click();await explorer.locator('dialog.part-picker [data-spool="Bambu PETG HF/Black"]').click();await settle();
+  // A design with no card in view gets its own button until it is saved.
+  const mix=explorer.locator('#like-mix');await explorer.click('#owned-next');assert(await mix.isVisible());await mix.click();assert(await mix.isHidden());assert.equal(await pins.count(),2);
+  await explorer.locator('#pinned-theme-grid .like').first().click();assert(await mix.isVisible());assert.equal(await pins.count(),1);await explorer.click('#owned-previous');
   await gallery.locator('[data-recipe]').first().click();await settle();
-  await explorer.locator('#pin-theme').click();assert.equal(await pins.count(),2);
+  await hearts.first().click();assert.equal(await pins.count(),2);assert(await mix.isHidden());
   const homePins=home.locator('#home-pin-grid button');
   await home.waitForFunction(()=>document.querySelectorAll('#home-pin-grid button').length===2);
   const liveHome=async()=>{
@@ -68,7 +80,7 @@ const ids=['Bambu PLA Basic/Jade White','Bambu PLA Matte/Ash Gray','Bambu PLA Ba
   await explorer.reload();await pins.first().waitFor();assert.equal(await pins.count(),2);
   await pins.last().click();await settle();assert.deepEqual((await explorer.evaluate(()=>flan36.snapshot().configuration)).filaments,source.filaments);
   await home.reload();await home.locator('#stage.live').waitFor();assert.equal(await homePins.last().getAttribute('aria-pressed'),'true');
-  await explorer.locator('#unpin-theme').click();await home.waitForFunction(()=>document.querySelectorAll('#home-pin-grid button').length===1);
+  await explorer.locator('#pinned-theme-grid .like').last().click();await home.waitForFunction(()=>document.querySelectorAll('#home-pin-grid button').length===1);
   assert.equal(await pins.count(),1);
   assert.deepEqual(errors,[]);await context.close();
   console.log('PASS: first-visit 3D print entry, two pins, live home colors, cross-tab removal, reload, exact filament IDs in fresh explorer.');

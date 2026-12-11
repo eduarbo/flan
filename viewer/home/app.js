@@ -12,7 +12,7 @@ const $=id=>document.getElementById(id);
 const themes=new Map(data.themes.map(t=>[t.id,t])),frameIds=data.frames.map(f=>f.id);
 const designs=new Map(data.displays.designs.map(d=>[d.id,d])),designCount=data.displays.designs.length,SIDES=['left','right'];
 const T={
-  en:{'pins.example':'Try a PLA filament palette','pins.title':'Pinned themes','pins.create':'Create a theme with your 3D printing filaments →','f.credits':'Credits & licenses','nav.explore':'Explore in 3D','nav.build':'Build guide','hero.eyebrow':'Open-source wireless keyboard','hero.title':'Homemade, like a good flan.','hero.sub':`Four sizes, ${data.themes.length} themes and six display frames. Turn it, take it apart, make it yours.`,
+  en:{'pins.example':'Try a PLA filament palette','pins.title':'Favorites','pins.create':'Create a theme with your 3D printing filaments →','f.credits':'Credits & licenses','nav.explore':'Explore in 3D','nav.build':'Build guide','hero.eyebrow':'Open-source wireless keyboard','hero.title':'Homemade, like a good flan.','hero.sub':`Four sizes, ${data.themes.length} themes and six display frames. Turn it, take it apart, make it yours.`,
     'page.title':'Flan Keyboard · open-source low-profile wireless split keyboard','page.description':'Flan is an open-source, low-profile wireless split keyboard you print, solder and make your own: four sizes, Choc v1 hot-swap, ZMK and {themes} themes.','stage.label':'3D keyboard','stage.canvas':'Drag to turn the keyboard','stage.poster':'Flan36 in the EVA-01 theme, layers apart','stage.hint':'Drag to turn · pinch to zoom','stage.hintMouse':'Drag to turn · ⌘/Ctrl + scroll to zoom','stage.pause':'Pause the standby motion','stage.play':'Resume the standby motion','stage.reset':'Reset the view',
     'stage.loading':'Loading 3D keyboard…','stage.nogl':'The live 3D view needs WebGL. The explorer shows every part.','stage.failed':'The 3D model could not load. Check the connection and reload.',
     'layers.apart':'Apart','layers.together':'Together','layers.label':'Separate the layers','rail.label':'Make it yours','g.size':'Size','g.theme':'Theme','g.case':'Case','g.keys':'Keycaps','g.frame':'Frame','g.frames':'Frames',
@@ -23,7 +23,7 @@ const T={
     'g.display':'Display','g.displays':'Displays','display.browse':`Browse ${designCount}`,'display.count':`· ${designCount} designs`,'display.all':'designs','display.halves':'Halves',
     'display.theme':'Display theme','display.dark':'Dark','display.light':'Light',
     'display.apply':'Apply','display.previewing':'Previewing {name} · not applied yet','display.screen':'{name}, {side} display'},
-  es:{'pins.example':'Prueba una paleta de filamentos PLA','pins.title':'Temas fijados','pins.create':'Crea un tema con tus filamentos de impresión 3D →','f.credits':'Créditos y licencias','nav.explore':'Explorar en 3D','nav.build':'Guía de armado','hero.eyebrow':'Teclado inalámbrico de código abierto','hero.title':'Hecho en casa, como el buen flan.','hero.sub':`Cuatro tamaños, ${data.themes.length} temas y seis marcos de pantalla. Gíralo, sepáralo y hazlo tuyo.`,
+  es:{'pins.example':'Prueba una paleta de filamentos PLA','pins.title':'Favoritos','pins.create':'Crea un tema con tus filamentos de impresión 3D →','f.credits':'Créditos y licencias','nav.explore':'Explorar en 3D','nav.build':'Guía de armado','hero.eyebrow':'Teclado inalámbrico de código abierto','hero.title':'Hecho en casa, como el buen flan.','hero.sub':`Cuatro tamaños, ${data.themes.length} temas y seis marcos de pantalla. Gíralo, sepáralo y hazlo tuyo.`,
     'page.title':'Flan Keyboard · teclado dividido inalámbrico, de perfil bajo y código abierto','page.description':'Flan es un teclado dividido inalámbrico, de perfil bajo y código abierto que imprimes, sueldas y haces tuyo: cuatro tamaños, Choc v1 hot-swap, ZMK y {themes} temas.','stage.label':'Teclado en 3D','stage.canvas':'Arrastra para girar el teclado','stage.poster':'Flan36 con el tema EVA-01, capas separadas','stage.hint':'Arrastra para girar · pellizca para acercar','stage.hintMouse':'Arrastra para girar · ⌘/Ctrl + rueda para acercar','stage.pause':'Pausar el movimiento en reposo','stage.play':'Reanudar el movimiento en reposo','stage.reset':'Restablecer la vista',
     'stage.loading':'Cargando el teclado 3D…','stage.nogl':'La vista 3D necesita WebGL. El explorador muestra cada pieza.','stage.failed':'No se pudo cargar el modelo 3D. Revisa la conexión y recarga.',
     'layers.apart':'Separado','layers.together':'Unido','layers.label':'Separar las capas','rail.label':'Hazlo tuyo','g.size':'Tamaño','g.theme':'Tema','g.case':'Caja','g.keys':'Keycaps','g.frame':'Marco','g.frames':'Marcos',
@@ -283,7 +283,7 @@ function openDisplays(){
     b.addEventListener('click',()=>{for(const s of targets())draft.display[s]=d.id;syncDisplays();});return b;}));
   syncDisplays();fadeGrid();$('d-back').focus();
 }
-// the list's hidden edges fade, as the pinned themes' do
+// the list's hidden edges fade, as the favorites' do
 function fadeGrid(){const g=$('d-grid');g.classList.toggle('fade-start',g.scrollTop>2);g.classList.toggle('fade-end',g.scrollTop+g.clientHeight<g.scrollHeight-2);}
 function previewDisplay(id){
   const shown={display:{...draft.display},polarity:draft.polarity};for(const s of targets())shown.display[s]=id;

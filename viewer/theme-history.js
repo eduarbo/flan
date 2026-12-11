@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The locks and the page open for each mix of spools and locks, so a reload or an undone lock returns to it.
+// The locks, the spools kept to the parts they are locked to, and the page open for each mix of spools and locks,
+// so a reload or an undone lock returns to it.
 // A lock holds a whole part ('plate') or one slot of a half ('left/plate', 'right/K01').
 import {spoolById} from './filament-swatches.js';
 import {themeParts} from './owned-themes.js';
@@ -16,8 +17,10 @@ export function themeHistory(){
  const state=read();
  return {
   locks:()=>Object.fromEntries(Object.entries(state.locks).map(([key,id])=>[key,spoolById(id)]).filter(([key,spool])=>spool&&(themeParts.includes(key)||/^(left|right)\/\w+$/.test(key)))),
+  only:()=>new Set(Array.isArray(state.only)?state.only.filter(spoolById):[]),
   page:key=>Math.max(0,Math.floor(Number(state.mixes.find(m=>m?.key===key)?.at)||0)),
-  save(key,locks,at){
+  save(key,locks,only,at){
+   state.only=[...only];
    state.locks=Object.fromEntries(Object.entries(locks).map(([key,spool])=>[key,spool.id]));
    state.mixes=[{key,at},...state.mixes.filter(m=>m?.key!==key)].slice(0,kept);
    try{localStorage.setItem(slot,JSON.stringify(state));}catch{/* The page still lasts for this tab. */}
