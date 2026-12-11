@@ -1,8 +1,14 @@
 # Make it yours
 
-Open [the 3D explorer](https://flankbd.com/explore/) and pick a swatch under **Design → Theme**. The 32 presets use named Bambu Lab or Polymaker filaments for the case, frame and keycaps; **Per half** applies one to a single half.
+Open [the 3D explorer](https://flankbd.com/explore/) and pick a swatch under **Design → Theme**. The 35 presets use named filaments for the case, frame and keycaps, and the model shows each filament’s finish; **Per half** applies one to a single half.
 
 [Kokiri Forest](https://flankbd.com/explore/?theme=kokiri-forest) takes its palette from *The Legend of Zelda: Ocarina of Time*. With the Color rim case, forest green keys sit above an emerald plate. Blue and gold accent the thumbs and the display frames. In the Spanish selector, look for **Bosque Kokiri**.
+
+Three presets are see-through:
+
+- [Atomic Purple](https://flankbd.com/explore/?theme=atomic-purple) is the 90s handheld: Bambu PLA Translucent Purple with black and gray PLA Basic buttons and dark gray thumbs.
+- [Bondi Blue](https://flankbd.com/explore/?theme=bondi-blue) is the 90s desktop: Bambu PLA Translucent Teal with ELEGOO PLA Translucent Crystal White keycaps.
+- [X-Ray](https://flankbd.com/explore/?theme=x-ray) shows the switches, PCB, controller and battery: Bambu PETG Translucent Clear everywhere, with gray and orange PETG details.
 
 All five finger columns share the same base color. Each thumb gets its own coordinated accent, mirrored between halves. In **Caps → Colors**, eight independent palettes use the same filament catalog: **Sunset rows** colors whole finger rows and **Arcade thumbs** puts its bright accents on the three thumbs. **Original** keeps matching green thumbs.
 

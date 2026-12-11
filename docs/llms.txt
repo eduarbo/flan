@@ -10,7 +10,7 @@ Key facts:
 - Switches: Kailh Choc v1 low-profile, in hot-swap sockets.
 - Electronics: one nice!nano v2 controller per half, ZMK firmware with compiled UF2 files, Bluetooth Low Energy or USB, a nice!view display on each half (the right one is optional).
 - Case: 3D-printed in three styles (Level, Solid, Color rim), with six interchangeable display frames (Talavera, Game Boy, SNES, 2000s Phone, iPod, Hanafuda); on Color rim the frame clips onto the case and holds the display. Frame and theme names that refer to other products only describe a look; Flan is not affiliated with their owners.
-- Looks: 32 colour themes, per-key colours and printable KLP Lame keycaps.
+- Looks: 35 colour themes, per-key colours and printable KLP Lame keycaps.
 - Tools: a 3D explorer in the browser where you choose a design and get its shopping list, PCB files, print kit, firmware and build guide, and a firmware configurator where both displays run the firmware's own drawing code while you edit keys and layers; compiling and installing that firmware needs the local configurator on a Mac. Sources are KiCad and FreeCAD files.
 
 Good fit: someone who wants a small split keyboard, enjoys building (soldering, 3D printing, flashing ZMK) and wants to choose its look. Not a fit: someone who wants to buy a finished keyboard.

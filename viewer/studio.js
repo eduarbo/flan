@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as THREE from 'three';
 import {contactLight} from './contact-light.js';
+import {filamentMaterial,dressSeeThrough,undressSeeThrough,siftedShadow,siftShadows} from './filament-material.js';
 
 const PRINTED={roughness:.62,ior:1.47};
 const SURFACES={
@@ -25,6 +26,7 @@ const WINDOW_SLOPE=.26;
 // The floor sees a larger penumbra where the keyboard stands farther above it.
 // Convert perspective depths to millimetres before estimating the penumbra.
 function softFloorShadow(shader){
+  siftedShadow(shader);
   shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmask_pars_fragment>', `
     #if defined(USE_SHADOWMAP) && NUM_SPOT_LIGHT_SHADOWS == 1
     vec2 diskPoint(int i, int count) {
@@ -38,15 +40,17 @@ function softFloorShadow(shader){
       vec3 p = vSpotLightCoord[0].xyz / vSpotLightCoord[0].w;
       if (any(lessThan(p, vec3(0.0))) || any(greaterThan(p, vec3(1.0)))) return 1.0;
       float receiver = p.z + spotLightShadows[0].shadowBias;
-      vec2 texel = 1.0 / spotLightShadows[0].shadowMapSize;
+      vec2 size = spotLightShadows[0].shadowMapSize, texel = 1.0 / size;
+      bool sifted = flanSifted > 0.5;
+      int searches = sifted ? 32 : 12, taps = sifted ? 48 : 40;
       float depth = unpackRGBAToDepth(texture2D(spotShadowMap[0], p.xy));
-      float blocked = step(depth, receiver);
+      float blocked = sifted ? 0.0 : step(depth, receiver);
       float distanceToFloor = lightDistance(receiver);
-      float separation = max(0.0, distanceToFloor - lightDistance(depth));
+      float separation = sifted ? 0.0 : max(0.0, distanceToFloor - lightDistance(depth));
       float span = ${(2*Math.tan(SPOT_ANGLE)).toFixed(5)} * distanceToFloor;
       float search = 14.0 / span;
-      for (int i = 0; i < 12; ++i) {
-        vec2 uv = p.xy + search * diskPoint(i, 12);
+      for (int i = 0; i < searches; ++i) {
+        vec2 uv = flanTap(p.xy + search * (sifted ? 1.2 : 1.0) * diskPoint(i, searches), size, i);
         depth = unpackRGBAToDepth(texture2D(spotShadowMap[0], uv));
         blocked += step(depth, receiver);
         separation += max(0.0, distanceToFloor - lightDistance(depth));
@@ -55,11 +59,11 @@ function softFloorShadow(shader){
       float radius = clamp(separation / blocked * ${WINDOW_SLOPE.toFixed(2)} / span, texel.x, search);
       // Keep the disk fixed in light space so adjacent floor texels share a continuous penumbra.
       float lit = 0.0;
-      for (int i = 0; i < 40; ++i) {
-        vec2 uv = p.xy + radius * diskPoint(i, 40);
+      for (int i = 0; i < taps; ++i) {
+        vec2 uv = flanTap(p.xy + radius * diskPoint(i, taps), size, i);
         lit += texture2DCompare(spotShadowMap[0], uv, receiver);
       }
-      return lit / 40.0;
+      return lit / float(taps);
     }
     #else
     #include <shadowmask_pars_fragment>
@@ -126,10 +130,9 @@ export function windowLighting(renderer,scene,lightweight){
   return aim;
 }
 
-export function studioMaterial(color,kind,contact){
-  const m=new THREE.MeshPhysicalMaterial({color,...SURFACES[kind]||PRINTED});
-  if(contact)m.onBeforeCompile=contact.surface;
-  return m;
+// `look` is the filament of a printed part (filament-finish.js).
+export function studioMaterial(color,kind,contact,look){
+  return filamentMaterial(color,look,{base:SURFACES[kind]||PRINTED,contact});
 }
 
 export function studioFloor(scene,contact){
@@ -149,9 +152,9 @@ export function createStudio({renderer,scene,camera,objects,ground,lightweight})
 
   const surfaces=new Map();
   function surface(source,kind){
-    const id=kind+'|'+source.color.getHexString();
+    const look=source.userData.look,id=[kind,look,source.color.getHexString()].join('|');
     if(!surfaces.has(id)){
-      const m=studioMaterial(source.color,kind,contact);
+      const m=studioMaterial(source.color,kind,contact,look);
       m.userData.studio=true;m.userData.plain=source;surfaces.set(id,m);
     }
     return surfaces.get(id);
@@ -159,20 +162,21 @@ export function createStudio({renderer,scene,camera,objects,ground,lightweight})
   const wants=m=>m.isMeshStandardMaterial&&!m.userData.studio;
   const centre=new THREE.Vector3(),bounds=new THREE.Box3();
   function dress(){
-    bounds.makeEmpty();
+    bounds.makeEmpty();let through=false;
     for(const o of objects){
       const kind=METAL.test(o.name)||o.userData.group==='fasteners'?'metal':o.userData.group;
       if(Array.isArray(o.material)){if(o.material.some(wants))o.material=o.material.map(m=>wants(m)?surface(m,kind):m);}
       else if(wants(o.material))o.material=surface(o.material,kind);
-      o.castShadow=o.receiveShadow=true;
+      o.castShadow=o.receiveShadow=true;if(dressSeeThrough(o)&&o.visible)through=true;
       if(o.visible)bounds.expandByObject(o);
     }
     const halves=Object.values(ground.halves).filter(h=>h.visible);
     floor.visible=halves.length>0;if(floor.visible)floor.position.y=Math.min(...halves.map(h=>h.position.y));
+    siftShadows(through);
     if(!bounds.isEmpty())aim(bounds.getCenter(centre));
     contact?.update();
   }
   const back=m=>m.userData.plain||m;
-  function plain(object){object.traverse(o=>{if(o.material)o.material=Array.isArray(o.material)?o.material.map(back):back(o.material);o.castShadow=o.receiveShadow=false;});return object;}
+  function plain(object){undressSeeThrough(object);object.traverse(o=>{if(o.material)o.material=Array.isArray(o.material)?o.material.map(back):back(o.material);o.castShadow=o.receiveShadow=false;});return object;}
   return {dress,plain};
 }

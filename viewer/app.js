@@ -21,7 +21,8 @@ import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createQuickPrint} from './quick-print.js';
 import {createPlatePreview} from './plate-preview.js';
 import {printerModels,printerFor} from './printer-presets.js';
-import {commonPartSpool,setupOf} from './filament-swatches.js';
+import {commonPartSpool,setupOf,lookFor,frameLooks} from './filament-swatches.js';
+import {filamentMaterial,pageLight} from './filament-material.js';
 import {enhanceColorInput} from './color-input.js';
 import {createKeycapColors} from './keycap-colors.js';
 import {createExplorer,partInfo,matchesPart} from './explorer.js';
@@ -59,7 +60,7 @@ const $=id=>document.getElementById(id);
 function pageColours(theme){
   const k=pageTokens(theme),root=document.documentElement;
   for(const name of ['bg0','bg1','bg2','glow','ink','muted','accent','on'])root.style.setProperty('--'+name,k[name]);
-  root.dataset.scheme=k.scheme;document.querySelector('meta[name=theme-color]').content=k.bg1;return k;
+  root.dataset.scheme=k.scheme;document.querySelector('meta[name=theme-color]').content=k.bg1;pageLight.value.set(k.bg1);return k;
 }
 // A link that names a theme wears its colours while the meshes arrive, and a link to the home page's look
 // also shows that look's picture (viewer/explore-still.cjs), where the model will be once the panel opens.
@@ -268,10 +269,14 @@ if(lookQuery.has('design')||(!resumeGuide&&LOOK_KEYS.some(k=>lookQuery.has(k))))
   try{sessionStorage.removeItem('flan.scene.retry');}catch{}
 }
 const EMPTY=new THREE.BufferGeometry();EMPTY.setAttribute('position',new THREE.BufferAttribute(new Float32Array(0),3));
+const software=(()=>{try{const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');return /swiftshader|llvmpipe|software|basic render/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'');}catch{return false;}})();
+const lightweight=software||new URLSearchParams(location.search).get('render')==='flat';
 const materials=new Map();
-function material(color){
-  if(!materials.has(color))materials.set(color,new THREE.MeshStandardMaterial({color,roughness:.78,metalness:0}));
-  return materials.get(color);
+// `look`: the kind of filament (filament-finish.js). Parts that are not printed, and plain filament, share one surface.
+function material(color,look='basic'){
+  const id=look+'|'+color;
+  if(!materials.has(id))materials.set(id,look==='basic'?new THREE.MeshStandardMaterial({color,roughness:.78,metalness:0}):filamentMaterial(color,look,{base:{roughness:.78},flat:lightweight}));
+  return materials.get(id);
 }
 const frameFinish=createFrameFinishes(geometryFor,material);
 // The displays chosen on the home arrive as ?display=3 or 3,10 and ?polarity=dark or dark,light (one value for both halves,
@@ -293,7 +298,7 @@ const objects=[];const hiddenObjects=new Set();
 for(const part of data.parts){
   // a chosen part whose mesh is not here stays out of the scene until a design brings it
   const unloaded=chosen(part)&&Boolean(part.geometry)&&!meshStore.has(part.geometry);
-  let geometry=unloaded?EMPTY:geometryFor(part.geometry),mat=part.materials?part.materials.map(material):material(part.color),name=part.name;
+  let geometry=unloaded?EMPTY:geometryFor(part.geometry),mat=part.materials?part.materials.map(color=>material(color)):material(part.color),name=part.name;
   if(part.primitive){
     const p=part.primitive;
     if(p.kind==='cylinder')geometry=new THREE.CylinderGeometry(p.radius,p.radius,p.height,32);
@@ -319,9 +324,7 @@ for(const part of data.parts){
   objects.push(mesh);scene.add(mesh);
 }
 // Runtime scene uses x=CAD x, y=CAD z, z=CAD y; right-hand meshes are not mirrored again.
-let explorer,appearance,keycapColors,renderFrame=0,silkHook=null;   // silkHook: set once the silkscreen layer exists
-const software=(()=>{try{const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');return /swiftshader|llvmpipe|software|basic render/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'');}catch{return false;}})();
-const lightweight=software||new URLSearchParams(location.search).get('render')==='flat';
+let explorer,appearance,keycapColors,renderFrame=0,silkHook=null;   // set once the silkscreen layer exists
 const studio=createStudio({renderer,scene,camera,objects,ground,lightweight});
 let capTargets=null,capEditorActive=false;
 function draw(){renderFrame=0;
@@ -831,14 +834,14 @@ function applyConfiguration(next,{record=true,persist=true,fetch=true}={}){
     if(userData.variants)userData.installed=userData.variants.includes(shownVariant(next));
     // Parts of one case style only: the washers without Color rim.
     if(userData.case_styles){const cs=next.cases[side];let on=userData.variants?userData.variants.includes(shownVariant(next)):true;if(userData.case_styles)on=on&&userData.case_styles.includes(cs.style);userData.installed=on;}
-    if(group==='base'||group==='plate'){const style=next.cases[side].style,path=swapped(`${side}-case-${style}-${group}`)||caseMesh(next,side,group,dir);if(!here(path))return waiting;geometry=geometryFor(path);mat=material(next.cases[side][group+'_color']);userData.case_style=style;userData.mesh_source=path;}
+    if(group==='base'||group==='plate'){const style=next.cases[side].style,path=swapped(`${side}-case-${style}-${group}`)||caseMesh(next,side,group,dir);if(!here(path))return waiting;geometry=geometryFor(path);mat=material(next.cases[side][group+'_color'],lookFor(next,side,next.cases[side][group+'_color'],group));userData.case_style=style;userData.mesh_source=path;}
     if(group==='lid')userData.installed=next.cases[side].cover;
     if(group==='keycaps'){
       const choice=next.keycaps[side][key],v=variants.get(choice.variant),k=catalog.layout[side].find(k=>k.ref===key);if(!here(v.path))return waiting;
-      mat=material(choice.color);userData.color=choice.color;geometry=geometryFor(v.path);rotation=THREE.MathUtils.degToRad(k.angle+choice.rotation_deg);userData.base[1]=v.seating_z_mm;
+      mat=material(choice.color,lookFor(next,side,choice.color,key));userData.color=choice.color;geometry=geometryFor(v.path);rotation=THREE.MathUtils.degToRad(k.angle+choice.rotation_deg);userData.base[1]=v.seating_z_mm;
       userData.variant=v.id;userData.cap_rotation_deg=choice.rotation_deg;
     }
-    if(group==='lid'&&userData.frame_style!==undefined){const f=next.frames[side],path=swapped(`${side}-frame-${frameTag(next,side)}`)||frameMesh(next,side);if(!here(path))return waiting;const finish=frameFinish(f.style,side,f.color,f.accents,path);geometry=finish.geometry;mat=setupOf(next).mode==='ams'?finish.material:material(f.color);userData.frame_style=f.style;userData.frame_palette=finish.palette;userData.mesh_source=path||frameMesh(next,side);}
+    if(group==='lid'&&userData.frame_style!==undefined){const f=next.frames[side],path=swapped(`${side}-frame-${frameTag(next,side)}`)||frameMesh(next,side);if(!here(path))return waiting;const looks=frameLooks(next,side),finish=frameFinish(f.style,side,f.color,f.accents,path,looks);geometry=finish.geometry;mat=setupOf(next).mode==='ams'?finish.material:material(f.color,looks.body);userData.frame_style=f.style;userData.frame_palette=finish.palette;userData.mesh_source=path||frameMesh(next,side);}
     if(group==='battery'){const path=batteryMesh(next,side);if(!here(path))return waiting;geometry=geometryFor(path);userData.battery_profile=next.batteries[side];}
     if(userData.part_id===`${side}-pcb`){const mask=pcbMask(next,side),path=`mechanical/${dir}/${side}-pcb.stl`;if(!here(path))return waiting;geometry=geometryFor(path);mat=material(data.silkscreen.masks.find(m=>m.id===mask).mask);userData.pcb_mask=mask;}
     if(Number.isInteger(userData.battery_lead_index)){const wire=leadWires(next,side).find(p=>p.index===userData.battery_lead_index);if(!here(wire.geometry))return waiting;geometry=geometryFor(wire.geometry);mat=material(wire.color);userData.battery_profile=next.batteries[side];}
@@ -1007,11 +1010,12 @@ const silk=data.silkscreen,loadSilk=printLoader(silk.textures,$('silk-data'),und
 let silkImages=null,silkPending=null,pcbSide='both';
 const pcbTargets=()=>pcbSide==='both'?['left','right']:[pcbSide];
 for(const b of $('pcb-target').children)b.onclick=()=>{pcbSide=b.dataset.side;syncConfigurationUI();};
+// The ink blends over the board but counts as opaque: three shows only opaque surfaces through a see-through base.
 for(const o of objects){
   if(o.userData.part_id!==`${o.userData.side}-pcb`)continue;
   const [x0,y0,x1,y1]=silk.bounds[o.userData.side],plane=new THREE.PlaneGeometry(x1-x0,y1-y0);plane.rotateX(Math.PI/2);
-  const overlay=new THREE.Mesh(plane,new THREE.MeshBasicMaterial({color:'#e9e8e0',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));   // unlit: ink reads the same under the top-down lights
-  overlay.position.set((x0+x1)/2,silk.bottom_mm-.02,(y0+y1)/2);overlay.visible=false;overlay.raycast=()=>{};overlay.userData={silkscreen:o.userData.side};
+  const overlay=new THREE.Mesh(plane,new THREE.MeshBasicMaterial({color:'#e9e8e0',blending:THREE.CustomBlending,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));   // unlit: ink reads the same under the top-down lights
+  overlay.position.set((x0+x1)/2,silk.bottom_mm-.02,(y0+y1)/2);overlay.visible=false;overlay.renderOrder=1;overlay.raycast=()=>{};overlay.userData={silkscreen:o.userData.side};
   o.add(overlay);silkOverlays.push(overlay);
 }
 // The board a texture belongs to: Flan36's from the scene, a variant's from its own payload.
@@ -1336,9 +1340,9 @@ const recipePreview={
    const part=object.userData;
    if(part.side!==side||part.installed===false)continue;
    let mat=object.material;
-   if(part.group==='base'||part.group==='plate')mat=material(next.cases[side][part.group+'_color']);
-   else if(part.group==='keycaps')mat=material(next.keycaps[side][part.key].color);
-   else if(part.frame_style!==undefined)mat=setupOf(next).mode==='ams'?frameFinish(frame.style,side,frame.color,frame.accents,part.mesh_source).material:material(frame.color);
+   if(part.group==='base'||part.group==='plate')mat=material(next.cases[side][part.group+'_color'],lookFor(next,side,next.cases[side][part.group+'_color'],part.group));
+   else if(part.group==='keycaps')mat=material(next.keycaps[side][part.key].color,lookFor(next,side,next.keycaps[side][part.key].color,part.key));
+   else if(part.frame_style!==undefined)mat=setupOf(next).mode==='ams'?frameFinish(frame.style,side,frame.color,frame.accents,part.mesh_source,frameLooks(next,side)).material:material(frame.color,lookFor(next,side,frame.color,'frame'));
    else if(!Array.isArray(mat))mat=mat.userData.plain||mat;
    entries.push({geometry:object.geometry,position:part.base,rotation:THREE.MathUtils.radToDeg(object.rotation.y),material:mat});
   }

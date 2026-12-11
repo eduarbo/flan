@@ -2,7 +2,8 @@
 import stock from '../design/preset-filaments.json' with {type:'json'};
 import designs from '../design/themes.json' with {type:'json'};
 import keycaps from '../design/keycap-themes.json' with {type:'json'};
-import {rankedSwatchDistances,catalogSpools,bindSpool,assignPartSpool,colorFields} from './filament-swatches.js';
+import {rankedSwatchDistances,catalogSpools,spoolById,bindSpool,assignPartSpool,colorFields} from './filament-swatches.js';
+import {ownedRecipe,themeParts} from './owned-themes.js';
 
 import {contrastRatio} from './home/tokens.js';
 
@@ -68,7 +69,9 @@ export function printableTheme(theme){
  const resolve=paletteResolver(theme.frame,theme.keycaps);
  return {...theme,base:resolve(theme.base),plate:resolve(theme.plate),frame:mapFrame(theme.frame,resolve),keycaps:mapCaps(theme.keycaps,resolve)};
 }
-export const printThemes=designs.themes.map(printableTheme);
+// A theme that names its filaments keeps them; the others take the closest stocked color.
+const namedTheme=({spools,...theme})=>({...theme,...ownedRecipe(themeParts.map(part=>spoolById(spools[part])))});
+export const printThemes=designs.themes.map(theme=>theme.spools?namedTheme(theme):printableTheme(theme));
 export const printCapPalettes=keycaps.palettes.map(palette=>printableCaps(palette));
 export function bindPresetColors(config,side,colors){
  for(const color of new Set(colors))bindSpool(config,[side],presetSpool(color));

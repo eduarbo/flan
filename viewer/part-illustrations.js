@@ -11,7 +11,7 @@ export function createPartIllustrations({preview,parts,material}){
  const ring=(radius,tube,color,p)=>entry(new THREE.TorusGeometry(radius,tube,12,64).rotateX(Math.PI/2),color,p);
  const wire=(points,color,radius=.4)=>entry(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),48,radius,8,false),color);
  const render=(id,entries,direction=[.55,1.8,1.2])=>{images[id]=preview.image(entries,direction,{width:240,height:180});};
- const models=predicate=>parts.filter(p=>p.side==='left'&&predicate(p)).map(p=>({path:p.geometry,material:p.materials?p.materials.map(material):material(p.color),position:p.position,rotation:p.angle_deg}));
+ const models=predicate=>parts.filter(p=>p.side==='left'&&predicate(p)).map(p=>({path:p.geometry,material:p.materials?p.materials.map(color=>material(color)):material(p.color),position:p.position,rotation:p.angle_deg}));
  for(const [id,part] of Object.entries({nano:'mcu',view:'display',power:'slider',reset:'reset'}))render(id,models(p=>p.part_id==='left-'+part),id==='reset'?[.55,-1.8,1.2]:undefined);
  // Show the open header, rather than the assembly model's closed mated envelope.
  const ivory='#e8e3cf';render('jack',[box(7.6,.6,5.9,ivory,[0,0,0]),box(7.6,.6,5.9,ivory,[0,4.2,0]),box(7.6,4.2,.6,ivory,[0,2.1,-2.65]),

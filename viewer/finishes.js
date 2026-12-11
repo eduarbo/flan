@@ -16,7 +16,8 @@ export function applyFramePreset(config,side,style){
 }
 export function createFrameFinishes(geometryFor,material){
   const cache=new Map();
-  return function frame(style,side,body,accents,path=`mechanical/revI/${side}-frame-${style}.stl`){
+  // `looks`: the filament look of each role, when the design names its spools.
+  return function frame(style,side,body,accents,path=`mechanical/revI/${side}-frame-${style}.stl`,looks={}){
     if(!cache.has(path)){
       // Groups come from exact native material volumes. Geometry, winding and
       // role boundaries must survive unchanged into previews and GLB exports.
@@ -34,6 +35,6 @@ export function createFrameFinishes(geometryFor,material){
       cache.set(path,g);
     }
     const palette=framePalette(style,body,accents);
-    return {geometry:cache.get(path),material:finishes.roles.map(role=>material(palette[role]||palette.body)),palette};
+    return {geometry:cache.get(path),material:finishes.roles.map(role=>material(palette[role]||palette.body,looks[role])),palette};
   };
 }

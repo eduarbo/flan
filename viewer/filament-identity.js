@@ -6,7 +6,7 @@ export const filamentColorCode=spool=>manufacturerCodes[spool.series]?.[spool.na
 
 export function filamentReel(spool){
  const reel=document.createElement('i');
- reel.className='filament-reel';reel.dataset.finish=spool.finish;
+ reel.className='filament-reel';reel.dataset.finish=spool.finish;if(spool.look)reel.dataset.look=spool.look;
  reel.setAttribute('aria-hidden','true');
  reel.style.setProperty('--filament',spool.hex);
  return reel;

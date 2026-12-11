@@ -2,13 +2,13 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "d650d5ca6af8c587e3b6cb97c7d6aea7ea0af1042a3a979b1eadfee1251aab66",
-    "bytes": 211524
+    "sha256": "f10a103ef456686a35b01c7e489a52af736563b5a7c9f1a69710e5882833838c",
+    "bytes": 214522
   },
   "engine": {
-    "path": "docs/assets/home-engine-545b16b28418b877.js",
-    "sha256": "545b16b28418b8774125a74253e477b048405f24b8cd209f7fb0663e00bc640f",
-    "bytes": 692351
+    "path": "docs/assets/home-engine-b3aae70f00612c91.js",
+    "sha256": "b3aae70f00612c91c3076e16f73108b9e2c3b124a397cb512abc3b3cc3d79284",
+    "bytes": 705834
   },
   "controller": {
     "path": "docs/assets/spec-nice-nano-v2.webp",
@@ -18,13 +18,13 @@
   "posters": [
     {
       "path": "docs/assets/home-poster.webp",
-      "sha256": "bc4ea199785fbc0295f4b1aa147c725421aef942a0ff967e7a86294d1b0d5cc6",
-      "bytes": 153554
+      "sha256": "9152593c5df992172ae8cc45a349272ded15d6043ca91e1a5be36bad18aaea23",
+      "bytes": 153190
     },
     {
       "path": "docs/assets/home-poster-800.webp",
-      "sha256": "3a0a0013583fad5e18c25101081d24b13c1455d98d8ebd11c91611da8cbc19d5",
-      "bytes": 60428
+      "sha256": "f404448533c68836641ca74c8b666f3bb025d311aade65bde9e603e443382634",
+      "bytes": 60158
     }
   ],
   "packs": {
@@ -2001,11 +2001,11 @@
   "sources": [
     {
       "path": "viewer/home-build.mjs",
-      "sha256": "df9ae4a4b94efd5bef3bcbb7e40d6c7edea5be0a3d07926fe4ea3302f8df21ff"
+      "sha256": "e5ee73a05c3671857b895976f6fc668e76c6741b0564b4a4f4cf3fb7dd54e522"
     },
     {
       "path": "viewer/home/app.js",
-      "sha256": "2ae70b44a690a81b8252c561dd61298f6d9700c80e31b629645b8bf3859307fb"
+      "sha256": "eabc9b9f379222eb233f78192a48466833f47dc9e584180f1ce18ce30815a8d6"
     },
     {
       "path": "viewer/home/displays.js",
@@ -2053,7 +2053,7 @@
     },
     {
       "path": "viewer/home/model.js",
-      "sha256": "61d408f19dadc17c5d2dd08c6145a2a96771cff9d2539708ecd3b1fcf1264216"
+      "sha256": "722d3f507dea259230a6533236ebfa5a3221772c24a038c9be893c0cbdc75592"
     },
     {
       "path": "tools/render_home_controller.py",
@@ -2061,7 +2061,7 @@
     },
     {
       "path": "viewer/studio.js",
-      "sha256": "56ff6636645d15e9d7d9352bf0cbe8287ca8166d00a61c4da448c282159b386d"
+      "sha256": "8d26a30e14961f5e67378c91bab79421ad6d3fcccf5fa759537c5c60f551662f"
     },
     {
       "path": "viewer/configurator/home.html",
@@ -2093,15 +2093,23 @@
     },
     {
       "path": "design/themes.json",
-      "sha256": "f096c9cac9b00a40631db4b523966c8a2c2561e54a951ff4f8d7eaacf60b893a"
+      "sha256": "a2f664eea805babd713fe8e853b609fab9fcd986b8a4bc46bcb65e6aab8852ea"
     },
     {
       "path": "viewer/preset-filaments.js",
-      "sha256": "2a921c975f9159b6e41b30842f72ac94db161d450f16d9b0525395944f14a362"
+      "sha256": "c70486036c58aec1678f46e451e154f38d9c4e73993e828e1edff2bf7274bf76"
     },
     {
       "path": "viewer/filament-swatches.js",
-      "sha256": "f8f4035194c99ea72b9f81f15433a959d76e9ac2c74b3b8a217977f51e41ae89"
+      "sha256": "2a74eb447c586f9ded5302fc192f5e79666df80bd34ea8baa9ce9c8a95d9602c"
+    },
+    {
+      "path": "viewer/filament-finish.js",
+      "sha256": "7dc1feea852bd688a5e129e6f3105a7bd08d06106830b81da67a158d13617362"
+    },
+    {
+      "path": "viewer/filament-material.js",
+      "sha256": "72fd0efd627be4b6c4bee66b7ed3f964cd4c7223c099b89f775157e7ae7f585a"
     },
     {
       "path": "design/preset-filaments.json",

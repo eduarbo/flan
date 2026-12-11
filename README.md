@@ -2,7 +2,7 @@
 
 # Flan Keyboard
 
-**Homemade, like a good flan.** Flan is an open-source, low-profile wireless split keyboard for DIY builders. All four sizes (36, 42, 46 and 54 keys) use Choc v1 hot-swap switches and ZMK firmware. It has interchangeable cases, display frames, 32 themes and per-key colors.
+**Homemade, like a good flan.** Flan is an open-source, low-profile wireless split keyboard for DIY builders. All four sizes (36, 42, 46 and 54 keys) use Choc v1 hot-swap switches and ZMK firmware. It has interchangeable cases, display frames, 35 themes and per-key colors.
 
 [Leer en español](README.es.md)
 

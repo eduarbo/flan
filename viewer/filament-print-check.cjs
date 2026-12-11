@@ -35,7 +35,15 @@ const read=(file,entry)=>cp.execFileSync('unzip',['-p',file,entry],{encoding:'ut
   await p.click('#nav-customize');await p.click('#editor-tabs [data-panel=themes]');
   for(const theme of require('../design/themes.json').themes){
    await p.click('[data-theme="'+theme.id+'"]');
-   const c=await snap(),body=closest(theme.frame.body);
+   const c=await snap();
+   if(theme.spools){
+    // A theme that names its filaments gets those, whatever the stocked presets hold.
+    const {spoolFor,colorFields}=await import('./filament-swatches.js');
+    for(const side of ['left','right'])for(const [record,key,,slot] of colorFields(c,side))
+     assert.equal(spoolFor(c,side,record[key],slot).id,theme.spools[slot]||theme.spools[slot[1]==='3'?'thumbs':'keycaps'],theme.id+' '+side+' '+slot);
+    continue;
+   }
+   const body=closest(theme.frame.body);
    for(const side of ['left','right']){
     const f=c.frames[side],cs=c.cases[side],caps=theme.keycaps;
     const mapped=new Map(),frames=Object.values(theme.frame),keys=[caps.base,...(caps.colors||[]),...caps.thumbs].filter(Boolean);

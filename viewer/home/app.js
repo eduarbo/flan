@@ -9,7 +9,8 @@ import {createDisplays} from './displays.js';
 
 const data=JSON.parse(document.getElementById('home-data').textContent);
 const $=id=>document.getElementById(id);
-const themes=new Map(data.themes.map(t=>[t.id,t])),frameIds=data.frames.map(f=>f.id);
+// a theme that names its filaments brings their spools along
+const themes=new Map(data.themes.map(t=>[t.id,t.recipe?{...themeFromId(t.recipe),...t}:t])),frameIds=data.frames.map(f=>f.id);
 const designs=new Map(data.displays.designs.map(d=>[d.id,d])),designCount=data.displays.designs.length,SIDES=['left','right'];
 const T={
   en:{'pins.example':'Try a PLA filament palette','pins.title':'Favorites','pins.create':'Create a theme with your 3D printing filaments →','f.credits':'Credits & licenses','nav.explore':'Explore in 3D','nav.build':'Build guide','hero.eyebrow':'Open-source wireless keyboard','hero.title':'Homemade, like a good flan.','hero.sub':`Four sizes, ${data.themes.length} themes and six display frames. Turn it, take it apart, make it yours.`,

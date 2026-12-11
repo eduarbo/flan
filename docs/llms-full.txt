@@ -40,7 +40,7 @@ Tools: soldering iron, 3D printer and a small hex key. The parts guide lists exa
 
 - Case styles: Level, Solid and Color rim.
 - Display frames: Talavera, Game Boy, SNES, 2000s Phone, iPod and Hanafuda. On Color rim, tuck the display’s flex end under the ledges at the USB opening of the loose frame. Press the board edges near the pins toward the frame until the sides catch. Lower both together onto J2 and clip the frame to the case. With Solid and Level the frame rests over the display.
-- Colour themes: 32 presets that coordinate case, frame and keycaps, plus per-key, per-row and per-column keycap colours. Theme and frame names that refer to other products only describe a palette or a look; Flan is not affiliated with their owners.
+- Colour themes: 35 presets that coordinate case, frame and keycaps, plus per-key, per-row and per-column keycap colours. Theme and frame names that refer to other products only describe a palette or a look; Flan is not affiliated with their owners.
 - PCB looks: six back-silkscreen editions (Asanoha, Kikko, Sayagata, Seigaiha, Meandro, Vias) and seven solder-mask colours, previewed in the explorer.
 - Screws: low-head reference screws, or an option for ordinary M2 machine screws (Flan36).
 

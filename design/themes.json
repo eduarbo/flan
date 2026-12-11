@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "Coordinated case, frame and keycap colors. Finger columns share a base; thumbs lists K30, K31 and K32, mirrored by key reference on both halves. Geometry, rotation and joining interfaces are preserved.",
+  "description": "Coordinated case, frame and keycap colors. Finger columns share a base; thumbs lists K30, K31 and K32, mirrored by key reference on both halves. A theme with spools uses those filaments, whose finish is part of its look; its colors are theirs. Geometry, rotation and joining interfaces are preserved.",
   "themes": [
     {
       "id": "flan",
@@ -651,6 +651,102 @@
           "#616e77",
           "#d3ae49",
           "#d25c58"
+        ]
+      }
+    },
+    {
+      "id": "atomic-purple",
+      "name": "Atomic Purple",
+      "name_es": "Morado atómico",
+      "recommended_frame": "gameboy",
+      "spools": {
+        "base": "Bambu PLA Translucent/Purple",
+        "plate": "Bambu PLA Translucent/Purple",
+        "frame": "Bambu PLA Translucent/Purple",
+        "detail": "Bambu PLA Basic/Black",
+        "accent": "Bambu PLA Basic/Black",
+        "secondary": "Bambu PLA Basic/Gray",
+        "keycaps": "Bambu PLA Translucent/Purple",
+        "thumbs": "Bambu PLA Basic/Dark Gray"
+      },
+      "base": "#8344b0",
+      "plate": "#8344b0",
+      "frame": {
+        "body": "#8344b0",
+        "detail": "#000000",
+        "accent": "#000000",
+        "secondary": "#8e9089"
+      },
+      "keycaps": {
+        "base": "#8344b0",
+        "thumbs": [
+          "#545454",
+          "#545454",
+          "#545454"
+        ]
+      }
+    },
+    {
+      "id": "bondi-blue",
+      "name": "Bondi Blue",
+      "name_es": "Azul Bondi",
+      "recommended_frame": "gameboy",
+      "spools": {
+        "base": "Bambu PLA Translucent/Teal",
+        "plate": "Bambu PLA Translucent/Teal",
+        "frame": "Bambu PLA Translucent/Teal",
+        "detail": "Bambu PLA Basic/Jade White",
+        "accent": "Bambu PLA Basic/Jade White",
+        "secondary": "Bambu PLA Basic/Jade White",
+        "keycaps": "ELEGOO PLA Translucent/Crystal White",
+        "thumbs": "Bambu PLA Translucent/Teal"
+      },
+      "base": "#009fa1",
+      "plate": "#009fa1",
+      "frame": {
+        "body": "#009fa1",
+        "detail": "#ffffff",
+        "accent": "#ffffff",
+        "secondary": "#ffffff"
+      },
+      "keycaps": {
+        "base": "#fdfcf1",
+        "thumbs": [
+          "#009fa1",
+          "#009fa1",
+          "#009fa1"
+        ]
+      }
+    },
+    {
+      "id": "x-ray",
+      "name": "X-Ray",
+      "name_es": "Rayos X",
+      "recommended_frame": "gameboy",
+      "spools": {
+        "base": "Bambu PETG Translucent/Clear",
+        "plate": "Bambu PETG Translucent/Clear",
+        "frame": "Bambu PETG Translucent/Clear",
+        "detail": "Bambu PETG Translucent/Translucent Gray",
+        "accent": "Bambu PETG HF/Orange",
+        "secondary": "Bambu PETG Translucent/Translucent Gray",
+        "keycaps": "Bambu PETG Translucent/Clear",
+        "thumbs": "Bambu PETG Translucent/Clear"
+      },
+      "base": "#e4e7e3",
+      "plate": "#e4e7e3",
+      "frame": {
+        "body": "#e4e7e3",
+        "detail": "#8e8e8e",
+        "accent": "#f75403",
+        "secondary": "#8e8e8e"
+      },
+      "keycaps": {
+        "base": "#e4e7e3",
+        "thumbs": [
+          "#e4e7e3",
+          "#e4e7e3",
+          "#e4e7e3"
         ]
       }
     }

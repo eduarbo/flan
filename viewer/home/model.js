@@ -2,15 +2,17 @@
 // The home page's live keyboard: packs from viewer/home-build.mjs, coloured by theme exactly as the
 // explorer's applyTheme() does, with an intro that separates the layers and a gentle standby motion.
 // Built as the page's 3D engine, a script of its own (viewer/home-build.mjs): home/app.js loads it alongside the mesh packs.
-import {plateColor} from '../owned-themes.js';
+import {plateColor,recipeSpool} from '../owned-themes.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {windowLighting,studioMaterial,studioFloor} from '../studio.js';
 import {contactLight} from '../contact-light.js';
+import {filamentMaterial,dressSeeThrough,siftShadows,pageLight} from '../filament-material.js';
+import {pageTokens} from './tokens.js';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {gunzipSync} from 'three/addons/libs/fflate.module.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
-import {printFrameColors} from '../preset-filaments.js';
+import {printFrameColors,presetSpool} from '../preset-filaments.js';
 import finishes from '../../design/frame-finishes.json';
 import {creasedNormals} from './creased.js';
 
@@ -23,6 +25,12 @@ export function framePalette(look,theme,side){
   const p=own?printFrameColors(own):{...theme.frame};
   return finishes.roles.map(role=>p[role]||p.body);
 }
+// How one part is printed: its own spool in a theme that names them, else the stocked filament its color comes from.
+function printed(theme,slot,side,color){
+  const spool=theme.roles?recipeSpool(theme,slot,side):presetSpool(color);
+  return {color:theme.roles?spool.hex:color,look:spool.look};
+}
+const printedFrame=(look,theme,side)=>framePalette(look,theme,side).map((color,i)=>printed(look.own?.[side]?{}:theme,i?finishes.roles[i]:'frame',side,color));
 
 // `asked` is a request the page already made for this pack while the engine was on its way
 async function fetchPack(url,asked){
@@ -69,7 +77,10 @@ function lights(scene){
   scene.add(key,fill,key.target);
   return key;
 }
-const surface=color=>new THREE.MeshStandardMaterial({color,roughness:.78,metalness:0});
+function surface(color,look='basic'){
+  if(look!=='basic')return filamentMaterial(color,look,{base:{roughness:.78},flat:true});
+  const m=new THREE.MeshStandardMaterial({color,roughness:.78,metalness:0});m.userData.look=look;return m;
+}
 export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=()=>{}}){
   // A browser without hardware acceleration renders on the CPU: find out before creating the context,
   // then skip antialiasing, render smaller and keep still until the reader moves the keyboard.
@@ -93,6 +104,7 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
   const sizes={},state={onscreen:true,look:null,theme:null,explode:0,target:EXPLODED,standby:!reduced.matches&&!software,interacting:false,idle:0,amp:0,phase:0,ready:false};
   let common,objects=[],tweens=[];
 
+  const paint=(color,group,look)=>software?surface(color,look):studioMaterial(color,group,contact,look);
   // each request the page made ahead is read once; after that a pack is asked for here
   const ask=url=>{const asked=fetched[url];delete fetched[url];return fetchPack(url,asked);};
   // a pack that failed to arrive is fetched again the next time it is wanted
@@ -114,11 +126,10 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
       ...Object.values(common.presets[look.keys][side]).map(([variant])=>common.caps[variant].mesh)])]);
     await prepare(sized,SIDES.flatMap(side=>[`${side}-case-${look.case}-base`,`${side}-case-${look.case}-plate`,`${side}-pcb`]));
     for(const p of common.parts){
-      const paint=color=>software?surface(color):studioMaterial(color,p.group,contact);
-      const mesh=p.kind==='screen'?await screenMesh(p.screen):new THREE.Mesh(undefined,p.kind==='fixed'&&p.c.length>1?p.c.map(paint):paint(p.c?.[0]||'#888'));
+      const mesh=p.kind==='screen'?await screenMesh(p.screen):new THREE.Mesh(undefined,p.kind==='fixed'&&p.c.length>1?p.c.map(color=>paint(color,p.group)):paint(p.c?.[0]||'#888',p.group));
       mesh.position.fromArray(p.p);mesh.rotation.y=THREE.MathUtils.degToRad(p.a);mesh.userData={...p,base:[...p.p]};
       if(p.kind==='fixed'||p.kind==='battery')mesh.geometry=common.mesh(p.kind==='battery'?`${p.side}-battery`:p.mesh);
-      if(p.kind==='frame')mesh.material=finishes.roles.map(()=>paint('#ffffff'));
+      if(p.kind==='frame')mesh.material=finishes.roles.map(()=>paint('#ffffff',p.group));
       mesh.castShadow=mesh.receiveShadow=!software;
       model.add(mesh);objects.push(mesh);
     }
@@ -142,25 +153,32 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
     state.look=look;state.theme=theme;const next=[];
     for(const o of objects){
       const p=o.userData;o.visible=(!p.v||p.v.includes(look.size))&&(!p.cs||p.cs.includes(look.case))&&!(p.rf&&look.case==='rim');
-      let colors=null;
+      let parts=null;
       if(p.kind==='case'){
         const style=look.case,group=p.group;o.geometry=pack.mesh(`${p.side}-case-${style}-${group}`);
-        colors=[group==='base'?theme.base:plateColor(theme,style)];
-      }else if(p.kind==='pcb'){o.geometry=pack.mesh(`${p.side}-pcb`);colors=[common.masks.find(m=>m[0]==='green')[1]];}
-      else if(p.kind==='frame'){o.geometry=common.mesh(`${p.side}-frame-${look.frame[p.side]}${look.case==='rim'?'-rim':''}`);colors=framePalette(look,theme,p.side);}
+        parts=[printed(theme,group,p.side,group==='base'?theme.base:plateColor(theme,style))];
+      }else if(p.kind==='pcb'){o.geometry=pack.mesh(`${p.side}-pcb`);parts=[{color:common.masks.find(m=>m[0]==='green')[1]}];}
+      else if(p.kind==='frame'){o.geometry=common.mesh(`${p.side}-frame-${look.frame[p.side]}${look.case==='rim'?'-rim':''}`);parts=printedFrame(look,theme,p.side);}
       else if(p.kind==='cap'){
         const [variant,turn]=common.presets[look.keys][p.side][p.k],cap=common.caps[variant],key=common.layout[p.side][p.k];
         o.geometry=common.mesh(cap.mesh);o.rotation.y=THREE.MathUtils.degToRad(key.angle+turn);p.base[1]=cap.seat;
-        colors=[capColor(theme.keycaps,key)];
+        parts=[printed(theme,p.r,p.side,capColor(theme.keycaps,key))];
       }
-      if(colors)next.push([o,colors]);
+      if(parts)next.push([o,parts]);
     }
     if(floor)baseY=Math.min(...objects.filter(o=>o.visible&&o.userData.group==='base').map(o=>o.userData.base[1]+o.geometry.boundingBox.min.y));
-    tweens=[];
-    for(const [o,colors] of next){
-      const mats=Array.isArray(o.material)?o.material:[o.material];
-      mats.forEach((m,i)=>{const to=new THREE.Color(colors[i]??colors[0]);if(animate&&state.ready)tweens.push({m,from:m.color.clone(),to});else m.color.copy(to);});
+    tweens=[];pageLight.value.set(pageTokens(theme).bg1);
+    for(const [o,parts] of next){
+      const mats=(Array.isArray(o.material)?o.material:[o.material]).map((m,i)=>{
+        const {color,look='basic'}=parts[i]??parts[0],to=new THREE.Color(color);
+        // another kind of filament is another surface; only its color eases
+        if(m.userData.look!==look){const old=m;m=paint(old.color,o.userData.group,look);old.dispose();}
+        if(animate&&state.ready)tweens.push({m,from:m.color.clone(),to});else m.color.copy(to);
+        return m;
+      });
+      o.material=Array.isArray(o.material)?mats:mats[0];
     }
+    siftShadows(next.filter(([o])=>dressSeeThrough(o)&&o.visible).length>0);
     tweenStart=performance.now();place();
     if(state.ready&&state.size!==look.size){measure();frame();}state.size=look.size;
     render();
@@ -320,19 +338,19 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
     const look={...state.look,frame:{...state.look.frame}},theme=state.theme,s=new THREE.Scene(),keyLight=lights(s);
     s.environment=scene.environment;s.environmentIntensity=.38;
     if(kind==='size')look.size=value;else if(kind==='case')look.case=value;else if(kind==='keys')look.keys=value;else if(kind==='frame')look.frame.left=value;
-    const pack=await load(look.size),picked=[],made=[],mat=(c,group)=>{const m=studioMaterial(c,group);made.push(m);return m;};
+    const pack=await load(look.size),picked=[],made=[],mat=(c,group,look)=>{const m=studioMaterial(c,group,undefined,look);made.push(m);return m;},print=(part,group)=>mat(part.color,group,part.look);
     for(const o of objects){
       const p=o.userData;if(p.side!=='left'||(p.v&&!p.v.includes(look.size))||(p.cs&&!p.cs.includes(look.case))||(p.rf&&look.case==='rim')||!o.geometry&&p.kind!=='case'||!spec.keep(p))continue;
       let g=o.geometry,material=o.material,rot=o.rotation.y,y=p.base[1]+(spec.explode?p.e*spec.explode:0);
-      if(p.kind==='case'){g=pack.mesh(`left-case-${look.case}-${p.group}`);material=mat(p.group==='base'?theme.base:plateColor(theme,look.case));}
+      if(p.kind==='case'){g=pack.mesh(`left-case-${look.case}-${p.group}`);material=print(printed(theme,p.group,'left',p.group==='base'?theme.base:plateColor(theme,look.case)),p.group);}
       if(p.kind==='pcb')g=pack.mesh('left-pcb');
-      if(p.kind==='frame'){g=common.mesh(`left-frame-${look.frame.left}${look.case==='rim'?'-rim':''}`);material=framePalette({...look,own:{left:kind==='frame'?false:look.own?.left}},theme,'left').map(c=>mat(c,'lid'));}
-      if(p.kind==='cap'){const [variant,turn]=common.presets[look.keys].left[p.k],cap=common.caps[variant],key=common.layout.left[p.k];g=common.mesh(cap.mesh);rot=THREE.MathUtils.degToRad(key.angle+turn);y=cap.seat;material=mat(capColor(theme.keycaps,key),'keycaps');}
+      if(p.kind==='frame'){g=common.mesh(`left-frame-${look.frame.left}${look.case==='rim'?'-rim':''}`);material=printedFrame({...look,own:{left:kind==='frame'?false:look.own?.left}},theme,'left').map(part=>print(part,'lid'));}
+      if(p.kind==='cap'){const [variant,turn]=common.presets[look.keys].left[p.k],cap=common.caps[variant],key=common.layout.left[p.k];g=common.mesh(cap.mesh);rot=THREE.MathUtils.degToRad(key.angle+turn);y=cap.seat;material=print(printed(theme,p.r,'left',capColor(theme.keycaps,key)),'keycaps');}
       if(material===o.material&&p.kind!=='screen'){
         const plain=m=>mat(m.color,p.group);
         material=Array.isArray(material)?material.map(plain):plain(material);
       }
-      const m=new THREE.Mesh(g,material);m.position.set(p.p[0],y,p.p[2]);m.rotation.y=rot;m.userData={kind:p.kind,group:p.group,k:p.k,r:p.r};s.add(m);picked.push(m);
+      const m=new THREE.Mesh(g,material);m.position.set(p.p[0],y,p.p[2]);m.rotation.y=rot;m.userData={kind:p.kind,group:p.group,k:p.k,r:p.r};m.userData.through=dressSeeThrough(m);s.add(m);picked.push(m);
     }
     const focus=new THREE.Box3();
     if(spec.focus)focus.set(new THREE.Vector3(...spec.focus[0]),new THREE.Vector3(...spec.focus[1]));
@@ -343,7 +361,7 @@ export function createModel({canvas,frame:area=canvas,packs,fetched={},onChange=
       keyLight.castShadow=true;
       Object.assign(keyLight.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:1,far:400});
       keyLight.shadow.camera.updateProjectionMatrix();keyLight.shadow.mapSize.set(1024,1024);keyLight.shadow.normalBias=.08;
-      for(const mesh of picked)mesh.castShadow=mesh.receiveShadow=true;
+      for(const mesh of picked){mesh.receiveShadow=true;mesh.castShadow=!mesh.userData.through;}
     }
     const body=focus.clone(),aspect=width/height,ahead=new THREE.Vector3(...spec.view).normalize(),cam=new THREE.OrthographicCamera();
     cam.up.set(...(spec.up||[0,1,0]));cam.position.copy(ahead);cam.lookAt(0,0,0);cam.updateMatrixWorld();

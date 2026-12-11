@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import extraRanges from '../design/filament-ranges.json' with {type:'json'};
+import {filamentLook} from './filament-finish.js';
 // Published 1.75 mm filament color tables. Catalog inclusion does not imply local stock.
 export const matteSource='https://us.store.bambulab.com/products/pla-matte';
 export const basicSource='https://us.store.bambulab.com/products/pla-basic-filament';
@@ -71,7 +72,7 @@ export const filamentRanges=[...Object.entries(ranges).map(([series,colors])=>({
 const matteLine=/matte|rock|polyterra|wood|aero|-GF|-r?CF/i;
 export const catalogSpools=filamentRanges.flatMap(({series,brand,line,material,type,colors})=>{
  const finish=matteLine.test(line)?'matte':'basic';
- return Object.entries(colors).map(([name,hex])=>({id:series+'/'+name,name,series,brand,line,finish,material,type,hex,lab:oklab(hex)}));
+ return Object.entries(colors).map(([name,hex])=>({id:series+'/'+name,name,series,brand,line,finish,look:filamentLook({name,line,material}),material,type,hex,lab:oklab(hex)}));
 });
 const byId=new Map(catalogSpools.map(s=>[s.id,s]));
 export const spoolById=id=>byId.get(id);
@@ -79,6 +80,9 @@ export function spoolFor(config,side,hex,slot){
  const color=hex.toLowerCase(),override=spoolById(config.part_filaments?.[side]?.[slot]);
  return override?.hex.toLowerCase()===color?override:spoolById(config.filaments?.[side]?.[color]);
 }
+// How a part looks once printed: that of its spool, or plain filament for a color without one.
+export const lookFor=(config,side,hex,slot)=>spoolFor(config,side,hex,slot)?.look||'basic';
+export const frameLooks=(config,side)=>{const {color,accents}=config.frames[side];return Object.fromEntries([['body',lookFor(config,side,color,'frame')],...Object.entries(accents).map(([role,hex])=>[role,lookFor(config,side,hex,role)])]);};
 export function commonPartSpool(config,targets,hex){
  const choices=targets.map(([side,slot])=>spoolFor(config,side,hex,slot));
  return choices.every(choice=>choice===choices[0])?choices[0]:undefined;

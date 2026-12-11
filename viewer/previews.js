@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as THREE from 'three';
+import {dressSeeThrough} from './filament-material.js';
 
 // Stills reuse the main renderer. Visible guide motions share one separate drawing surface.
 // A ring, and a label when given, at each small part's final position.
@@ -28,7 +29,7 @@ export function createPreviewRenderer(renderer, geometryFor) {
   let pixelRatio=1;
   function build(entries){
     const group=new THREE.Group();
-    for(const e of entries){const mesh=new THREE.Mesh(e.geometry||geometryFor(e.path),e.material||mat);mesh.rotation.set(e.pitch||0,THREE.MathUtils.degToRad(e.rotation||0),e.roll||0,'ZXY');if(e.center){const box=mesh.geometry.boundingBox;mesh.position.copy(box.getCenter(new THREE.Vector3()).negate().applyEuler(mesh.rotation)).add(new THREE.Vector3(...e.center));}if(e.position)mesh.position.fromArray(e.position);group.add(mesh);}
+    for(const e of entries){const mesh=new THREE.Mesh(e.geometry||geometryFor(e.path),e.material||mat);mesh.rotation.set(e.pitch||0,THREE.MathUtils.degToRad(e.rotation||0),e.roll||0,'ZXY');if(e.center){const box=mesh.geometry.boundingBox;mesh.position.copy(box.getCenter(new THREE.Vector3()).negate().applyEuler(mesh.rotation)).add(new THREE.Vector3(...e.center));}if(e.position)mesh.position.fromArray(e.position);dressSeeThrough(mesh);group.add(mesh);}
     return group;
   }
   function frame(box,direction,aspect,up){

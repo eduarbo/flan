@@ -1908,7 +1908,7 @@
     },
     {
       "path": "viewer/app.js",
-      "sha256": "e11f859f1d67cb09e1261e82a7847824c2043a6af11a9d15fbe3c7ee7d632345"
+      "sha256": "3809226722baf74c49a17b4e80a7367431cff6f0939db0c3f6ee152140a11851"
     },
     {
       "path": "viewer/build-guide.js",
@@ -1944,7 +1944,7 @@
     },
     {
       "path": "viewer/guide-art-render.js",
-      "sha256": "cc535323f69952314b6668f885e08cd583d05fd5ab940df0a0e87ede6db22fc1"
+      "sha256": "1cacc8389247d304b163a4e589e48497dbb987414011add26489ebb9d8198f5e"
     },
     {
       "path": "viewer/solder-photo.js",
@@ -2496,7 +2496,7 @@
     },
     {
       "path": "viewer/part-illustrations.js",
-      "sha256": "99f88aa949d0d7bd2a838f81b355dbd142bf13b8fb068355fb1896d9f7452b69"
+      "sha256": "82211fc85bfe584d60cda7d0628b4c5f38a0c05b368c04dc95e0a077adaced71"
     },
     {
       "path": "viewer/build-package.js",
@@ -2532,7 +2532,7 @@
     },
     {
       "path": "viewer/studio.js",
-      "sha256": "56ff6636645d15e9d7d9352bf0cbe8287ca8166d00a61c4da448c282159b386d"
+      "sha256": "8d26a30e14961f5e67378c91bab79421ad6d3fcccf5fa759537c5c60f551662f"
     },
     {
       "path": "viewer/contact-light.js",
@@ -2600,11 +2600,19 @@
     },
     {
       "path": "viewer/filament-swatches.js",
-      "sha256": "f8f4035194c99ea72b9f81f15433a959d76e9ac2c74b3b8a217977f51e41ae89"
+      "sha256": "2a74eb447c586f9ded5302fc192f5e79666df80bd34ea8baa9ce9c8a95d9602c"
+    },
+    {
+      "path": "viewer/filament-finish.js",
+      "sha256": "7dc1feea852bd688a5e129e6f3105a7bd08d06106830b81da67a158d13617362"
+    },
+    {
+      "path": "viewer/filament-material.js",
+      "sha256": "72fd0efd627be4b6c4bee66b7ed3f964cd4c7223c099b89f775157e7ae7f585a"
     },
     {
       "path": "viewer/preset-filaments.js",
-      "sha256": "2a921c975f9159b6e41b30842f72ac94db161d450f16d9b0525395944f14a362"
+      "sha256": "c70486036c58aec1678f46e451e154f38d9c4e73993e828e1edff2bf7274bf76"
     },
     {
       "path": "design/preset-filaments.json",
@@ -2624,7 +2632,7 @@
     },
     {
       "path": "viewer/filament-identity.js",
-      "sha256": "5e0f2ddb7a5b1d4256851ced1fcd7dbef68989f277304d1d9d09462dd761a5cb"
+      "sha256": "e9398d12ad45441e60e25805523db1d76159e71441c7ecd2735d31813681daf4"
     },
     {
       "path": "design/filament-color-codes.json",
@@ -2688,7 +2696,7 @@
     },
     {
       "path": "viewer/filament-reel.css",
-      "sha256": "9d9d1e4e14397c6f0ce3f567571817033d5cef146cd8a0f434110ef702aae9c3"
+      "sha256": "ec84ba8a0d29ac4a4dc3c3c8f9b0d9dd1236d3393e241a95fc4e16eeb6f5463e"
     },
     {
       "path": "viewer/thumbs/filament-reel-mask.webp",
@@ -2700,7 +2708,7 @@
     },
     {
       "path": "design/themes.json",
-      "sha256": "f096c9cac9b00a40631db4b523966c8a2c2561e54a951ff4f8d7eaacf60b893a"
+      "sha256": "a2f664eea805babd713fe8e853b609fab9fcd986b8a4bc46bcb65e6aab8852ea"
     },
     {
       "path": "viewer/explorer.js",
@@ -2712,11 +2720,11 @@
     },
     {
       "path": "viewer/previews.js",
-      "sha256": "b98befc6a579de9b49c09a605a66e8ec5fa3061d5c58af570796c720a4161cbc"
+      "sha256": "3e7baa044daa7f2b496af2b20898dc9d14103fac9d272a81a6162c2a8e9b77d6"
     },
     {
       "path": "viewer/finishes.js",
-      "sha256": "cf4e31b9af36cc3eee8e686148559228a7257ab63cd965eaabbf60a91d3ce9d5"
+      "sha256": "0363d20fb798bf8e55c81488932d7f53a6f438995177d49bca6f23cb734b5a98"
     },
     {
       "path": "design/frame-finishes.json",
@@ -2732,7 +2740,7 @@
     },
     {
       "path": "viewer/build.mjs",
-      "sha256": "d540be2b8e920b776fee51db4b240c7d8561b4a0b65e92f6d645a075712fa6f2"
+      "sha256": "6281ad3c701ec8c91057279a254b766b50d08432dd3a77267a90d8b0a19344d5"
     },
     {
       "path": "viewer/home/tokens.js",
@@ -2775,7 +2783,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "535bdedde54e8c06dc75fffc4f5e6908b9a2779bd0e844c098dfaaeeb61c0145",
+  "viewer_sha256": "cc932fb70cbc36775d505b25823fd78c4fcb66dde77f1b765bd5e69936a28af8",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3095,8 +3103,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "bd864376fa9b1e57f4f5757c9f935dab55514a7654d7097473a39f666e66df62",
-    "bytes": 94704473
+    "sha256": "6e9dbd0c264f0225f100ca626fd4ccb845499aab848873c58457f578ae6b8531",
+    "bytes": 94709001
   },
   "still": {
     "look": {
@@ -3106,10 +3114,10 @@
       "keys": "original",
       "frame": "snes,phone"
     },
-    "fingerprint": "d0596f22eb1e6f7187f57656d5bb609ea2a70dcbb2ad597bf3ada9f6bc5674b0",
+    "fingerprint": "045c16cf542dd46bddaca6c60c1b6d4f471071c25b0226b82d1ed17f53520399",
     "published": [
-      "docs/explore/assets/still-wide-2e4257e604fdaec4.webp",
-      "docs/explore/assets/still-tall-7ca3fb8481876f56.webp"
+      "docs/explore/assets/still-wide-47e6fbe0f0e1b115.webp",
+      "docs/explore/assets/still-tall-c79864f87e8f8472.webp"
     ]
   },
   "plate_preview": {
@@ -3739,7 +3747,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "455e051c77d4529a2b579b3559203d7771db989cfcc8837c2fa1c76667531f20",
+  "offline_sha256": "77f4eb7df17a5b856d73a174499613d658626fd8127fe6c75957c1b083a4c86a",
   "printing": {
     "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
     "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
@@ -3789,8 +3797,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1833030,
-  "offline_bytes": 125557645,
+  "online_bytes": 1845171,
+  "offline_bytes": 125569786,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"

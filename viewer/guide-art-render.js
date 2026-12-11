@@ -46,7 +46,7 @@ export async function render({parts,shapes}){
   const src=geometryFor(p.geometry);
   let geo=src;
   if(groups){geo=src.clone();geo.clearGroups();for(const g of src.groups)if(groups.includes(g.materialIndex))geo.addGroup(g.start,g.count,g.materialIndex);}
-  return {geometry:geo,material:p.materials?p.materials.map(material):material(p.color),position:[...p.position],rotation:p.angle_deg};
+  return {geometry:geo,material:p.materials?p.materials.map(color=>material(color)):material(p.color),position:[...p.position],rotation:p.angle_deg};
  }
  const width=440,height=264,frames=atlasSide**2;
  for(const side of ['left','right']){
