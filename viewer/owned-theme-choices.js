@@ -10,13 +10,13 @@ import {themePins,recipeId,pinnedStrip,likeButton} from './pinned-themes.js';
 import {t,onLanguage} from './i18n.js';
 
 const padlock='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path class="open" d="M5.2 7V4.9a2.8 2.8 0 0 1 5.4-1"/><path class="closed" d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>';
-const perPage=6,folded=24;
+const perPage=6;
 function element(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;}
 
 export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots,partSpools,assignSlots,preview,onChange}){
- const section=$('owned-themes'),grid=$('owned-theme-grid'),previous=$('owned-previous'),next=$('owned-next'),detail=$('owned-theme-detail'),free=$('free-parts'),mix=$('mix'),shelf=$('mix-spools'),everySpool=$('mix-all'),more=$('mix-more'),numbers=$('owned-page-list');
+ const section=$('owned-themes'),grid=$('owned-theme-grid'),previous=$('owned-previous'),next=$('owned-next'),detail=$('owned-theme-detail'),free=$('free-parts'),mix=$('mix'),shelf=$('mix-spools'),everySpool=$('mix-all'),mixToggle=$('mix-toggle'),numbers=$('owned-page-list');
  const history=themeHistory();
- let page=0,inventory='',mixKey='',cards=[],visible=false,frame=0,spools=[],ownedIds=new Set(),skipped=new Set(),locks=history.locks(),only=history.only(),proposals=[],pages=0,shelfSpools=[],unfolded=false;
+ let page=0,inventory='',mixKey='',cards=[],visible=false,frame=0,spools=[],ownedIds=new Set(),skipped=new Set(),locks=history.locks(),only=history.only(),proposals=[],pages=0,shelfSpools=[];
  const partName=part=>t('spool.role.'+part),likeMix=$('like-mix'),strip=$('pinned-theme-grid');
  // A heart on every card and on every favorite. The one beside the title is for a mix made by hand, with no card in view.
  const pins=themePins(onChange),renderPins=pinnedStrip($('pinned-themes'),strip,apply,recipe=>{
@@ -124,20 +124,21 @@ export function ownedThemeChoices({$,apply,scope,currentRecipe,matches,partSlots
   return {spool,tile,use,state,lock};
  }
  function syncMix(groups){
-  const list=byMaterial(),ids=list.map(s=>s.id).join(),all=partSlots();
+  const list=byMaterial(),ids=list.map(s=>s.id).join(),all=partSlots(),brands=new Set(spools.map(s=>s.brand)).size,open=!$('mix-body').hidden;
   mix.hidden=spools.length<2;
   if(shelf.dataset.ids!==ids){shelf.dataset.ids=ids;shelfSpools=list.map(makeSpool);shelf.replaceChildren(...shelfSpools.map(x=>x.tile));}
-  for(const [i,{spool,tile,use,state,lock}] of shelfSpools.entries()){
+  for(const {spool,tile,use,state,lock} of shelfSpools){
    const on=ticked(spool),parts=[...partOrder.filter(part=>locks[part]===spool&&all.some(x=>x.part===part&&!locks[x.key])).map(partName),...groups.filter(group=>group.spool===spool).map(group=>group.title)].join(', ');
-   tile.hidden=!unfolded&&i>=folded;tile.classList.toggle('locked',Boolean(parts));tile.classList.toggle('out',!on&&!parts);
-   state.textContent=parts?t(on?'mix.also':'mix.only',{parts}):on?spool.series:t('mix.out');
+   tile.classList.toggle('locked',Boolean(parts));tile.classList.toggle('out',!on&&!parts);
+   state.textContent=parts?t(on?'mix.also':'mix.only',{parts}):on?(brands>1?spool.series:spool.line):t('mix.out');
    use.setAttribute('aria-pressed',String(on));drawLock(lock,Boolean(parts),spool.name);lock.title=t('mix.place',{name:spool.name});lock.setAttribute('aria-label',lock.title);
   }
-  everySpool.hidden=!spools.some(unused);more.hidden=unfolded||list.length<=folded;more.textContent=t('mix.more',{n:list.length});
+  everySpool.hidden=!spools.some(unused);
+  mixToggle.setAttribute('aria-expanded',String(open));mixToggle.querySelector('small').textContent=t('mix.count',{n:spools.filter(s=>!unused(s)).length,total:spools.length});mixToggle.querySelector('.mix-action').textContent=t(open?'mix.hide':'mix.show');
  }
  const unused=spool=>skipped.has(spool.id)&&!lockedTo(spool);
  everySpool.onclick=()=>{skipSpools(spools.filter(unused),false);shelf.querySelector('button').focus({preventScroll:true});};
- more.onclick=()=>{unfolded=true;sync();shelf.children[folded].querySelector('button').focus({preventScroll:true});};
+ mixToggle.onclick=()=>steady(mixToggle,()=>{$('mix-body').hidden=!$('mix-body').hidden;sync();});
  // The parts one spool is for. Chosen from here it stays off the others.
  function placeSpool(spool,trigger){
   const {dialog,body,show}=spoolDialog(t('mix.where',{name:spool.name}),trigger),parts=element('div','theme-parts');

@@ -971,7 +971,15 @@ body[data-mode=files][data-build-focus=true] #panel-files { width: min(100%,1080
 .mix-spool .theme-part-spool[aria-pressed=true]::after { content: '✓'; position: absolute; left: 23px; top: calc(50% + 2px); width: 14px; height: 14px; border-radius: 50%; background: var(--ink); color: var(--bg0); font: 700 10px/14px var(--mono); text-align: center; }
 .mix-spool.out { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
 .mix-spool.out span { opacity: .65; }
-#mix-more { width: 100%; min-height: 44px; margin-top: 6px; border-radius: 10px; background: var(--soft); color: var(--ink); font-size: 12.5px; }
+#mix { margin-top: 12px; }
+/* it stays in view while its list scrolls, so the list can be hidden from any row */
+#mix-toggle { position: sticky; top: -8px; z-index: 2; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 6px 12px; border-radius: 10px; background: var(--bg0); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); text-align: start; }
+#mix-toggle b { display: block; font-size: 13px; font-weight: 600; }
+#mix-toggle small { display: block; color: var(--muted); font-size: 11px; }
+#mix-toggle .mix-action { margin-inline-start: auto; font-size: 12.5px; font-weight: 600; }
+#mix-toggle:hover .mix-action { text-decoration: underline; text-underline-offset: 2px; }
+#mix-toggle svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#mix-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
 .place { padding-right: 12px; border-radius: 10px; }
 .place span { flex: 1; }
 .place svg { flex: none; }

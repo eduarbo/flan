@@ -124,19 +124,24 @@ const owned=[silver,yellow,'Bambu PLA Basic/Jade White','Bambu PLA Basic/Red','B
   // Leaving spools out of the proposals keeps them in My spools and on the keyboard, and survives a reload.
   await part('plate').locator('.theme-part-lock').click();const plate=await part('plate').locator('b').innerText();
   const shelf=page.locator('#mix-spools'),spoolTile=id=>shelf.locator('[data-mix-spool="'+id+'"]'),use=id=>spoolTile(id).locator('.theme-part-spool'),says=id=>spoolTile(id).locator('small').innerText(),red='Bambu PLA Basic/Red';
+  // The list starts hidden; its button opens it, stays in view over the rows and hides it again.
+  const toggle=page.locator('#mix-toggle'),openList=async()=>{if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();};
+  assert(await shelf.isHidden());assert.match(await toggle.innerText(),/6 de 6 en uso\s+Mostrar/);await toggle.click();assert(await shelf.isVisible());assert.match(await toggle.innerText(),/Ocultar/);
+  await shelf.locator('.mix-spool').last().scrollIntoViewIfNeeded();assert(await toggle.evaluate(node=>{const box=node.getBoundingClientRect();return node.contains(document.elementFromPoint(box.x+20,box.y+box.height/2));}));
+  await toggle.click();assert(await shelf.isHidden());await toggle.click();
   assert.equal(await shelf.locator('.mix-spool').count(),owned.length,'every spool is in view');assert.equal(await shelf.locator('[aria-pressed=true]:not(.theme-part-lock)').count(),owned.length);
   const where=id=>spoolTile(id).evaluate(node=>node.getBoundingClientRect().top);await use(red).scrollIntoViewIfNeeded();const at=await where(red);
-  await use(red).click();assert(Math.abs(await where(red)-at)<2);assert.equal(await says(red),'Sin usar');assert.equal(await use(red).getAttribute('aria-pressed'),'false');
+  await use(red).click();assert(Math.abs(await where(red)-at)<2);assert.equal(await says(red),'Sin usar');assert.equal(await use(red).getAttribute('aria-pressed'),'false');assert.match(await toggle.innerText(),/5 de 6 en uso/);
   // A spool locked to a part can be kept to it alone; its lock stays.
   assert.equal(plate,'Sunflower Yellow');assert.equal(await says(yellow),'Placa y otras');await use(yellow).click();assert.equal(await says(yellow),'Solo en Placa');
   const onlyPlate=async()=>assert((await titles()).every(title=>(title.match(/Sunflower Yellow/g)||[]).length===1&&title.includes('Placa · Sunflower Yellow')&&!title.includes('Red')));
   for(let i=0;i<4;i++){await onlyPlate();if(await page.locator('#owned-next').isEnabled())await page.click('#owned-next');}
   assert.equal(await page.locator('#library-count').innerText(),'6');assert.deepEqual(await conf(),c);
   await page.reload();await ready();assert.deepEqual(await conf(),c);
-  await page.click('#nav-customize');await page.click('#editor-tabs [data-panel=themes]');assert.equal(await says(yellow),'Solo en Placa');assert.equal(await says(red),'Sin usar');
+  await page.click('#nav-customize');await page.click('#editor-tabs [data-panel=themes]');await openList();assert.equal(await says(yellow),'Solo en Placa');assert.equal(await says(red),'Sin usar');
   // By hand, one left out can still go on one part; without that lock it is left out again, and the yellow is free again.
   await part('plate').locator('.theme-part-spool').click();await page.locator('dialog.part-picker [data-spool="'+red+'"]').click();await page.evaluate(()=>flan36.settled());
-  assert.equal(await says(red),'Solo en Placa');assert.equal(await says(yellow),'Bambu PLA Basic');assert((await titles()).every(title=>(title.match(/Red/g)||[]).length===1));
+  assert.equal(await says(red),'Solo en Placa');assert.equal(await says(yellow),'PLA Basic');assert((await titles()).every(title=>(title.match(/Red/g)||[]).length===1));
   await page.click('#free-parts');assert.equal(await says(red),'Sin usar');
   // From its padlock a color takes the parts chosen and stays off the rest; the others keep changing.
   const gray='Bambu PLA Basic/Cocoa Brown',picker=page.locator('dialog.place-picker'),place=id=>picker.locator('[data-place='+id+']');
@@ -146,8 +151,8 @@ const owned=[silver,yellow,'Bambu PLA Basic/Jade White','Bambu PLA Basic/Red','B
   await place('thumbs').click();await picker.getByRole('button',{name:'Listo'}).click();assert(await spoolTile(gray).locator('.theme-part-lock').evaluate(node=>node===document.activeElement));
   assert.equal(await says(gray),'Solo en Keycaps');assert(new Set((await titles()).map(title=>title.match(/Base · (.*?) \//)[1])).size>1);
   c=await conf();for(const side of ['left','right'])assert.equal(spoolById(idOf(c,side,'K01',c.keycaps[side].K01.color)).name,'Cocoa Brown');
-  await page.reload();await ready();await page.click('#nav-customize');await page.click('#editor-tabs [data-panel=themes]');assert.equal(await says(gray),'Solo en Keycaps');
-  await page.click('#free-parts');assert.equal(await says(gray),'Bambu PLA Basic','without its lock it is one more spool');assert.equal(await use(gray).getAttribute('aria-pressed'),'true');
+  await page.reload();await ready();await page.click('#nav-customize');await page.click('#editor-tabs [data-panel=themes]');await openList();assert.equal(await says(gray),'Solo en Keycaps');
+  await page.click('#free-parts');assert.equal(await says(gray),'PLA Basic','without its lock it is one more spool');assert.equal(await use(gray).getAttribute('aria-pressed'),'true');
   for(const id of owned)if(await use(id).getAttribute('aria-pressed')==='true')await use(id).click();
   assert.match(await page.locator('#owned-theme-grid').innerText(),/al menos una bobina/);
   await page.click('#mix-all');assert(await page.locator('#mix-all').isHidden());assert.equal(await cards.count(),6);

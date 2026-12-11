@@ -120,9 +120,11 @@
       <div class="theme-parts-head"><p class="micro" id="theme-parts-hint" data-t="parts.hint">Lock a part or choose its spool. The rest keeps changing.</p><button id="free-parts" type="button" hidden data-t="parts.free">Unlock all</button></div>
       <div id="theme-parts" class="theme-parts" role="group" aria-labelledby="theme-parts-hint"></div>
       <div id="mix" hidden>
+        <button id="mix-toggle" type="button" aria-expanded="false" aria-controls="mix-body"><span><b data-t="mix.title">Choose and lock spools</b><small></small></span><span class="mix-action"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+        <div id="mix-body" hidden>
         <div class="theme-parts-head"><p class="micro" id="mix-hint" data-t="mix.hint">Tap a spool to leave it out. Its padlock chooses the parts it is for.</p><button id="mix-all" type="button" hidden data-t="mix.all">Use all</button></div>
         <div id="mix-spools" class="theme-parts" role="group" aria-labelledby="mix-hint"></div>
-        <button id="mix-more" type="button" hidden></button>
+        </div>
       </div>
       <p id="owned-theme-detail" class="sr-only" role="status"></p>
     </section>

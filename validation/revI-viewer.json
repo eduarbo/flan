@@ -2508,7 +2508,7 @@
     },
     {
       "path": "viewer/i18n.js",
-      "sha256": "2e35ba46b8dd2126fcf534b9d189f4ededbd927080137527923eec3f241c6eb3"
+      "sha256": "7b1d34d85a672ac429f15301ffddeb27b3a65f4d391010dd80b67996ee399c3f"
     },
     {
       "path": "viewer/config.js",
@@ -2644,7 +2644,7 @@
     },
     {
       "path": "viewer/owned-theme-choices.js",
-      "sha256": "004fbaa0e343e31f2e7159d84802531e56fa91a42d313cb7579b0c5215326d58"
+      "sha256": "6a43d15803e158d395782a4914a23824f68b0a8f50a4cf03d4e5e4d5a5d960e3"
     },
     {
       "path": "viewer/theme-history.js",
@@ -2724,11 +2724,11 @@
     },
     {
       "path": "viewer/style.css",
-      "sha256": "6869c4e22cf712334a8931adc78a0e05e20790fa1d9b3125e203a109e3d476c7"
+      "sha256": "1ca6e37a07243b54ed275b5e5e4c78bbbe6644209fa192e777882d71d0e5b2ca"
     },
     {
       "path": "viewer/template.html",
-      "sha256": "9e4d14bf56dd8020e48b59ccc1f5ad1715c7315f0dbe98b65e682dea896cfcf2"
+      "sha256": "a5fd7dd11e0e596024dd28ff3f2d18efb7b52f02f4cc5a5173724eb393a16208"
     },
     {
       "path": "viewer/build.mjs",
@@ -2775,7 +2775,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "cca19f55a71569ce56a393d06f26602c5c0ef57a674e02755676e8bdd307ed94",
+  "viewer_sha256": "535bdedde54e8c06dc75fffc4f5e6908b9a2779bd0e844c098dfaaeeb61c0145",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -3095,8 +3095,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "fe7147f635ecaf5b8d059df66669360cf7ef90dba56bc6c6fea09a1a46fd47e2",
-    "bytes": 94704095
+    "sha256": "bd864376fa9b1e57f4f5757c9f935dab55514a7654d7097473a39f666e66df62",
+    "bytes": 94704473
   },
   "still": {
     "look": {
@@ -3739,7 +3739,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "a56fdd4cba9d76adfa46cd1eee7147aeb7c176db15bf672c8f83904610f73793",
+  "offline_sha256": "455e051c77d4529a2b579b3559203d7771db989cfcc8837c2fa1c76667531f20",
   "printing": {
     "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
     "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
@@ -3789,8 +3789,8 @@
     "bytes": 335912
   },
   "geometry_aliases": 18,
-  "online_bytes": 1831633,
-  "offline_bytes": 125556248,
+  "online_bytes": 1833030,
+  "offline_bytes": 125557645,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"
