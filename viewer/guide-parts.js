@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Keys correspond to the guide renders in assets/solder. Labels identify what to pick up at the bench.
 const names={
- diode:['Diodo 1N4148W · banda en K','1N4148W diode · stripe at K'],socket:['Zócalo Kailh Choc','Kailh Choc socket'],switch:['Switch Choc','Choc switch'],
+ diode:['Diodo 1N4148W · raya en K','1N4148W diode · stripe at K'],socket:['Zócalo Kailh Choc','Kailh Choc socket'],switch:['Switch Choc','Choc switch'],
  reset:['Pulsador de reset','Reset button'],power:['Interruptor deslizante','Power switch'],jack:['Jack JST PH de la PCB','PCB jack · JST PH'],plug:['Enchufe JST PH de la batería','Battery plug · JST PH'],
  strip:['Tiras Mill-Max de 12 contactos','12-contact Mill-Max strips'],pins:['Pines redondos Mill-Max','Mill-Max round pins'],nano:['Controlador nice!nano v2','nice!nano v2 controller'],
  'view-socket':['Zócalo hembra · 5 contactos','Female socket · 5 contacts'],header:['Conector macho · 5 pines','Male header · 5 pins'],view:['Pantalla nice!view','nice!view display'],
