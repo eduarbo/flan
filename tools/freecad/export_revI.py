@@ -94,7 +94,7 @@ for side,prefix in [('left','L_'),('right','R_')]:
     assembly=doc.getObject(prefix+'Half'); old=assembly.Placement
     assembly.Placement=A.Placement();doc.recompute()
     objects=[o for o in doc.Objects if hasattr(o,'PartID') and o.PartID.startswith(side+'-')]
-    objects=[o for o in objects if assembly.DisplayCoverInstalled or o.Layer!='lid']
+    objects=[o for o in objects if not getattr(o, 'ReferenceOnly', False) and (assembly.DisplayCoverInstalled or o.Layer!='lid')]
     shapes={o.PartID[len(side)+1:]:o.Shape for o in objects}
     # Case styles each part is used with (install_rim_frame.py): the Color rim frame replaces the display sled, the
     # electronics cover and the printed washers.
@@ -314,6 +314,10 @@ if doc.getObject('StockDisplayConnector'):
 if doc.getObject('DisplaySeamCorrection'):
     for p in ['design/proposals/display-seam-r1/master.json','design/proposals/display-seam-r1/Seam-candidate.FCStd',
               'design/proposals/display-seam-r1/geometry-check.json','tools/freecad/install_display_seam.py']:
+        metadata['inputs'].append({'path':p,'sha256':hashlib.sha256((ROOT/p).read_bytes()).hexdigest()})
+if doc.getObject('U1Connector'):
+    metadata['u1_connector']=json.loads(doc.U1Connector.RecipeJSON)
+    for p in ['tools/freecad/install_u1.py','design/solder-boards.json']:
         metadata['inputs'].append({'path':p,'sha256':hashlib.sha256((ROOT/p).read_bytes()).hexdigest()})
 if doc.getObject('BaseSupports'):
     # Second-build base: 2.1 mm self-threading pilots, no magnet stations, solid posts under the PCB.

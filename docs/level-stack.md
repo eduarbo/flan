@@ -1,13 +1,13 @@
 # Floor-mounted battery and level case
 
-**Current supplied-connector stack:** the Solid and Level frames and the Level upper shell reach **14.50 mm**; the Color rim frame reaches **14.85 mm** and holds the display 0.20 mm higher. The seated nice!view PCB underside is **12.40 mm** and its glass top **14.30 mm**, recessed **0.20 mm** under the 14.50 mm frames. The display uses the **7.00 mm socket/header pair supplied with nice!view**. Raising the display and frame by 0.91 mm superseded the lower Samtec study without moving the main PCB, battery or keys. The controller was later raised 1.08 mm to its measured height. Heights start at the case underside and exclude feet.
+**Current supplied-connector stack:** the Solid and Level frames and the Level upper shell reach **14.50 mm**; the Color rim frame reaches **14.85 mm** and holds the display 0.20 mm higher. The seated nice!view PCB underside is **12.40 mm** and its glass top **14.30 mm**, recessed **0.20 mm** under the 14.50 mm frames. The display uses the **7.00 mm socket/header pair supplied with nice!view**. Raising the display and frame by 0.91 mm superseded the lower Samtec study without moving the main PCB, battery or keys. The first printed build raised the controller by 1.08 mm. The current model uses the nominal Samtec stack. Heights start at the case underside and exclude feet.
 
 | Current datum | Z / separation |
 |---|---:|
 | Battery underside | 1.40 mm, directly on the case floor |
 | Main PCB top | 5.40 mm |
 | Key plate top | 7.60 mm (Solid, Level); 7.70 mm on Color rim, a 2.3 mm plate resting on the PCB |
-| nice!nano PCB underside | 9.28 mm; 3.88 mm above the main PCB, measured |
+| nice!nano PCB underside | 9.2862 mm, 3.8862 mm above the main PCB with SL-19 and BBL-E |
 | nice!view PCB underside | 12.40 mm seated; 7.00 mm above the main PCB (the Color rim frame holds it 0.20 mm higher) |
 | Display glass top | 14.30 mm seated |
 | Solid and Level frames, Level upper shell | 14.50 mm |
@@ -56,14 +56,22 @@ The [nice!view drawing](https://nicekeyboards.com/docs/nice-view/pinout-schemati
 
 ## Controller clearance
 
-The original **3.88 mm** controller spacing (underside Z9.28 mm) is the prototype and CAD reference. The [current U1 pair](parts.md#removable-connectors) gives **3.8862 mm nominal** from the SL-19 socket (0.083 in) and BBL-E header (0.070 in). The CAD socket bodies still represent the old envelopes. The soldering guide shows the individual mating strips.
+The measured **3.88 mm** spacing (underside Z9.28 mm) describes the first prototype. The [current U1 pair](parts.md#removable-connectors) gives **3.8862 mm nominal** from the SL-19 socket (0.083 in) and BBL-E header (0.070 in). The native model separates the sockets on the PCB from the two header strips on the controller. The 24 posts enter the hollow contacts by 2.667 mm. The 1.60 mm PCB has 1.00 mm holes for the 0.737 mm socket tails. The STEP models show trimmed controller tails. The soldering animation adds the stock length before trimming.
 
 | U1 assembly | Board gap | Clearance to seated nice!view | Color rim Talavera frame at USB-C |
 |---|---:|---:|---|
 | SL-19 + BBL-E | 3.886 mm | 0.334 mm | 0.114 mm clearance |
 | Mill-Max 315-003 + BBL-E | 4.191 mm | 0.029 mm | **Interference** on both halves |
 
-The Mill-Max insulator alone measures 1.803 mm, but the socket rises **2.413 mm** above the board. Combining it with BBL-E causes interference. The [FreeCAD check](../tools/freecad/check_u1_fit.py) uses the rounded USB mouth, the seated display, and a 0.5 mm solder envelope above the nice!nano. These nominal results for both Flan36 halves do not include manufacturing tolerances. Check engagement, USB access, frame seating and display clearance on the actual parts.
+The Mill-Max insulator alone measures 1.803 mm, but the socket rises **2.413 mm** above the board. Combining it with BBL-E causes interference. The [FreeCAD check](../tools/freecad/check_u1_fit.py) uses the rounded USB mouth, the seated display, and a 0.5 mm solder envelope above the nice!nano. The nominal result alone misses a collision.
+
+[Samtec drawing BXX, figure 2 and table 2](https://suddendocs.samtec.com/prints/bxx-1xx-x-x-x-mkt1.pdf) gives X = 0.070 ± 0.010 in for BBL-E. Varying X alone with SL-19 fixed puts the boards 3.6322 to 4.1402 mm apart. At the upper limit the USB-C shell overlaps the inner ledge by 0.1402 mm vertically, even with a clear path for the plug. Only 0.0798 mm remains under the modeled display. This is a sensitivity check, not a full tolerance stack.
+
+The [two Amazon kits](parts.md#removable-connectors) collide with both the display and the frame at body heights of 6.09 mm and 6.00 mm. Even at 5.75 mm, the CLDIY lower bound, the model intersects the display by 240.7 mm³ and the frame by 58.8 mm³. The test moves the controller to these heights. It does not model the kits' internal contacts.
+
+[Test results for all eight halves](../validation/revI-u1-fit.txt) show the same interference. A [separate trial](../tools/freecad/u1_rim_trial.py) recesses the underside of the Talavera frame above the shell by 0.35 mm. The reopened STEP has 0.30 mm nominal clearance to the controller and 0.0898 mm at the upper BBL-E limit. The relief is excluded from the print kit. Strength and fit after printing remain untested.
+
+**Hold purchase.** Check engagement, USB access, frame seating and display clearance on the actual parts.
 
 ## Historical lower-connector study
 

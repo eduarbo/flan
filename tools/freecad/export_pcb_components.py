@@ -80,10 +80,12 @@ def difference(first_shape, second_shape):
 
 
 def model_members(parts, side, part):
-    """J2's existing model reference carries both removable and retained pieces."""
+    """The U1 and J2 footprints each carry both removable and retained pieces."""
     members = [parts[side + '-' + part]]
     if part == 'display':
         members.append(parts[side + '-display-socket'])
+    if part == 'mcu' and side + '-mcu-headers' in parts:
+        members.extend([parts[side + '-mcu-headers'], parts[side + '-mcu-sockets']])
     return members
 
 
@@ -94,7 +96,7 @@ def model_shape(members):
 def model_colors(members):
     colors = []
     for obj in members:
-        if obj.PartID.endswith('-display-socket'):
+        if obj.PartID.endswith(('-display-socket', '-mcu-headers', '-mcu-sockets')):
             # New retained housing and pins have separate native material objects.
             visual = list(obj.VisualParts)
             assert visual, (obj.Name, 'socket material objects missing')
@@ -227,7 +229,7 @@ def export(name, shape, colors, out, report, pose=None, layer=None, correction=0
     if members:
         report['models'][name]['native_components'] = member_readback(
             members, nominal_shape(read, pose, layer, correction))
-        if len(members) > 1:
+        if members[-1].PartID.endswith('-display-socket'):
             report['models'][name]['retained_display_socket'] = socket_status(members[-1])
     A.closeDocument(loaded.Name)
     sys.__stdout__.write(name + ' verified\n')
@@ -276,7 +278,7 @@ def main():
             shape = local_shape(reference, pose, layer, correction)
             colors = model_colors(members)
             export(name, shape, colors, out, report, pose, layer, correction, reference,
-                   members if part == 'display' else None)
+                   members if len(members) > 1 else None)
         assert sha(pcb) == before
         report['pcb_unchanged'][side] = before
     A.closeDocument(native.Name)

@@ -364,6 +364,7 @@ const T={
 const NAMES=[[/^SOD-123 diodes · underside$/,'Diodos SOD-123 · cara inferior'],[/^Battery connector$/,'Conector de batería'],
   [/^Battery lead (\d+)$/,'Cable de batería $1'],[/^Battery$/,'Batería'],
   [/^Choc housing (\w+)$/,'Carcasa Choc $1'],[/^Choc stem (\w+)$/,'Vástago Choc $1'],
+  [/^Controller headers · 2 × 12$/,'Tiras macho del controlador · 2 × 12'],
   [/^Controller sockets$/,'Zócalos del controlador'],[/^Display socket · retained on PCB$/,'Zócalo de pantalla · se queda en la PCB'],
   [/^Electronics cover$/,'Cubierta de la electrónica'],[/^Foot (\d+)$/,'Pata $1'],[/^LCD · Aquarium$/,'LCD · Acuario'],
   [/^Plate$/,'Placa'],[/^Structural screw (\d+)$/,'Tornillo estructural $1'],[/^Switch-plate washer (\d+)$/,'Arandela de la placa de teclas $1']];

@@ -79,7 +79,11 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   assert.match(csv,/Terminal spacing unverified/);assert.match(plan,/Terminal spacing unverified/);
   for(const [id,ref] of [['strip','SL-114-G-19'],['pins','BBL-112-G-E']]){
    assert.equal(await count(id),4);
-   assert.match(csv.split('\r\n').find(line=>line.includes('/'+ref+'/')),/"DigiKey","4","4"/);
+   const row=page.locator('[data-part="'+id+'"]');
+   assert.equal(await row.getAttribute('data-buy'),'0');
+   assert.equal(await row.locator('.shopping-buy').count(),0);
+   assert.match(await row.locator('.shopping-reference').innerText(),/View part/);
+   assert.match(csv.split('\r\n').find(line=>line.includes('/'+ref+'/')),/"DigiKey","4","0".*Hold purchase/);
    assert(plan.includes(ref));
   }
   assert(!csv.includes('3320-0-') && !plan.includes('Push the 24 round pins'));

@@ -7106,27 +7106,6 @@
       "visuals": [],
       "stl_sha256": "3be1d269c3a897ca751527b7739ce73bc0f8bde8990576e3eed7b9f907ce34e1"
     },
-    "left-mcu-riser": {
-      "object": "L_Riser",
-      "role": "Controller support \u00b7 scalloped PCB ledges",
-      "group": "supports",
-      "prototype_part": true,
-      "case_styles": [
-        "level",
-        "rim",
-        "solid"
-      ],
-      "bounds_mm": [
-        112.9,
-        -48.5,
-        5.4,
-        132.7,
-        -15.5,
-        9.28
-      ],
-      "visuals": [],
-      "stl_sha256": "a23235701f72ff9c966a92d4b8e03984ffd3aebb3df8ef2c97494e5f4b544075"
-    },
     "left-mcu": {
       "object": "L_NanoV2",
       "role": "nice!nano v2 \u00b7 nominal reconstruction",
@@ -7140,10 +7119,10 @@
       "bounds_mm": [
         113.91,
         -46.7,
-        8.18,
+        8.186200000000001,
         131.69,
         -12.076,
-        11.379999999999999
+        11.3862
       ],
       "visuals": [
         {
@@ -7207,11 +7186,11 @@
           "name": "Indicator LEDs \u00b7 unlit"
         }
       ],
-      "stl_sha256": "5cc785eb3e64bb03753fa46c1cb89ecd7c21451eb55133849ce4db08ef6def33"
+      "stl_sha256": "95d08f240dbc2d3db6efef43b804935bbde16b8e9a9cd5db941d4dd02fdc6cc5"
     },
     "left-mcu-sockets": {
       "object": "L_MCUSockets",
-      "role": "Controller sockets \u00b7 reference",
+      "role": "L_U1 \u00b7 Samtec SL-19 \u00b7 2 \u00d7 12",
       "group": "connectors",
       "prototype_part": false,
       "case_styles": [
@@ -7220,15 +7199,36 @@
         "solid"
       ],
       "bounds_mm": [
-        114.28,
-        -46.51,
-        5.4,
-        131.32,
+        113.91000000000001,
+        -46.510000000000005,
+        3.3172,
+        131.69,
         -16.03,
-        7.813000000000001
+        7.5082
       ],
-      "visuals": [],
-      "stl_sha256": "3ffc5ed15c5d2b829782b6c588ca27d3ab0f383564a4961bd84b801baccdee37"
+      "visuals": [
+        {
+          "path": "mechanical/revI/left-mcu-sockets-visual-0.stl",
+          "color": "#334757",
+          "name": "L_MCUSocketsBody0"
+        },
+        {
+          "path": "mechanical/revI/left-mcu-sockets-visual-1.stl",
+          "color": "#c79942",
+          "name": "L_MCUSocketsContacts0"
+        },
+        {
+          "path": "mechanical/revI/left-mcu-sockets-visual-2.stl",
+          "color": "#334757",
+          "name": "L_MCUSocketsBody1"
+        },
+        {
+          "path": "mechanical/revI/left-mcu-sockets-visual-3.stl",
+          "color": "#c79942",
+          "name": "L_MCUSocketsContacts1"
+        }
+      ],
+      "stl_sha256": "5ede0f4871fd42072f7dc218b632138164fff361de8f8fc79c1cd5714bd15c22"
     },
     "left-display": {
       "object": "L_NiceView",
@@ -7634,6 +7634,48 @@
       ],
       "stl_sha256": "702bd7dd1525c8b2a629ffb69160af7cda0b99a8a7fc52da9463eb33d295f7cf"
     },
+    "left-mcu-headers": {
+      "object": "L_MCUHeaders",
+      "role": "L_U1 \u00b7 Samtec BBL-E \u00b7 2 \u00d7 12",
+      "group": "mcu",
+      "prototype_part": false,
+      "case_styles": [
+        "level",
+        "rim",
+        "solid"
+      ],
+      "bounds_mm": [
+        113.91000000000001,
+        -46.510000000000005,
+        4.841200000000001,
+        131.69,
+        -16.03,
+        10.586200000000002
+      ],
+      "visuals": [
+        {
+          "path": "mechanical/revI/left-mcu-headers-visual-0.stl",
+          "color": "#1b2024",
+          "name": "L_MCUHeadersBody0"
+        },
+        {
+          "path": "mechanical/revI/left-mcu-headers-visual-1.stl",
+          "color": "#c79942",
+          "name": "L_MCUHeadersContacts0"
+        },
+        {
+          "path": "mechanical/revI/left-mcu-headers-visual-2.stl",
+          "color": "#1b2024",
+          "name": "L_MCUHeadersBody1"
+        },
+        {
+          "path": "mechanical/revI/left-mcu-headers-visual-3.stl",
+          "color": "#c79942",
+          "name": "L_MCUHeadersContacts1"
+        }
+      ],
+      "stl_sha256": "5e30edebe1583ceb4b968a699667b0820700be3cc67aa39403009de4f23171a2"
+    },
     "right-washer-1": {
       "object": "R_Washer1",
       "role": "Washer 001",
@@ -7883,27 +7925,6 @@
       "visuals": [],
       "stl_sha256": "10b690db03494274603ff45cdbe9556df75160908ba71124b8ee65b6f2bb52ec"
     },
-    "right-mcu-riser": {
-      "object": "R_Riser",
-      "role": "Controller support \u00b7 scalloped PCB ledges001",
-      "group": "supports",
-      "prototype_part": true,
-      "case_styles": [
-        "level",
-        "rim",
-        "solid"
-      ],
-      "bounds_mm": [
-        27.30000000000001,
-        -48.5,
-        5.4,
-        47.099999999999994,
-        -15.5,
-        9.28
-      ],
-      "visuals": [],
-      "stl_sha256": "e2b6f104b1b2f43af439048c07260ec34da42b4a06d67fed1cd54767ce7b5bb6"
-    },
     "right-mcu": {
       "object": "R_NanoV2",
       "role": "nice!nano v2 \u00b7 nominal reconstruction001",
@@ -7917,10 +7938,10 @@
       "bounds_mm": [
         28.310000000000002,
         -46.7,
-        8.18,
+        8.186200000000001,
         46.09,
         -12.076,
-        11.379999999999999
+        11.3862
       ],
       "visuals": [
         {
@@ -7984,11 +8005,11 @@
           "name": "Indicator LEDs \u00b7 unlit001"
         }
       ],
-      "stl_sha256": "b790a6d4ff6dede6744c36e2d31b5d662b7ee29957a0b365e48b5a02ff723aa5"
+      "stl_sha256": "e424dcb34e09c404359bb4deb2b8b1a321ead00d3314055520a49691eeb91021"
     },
     "right-mcu-sockets": {
       "object": "R_MCUSockets",
-      "role": "Controller sockets \u00b7 reference001",
+      "role": "R_U1 \u00b7 Samtec SL-19 \u00b7 2 \u00d7 12",
       "group": "connectors",
       "prototype_part": false,
       "case_styles": [
@@ -7997,15 +8018,36 @@
         "solid"
       ],
       "bounds_mm": [
-        28.680000000000007,
-        -46.51,
-        5.4,
-        45.72,
+        28.31,
+        -46.510000000000005,
+        3.3172,
+        46.09,
         -16.03,
-        7.813000000000001
+        7.5082
       ],
-      "visuals": [],
-      "stl_sha256": "04a2f9e5537deb6bf97f74652d73f8849be043a6f69377f6fccc400e0eee6bbf"
+      "visuals": [
+        {
+          "path": "mechanical/revI/right-mcu-sockets-visual-0.stl",
+          "color": "#334757",
+          "name": "R_MCUSocketsBody0"
+        },
+        {
+          "path": "mechanical/revI/right-mcu-sockets-visual-1.stl",
+          "color": "#c79942",
+          "name": "R_MCUSocketsContacts0"
+        },
+        {
+          "path": "mechanical/revI/right-mcu-sockets-visual-2.stl",
+          "color": "#334757",
+          "name": "R_MCUSocketsBody1"
+        },
+        {
+          "path": "mechanical/revI/right-mcu-sockets-visual-3.stl",
+          "color": "#c79942",
+          "name": "R_MCUSocketsContacts1"
+        }
+      ],
+      "stl_sha256": "6d678f0faeae96912d86fb45df30abc4d68d274f2abc7aa7c42e21c5ae3b2d36"
     },
     "right-display": {
       "object": "R_NiceView",
@@ -8410,6 +8452,48 @@
         }
       ],
       "stl_sha256": "008a6c7573f54ec6d7db4b069bcc573150c70b0e8447de0e557dda18f40392df"
+    },
+    "right-mcu-headers": {
+      "object": "R_MCUHeaders",
+      "role": "R_U1 \u00b7 Samtec BBL-E \u00b7 2 \u00d7 12",
+      "group": "mcu",
+      "prototype_part": false,
+      "case_styles": [
+        "level",
+        "rim",
+        "solid"
+      ],
+      "bounds_mm": [
+        28.31,
+        -46.510000000000005,
+        4.841200000000001,
+        46.09,
+        -16.03,
+        10.586200000000002
+      ],
+      "visuals": [
+        {
+          "path": "mechanical/revI/right-mcu-headers-visual-0.stl",
+          "color": "#1b2024",
+          "name": "R_MCUHeadersBody0"
+        },
+        {
+          "path": "mechanical/revI/right-mcu-headers-visual-1.stl",
+          "color": "#c79942",
+          "name": "R_MCUHeadersContacts0"
+        },
+        {
+          "path": "mechanical/revI/right-mcu-headers-visual-2.stl",
+          "color": "#1b2024",
+          "name": "R_MCUHeadersBody1"
+        },
+        {
+          "path": "mechanical/revI/right-mcu-headers-visual-3.stl",
+          "color": "#c79942",
+          "name": "R_MCUHeadersContacts1"
+        }
+      ],
+      "stl_sha256": "4bf3fed3ac98e8aaff6233483945f8ccad29b2e26ddc4443a171735786218705"
     }
   },
   "parameter_values_mm": {
@@ -8624,7 +8708,7 @@
     },
     {
       "path": "tools/freecad/export_revI.py",
-      "sha256": "5085955c4afce531206e1469c8c28f8bb151748b8dab9d152ce949c050c4e86a"
+      "sha256": "9224702c3637c1c8e7d0017ae603cbec61ef9ed5b84b8ab5349779bbc33dc060"
     },
     {
       "path": "tools/freecad/install_stock_display.py",
@@ -8649,6 +8733,14 @@
     {
       "path": "tools/freecad/install_display_seam.py",
       "sha256": "e020a04074455bef73b39f71c8e4ddf86d4f83ef9c55e893af883d6f7192336f"
+    },
+    {
+      "path": "tools/freecad/install_u1.py",
+      "sha256": "27a9e7d10958a673fb590d887f79328e01a3ffa43c1f57fc8bef6d1c5413c9e8"
+    },
+    {
+      "path": "design/solder-boards.json",
+      "sha256": "5e41c0d44afc2f9fa43e4a8ef6287350e8938d10af95c3f8b5816882b156e70c"
     },
     {
       "path": "design/revI-mounts.json",
@@ -8701,13 +8793,9 @@
     {
       "path": "tools/freecad/install_frame_orientation.py",
       "sha256": "7f4e9f05998112c3b08bbc6ff1554616f315e58d9804b5f0b382535bc1e1dd0c"
-    },
-    {
-      "path": "tools/freecad/export_hotswap_visual.py",
-      "sha256": "00cbf48be6eeb0a092263a1aa74f86d0d2823cee83e2bab5867eee70fae452eb"
     }
   ],
-  "fcstd_sha256": "2a909c521822fe78deb1755decb3297ae771733db62cbe3774370d169488dc41",
+  "fcstd_sha256": "1d75b551305a98c0deefb1578dff167a9a7601fc8078da867657298816eb253d",
   "identity_migration": {
     "baseline_commit": "819a01883b2faec3682ac457328bc361dc43e355",
     "method": "Only branding tokens in native Document.xml changed; shape and mesh members preserved byte for byte",
@@ -11383,8 +11471,8 @@
     }
   },
   "export_execution": {
-    "native_sha256": "2a909c521822fe78deb1755decb3297ae771733db62cbe3774370d169488dc41",
-    "exporter_sha256": "5085955c4afce531206e1469c8c28f8bb151748b8dab9d152ce949c050c4e86a",
+    "native_sha256": "1d75b551305a98c0deefb1578dff167a9a7601fc8078da867657298816eb253d",
+    "exporter_sha256": "9224702c3637c1c8e7d0017ae603cbec61ef9ed5b84b8ab5349779bbc33dc060",
     "receipt": "validation/revI-mechanical.json"
   },
   "base_supports": {
@@ -14170,5 +14258,15 @@
       "display-sled"
     ],
     "schema": "flan-rim-frame-1"
+  },
+  "u1_connector": {
+    "source_sha256": "2a909c521822fe78deb1755decb3297ae771733db62cbe3774370d169488dc41",
+    "socket": "Samtec SL-112-G-19",
+    "header": "Samtec BBL-112-G-E",
+    "pitch_mm": 2.54,
+    "gap_mm": 3.8862,
+    "mating_post_mm": 2.667,
+    "trimmed_tail_mm": 0.3,
+    "physical_acceptance": false
   }
 }

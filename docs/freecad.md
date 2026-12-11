@@ -11,7 +11,11 @@
 
 The source opens and recomputes without StepUp, CadQuery or custom Python proxies. StepUp is only needed for exchange with KiCad. KLP keycaps and the 36 linked Choc v1 instances are meshes. The nano, display and standard switches have separate nominal visual parts; some connectors remain dimensional reserves. [Component sources and limits](../components/README.md).
 
-The current assembly uses the **7.00 mm socket/header pair supplied with nice!view**: display PCB underside **Z12.40 mm**, glass top **Z14.30 mm**, and Solid/Level frame and Level roof **Z14.50 mm**; the Color rim frame face is **Z14.85 mm** and holds the display 0.20 mm higher. The controller underside is **Z9.28 mm** (`MCUBottom`), supported 3.88 mm above the main PCB top at Z5.40 mm, as measured on the first build. This supersedes the 6.09 mm Samtec connector study and its 13.59 mm roof; use the [current purchasing and soldering instructions](parts.md#removable-connectors) with the current source.
+The current assembly uses the **7.00 mm socket/header pair supplied with nice!view**: display PCB underside **Z12.40 mm**, glass top **Z14.30 mm**, and Solid/Level frame and Level roof **Z14.50 mm**; the Color rim frame face is **Z14.85 mm** and holds the display 0.20 mm higher. The two SL-19 sockets and BBL-E headers place the controller underside at **Z9.2862 mm** (`U1Connector.BoardBottom`), 3.8862 mm above the main PCB at Z5.40 mm. The first build measured 3.88 mm. The original `MCUBottom` datum remains at 9.28 mm to preserve the printed USB openings. This supersedes the 6.09 mm Samtec connector study and its 13.59 mm roof; use the [current purchasing and soldering instructions](parts.md#removable-connectors) with the current source.
+
+## U1 in the assembly
+
+Each half has **MCUSockets** (two SL-19 sockets on the PCB) and **MCUHeaders** (two BBL-E strips soldered to the controller). Hide the controller and its headers to inspect the 24 socket openings. The old riser remains a hidden construction reference. It intersects the new carriers and is excluded from the assembly STEP and print kit. [Physical checks](level-stack.md#controller-clearance).
 
 ## Navigate the assembly
 

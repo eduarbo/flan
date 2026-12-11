@@ -43,8 +43,8 @@ export function createPartIllustrations({preview,parts,material}){
  return Object.freeze(images);
 }
 
-// Samtec SL style 19 and BBL style E, in mm. Both views use the same 12-position strips.
-export function controllerRow({box,cylinder,ring},x,boardTop,zCenter){
+// Samtec SL style 19 and BBL style E, in mm. Individual parts show untrimmed tails.
+function controllerRow({box,cylinder,ring},x,boardTop,zCenter){
  const pitch=2.54,length=12*pitch,face=boardTop+.083*25.4,top=face+.070*25.4;
  const gold='#cb9a42',metal='#bbc1c5',short=.105*25.4,long=.125*25.4;
  const socket=[box(pitch,1.27,length,'#354858',[x,face-1.27/2-.25,zCenter])];

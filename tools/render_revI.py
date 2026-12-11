@@ -54,7 +54,7 @@ def render(kind):
         stack=kind=='stack';lid_dx=32 if stack else 0;lid_dz=13 if stack else 0
         if kind=='corner':
             part(side,'case-rim-base',(.64,.12,.23));part(side,'case-rim-plate',plate_color)
-            part(side,'frame-'+cfg['frames'][side]['style'],(.64,.12,.23))
+            part(side,'frame-'+cfg['frames'][side]['style']+'-rim',(.64,.12,.23))
         else:
             part(side,'tray',body);part(side,'key-plate',plate_color)
             colors={'body':cfg['frames'][side]['color'],**cfg['frames'][side]['accents']}
@@ -65,15 +65,14 @@ def render(kind):
         part(side,'hotswap-sockets',(.23,.23,.23))
         part(side,'battery',(.67,.70,.71),10 if stack else 0)
         part(side,'mcu',(.07,.15,.16),25 if stack else 0)
+        part(side,'mcu-headers',(.11,.13,.14),25 if stack else 0)
         part(side,'mcu-sockets',(.05,.06,.062))
         part(side,'display-socket',(.05,.06,.062))
         part(side,'jst',(.88,.865,.815));part(side,'reset',(.25,.26,.27));part(side,'slider',(.16,.16,.17))
         part(side,'display',(.055,.075,.073),45 if stack else 0)
-        for i in range(1,4):part(side,f'washer-{i}',(.35,.37,.37))
+        if kind!='corner':
+            for i in range(1,4):part(side,f'washer-{i}',(.35,.37,.37))
         for i in range(1,6):part(side,f'screw-{i}',(.25,.28,.26))
-        for i in range(3):
-            part(side,f'magnet-{i}',(.56,.59,.60))
-            part(side,f'frame-target-{i}',(.56,.59,.60),lid_dz,lid_dx)
         for lead in m['batteryLeadProfiles'][side+'-'+cfg['batteries'][side]]:
             part(side,f"battery-lead-{lead['index']}",rgb(lead['color']))
         # Reflective screen artwork is illustrative, not a live hardware readback.
@@ -106,14 +105,14 @@ def render(kind):
         mp=vtk.vtkPolyDataMapper();mp.SetInputData(rev.GetOutput());a.SetMapper(mp);a.SetPosition(0,0,0);a.SetOrientation(0,0,0);a.SetScale(1,1,1)
     def label(text,x,y,size,color=(.14,.24,.22)):
         a=vtk.vtkTextActor();a.SetInput(text);a.SetPosition(x,y);p=a.GetTextProperty();p.SetFontFamilyToArial();p.SetFontSize(size);p.SetColor(*color);ren.AddActor2D(a)
-    titles={'assembled':'FLAN36  /  REV I','top':'FLAN36  /  TOP VIEW','side':'FLAN36  /  SIDE PROFILE','stack':'FLAN36  /  REMOVABLE STACK','detail':'FLAN36  /  CONTOUR + MAGNETIC FRAMES','corner':'FLAN36  /  SHARED CORNER','level':'FLAN36  /  LEVEL CASE'}
+    titles={'assembled':'FLAN36  /  REV I','top':'FLAN36  /  TOP VIEW','side':'FLAN36  /  SIDE PROFILE','stack':'FLAN36  /  REMOVABLE STACK','detail':'FLAN36  /  CONTOUR + DISPLAY FRAME','corner':'FLAN36  /  SHARED CORNER','level':'FLAN36  /  LEVEL CASE'}
     if kind!='corner':label(titles[kind],105,1380,44)
-    sub=('Left half  /  KLP LAME  /  Orthographic profile' if kind=='side' else '36 keys  /  KLP LAME  /  Two nice!view displays  /  24 mm bay') if kind!='stack' else 'Adafruit 1570 or 301230. Captured battery cage and magnetic frame.'
+    sub=('Left half  /  KLP LAME  /  Orthographic profile' if kind=='side' else '36 keys  /  KLP LAME  /  Two nice!view displays  /  24 mm bay') if kind!='stack' else 'Removable controller with two 12-pin headers and socket strips.'
     sub='Contour / Original thumb angles / Local tangent corners' if kind=='detail' else sub
     if kind=='level':sub=f"Frame + upper shell / {m['parameter_values_mm']['FrameTop']:g} mm / Glass recessed 0.20 mm"
     if kind=='corner':sub='Color rim + selected frame / Shared R2.4 corner / Actual CAD meshes'
     if kind!='corner':label(sub,108,1334,25,(.37,.44,.41))
-    label('RevI routed prototype. Supplied connector selected; physical fit and operation untested.',108,60,24,(.36,.42,.39))
+    label('RevI routed prototype. Samtec U1 trial. Physical retention and operation untested.',108,60,24,(.36,.42,.39))
     cam=ren.GetActiveCamera();cam.ParallelProjectionOn()
     if kind=='assembled':focal=(160,-44,7);pos=(182,-255,360);up=(0,0,1);scale=99
     elif kind=='top':focal=(160,-43,5);pos=(160,-43,450);up=(0,1,0);scale=99
@@ -128,7 +127,7 @@ def render(kind):
         label('Heights above base. Illustrated feet: 1.2 mm; selected RBS-5BK feet: 1.6 mm.',105,170,24,(.37,.44,.41))
     if kind=='stack':
         label('nice!view  /  nice!nano  /  LiPo 100 mAh',105,1230,27)
-        label('Routed PCB with battery opening; physical assembly untested',105,170,24,(.37,.44,.41))
+        label('Routed PCB with battery opening. Check frame clearance before soldering.',105,170,24,(.37,.44,.41))
     win.Render();f=vtk.vtkWindowToImageFilter();f.SetInput(win);f.SetInputBufferTypeToRGB();f.ReadFrontBufferOff();f.Update()
     writer=vtk.vtkPNGWriter();writer.SetFileName(str(IMAGE_DIR/f'revI-{kind}.png'));writer.SetInputConnection(f.GetOutputPort());writer.Write();win.Finalize()
     views[kind]={'keys':18*len(sides),'halves':sides,'exploded':kind=='stack','image_sha256':hashlib.sha256((IMAGE_DIR/f'revI-{kind}.png').read_bytes()).hexdigest()}

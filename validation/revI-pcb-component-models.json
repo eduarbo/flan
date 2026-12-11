@@ -1,21 +1,38 @@
 {
-  "source_sha256": "62ee8d7556e553f4946584870a0fc746f2b9cba7085b0b50a13e9192691b1eea",
-  "checker_sha256": "4895f06a74b69410fd357324c19c3c87537c48adcd20a3c856de2c0ba9fae0a8",
+  "source_sha256": "1d75b551305a98c0deefb1578dff167a9a7601fc8078da867657298816eb253d",
+  "checker_sha256": "480cc57ba96fa50ad6cb094bb5c5c350669dbee14a2ba3a893113c2406b71ba7",
   "models": {
     "left-mcu": {
       "path": "hardware/revI/models/left-mcu.step",
-      "sha256": "b001e41354b6bdaeb774f86d645663eebaaf457869ec4d17fea42d60d3210a3b",
+      "sha256": "73eee0b47c36685013d544add9824bc17643fe41471de6717310ddb4544a4b1d",
       "import_difference_mm3": 0.0,
       "native_placement_difference_mm3": 0.0,
-      "distinct_colors": 6,
-      "color_area_error_mm2": 1.5916157281026244e-12,
+      "distinct_colors": 9,
+      "color_area_error_mm2": 2.0463630789890885e-12,
       "footprint_pose_xy_deg": [
         122.8,
         17.3,
         0.0
       ],
       "footprint_layer": "F.Cu",
-      "local_z_correction_mm": -0.0399999999999987
+      "local_z_correction_mm": -0.0399999999999987,
+      "native_components": {
+        "left-mcu": {
+          "native_object": "L_NanoV2",
+          "solid_count": 92,
+          "native_placement_difference_mm3": 0.0
+        },
+        "left-mcu-headers": {
+          "native_object": "L_MCUHeaders",
+          "solid_count": 26,
+          "native_placement_difference_mm3": 0.0
+        },
+        "left-mcu-sockets": {
+          "native_object": "L_MCUSockets",
+          "solid_count": 26,
+          "native_placement_difference_mm3": 0.0
+        }
+      }
     },
     "left-display": {
       "path": "hardware/revI/models/left-display.step",
@@ -111,18 +128,35 @@
     },
     "right-mcu": {
       "path": "hardware/revI/models/right-mcu.step",
-      "sha256": "d36d6eb33214c62bd5403cf04176659b06f199b3bbb9c78ac2481e202ea91846",
+      "sha256": "92bde6e2b9750eb5ede942c0db1183dbbdc72b57f5c1e518b7734a54c4694dec",
       "import_difference_mm3": 0.0,
       "native_placement_difference_mm3": 0.0,
-      "distinct_colors": 6,
-      "color_area_error_mm2": 1.5916157281026244e-12,
+      "distinct_colors": 9,
+      "color_area_error_mm2": 2.0463630789890885e-12,
       "footprint_pose_xy_deg": [
         37.2,
         17.3,
         0.0
       ],
       "footprint_layer": "F.Cu",
-      "local_z_correction_mm": -0.0399999999999987
+      "local_z_correction_mm": -0.0399999999999987,
+      "native_components": {
+        "right-mcu": {
+          "native_object": "R_NanoV2",
+          "solid_count": 92,
+          "native_placement_difference_mm3": 0.0
+        },
+        "right-mcu-headers": {
+          "native_object": "R_MCUHeaders",
+          "solid_count": 26,
+          "native_placement_difference_mm3": 0.0
+        },
+        "right-mcu-sockets": {
+          "native_object": "R_MCUSockets",
+          "solid_count": 26,
+          "native_placement_difference_mm3": 0.0
+        }
+      }
     },
     "right-display": {
       "path": "hardware/revI/models/right-display.step",
@@ -229,13 +263,13 @@
     }
   },
   "pcb_unchanged": {
-    "left": "38c58eb3590e2dbb3abae645d75c264904683427476dbf514bda69849b4431a8",
-    "right": "362f58bad47711258a11dfa2d7dcf165b7345b12d5144d3c7fa9b998b0288f43"
+    "left": "96ef2e8230b94ccdfd37baf801fd92e95096753aabc066cdc8b5d2e77e08586e",
+    "right": "a6ad45b16f919517e475c005a93504235a0daa305a121d2bab1157bbf8f822fe"
   },
   "calibration": {
     "schema": "flan36-kicad-step-calibration-1",
     "passed": true,
-    "checker_sha256": "a7d0fefa78ecef7c88e7d35490ded87d1865fb0dac056ad3bf13a41513fabd4a",
+    "checker_sha256": "64139dd1da99e2bc8e0b8cf48f1eb1fb600b63a2fe4118e7bcf9e3b908130c60",
     "source_step_sha256": "23b1770b921df25f489d37b5636ad4a292f966c00638da7b5cb4b7f97d11c639",
     "kicad_version": "10.0.6",
     "board_settings_sha256": "ec6c168f4411ec8fa9ab8d47dd25954ce53728404fed0e7a9bc7f29dab38c30d",
@@ -245,7 +279,7 @@
         "angle_deg": 0,
         "model_origin_z_mm": 1.5949999999999993,
         "difference_mm3": 0.0,
-        "step_sha256": "ef762d38a5b02da6816b91f4eae8c7e28abdbbbf2d26871078cea9ac73a912c3",
+        "step_sha256": "deebcf66d179ee3fcf7d1183f16207b0827419466afa509e371f18892865c8b5",
         "step": "build/slim-flush/pcb-step-registration/calibration/front0.step"
       },
       "back0": {
@@ -253,7 +287,7 @@
         "angle_deg": 0,
         "model_origin_z_mm": -0.08499999999999897,
         "difference_mm3": 0.0,
-        "step_sha256": "41aa37bf7ccc450cb787b9f72f57e852e5d78062ec9c31bba38c85a024f9f3a3",
+        "step_sha256": "f78ee65af5134a5a6c59535f361841f4a9dc8c41a31249a34716f0c75aaa186d",
         "step": "build/slim-flush/pcb-step-registration/calibration/back0.step"
       },
       "back90": {
@@ -261,7 +295,7 @@
         "angle_deg": 90,
         "model_origin_z_mm": -0.08499999999999952,
         "difference_mm3": 0.0,
-        "step_sha256": "16498e0bec1e6d19fdd7d6e28c548e815ad3d870fb75b95717e8991ca4fe8eb2",
+        "step_sha256": "2c44517bd9d4180df4c0474484208453ff326d1785e4a85b158c489534b41845",
         "step": "build/slim-flush/pcb-step-registration/calibration/back90.step"
       },
       "back180": {
@@ -269,19 +303,19 @@
         "angle_deg": 180,
         "model_origin_z_mm": -0.08499999999999897,
         "difference_mm3": 0.0,
-        "step_sha256": "be5cf1d7e5c0ae2e47628a6ebe650a3c3bb0a85670e11d7b5e5b79aff99fbcc7",
+        "step_sha256": "5175428e693a756bb3dd89bfe1bf31d2aff3b406c74bc2c248156a2ea196e912",
         "step": "build/slim-flush/pcb-step-registration/calibration/back180.step"
       }
     },
     "corrected_independent_cli_witness": {
       "front0": {
         "difference_mm3": 0.0,
-        "step_sha256": "433143a16a01873cb42b7a902ac184882ccc62708572e041f29b3bc8e792b0df",
+        "step_sha256": "e1be10ca6fb7cfab765dc69e77ab1c840abe0dd38d7f937db49f8672a7695f32",
         "step": "build/slim-flush/pcb-step-registration/calibration/front0-corrected.step"
       },
       "back90": {
         "difference_mm3": 0.0,
-        "step_sha256": "8156e520beaf44147af631e2b535dcbda31a5a1dd8851352bb5a276b2475e95b",
+        "step_sha256": "a59c3142723b40b92920daf3998de3d32726d00b94046199cc519178d9dada06",
         "step": "build/slim-flush/pcb-step-registration/calibration/back90-corrected.step"
       }
     },

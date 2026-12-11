@@ -46,7 +46,30 @@ If Playwright and Chromium are already installed, reuse their module path and br
 
 ### Controller fit and guide illustrations
 
-Run `python3 tools/freecad/run_macos.py tools/freecad/check_u1_fit.py` with the current Flan36 source. A passing CAD check still requires a physical retention and fit test.
+Run `python3 tools/freecad/run_macos.py tools/freecad/check_u1_fit.py` with the current Flan36 source. This reopens the saved contact solids, checks all 24 positions per half and compares USB and display clearances. A passing CAD check still requires a physical retention and fit test.
+
+To reproduce the U1 migration in a separate checkout, start with the pre-U1 [Flan36 source](https://github.com/eduarbo/flan/releases/download/cad-files/Flan36-2a909c521822fe78.FCStd) (SHA-256 `2a909c521822fe78deb1755decb3297ae771733db62cbe3774370d169488dc41`). The installer always needs a new destination. The original datum keeps the printed USB openings fixed. The two mating strips set the installed controller height.
+
+```sh
+mkdir -p build/U1
+python3 tools/freecad/run_macos.py tools/freecad/install_u1.py mechanical/revI/Flan36-2a909c521822fe78.FCStd build/U1/Flan36.FCStd
+python3 tools/freecad/run_macos.py tools/freecad/check_u1_fit.py build/U1/Flan36.FCStd
+```
+
+After adopting the checked copy as `mechanical/revI/Flan36.FCStd`, run `export_revI.py`, `check_components.py` and `export_pcb_components.py` with the same FreeCAD runner. Check the saved-file hash with `python3 tools/cad_file.py fetch` and [revalidate the optional screw profile](docs/common-fasteners.md) before rebuilding the viewer. The installer also accepts each corresponding pre-U1 Color rim [variant document](docs/variants.md). For example, replace the two paths in the first command with `build/variants/flan42/Flan42.FCStd build/U1/Flan42.FCStd` and pass that output to `check_u1_fit.py`. Repeat for 46 and 54. A fresh variant build from the new Flan36 source already includes U1.
+
+For the one-time U1 migration of an existing common-M2 profile, keep the pre-U1 receipt and its verified candidate in a separate directory. With the pre-U1 `validation/revI-common-fasteners.json` still in place and the new default CAD installed, run the following in a clean staging copy.
+
+```sh
+prior=build/publicacion-rim/build/common-fasteners
+mkdir -p build/m2-u1
+python3 tools/freecad/run_macos.py tools/freecad/install_u1.py "$prior/Flan36.FCStd" build/m2-u1/Flan36.FCStd
+python3 tools/freecad/run_macos.py tools/freecad/check_u1_profile.py "$prior/installation.json" build/m2-u1/Flan36.FCStd
+```
+
+Repeat the [travel, driver-access and adoption checks](docs/common-fasteners.md) in `build/m2-u1` before generating the viewer. This path preserves the existing frame openings. The check compares the two U1 models, original screw specification, pockets, head clearances, cap geometry, volumes and mesh vertices. FreeCAD may triangulate flat surfaces differently after reopening.
+
+Use the same FreeCAD runner with `tools/freecad/u1_rim_trial.py mechanical/revI/Flan36.FCStd` for the separate Talavera trial. Repeat with the three checked variant paths above. Each run needs a fresh `build/U1/trial/<name>` directory and verifies the two saved STEPs against the nominal and limiting BBL-E heights. Keep these inspection files out of print kits. Run `python tools/render_revI.py` with VTK to rebuild the assembly images.
 
 With the viewer scene and Playwright ready, run `node viewer/build-guide-art.cjs`, then `node viewer/build.mjs`. The latter also produces `docs/explore/offline.html`, `docs/explore/offline.zip` and `build/solder-portable.html`. Validate with `node viewer/assembly-visual-check.cjs` and `node viewer/build-check.cjs`. Check the ZIP and HTML hashes against `validation/revI-viewer.json`.
 

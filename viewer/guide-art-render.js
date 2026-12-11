@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {createPreviewRenderer} from './previews.js';
 import {fitArt,atlasSide} from './solder-motion.js';
-import {createPartIllustrations,controllerRow} from './part-illustrations.js';
+import {createPartIllustrations} from './part-illustrations.js';
 import boards from '../design/solder-boards.json';
 
 export async function render({parts,shapes}){
@@ -65,14 +65,13 @@ export async function render({parts,shapes}){
   pcb.material.clippingPlanes=[new THREE.Plane(new THREE.Vector3(1,0,0),-(xCenter-11)),
    new THREE.Plane(new THREE.Vector3(-1,0,0),xCenter+11),new THREE.Plane(new THREE.Vector3(0,0,1),-(zCenter-21)),
    new THREE.Plane(new THREE.Vector3(0,0,-1),zCenter+23)];
-  const ring=(r,t,c,p)=>primitive(new THREE.TorusGeometry(r,t,10,32).rotateX(Math.PI/2),c,p);
-  const strips=[...new Set(pads.map(([x])=>x))].map(x=>{
-   const row=pads.filter(p=>p[0]===x).map(p=>p[1]).sort((a,b)=>a-b);
-   if(row.length!==12||row.some((z,i)=>Math.abs(z-row[0]-2.54*i)>.001))throw Error('U1 pad spacing');
-   return controllerRow({box,cylinder:cyl,ring},x,5.4,(row[0]+row[11])/2);
-  });
-  const stacks={U1:[[pcb,0],...strips.flatMap(row=>row.socket.map(e=>[e,5])),
-    ...strips.flatMap(row=>row.header.map(e=>[e,13])),[model(get('mcu')),21]],
+  // Use the fitted CAD parts. Before trimming, the long BBL tails project
+  // farther through the controller than they do in the finished assembly.
+  const carrier=get('mcu-headers'),socketRows=get('mcu-sockets');
+  if(pads.length!==24||carrier.materials.length!==4||socketRows.materials.length!==4)throw Error('Missing U1 rows');
+  const end=shapes[carrier.geometry].bounds_mm[1][1],extra=.125*25.4-1.30;
+  const tails=pads.map(([x,z])=>[cyl(.009*25.4,extra,'#cb9a42',[x,end+extra/2,z]),16]);
+  const stacks={U1:[[pcb,0],[model(socketRows),5],[model(carrier),16],...tails,[model(get('mcu')),28]],
    J2:[[pcb,0],[sockets,4],[header,11],[module,19]]};
   const keyParts=parts.filter(p=>p.side===side&&p.name.endsWith(' K01'));
   const socket=keyParts.find(p=>p.name.includes('Hot-swap')),keyBoard=model(get('pcb')),kx=socket.position[0],kz=socket.position[2];
@@ -82,17 +81,17 @@ export async function render({parts,shapes}){
   stacks.K=[[keyBoard,0],[model(socket),-6],...keyParts.filter(p=>p.group==='switches').map(p=>[model(p),8])];
   for(const [id,stack] of Object.entries(stacks)){
    const crop=340,canvas=document.createElement('canvas');canvas.width=crop*atlasSide;canvas.height=height*atlasSide;const ctx=canvas.getContext('2d');
-   const frameBox=id==='K'?new THREE.Box3(new THREE.Vector3(kx-9,-4,kz-10),new THREE.Vector3(kx+11,19,kz+10)):new THREE.Box3(new THREE.Vector3(xCenter-11,2,zCenter-21),new THREE.Vector3(xCenter+11,32,zCenter+23));
+   const frameBox=id==='K'?new THREE.Box3(new THREE.Vector3(kx-9,-4,kz-10),new THREE.Vector3(kx+11,19,kz+10)):new THREE.Box3(new THREE.Vector3(xCenter-11,2,zCenter-21),new THREE.Vector3(xCenter+11,id==='U1'?39:32,zCenter+23));
    for(let frame=0;frame<frames;frame++){
     const remaining=(start,end)=>{
      const t=Math.max(0,Math.min(1,(10*frame/(frames-1)-start)/(end-start)));
      return 1-t*t*(3-2*t);
     };
     // J2 is a soldering step: fit the header to the loose display above the socket.
-    const lift=rise=>id==='K'?rise*(rise<0?remaining(0,4):remaining(5,10)):id==='U1'?rise*(rise<=5?remaining(0,3):rise===13?remaining(3,7):remaining(7,10))
+    const lift=rise=>id==='K'?rise*(rise<0?remaining(0,4):remaining(5,10)):id==='U1'?rise*(rise<=5?remaining(0,3):rise===16?remaining(3,7):remaining(7,10))
      :rise<=4?rise*remaining(0,4):11+(rise-11)*remaining(4,10);
     const entries=stack.map(([part,rise])=>({...part,position:[part.position[0],part.position[1]+lift(rise),part.position[2]]}));
-    preview.image(entries,[1,.54,id==='U1'?-1.0:1.15],{width,height,bounds:frameBox});
+    preview.image(entries,id==='U1'?[1,.39,-.9]:[1,.54,1.15],{width,height,bounds:frameBox});
     ctx.drawImage(renderer.domElement,(width-crop)/2,0,crop,height,(frame%atlasSide)*crop,Math.floor(frame/atlasSide)*height,crop,height);
    }
    shots[fitArt(id,side)]=canvas.toDataURL('image/webp',.92);

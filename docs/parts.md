@@ -1,5 +1,7 @@
 # Parts and buying guide
 
+**Hold U1 purchases.** [Test samples first](#removable-connectors). The public explorer may still list the previous parts.
+
 **Use [Build in the explorer](https://flankbd.com/explore/) for your configuration’s itemized list, supplier links, quantities and CSV export.** The reference below documents the component selections.
 
 **One complete split keyboard. Quantities cover both halves of Flan36; [other sizes](#quantities-by-size) change only the per-key parts and a few screws.**
@@ -64,11 +66,11 @@ Each Flan size uses **one SW1 and one SW2 per half**. Choose one offer per row. 
 | Item | Quantity | Selection |
 |---|---:|---|
 | [Adafruit 1570](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1570/5054546) | **2** | Protected 1S 100 mAh LiPo; keep the nice!nano BOOST jumper open |
-| [Samtec SL-114-G-19](https://www.digikey.com/en/products/detail/samtec-inc/SL-114-G-19/6693893) | **4** | Female socket strips for U1. Reduce each from 14 to 12 contacts. [No-cut option and fit checks](#removable-connectors) |
-| [Samtec BBL-112-G-E](https://www.digikey.com/en/products/detail/samtec-inc/BBL-112-G-E/1099342) | **4** | Male strips for the nice!nanos. Each holds 12 round pins in a permanent carrier. |
+| [Samtec SL-114-G-19](https://www.digikey.com/en/products/detail/samtec-inc/SL-114-G-19/6693893) | **4** | **Hold purchase.** Female socket strips for U1. Reduce each from 14 to 12 contacts. [No-cut option and fit checks](#removable-connectors) |
+| [Samtec BBL-112-G-E](https://www.digikey.com/en/products/detail/samtec-inc/BBL-112-G-E/1099342) | **4** | **Hold purchase.** Male strips for the nice!nanos. Each holds 12 round pins in a permanent carrier. |
 | [Essentra RBS-5BK](https://www.digikey.com/en/products/detail/essentra-components/RBS-5BK/1878940) | **8** | Adhesive feet, Ø12.7 × 1.6 mm; DigiKey RPC1381-ND |
 
-Group U1 with the feet and any other DigiKey items. Compare delivered totals before adding a supplier. Four pairs cover both halves. A fifth pair is an optional spare. For inexpensive parts, the [per-key packs](#quantities-by-size) and [switch packs](#power-and-reset-switches) already include spares. The exact PCM12SMTR alternative is obsolete; check stock if you choose it. Prices and availability can change at checkout. Lithium batteries require an eligible US ground service; do not select an air or prohibited postal service. Custom PCBs and printed parts are separate.
+Leave U1 off the order until it passes the physical checks. After qualification, group it with the feet and other DigiKey items. Compare delivered totals before adding a supplier. Four pairs cover both halves, with a fifth as an optional spare. For inexpensive parts, the [per-key packs](#quantities-by-size) and [switch packs](#power-and-reset-switches) already include spares. The exact PCM12SMTR alternative is obsolete; check stock if you choose it. Prices and availability can change at checkout. Lithium batteries require an eligible US ground service; do not select an air or prohibited postal service. Custom PCBs and printed parts are separate.
 
 ## Supply check 2026-10-20
 
@@ -146,13 +148,15 @@ These are nominal clearances, not maximum finished-pack tolerances. Confirm prot
 
 ## Removable connectors
 
-**U1 · Use two matching pairs per half.** The [Samtec BBL-112-G-E](https://www.samtec.com/products/bbl-112-g-e) male strip keeps all 12 pins parallel. For each strip, use a [Samtec SL-112-G-19](https://www.samtec.com/products/sl-112-g-19) socket as supplied, or prepare the SL-114-G-19 from the DigiKey list. Count from the end you will keep, cut through position 13, then check that all 12 retained sockets are straight and the plastic is intact. Keep cut debris away from the board. Leave the male carrier in place.
+**U1 · Test two matching pairs on one half before ordering.** Quantities indicate installed parts. Both Samtec pages below offer a sample request. Check eligibility and shipping first. The [Samtec BBL-112-G-E](https://www.samtec.com/products/bbl-112-g-e) male strip keeps all 12 pins parallel. For each strip, use a [Samtec SL-112-G-19](https://www.samtec.com/products/sl-112-g-19) socket as supplied, or prepare the SL-114-G-19 from the DigiKey list. Count from the end you will keep, cut through position 13, then check that all 12 retained sockets are straight and the plastic is intact. Keep cut debris away from the board. Leave the male carrier in place.
 
-**Check before soldering.** The [SL drawing](https://suddendocs.samtec.com/catalog_english/sl.pdf) specifies style **-19** for the low stack. Its Ø0.41–0.51 mm opening range and 1.65–3.56 mm insertion range accept the [BBL style E](https://suddendocs.samtec.com/catalog_english/bbl.pdf) round Ø0.46 mm post, 2.67 mm long. Pitch is 2.54 mm. The resulting **3.89 mm nominal separation** is close to the first build's 3.88 mm. The [clearance check](level-stack.md#controller-clearance) leaves only 0.11 mm in the modeled Color rim frame. Retention, cut integrity and fit with delivered parts remain unverified. [Assembly and checks](build.md#install-the-selected-connectors).
+**Check before soldering.** The [SL drawing](https://suddendocs.samtec.com/catalog_english/sl.pdf) specifies style **-19** for the low stack. Its Ø0.41–0.51 mm opening range and 1.65–3.56 mm insertion range accept the [BBL style E](https://suddendocs.samtec.com/catalog_english/bbl.pdf) round Ø0.46 mm post, 2.67 mm long. Pitch is 2.54 mm. The resulting **3.89 mm nominal separation** is close to the first build's 3.88 mm. The [clearance check](level-stack.md#controller-clearance) leaves only 0.11 mm in the modeled Color rim frame. At the high end of the [BBL-E height tolerance](https://suddendocs.samtec.com/prints/bxx-1xx-x-x-x-mkt1.pdf), USB-C hits the Color rim frame. That drawing also permits up to 2° pin sway. The [SC socket catalog](https://suddendocs.samtec.com/catalog_english/sockets.pdf) specifies axial withdrawal force for individual contacts. This cannot establish that two complete rows stay upright. Retention, cut integrity and fit with delivered parts remain unverified. [Assembly and checks](build.md#install-the-selected-connectors).
 
 **If you already have Mill-Max strips.** The [315-43-164-41-003000](https://www.mill-max.com/products/datasheet/315-43-164-41-003000) accepts Ø0.381–0.559 mm. The [3320-0-00-15-00-00-03-0](https://www.mill-max.com/products/datasheet/3320-0-00-15-00-00-03-0) loose pin is Ø0.508 mm. The old guide assumed a pin in that range would stand upright. Loose pins were reported on a build. A diameter check cannot establish retention.
 
 With power disconnected, try a spare pin in an unused socket offcut. Use tweezers to insert it straight until you feel the contact engage. Release it and check for tilt or free movement. Compare another contact if needed. Stop if it will not grip. Do not force a square pin in, solder a loose connection in place or use the new BBL on the old sockets. [Pin seating illustration](https://docs.splitkb.com/product-guides/aurora-series/build-guide/microcontrollers).
+
+**Amazon assortments · excluded.** On the seller drawings, the two plastic bodies alone measure 3.04 + 3.05 mm for [Chanzon B09MY3DG7J](https://www.amazon.com/dp/B09MY3DG7J) and 3.00 ± 0.05 + 3.00 ± 0.20 mm for [CLDIY B081DSTL7Y](https://www.amazon.com/dp/B081DSTL7Y). Both exceed the available height even before adding shoulders. The [clearance test](level-stack.md#controller-clearance) also rejects CLDIY at its minimum body height of 5.75 mm.
 
 A kit can replace both lines if it provides the same fit and retention. The [Typeractive EZ-Solder kit](https://typeractive.xyz/products/ez-machine-sockets-and-headers) includes sockets and headers for one controller, but its listing does not establish the required height. The [splitkb set](https://splitkb.com/products/mill-max-low-profile-sockets) pairs BBL with the taller Mill-Max 315-003. Neither kit is qualified for this case.
 

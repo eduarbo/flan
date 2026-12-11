@@ -2,7 +2,7 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "124480e1d77a7b205ad880b8d2ef2ebee81f5e2d7a0a262d7f4f851afa361c2e",
+    "sha256": "7e4c40cf32ab0f16c8c9c4a911ac3af07c58223cbe282dc0ea1c3eef4cb5c8aa",
     "bytes": 214522
   },
   "engine": {
@@ -29,9 +29,9 @@
   ],
   "packs": {
     "common": {
-      "path": "docs/assets/home-common-ff58c9accc9c4c60.bin",
-      "sha256": "ff58c9accc9c4c6005f85a967f9ae4ac00dccce08481fc12cad63e2ea52506f9",
-      "bytes": 301271
+      "path": "docs/assets/home-common-063d1dde8c03c1bf.bin",
+      "sha256": "063d1dde8c03c1bf0692d807b6b5827ab3c4e80d65c5006c92c066ca6937f357",
+      "bytes": 342557
     },
     "flan36": {
       "path": "docs/assets/home-flan36-8b0ac9bd909bbb49.bin",
@@ -74,8 +74,8 @@
       "triangles": 67908
     },
     "electronics": {
-      "source": 438168,
-      "triangles": 13024
+      "source": 599496,
+      "triangles": 26658
     },
     "sockets": {
       "source": 31266,
@@ -171,51 +171,51 @@
     },
     {
       "path": "mechanical/revI/left-mcu-visual-0.stl",
-      "sha256": "e86f03db567d1a81b8564960bde09832be6f89578a7d6c5991bcba75857a050c"
+      "sha256": "31ce4f938af397a52e3a92ef6b9ab567ce156db3edbdf23418654d9640cb4f4f"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-1.stl",
-      "sha256": "0e8e2e7eb6ec1029c3d524b2fd2e2eb136e33fc3f9d72b9af1561a8ae546bfcf"
+      "sha256": "f6b3d87e05cd6797e6f64cb5e91944d13fe2b03ed7d4675dcc8fde9ac57297f4"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-2.stl",
-      "sha256": "8ec331c7c0a3b8e71da7b90af1ce72ff5ad7f7363d6b5c935adf2e48102681d9"
+      "sha256": "c18ebf8bbdee1550170bd7c7c06d4cac9c12e6b30f72b58d51384c808681a326"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-3.stl",
-      "sha256": "e98139e3e65d35f3006f5b73449b3e24a9ff2ae7f3d507d18da74fa936614d52"
+      "sha256": "8f7bf433e8154ffcc8ca9eadac62baa9af84932f9c8fd1e6ea541871b74e5389"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-4.stl",
-      "sha256": "ce7f8e8703cd006cc1375562b2e6fef15b0f8563e127805e56c5fdc0654776e1"
+      "sha256": "6ae29e8bea7899173830eb5299a8046738f3e4b93c9d39ea518e59f14e9d3758"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-5.stl",
-      "sha256": "722e3f7fbdce284ac8eefaf24f124f9a29b27512b969fb7938dba30c652261ef"
+      "sha256": "66946d553dcbb9849377e8d921071462296aaf289b84a9507ddcb47d1bc85037"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-6.stl",
-      "sha256": "e51729a835e6751a779a4957ebcb06098f9b1ac27f8e07c960d42e6f81217658"
+      "sha256": "3ac4e7aa7c54cdabc015ed706f585e741e871abae47c0c6e69b762d661fdd7dd"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-7.stl",
-      "sha256": "f6e54f05d73071da4fccdc9c0424a717dac05a70abfef910588926e07fb96b7d"
+      "sha256": "b5bd962db3bbe84a77746b7ebc2fc7b8bcbbe06e0a6cafd5530e9e186220265f"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-8.stl",
-      "sha256": "2c11827483de8643a08ad30a54a2297d649c9b764bf64535239c476ff5a72552"
+      "sha256": "708b8b0eda24d370d3598eedab79810a16af5af60fd4e4acf433f6484355daa3"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-9.stl",
-      "sha256": "251fc87b4f4ae94effa9462c32e11721c241480803026ba7bb497d5f22fdbea9"
+      "sha256": "5f253ea5a3e198fc1d7d54732146d006b714797129344088024c7d40de8c3e88"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-10.stl",
-      "sha256": "0c7e1c3fa30a662a93028ccef84b3e7d6afd8b65eeea213f091be3201c721fae"
+      "sha256": "459029a27c8acb87b92a594b8411ea3f6f24742e9ef77c125b32815467b04b2d"
     },
     {
       "path": "mechanical/revI/left-mcu-visual-11.stl",
-      "sha256": "986a2053c2ced97f96fc1b691530289830d5d65c244b01f111cdc06ffa1e507b"
+      "sha256": "88f8b2a7909426eca3d2e5cc527982ec9a52772091eac3b1285e5d1059f8693c"
     },
     {
       "path": "mechanical/revI/left-display-visual-0.stl",
@@ -246,8 +246,36 @@
       "sha256": "7801d1058642bcaa5cdfe0adabe44776e7871c4a21be68c103fdb3892f4aa08a"
     },
     {
-      "path": "mechanical/revI/left-mcu-sockets.stl",
-      "sha256": "3ffc5ed15c5d2b829782b6c588ca27d3ab0f383564a4961bd84b801baccdee37"
+      "path": "mechanical/revI/left-mcu-headers-visual-0.stl",
+      "sha256": "546757bda468683e5cf4cb471a2a0422c3323eb746154d88aad775470193e5da"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-headers-visual-1.stl",
+      "sha256": "c1a70ef13e5e7fab7b3db37c24c78c69527b228cc3dc925ad044f7cfdde6f86d"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-headers-visual-2.stl",
+      "sha256": "781dfcee570f4f40be794585017e88b5cc1edef7346cccccf1d36c7db2067f97"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-headers-visual-3.stl",
+      "sha256": "cccb23a9dddf83b2293810fb9caed7c9bbb85b8fa539d0c1a6c74d5b2b84ab00"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-sockets-visual-0.stl",
+      "sha256": "6c12a8b0a300ba4e404712b617a0b0a241d64243a51cfe829e4907f01a1ae700"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-sockets-visual-1.stl",
+      "sha256": "0edb0f42772f06ebc84c8739d24a61afb1f09e5bdeec585f036ad3a09edc4508"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-sockets-visual-2.stl",
+      "sha256": "eae25a7efdbf5e780aa96fa12c7bbc073f974ebec61cc67c52132aab8cadda73"
+    },
+    {
+      "path": "mechanical/revI/left-mcu-sockets-visual-3.stl",
+      "sha256": "1e418759426cf89feb3d35122bc29076491951d9315e17523215d6bff464edc5"
     },
     {
       "path": "mechanical/revI/left-display-socket-visual-0.stl",
@@ -679,51 +707,51 @@
     },
     {
       "path": "mechanical/revI/right-mcu-visual-0.stl",
-      "sha256": "985eb0c1aa0e90323a44f1dc216fe70bd9337f7d003109fe5c95552203ee36eb"
+      "sha256": "07da4f91c01f1f25015df5ea1afdee28a66be94f2504295f2923e4f7b5a3c12d"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-1.stl",
-      "sha256": "b37305549f2f6fe097a2ccba4b1ab2594306dff413ab2c8749534b6feec175b8"
+      "sha256": "5965a44366ea2f179f65bf037f467ea74d473d9ef56b91e1f595a062d1233858"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-2.stl",
-      "sha256": "23c0c71c5dcda865058cbe28cb743afeafad1c049f717565ac6a4644eb998d68"
+      "sha256": "658d5ef2321a86853091414e141dca69b562e96db51cbca65770655e71f7249a"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-3.stl",
-      "sha256": "ca6dc23b7930d707f144a32998d798cff28a080eb55abdeeb4964ccd6abeedaa"
+      "sha256": "7c82dec6d92d3efe7cf833c39efc481e839796f83c0e07ebde68e6dd78642624"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-4.stl",
-      "sha256": "bbf69e6ee5a7f8b0ef51c9403ca4c8b4b3c3e7a7912f79efa623f107af20dce8"
+      "sha256": "42d3adcac16174d7eb68c6ca08fea9c5668adfcd8f82a83365959883bc1176f8"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-5.stl",
-      "sha256": "44f70dc46f9b5e1670919dde209fe05e238c9f1e09e2f3e12ebb9c296b551885"
+      "sha256": "49a36c0630c3e5bf15902b6d02a99681a1a269b4ad6c4cfd4e85633bfc90f8fb"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-6.stl",
-      "sha256": "2222e336bf5c35446c1d8ad07984b277eef44df0c0a3f6e40afa382375944c31"
+      "sha256": "bae105ce328e45ad025f5e28f9dbc4eaff48b170b714230db19a62706bdbf86b"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-7.stl",
-      "sha256": "64afeaddb1228abb9611fcadd9e339c5f0844abb70ef014e2a7cd31388526b53"
+      "sha256": "1531fefa7e4bc371c8e9c9525c85a6225edb447354f734b76f2fa66182e9f3f6"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-8.stl",
-      "sha256": "22dc99fa12992caa5c08e6dbee8147b6ba075da817e59a780bd3f523d4b0b9a1"
+      "sha256": "a0d63264d55c7a02edecdacd72a54eccf7cbd74bcea659a525a66dcb9e48e655"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-9.stl",
-      "sha256": "59c93ea169f5c62cae357958c150f901c666aa103c97b3d6dd41019723755d48"
+      "sha256": "235f32982e9a0926fd2218d641f29e1634ed03b60aed4ea7de52dfd40c39363a"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-10.stl",
-      "sha256": "e8db495e7ebf298e9a94acdf8413680da1385950bc68c46bc6dfac48e7dbe1ca"
+      "sha256": "d3ba575c14efac13f0ec3a3705c01c78dca2f8bf2313040082d8ec21c1be1639"
     },
     {
       "path": "mechanical/revI/right-mcu-visual-11.stl",
-      "sha256": "dee3f165b82b1c97ea6bddad8dfd8cdbf008214657700d8f859d2f221c53f9cf"
+      "sha256": "e3af1740e4acc2975f90fe77f335e3925c1a1e8366ed952b9d428a718e4a600f"
     },
     {
       "path": "mechanical/revI/right-display-visual-0.stl",
@@ -754,8 +782,36 @@
       "sha256": "5531eadae6e23a6faaa3a95fcd3fbe5931bf12f5881dfd69f54835b82c7bf7be"
     },
     {
-      "path": "mechanical/revI/right-mcu-sockets.stl",
-      "sha256": "04a2f9e5537deb6bf97f74652d73f8849be043a6f69377f6fccc400e0eee6bbf"
+      "path": "mechanical/revI/right-mcu-headers-visual-0.stl",
+      "sha256": "d478fa43fdb0134e66c4432d40728536ffa2b6c0a9f7fbf9bc7ef3d60ebe997a"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-headers-visual-1.stl",
+      "sha256": "eae9c0decb04121508ccb103501441193883f8dd4ed4e9e3a61bdcb5225c0165"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-headers-visual-2.stl",
+      "sha256": "7d8aa37cad2d9c0488c6d1ecf70564c23369f2b9406ec5a8f0077427c30d1c55"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-headers-visual-3.stl",
+      "sha256": "d1376d4864b3d185c9e8aa77cd70bd3ee14e15c950466d84523aded461d0f2d7"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-sockets-visual-0.stl",
+      "sha256": "044331f5b109af32d7a90a742b2fed2c6a93cb55c61fe56f1f425773257a711a"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-sockets-visual-1.stl",
+      "sha256": "c4034a4fa384c1c99f89b157b31345d72d71e8f7084e960f171a5aa2703f8756"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-sockets-visual-2.stl",
+      "sha256": "7f74ab9dad01913de1d3e61908d2cbad90952c3e5a16a0d38defb30897576053"
+    },
+    {
+      "path": "mechanical/revI/right-mcu-sockets-visual-3.stl",
+      "sha256": "55954f26ac80de6e6cdc2a88c66de9bea7dd5d60adb1036c4b13b2e166adf560"
     },
     {
       "path": "mechanical/revI/right-display-socket-visual-0.stl",
@@ -1599,291 +1655,219 @@
     },
     {
       "path": "mechanical/revI/common-m2/left-case-solid-plate.stl",
-      "sha256": "f2083861da725b8be0f0ab0d6f9a01bacd1b4d8f382b8a5eb4308d323e1422f1"
+      "sha256": "0328cda9765593b95730f06ce55342d9ecb778cbbd080bec694d6952cbf6a6b7"
     },
     {
       "path": "mechanical/revI/common-m2/left-case-rim-plate.stl",
-      "sha256": "19fa0c6dc9e3d8d43252dec786eb0de778399efead6cfce221cc4102042ff832"
+      "sha256": "913c509fbd00e0dc29002289c4fd988c75c6bc51b877fb774197c26134f31dc7"
     },
     {
       "path": "mechanical/revI/common-m2/left-case-level-plate.stl",
-      "sha256": "5160f22d73784901cd3753545884ab7bdaa481d9e7bd8a034f4ae677be567bf8"
+      "sha256": "6ccaa034c7744bbb15df22b9148d6a60584b1dc759d6e15efcbf4eb0ebfd994a"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-talavera.stl",
-      "sha256": "f0c5116494f5f315a43e07ee020f7c3426c722a473ea87977329f47838bea175"
+      "sha256": "d8b1e053e4f3bae2f9cfa1b7964ad4f7e44fc0ba2ede1467e4c62d0abadd6c7b"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-talavera-body.stl",
-      "sha256": "85efa4a39baca4f2038ff18ecfc582cb6277382a0a472900558b7c7a561e4723"
+      "sha256": "28e8418c51381a90e6ac716abe438dc9d35d61c3e98f4d668692f7b609ad6a44"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-gameboy.stl",
-      "sha256": "57dad34cda9efaeefe5df5c0ea1257d321192e449fdc58bbfdfe92c670e91e14"
+      "sha256": "2b2c69bf0ebcf93263596fc35dbda52964a543d08193a9b006912ae7480aabe9"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-gameboy-body.stl",
-      "sha256": "893436f7ce865b9fbdae6b3fb2d8c1e4c795c3032570aea4a0c37e1ffaff757a"
+      "sha256": "64f754682857fb156e03ec35d6fdf71d998c678489452334c3c0a49993673aa5"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-snes.stl",
-      "sha256": "9f9a7e446456868b90df52dc459a65f19e6824b15801304c8be8101cb8b46dbc"
+      "sha256": "689eb82fe333133ccb4e65a6183e73030f3177e83dc8dd13ea60eafd897c8b72"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-snes-body.stl",
-      "sha256": "416aabbc3490ffbc2f1974e77ce81506edb9439b433b8048f15d1087c420991f"
+      "sha256": "edc228984df6faa70c10194155ef4b8098a3f9dd4aa5bcbc7fba12032ef27449"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-phone.stl",
-      "sha256": "ff2dfb9f6034157cf4e60316ab7dca18c798ff10998d43b305f4817321f1f6ba"
+      "sha256": "0292091ed3c20ca824963a983edd8f2e16c0891eb8cee0dba62d84c2d5eba86e"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-phone-body.stl",
-      "sha256": "af056916858030a6b35850d5376bbc8e23b78528937a79278d9a675c0e4f01f7"
+      "sha256": "4451ba8f6abcf0e84e32f1d4a860205e052670cdc0d9a2f7cdc3946f1becccaa"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-ipod.stl",
-      "sha256": "e45c220e3fbf8a8ade248e57f5f48beccfde088ebfea062108db425322668499"
+      "sha256": "ba720b77bf4bea773301fdfef3ac52cb103a8b00488ff18687b6848e9977c0aa"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-ipod-body.stl",
-      "sha256": "d46f1810080fae2ed5f0f893b4d4de391dd9c1f34d1fd4e4c29baa18034a4096"
+      "sha256": "0bad6b2c3c783fd113ef6039383b9a73f3e632e40e41c98ccfeb5fe210f9ea27"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-hanafuda.stl",
-      "sha256": "ff13b026e67d0bb1bea16aa3f0e651a94639319dd2673ea11e4d7a735903814c"
+      "sha256": "bc3076569a7dca23f75e4657d86ba91fc01dadaf1208418bc9c1f6061ec02edf"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-hanafuda-body.stl",
-      "sha256": "b5ca8e2a451950216574bf8f505950f1187876b68e994184c274545e3c28be3b"
+      "sha256": "904f0d72dcda151a90890f3dbd47f9a8b470266754a74ca52cdb20c612d3762c"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-talavera-rim.stl",
-      "sha256": "6ee7f120158f592d36c70d5d43fd5c58b19fe5e5ccb8941635162b659d2d61ee"
+      "sha256": "09cd09bb53bab2b9abff1ae233eb76b151f0a55106271fe1d089cdd59afae615"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-talavera-rim-body.stl",
-      "sha256": "8151c7684f602f849848292fa6d21f3391ea708d06e989b1458b3089c3a9d0ba"
-    },
-    {
-      "path": "mechanical/revI/common-m2/left-frame-talavera-rim-detail.stl",
-      "sha256": "2a25ccbbd5025e7e2d70f08c2a9f8f1ced1ff6b08882e5ae031c3f97f7164e5c"
+      "sha256": "72e6e0790032eb96aac3cdfa05010b956024f4d6dbaca6b2ced8042669302562"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-gameboy-rim.stl",
-      "sha256": "c79ac33d7e45c043ccafdf79afc9a0e4eed40897037ef0e91027df1fbb1080af"
+      "sha256": "6f1164a62e79b57745de9b6c0fe2e70dc12ae5ae6da00e7b58c757abbe13c54e"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-gameboy-rim-body.stl",
-      "sha256": "dbab9d7b3a55299978366a41877c02d1d3686e6fad08a08b6f5f747ddbd1437b"
-    },
-    {
-      "path": "mechanical/revI/common-m2/left-frame-gameboy-rim-detail.stl",
-      "sha256": "f7953c34064e12d0095e2d763f7a6e7da175407c6e77c18128b628d17a57aa08"
+      "sha256": "8a485e01743df48f8cd5f2beabce1951c4858d88d851d9eb87f914b7f87d11d5"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-snes-rim.stl",
-      "sha256": "e9fae8f23ccc3470846cf00f1c87687d115e0a97a00b41d3f6aa2cca0e2c5bdd"
+      "sha256": "3f291691eb6c8257fcc5779f8b66f77bf627975629b868ea89965c14ee565a03"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-snes-rim-body.stl",
-      "sha256": "f113487c84735b6e5d8d4c30276fcf30742f002297c6e328514e8361048d463f"
-    },
-    {
-      "path": "mechanical/revI/common-m2/left-frame-snes-rim-detail.stl",
-      "sha256": "6adb2e112cb47ef6edde9319b8b4ce605d4f1c3a669f1864d103f3dd3b5e2831"
+      "sha256": "6c5fbd10a8889baffa63761b39063f8ac3964d5a74e5f7579f11e8157407547e"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-phone-rim.stl",
-      "sha256": "90854db9864b112c9272ed9dfa4ed136c539f72de6d05cbcf7af0cad943fb55b"
+      "sha256": "b0d68749dad2925fd27199796553ce984193ad89c69ffa3333ec8215bbca0550"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-phone-rim-body.stl",
-      "sha256": "9449926046a26269ea057dd3d7034cb4248a91465115e6d9c8f4df37c0a43078"
-    },
-    {
-      "path": "mechanical/revI/common-m2/left-frame-phone-rim-detail.stl",
-      "sha256": "aeaee2dd280efd4f505cccb406cd47be429e21f29800f1aa687d4f3aeece61b2"
-    },
-    {
-      "path": "mechanical/revI/common-m2/left-frame-phone-rim-secondary.stl",
-      "sha256": "a0cc186ce93c8fb99fd88baaae22902cf1b8786cbdafe91678298256fe695a36"
+      "sha256": "47998709a67aa4d8dcd4f699da1ffe982f6ec5242b861357563d67058d335068"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-ipod-rim.stl",
-      "sha256": "87fe5db1ab5a7ee8235a125a5c27bf972c2b95ef5acce92a6e3b354bde235a58"
+      "sha256": "17140cb8d9bc5cb0e7f2d23774586d246413907243726a0da690b5516c93af70"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-ipod-rim-body.stl",
-      "sha256": "5cacc2fa46e5c05a6a9879e6158d94dc7e7607cb28f376d8a34fed927a589893"
-    },
-    {
-      "path": "mechanical/revI/common-m2/left-frame-ipod-rim-detail.stl",
-      "sha256": "2a25ccbbd5025e7e2d70f08c2a9f8f1ced1ff6b08882e5ae031c3f97f7164e5c"
-    },
-    {
-      "path": "mechanical/revI/common-m2/left-frame-ipod-rim-secondary.stl",
-      "sha256": "4e5a467f16dee4ea142f3cda945d25927702aea523785e87336139f43431a7e6"
+      "sha256": "4a58fa7d31042867da2d04ec45d329a79b105a4a118556a05500d80c968a2b45"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-hanafuda-rim.stl",
-      "sha256": "505eab226e393217bb10d25f42d239970642ee429ca9d96a43e581e84cd4e615"
+      "sha256": "3c0121735a6039b47a7a605cd99572cf15cb571f89a2e500c81e48ee7a549bac"
     },
     {
       "path": "mechanical/revI/common-m2/left-frame-hanafuda-rim-body.stl",
-      "sha256": "8a6b26ae0ca4a540cc2948d6661663b984be17add46812884e1dad8033c52fcf"
-    },
-    {
-      "path": "mechanical/revI/common-m2/left-frame-hanafuda-rim-detail.stl",
-      "sha256": "7f12b08287c70479b5bec6e68bda4894dc13cc11f3234656db2aa3ff72d915d1"
-    },
-    {
-      "path": "mechanical/revI/common-m2/left-frame-hanafuda-rim-accent.stl",
-      "sha256": "758cc4212e9ae21a65d45681bcfc3f1c888d4d90901e213b688517d7e07ab223"
+      "sha256": "3ac07bd16f9cb984d96f0d22744826803b272053ae194797a8c1d77a7d35ed06"
     },
     {
       "path": "mechanical/revI/common-m2/right-case-solid-plate.stl",
-      "sha256": "2ce21942526b66731d6a2d2314ee1360bcfe4270fcb817a5a90991553e999000"
+      "sha256": "0468b8a0c61c83fd9e1849ed5cac44cdc064804abfe6e2bd3084dd85d8665c7c"
     },
     {
       "path": "mechanical/revI/common-m2/right-case-rim-plate.stl",
-      "sha256": "0524cff1f7a43440cf86de9ee4264ca69e211ebae9273396e2c00468d55ca4d5"
+      "sha256": "a7ee677c3f30ee5dd54eaa9b36a9e9e547fcf5de67789292af4cd61ba042d530"
     },
     {
       "path": "mechanical/revI/common-m2/right-case-level-plate.stl",
-      "sha256": "1be99f0415f341d5e1e201a72b9d49d174b844bfc4deb6654a4f3c6126689161"
+      "sha256": "2782539d96520cda70ef703c6b135f80df010711deafa14ad62e538915669184"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-talavera.stl",
-      "sha256": "2ddca0b0049912f98a0a771d25c75418b14160e8373c1ee0310a4de9d25d605d"
+      "sha256": "2866059402f7d0cd037af3b9b8fe49bd06c989a718200af08a88c017fcb23fcd"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-talavera-body.stl",
-      "sha256": "06224b0cff6a75aa518d1cfe740b9dac7fe4ca163e81f75a667ff39562885380"
+      "sha256": "bb32f2fcf8f6e3fec608bb7d2c1adc63eb308df326be3b7630c78a4fdb07cf06"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-gameboy.stl",
-      "sha256": "1abd44b9bdf2be07d55af1b3899cb52728273ff4f2de66fb44f169cdac0ca07c"
+      "sha256": "0592800ca73160e4f5b05cf6410480d84bf99e272c2533cb39b844199f4b5564"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-gameboy-body.stl",
-      "sha256": "4cbda0cc8f124c7efa51bb712be6feb316772d4f8853f2abcdb147114bfe0eb9"
+      "sha256": "404d91a49719cd5752faaac83717ac82eac356cdce35ca990a77230c60c74bab"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-snes.stl",
-      "sha256": "99059f1654841518a071b3d1ea1f61c5ef81414808c2259fdeec894a36540e01"
+      "sha256": "c1c9ca7ece11599cef2434d3b1b838e992f35787f3d6fc8fd86be10575da1b78"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-snes-body.stl",
-      "sha256": "3d8460c3a22c2999c58aff22185bf5d1aca48e4dddd4cefb03d73b453e9f0fc8"
+      "sha256": "73ea83c3a527a2a580aa6c941aa65b90a563bef29b382ddc72ba6fa07f43a619"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-phone.stl",
-      "sha256": "9c8734cfaf9fd55bfb7cc19e8e9fd388a272815af4550c97f7fba26b2b3f5e7c"
+      "sha256": "bba7161e67a3b52b3b9d4429fccca661cf94cfa5b8fa419092c9588c9d649bf9"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-phone-body.stl",
-      "sha256": "8efe6d934c50ea3570bf6b70428c56739f6754fc1f88ba2cef03a0e679498a23"
+      "sha256": "d590bcabfa1bec1d5faaa5bcf44c95cc429284008af3486d0c7b37f6b29b482f"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-ipod.stl",
-      "sha256": "0b1a744ba3a1fc642d9a1e54f3f56ac59a67087c94d3d9bada7cb218cc16141a"
+      "sha256": "87ec7160b23483f02530da684e9ed76f2859c3066b1d6699719a80584a0e77ec"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-ipod-body.stl",
-      "sha256": "8ad93f292b5696834b675461dfac12bac36b7eb56eb2c8a6e4fc28a832a7a575"
+      "sha256": "e0e053e5c33d57c7fc77a2e82f89ec1c5d7dfb12f32aef59066451b769670e51"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-hanafuda.stl",
-      "sha256": "41fd80e1f3a1f67d7b2318d971a9340555f4d73de4acfc1327bfa28947d47431"
+      "sha256": "678acd0016ec78b3f6f21176645f5f580f59b539b1c89257b27cc7843e2f0c87"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-hanafuda-body.stl",
-      "sha256": "0743b51eb9bfc02733d3dda26c224b0f30be3c89adabf878db3862770f067c59"
+      "sha256": "9fbbec3b2355a7db19d3809e114d0505c9daf84c7b842723dcd1b2e56813489a"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-talavera-rim.stl",
-      "sha256": "726a8fa19108d3ad5343cfe21ee1e12ca293745f3c94892ab4bd42d987c2a9b0"
+      "sha256": "f5a9964e856889d55f69cd0812688b21946b9733a411142eec48bc2484686f33"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-talavera-rim-body.stl",
-      "sha256": "2960c650cc289dfb49129a3bb802483c637dce166f59ca77148a7fd8a623cc8f"
-    },
-    {
-      "path": "mechanical/revI/common-m2/right-frame-talavera-rim-detail.stl",
-      "sha256": "9e8e817a75bf5506dc37078d6bf960b9c8f1a81b092b090ef2727b08e5687e81"
+      "sha256": "e48afef101f093a6cf1b7aaf02eaa8ecfe21e19d9f56d02889d0ac22912d6778"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-gameboy-rim.stl",
-      "sha256": "00797229971812acd7595501f9f76220557d507ce841ac815b98488bec970cf2"
+      "sha256": "6e349d45e6be533e563a488e0b7d8064b41d1d80bc95d99e2865d9800dba8895"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-gameboy-rim-body.stl",
-      "sha256": "82c3f9ad004732ceb7580e8b1746ddba594b268da002f0708206368467d97b46"
-    },
-    {
-      "path": "mechanical/revI/common-m2/right-frame-gameboy-rim-detail.stl",
-      "sha256": "1ad3a690f28fe8d36c5ea6006a4b731865755ec311af3cd74097b4a40064a3d6"
+      "sha256": "e29b13d8e45302d562072abe4bd20cd818e108d0b8d479f48dc813b3e25fff2a"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-snes-rim.stl",
-      "sha256": "e18b5e852ffffb185f2b09edf38e2a67d248b9f571bebc2b924c4f3ce9e9fe58"
+      "sha256": "2286ca453032d85532cbda3f84d38cb223f8ba94d2d2acc0bd7a451784448964"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-snes-rim-body.stl",
-      "sha256": "bc6af3695546768078c3673891a763afb04358c2e021b035d7a71c5ad5c6dd4c"
-    },
-    {
-      "path": "mechanical/revI/common-m2/right-frame-snes-rim-detail.stl",
-      "sha256": "fbe7305cb6d5274b6135db648920757d281029b09ef100285c06e8e6e35c5d79"
+      "sha256": "c6488ccce8e763d8641816fb8fd57d63d9aef1a9009844853f95b1e7c5d63b47"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-phone-rim.stl",
-      "sha256": "42931ab92d66a18262574b14a97c48e6da344fafe537acec1c25c0ec81f74011"
+      "sha256": "c075f1c47bbc5f4253d2fc3f76fe37a6477ab7d60f3cf28125214d673603994a"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-phone-rim-body.stl",
-      "sha256": "3f979a0a2bb2d3bc10bd5916908e82dd9381b26ec1132532de326987061763c8"
-    },
-    {
-      "path": "mechanical/revI/common-m2/right-frame-phone-rim-detail.stl",
-      "sha256": "90dc09155d7b007974c92ae3c4e12c6a0c4106c05674925d7e6e6404b66a6ef0"
-    },
-    {
-      "path": "mechanical/revI/common-m2/right-frame-phone-rim-accent.stl",
-      "sha256": "ad6ec878d5b9c8a1cb8b9bd5897617be5372e23d5e94f5d61d1ebb0caeb0f356"
-    },
-    {
-      "path": "mechanical/revI/common-m2/right-frame-phone-rim-secondary.stl",
-      "sha256": "11d4a0b6418521347ba1d3c1339bb20409eeefac0291960887bfea33186c2844"
+      "sha256": "8db877a9acb0e0856fedd55c3867835209185f7ce2f0d768fd9108a57449888c"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-ipod-rim.stl",
-      "sha256": "372f179cad023a7759ea7b0ec2c5635b8c5a6c4f5e9bd16f1d122bd40957364d"
+      "sha256": "e1c0faa0bf617726893cdec0529f69e604a1e7d32ed56bd20bcf7c9b818abb78"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-ipod-rim-body.stl",
-      "sha256": "00accdd84759ef592d98f834b396441dc4efbca4783043d82375846251ca4b44"
-    },
-    {
-      "path": "mechanical/revI/common-m2/right-frame-ipod-rim-detail.stl",
-      "sha256": "9e8e817a75bf5506dc37078d6bf960b9c8f1a81b092b090ef2727b08e5687e81"
+      "sha256": "17c74751f597536db699d88101aff764e8724408f783bf21cfdc3b487a326e0e"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-hanafuda-rim.stl",
-      "sha256": "f4e367b39c4da113e5ac04f922b29547f5e2f60f6622aff4b9b8daa90ac594ee"
+      "sha256": "fe4714554e155d49fd4fc3f17a8aae55ea4b66d64932335ad5ec48ee1ae16a24"
     },
     {
       "path": "mechanical/revI/common-m2/right-frame-hanafuda-rim-body.stl",
-      "sha256": "2248be75c1ef0fcfd0302a8f3c13b587056d906c53e018ca16895e95a156d7e8"
-    },
-    {
-      "path": "mechanical/revI/common-m2/right-frame-hanafuda-rim-detail.stl",
-      "sha256": "81dc12ecb4eb05ab54e5a169a26a8b19378bcf9ce85ae5f9f1dd4adb3ea81545"
-    },
-    {
-      "path": "mechanical/revI/common-m2/right-frame-hanafuda-rim-accent.stl",
-      "sha256": "3d975684e105b99205d2b7f1fe0d3dced8556eda479ec085c35473ec6e4369e9"
+      "sha256": "6a01e8697c6a3b05a8db6f84f93f056469786688e201703c19aab1e2dd576519"
     },
     {
       "path": "design/common-fasteners.json",
@@ -1891,11 +1875,11 @@
     },
     {
       "path": "validation/revI-common-fasteners.json",
-      "sha256": "6b4f3591614dc881649a361dec385e2315aff963aac9dcfd775812afcfc651b1"
+      "sha256": "0f2ac17d7f1779f4efc90815d78b2345ad612cf399b02fe576c95be623da9aa5"
     },
     {
       "path": "design/revI.json",
-      "sha256": "298d0425745f10f8ff14a56490bf49696d9b0ef48e700a10920e8353bca8baf8"
+      "sha256": "d3e2df46bd4291060a0eb8c3b8d0ed7d8a386f91b87bbbe3e6252d4b0970ac93"
     },
     {
       "path": "design/revI-mounts.json",
@@ -1911,7 +1895,7 @@
     },
     {
       "path": "tools/build_viewer_revI.py",
-      "sha256": "78e84cac65eb2267fe01430943fd0af2c8fbc6cab9da68a240e7a559cd66423e"
+      "sha256": "2f523675d45ffa8cbe9f7ab0ab7fe610099b404889faaaf2da75be6ce34d36f4"
     },
     {
       "path": "tools/viewer_frame_selection.py",

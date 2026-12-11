@@ -9,7 +9,7 @@ These are the PCBs of Eduardo Ruiz's original Flan36 design. The [parts guide](p
 | Left | [KiCad project](../hardware/revI/flan36-left.kicad_pro) | [Left ZIP](../hardware/revI/fabrication/flan36-left-revI-prototype.zip) |
 | Right | [KiCad project](../hardware/revI/flan36-right.kicad_pro) | [Right ZIP](../hardware/revI/fabrication/flan36-right-revI-prototype.zip) |
 
-Download the repository to retain the relative libraries and 3D models. In KiCad, open the project, then PCB Editor; use **Alt+3** for the assembly view. The [FreeCAD workflow](freecad.md) remains the editable mechanical source.
+Download the repository to retain the relative libraries and 3D models. In KiCad, open the project, then PCB Editor; use **Alt+3** for the assembly view. The shared U1 model includes the controller, two fixed headers and two sockets. The [FreeCAD workflow](freecad.md) remains the editable mechanical source.
 
 ## Order the two PCBs
 

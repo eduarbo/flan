@@ -664,11 +664,11 @@ body[data-mode=files][data-build-focus=true] #panel-files { width: min(100%,1080
 .shopping-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; border-top: 1px solid var(--line); }
 .shopping-check { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; cursor: pointer; color: var(--muted); font-size: 11.5px; }
 .shopping-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.shopping-buy { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; font-size: 12px; color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+.shopping-reference, .shopping-buy { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; font-size: 12px; color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
 .shopping-alternative { border-top: 1px solid var(--line); padding-bottom: 10px; overflow-wrap: anywhere; }
 .shopping-alternative p { margin: 0 0 5px; }
 .shopping-alternative .shopping-buy { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.shopping-buy:hover { text-decoration: underline; }
+.shopping-reference:hover, .shopping-buy:hover { text-decoration: underline; }
 .build-settings { margin: 0 0 24px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 clamp(24px,5vw,72px); }
 .build-settings > div { display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 8px 0; font-size: 13px; }
 .build-settings dt { color: var(--muted); }

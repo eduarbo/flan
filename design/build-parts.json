@@ -198,13 +198,14 @@
       "quantity": 4,
       "url": "https://www.digikey.com/en/products/detail/samtec-inc/SL-114-G-19/6693893",
       "note": {
-        "en": "Two per half. Cut through contact 13 and keep 12 intact. For a no-cut option use SL-112-G-19 instead. Order a fifth pair for a spare if needed.",
-        "es": "Dos por mitad. Corta por el contacto 13 y conserva 12 intactos. La SL-112-G-19 viene con 12 y no requiere corte. Para tener un repuesto, pide un quinto par."
+        "en": "For a trial use two SL-112-G-19 samples with two BBL-112-G-E strips. The 14-contact version requires cutting through position 13 to keep 12 intact.",
+        "es": "Para la prueba usa dos muestras SL-112-G-19 y dos BBL-112-G-E. La versión de 14 requiere cortar por el contacto 13 y conservar 12 intactos."
       },
       "fit": {
-        "en": "U1 · Use only with BBL-112-G-E. Test fit first.",
-        "es": "U1 · Usa con BBL-112-G-E. Prueba en seco."
-      }
+        "en": "U1 · Hold purchase. Check retention and frame clearance",
+        "es": "U1 · No comprar aún. Falta probar sujeción y altura"
+      },
+      "testOnly": true
     },
     {
       "id": "pins",
@@ -216,13 +217,14 @@
       "quantity": 4,
       "url": "https://www.digikey.com/en/products/detail/samtec-inc/BBL-112-G-E/1099342",
       "note": {
-        "en": "Two per half. Keep the plastic carrier. Short posts enter the SL-19 socket. The 3.89 mm stack is nominal. Physical fit in Flan is unverified.",
-        "es": "Dos por mitad. Conserva el plástico que alinea los pines. El lado corto entra en el zócalo SL-19. Separación nominal de 3,89 mm. Falta probar el ajuste físico en Flan."
+        "en": "Two per half. Keep the plastic carrier. Short posts enter the SL-19 socket. The 3.89 mm stack is nominal. Physical fit in Flan is unverified. Do not combine with Mill-Max 315-003.",
+        "es": "Dos por mitad. Conserva el plástico que alinea los pines. El lado corto entra en el zócalo SL-19. Separación nominal de 3,89 mm. Falta probar el ajuste físico en Flan. No mezcles con Mill-Max 315-003."
       },
       "fit": {
-        "en": "U1 · Fixed round pins. Do not mix with Mill-Max 315-003.",
-        "es": "U1 · Pines redondos fijos. No mezcles con Mill-Max 315-003."
-      }
+        "en": "U1 · Hold purchase. Check retention and frame clearance",
+        "es": "U1 · No comprar aún. Falta probar sujeción y altura"
+      },
+      "testOnly": true
     },
     {
       "id": "feet",

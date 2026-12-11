@@ -70,7 +70,7 @@ function slotOf(obj,side){
  if(obj.name.includes(' · Foot '))return 'foot';
  if(!part)return null;
  if(part.startsWith('battery-lead-'))return 'lead';
- return ({tray:'base','key-plate':'plate',pcb:'board',mcu:'controller'})[part]||part;
+ return ({tray:'base','key-plate':'plate',pcb:'board',mcu:'controller','mcu-headers':'controller'})[part]||part;
 }
 
 export function createBuildViews({objects,preview,settled,design,restore}){

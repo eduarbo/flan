@@ -1,0 +1,75 @@
+U1 · 2026-12-11 · FreeCAD · Color rim / Talavera
+Physical retention and electrical continuity: untested. Purchase on hold.
+tools/freecad/check_u1_fit.py SHA-256 86ec0c9a5d8b5479d04c04e2d3d1cce39cf5077b84e0f5bb6b757678db22c303
+
+Flan36.FCStd SHA-256 1d75b551305a98c0deefb1578dff167a9a7601fc8078da867657298816eb253d
+left: two carriers, 24 posts, 24 receptacles aligned and clear
+left Chanzon B09MY3DG7J: bodies 6.09 mm, overlap in mm³: display 315.625, frame 89.401
+left CLDIY B081DSTL7Y: bodies 6.00 mm, overlap in mm³: display 301.706, frame 82.423
+left CLDIY minimum: bodies 5.75 mm, overlap in mm³: display 240.697, frame 58.768
+left BBL-E X -0.254 mm: gap 3.6322, display 0.5878, plug 0.2322, frame overlap 0.0000 mm³
+left BBL-E X +0.254 mm: gap 4.1402, display 0.0798, plug 0.0898, frame overlap 1.5205 mm³
+left SL-19 + BBL-E, mm: gap 3.8862, display 0.3338, frame 0.1138
+left 315-003 + BBL-E, mm: gap 4.1910, display 0.0290, frame 0.0000
+right: two carriers, 24 posts, 24 receptacles aligned and clear
+right Chanzon B09MY3DG7J: bodies 6.09 mm, overlap in mm³: display 315.625, frame 89.401
+right CLDIY B081DSTL7Y: bodies 6.00 mm, overlap in mm³: display 301.706, frame 82.423
+right CLDIY minimum: bodies 5.75 mm, overlap in mm³: display 240.697, frame 58.768
+right BBL-E X -0.254 mm: gap 3.6322, display 0.5878, plug 0.2322, frame overlap 0.0000 mm³
+right BBL-E X +0.254 mm: gap 4.1402, display 0.0798, plug 0.0898, frame overlap 1.5205 mm³
+right SL-19 + BBL-E, mm: gap 3.8862, display 0.3338, frame 0.1138
+right 315-003 + BBL-E, mm: gap 4.1910, display 0.0290, frame 0.0000
+
+Flan42.FCStd SHA-256 6f02ea1a342bb9796bd10ad57723baa8f85a8b1d15d45e1d3b8b8dec122c80a1
+left: two carriers, 24 posts, 24 receptacles aligned and clear
+left Chanzon B09MY3DG7J: bodies 6.09 mm, overlap in mm³: display 315.625, frame 89.401
+left CLDIY B081DSTL7Y: bodies 6.00 mm, overlap in mm³: display 301.706, frame 82.423
+left CLDIY minimum: bodies 5.75 mm, overlap in mm³: display 240.697, frame 58.768
+left BBL-E X -0.254 mm: gap 3.6322, display 0.5878, plug 0.2322, frame overlap 0.0000 mm³
+left BBL-E X +0.254 mm: gap 4.1402, display 0.0798, plug 0.0898, frame overlap 1.5205 mm³
+left SL-19 + BBL-E, mm: gap 3.8862, display 0.3338, frame 0.1138
+left 315-003 + BBL-E, mm: gap 4.1910, display 0.0290, frame 0.0000
+right: two carriers, 24 posts, 24 receptacles aligned and clear
+right Chanzon B09MY3DG7J: bodies 6.09 mm, overlap in mm³: display 315.625, frame 89.401
+right CLDIY B081DSTL7Y: bodies 6.00 mm, overlap in mm³: display 301.706, frame 82.423
+right CLDIY minimum: bodies 5.75 mm, overlap in mm³: display 240.697, frame 58.768
+right BBL-E X -0.254 mm: gap 3.6322, display 0.5878, plug 0.2322, frame overlap 0.0000 mm³
+right BBL-E X +0.254 mm: gap 4.1402, display 0.0798, plug 0.0898, frame overlap 1.5205 mm³
+right SL-19 + BBL-E, mm: gap 3.8862, display 0.3338, frame 0.1138
+right 315-003 + BBL-E, mm: gap 4.1910, display 0.0290, frame 0.0000
+
+Flan46.FCStd SHA-256 ae7c206667a212945823950935932f1aab1581d620f0009a7bedc64c7ac34c1f
+left: two carriers, 24 posts, 24 receptacles aligned and clear
+left Chanzon B09MY3DG7J: bodies 6.09 mm, overlap in mm³: display 315.625, frame 89.401
+left CLDIY B081DSTL7Y: bodies 6.00 mm, overlap in mm³: display 301.706, frame 82.423
+left CLDIY minimum: bodies 5.75 mm, overlap in mm³: display 240.697, frame 58.768
+left BBL-E X -0.254 mm: gap 3.6322, display 0.5878, plug 0.2322, frame overlap 0.0000 mm³
+left BBL-E X +0.254 mm: gap 4.1402, display 0.0798, plug 0.0898, frame overlap 1.5205 mm³
+left SL-19 + BBL-E, mm: gap 3.8862, display 0.3338, frame 0.1138
+left 315-003 + BBL-E, mm: gap 4.1910, display 0.0290, frame 0.0000
+right: two carriers, 24 posts, 24 receptacles aligned and clear
+right Chanzon B09MY3DG7J: bodies 6.09 mm, overlap in mm³: display 315.625, frame 89.401
+right CLDIY B081DSTL7Y: bodies 6.00 mm, overlap in mm³: display 301.706, frame 82.423
+right CLDIY minimum: bodies 5.75 mm, overlap in mm³: display 240.697, frame 58.768
+right BBL-E X -0.254 mm: gap 3.6322, display 0.5878, plug 0.2322, frame overlap 0.0000 mm³
+right BBL-E X +0.254 mm: gap 4.1402, display 0.0798, plug 0.0898, frame overlap 1.5205 mm³
+right SL-19 + BBL-E, mm: gap 3.8862, display 0.3338, frame 0.1138
+right 315-003 + BBL-E, mm: gap 4.1910, display 0.0290, frame 0.0000
+
+Flan54.FCStd SHA-256 12c7b9b6e030b2a70b753c32cb086b2375d1ad4c0441a07b08e2d3359c20be4c
+left: two carriers, 24 posts, 24 receptacles aligned and clear
+left Chanzon B09MY3DG7J: bodies 6.09 mm, overlap in mm³: display 315.625, frame 89.401
+left CLDIY B081DSTL7Y: bodies 6.00 mm, overlap in mm³: display 301.706, frame 82.423
+left CLDIY minimum: bodies 5.75 mm, overlap in mm³: display 240.697, frame 58.768
+left BBL-E X -0.254 mm: gap 3.6322, display 0.5878, plug 0.2322, frame overlap 0.0000 mm³
+left BBL-E X +0.254 mm: gap 4.1402, display 0.0798, plug 0.0898, frame overlap 1.5205 mm³
+left SL-19 + BBL-E, mm: gap 3.8862, display 0.3338, frame 0.1138
+left 315-003 + BBL-E, mm: gap 4.1910, display 0.0290, frame 0.0000
+right: two carriers, 24 posts, 24 receptacles aligned and clear
+right Chanzon B09MY3DG7J: bodies 6.09 mm, overlap in mm³: display 315.625, frame 89.401
+right CLDIY B081DSTL7Y: bodies 6.00 mm, overlap in mm³: display 301.706, frame 82.423
+right CLDIY minimum: bodies 5.75 mm, overlap in mm³: display 240.697, frame 58.768
+right BBL-E X -0.254 mm: gap 3.6322, display 0.5878, plug 0.2322, frame overlap 0.0000 mm³
+right BBL-E X +0.254 mm: gap 4.1402, display 0.0798, plug 0.0898, frame overlap 1.5205 mm³
+right SL-19 + BBL-E, mm: gap 3.8862, display 0.3338, frame 0.1138
+right 315-003 + BBL-E, mm: gap 4.1910, display 0.0290, frame 0.0000

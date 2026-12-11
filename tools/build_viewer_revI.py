@@ -36,6 +36,7 @@ groups = {
     'battery':('Battery','battery','#b8c1bf',20),
     'mcu':('nice!nano v2','mcu','#1b433b',36),
     'display':('nice!view','display','#172c2a',52),
+    'mcu-headers':('Controller headers · 2 × 12','mcu','#202429',36),
     'mcu-sockets':('Controller sockets','connectors','#273631',3),
     'display-socket':('Display socket · retained on PCB','connectors','#273631',3),
     'jst':('Battery connector','connectors','#d9d3bc',3),

@@ -14,7 +14,19 @@ const receipt=JSON.parse(read(profile.receipt)),model=JSON.parse(read('design/re
 assert.equal(sha(read('mechanical/revI/Flan36.FCStd')),receipt.native.source_sha256,'default CAD changed after the profile was exported: install and adopt it again');
 for(const [file,digest] of Object.entries(receipt.files))assert.equal(sha(read(file)),digest,file);
 for(const [stem,digest] of Object.entries(receipt.unchanged))assert.equal(sha(read('mechanical/revI/'+stem+'.stl')),digest,stem);
-const stlTriangles=file=>read(file).readUInt32LE(80);
+// vtkSTLReader merges equal vertices and skips only triangles with repeated
+// corners. Keep every triangle with three distinct points, even if collinear.
+function stlTriangles(file){
+ const bytes=read(file),total=bytes.readUInt32LE(80);
+ assert.equal(bytes.length,84+50*total,file);
+ const same=(a,b)=>[0,4,8].every(k=>bytes.readFloatLE(a+k)===bytes.readFloatLE(b+k));
+ let count=0;
+ for(let i=0;i<total;i++){
+  const a=96+50*i,b=a+12,c=b+12;
+  if(!same(a,b)&&!same(b,c)&&!same(c,a))count++;
+ }
+ return count;
+}
 // The narrowest recorded gap beside a long screw's head for a design's cases; Infinity when no wall is near.
 const tightGap=config=>Math.min(Infinity,...['left','right'].flatMap(side=>Object.values(receipt.long_heads.gap_mm[config.cases[side].style])).filter(g=>g!==null));
 const tightNote=gap=>new RegExp('leaves only '+gap.toFixed(2).replace('.','\\.')+' mm around a Ø4 mm head');
@@ -155,8 +167,8 @@ function expectedMesh(config,side,group,common){
   await page.click('#nav-customize');await page.click('[data-panel="size"]');await page.click('#size-grid [data-variant="flan42"]');
   await page.waitForFunction(()=>window.flan36.snapshot().configuration.variant==='flan42');await ready();
   s=await snap();assert.equal('fasteners' in s.configuration,false,'a size without the profile returns to the reference screws');
-  assert.match(await page.locator('#size-note').textContent(),/low-head reference/);
-  await open();assert.equal(await page.locator('#fastener-options [data-value=common-m2]').isDisabled(),true);assert.match(await note(),/only available for Flan36/);
+  assert.match(await page.locator('#size-note').textContent(),/low-head reference.*only available for Flan36/);
+  await open();assert.equal(await page.locator('#fastener-options [data-value=common-m2]').isDisabled(),true);assert.match(await note(),/Flan42 uses the low-head reference screws.*SLH-M2-6 and SSH-M2-4/);
   list=await rows();assert.equal(list.m6,8);
   await load({...s.configuration,fasteners:'common-m2'},'unsupported.json');
   await page.waitForFunction(()=>document.querySelector('#config-status').dataset.error==='true');assert.match(await page.locator('#config-status').textContent(),/only available for Flan36/);

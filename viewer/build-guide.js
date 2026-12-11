@@ -27,7 +27,7 @@ export function shoppingList(config,family){
   const required=battery?halves.length:({keys,m6}[item.quantity]??item.quantity);
   if(!required)return [];
   const packs=item.pack?Math.ceil((required+(item.quantity==='keys'?4:0))/item.pack):null;
-  const buy=packs?packs*item.pack:item.buy||required;
+  const buy=item.testOnly?0:packs?packs*item.pack:item.buy||required;
   // Fixed-count parts bought by the piece can already be marked ready from an earlier list.
   const readyUnits=item.fasteners || (item.alternative && Number.isInteger(item.quantity)) ? required : buy;
   return [{...item,required,packs,buy,halves,token:[item.id,required,readyUnits,...halves].join(':')}];
@@ -172,8 +172,8 @@ export function createBuildGuide({catalog,family,inventory,getDesignLink,illustr
     quantity.id='needed-'+row.id;summary.setAttribute('aria-describedby',row.fit?quantity.id+' fit-'+row.id:quantity.id);
     const footer=node('div','shopping-footer');footer.append(label);
     if(row.url){
-     const order=row.alternative?row.supplier+' · '+row.packs+' × '+row.pack+' = '+row.buy:orderText(row);
-     const a=link((row.reference?row.reference+' · ':'')+order+' ↗',row.url);a.className='shopping-buy';footer.append(a);
+     const order=row.testOnly?say('View part','Ver ficha'):row.alternative?row.supplier+' · '+row.packs+' × '+row.pack+' = '+row.buy:orderText(row);
+     const a=link((row.reference?row.reference+' · ':'')+order+' ↗',row.url);a.className=row.testOnly?'shopping-reference':'shopping-buy';footer.append(a);
     }
     item.append(info,footer);grid.append(item);
    }target.append(group);

@@ -183,8 +183,9 @@ def check(source, calibration, output, receipt):
                            'step_path': str(path.relative_to(ROOT)), 'step_sha256': sha(path),
                            'local_model_sha256': sha(ROOT / f'hardware/revI/models/{side}-{part}.step'),
                            'native_bounds_mm': bounds(native), 'registered_kicad_bounds_mm': bounds(actual)}
-            if part == 'display':
+            if len(members) > 1:
                 checks[ref]['native_components'] = member_readback(members, actual)
+            if part == 'display':
                 checks[ref]['retained_display_socket'] = socket_status(members[-1])
             print(f'Actual KiCad STEP registration: {side}-{part} verified', flush=True)
         assert sha(pcb) == pcb_hash
