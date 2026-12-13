@@ -121,25 +121,19 @@ también así, asigna la acción **Apagar el teclado** a una tecla:
 - Apagada, la mitad no responde a las teclas ni mantiene Bluetooth.
 - Si las mitades no están enlazadas, solo se apaga la izquierda.
 
-### Instalar sin abrir la carcasa
+### Entrar en modo de arranque
 
-El botón de reset queda dentro de la carcasa. Por eso todo firmware que genera
-esta página lleva una tecla **Boot** en cada mitad, en la capa Ajustes:
+El botón de reset queda dentro de la carcasa. Consulta **Instalar** para
+saber qué tecla **Boot** tendrá cada mitad con el mapa elegido. La posición
+depende de las capas y de las teclas disponibles. Si la posición prevista
+ya tiene otra función, el configurador la conserva.
 
-| Layout | Izquierda | Derecha |
-|---|---|---|
-| eduarbo | 5.ª tecla de la fila superior (T) | Tecla interior de la fila inferior (N) |
-| Flan clásico y Colemak-DH | Tecla interior de la fila inferior (B) | 4.ª tecla de la fila superior (O) |
-
-- **Mantenla 2 segundos:** la mitad donde está la tecla se reinicia en modo de
-  arranque, como con dos pulsaciones de reset, y aparece la unidad NICENANO. Un
-  toque no hace nada. Sale de ese modo al recibir un firmware o al quitarle la
-  alimentación.
-- Puedes poner más con la acción **Modo de arranque**, o usar esas posiciones
-  para otra cosa: la página avisa en Instalar si una mitad se queda sin ella.
-- Vale la tecla del firmware que el teclado ya tiene. Si el instalado es
-  anterior, su tecla Boot es de un toque y solo está en una mitad (eduarbo:
-  izquierda; clásico: derecha); la otra necesita el reset una última vez.
+- Si el mapa instalado incluye **Boot**, mantén esa tecla 2 segundos en su
+  capa. La mitad correspondiente se reinicia y aparece la unidad NICENANO.
+- Si esa mitad carece de **Boot**, usa dos pulsaciones seguidas del reset
+  físico. Puedes asignar **Modo de arranque** en el editor para la próxima vez.
+- Para actualizar cuenta el mapa que ya está instalado. Algunas versiones
+  antiguas usan un toque en lugar de una pulsación larga.
 
 ## 2. Pantallas
 

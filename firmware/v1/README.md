@@ -50,14 +50,16 @@ La radio de la izquierda ya puede pasar a 30 ms sin esperar a que una pantalla c
 
 El temporizador de actividad ahora usa la hora del último evento de ZMK para saltarse comprobaciones prematuras. En emulación ARM con el teclado intacto desde el arranque hasta la suspensión, el perfil de 30 s pasó de 32 a 4 vencimientos de ese temporizador y el de 300 s de 302 a 4. ZMK ejecutó 3 comprobaciones en ambos. No cuentan otras fuentes de actividad. Se conservaron los instantes de reposo y suspensión, incluida la recuperación ante un fallo de suspensión simulado.
 
-El ZIP del perfil Eduardo incluye la opción `Pausa` para Ramiel. En batería mantiene el dibujo fijo durante el reposo. Las actualizaciones de estado se siguen dibujando. La animación se reanuda al teclear o conectar USB. Los demás diseños mantienen su comportamiento. El par `V1.2` mantiene también la animación de Ramiel en reposo.
+El ZIP del perfil Eduardo ofrece dos modos. Elige el par de una sola carpeta. `Eco` ahorra trabajo de pantalla con Ramiel. En batería mantiene el dibujo fijo durante el reposo. Las actualizaciones de estado se siguen dibujando. La animación se reanuda al teclear o conectar USB. Los demás diseños mantienen su comportamiento. El modo `Normal` mantiene también la animación de Ramiel en reposo. `Respaldo` contiene la exportación anterior para recuperación.
 
-| Escena compartida en batería durante 589 s sin eventos | Cuadros V1.2 → Pausa | Bytes SPI simulados V1.2 → Pausa |
+| Escena compartida en batería durante 589 s sin eventos | Cuadros Normal → Eco | Bytes SPI simulados Normal → Eco |
 |---|---:|---:|
 | Izquierda | 4 418 → 0 | 4 799 416 → 0 |
 | Derecha | 4 527 → 0 | 5 608 998 → 0 |
 
 En esa ventana se midieron solo escrituras de imagen en el simulador. La pantalla permanece alimentada. El ensayo comprobó también el redibujo al cambiar la batería, la animación con USB y una actualización en los primeros 100 ms tras una tecla derecha. Se comparó cada imagen activa antes del reposo y a partir de esos 100 ms. No se compararon los píxeles del tramo intencionalmente estático.
+
+Los nombres Eco y Normal identifican dos compilaciones distintas. Para cambiar de modo hay que instalar el par correspondiente. El archivo `LEEME.md` del ZIP personal indica el acceso Boot de cada mitad según el mapa generado. Si el mapa instalado difiere, usa el atajo de ese mapa o el reset físico.
 
 ## Prueba física pendiente
 

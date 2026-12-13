@@ -26,6 +26,32 @@ def source():
     return folder, config
 
 
+def boot_notes(config):
+    """Describe the actual binding on each half, including edited layouts."""
+    from check_firmware import keyboard_keys
+    from firmware_customization import BOOT_HOLD_MS, profile_for
+
+    keys, _ = keyboard_keys(config["keyboard"])
+    shortcuts = {side: [] for side in SIDES}
+    layers = profile_for(config)["layers"]
+    for layer in layers:
+        for key, binding, base in zip(keys, layer["bindings"], layers[0]["bindings"], strict=True):
+            if binding["behavior"] == "bth":
+                code = base.get("qmk")
+                location = key["ref"]
+                if isinstance(code, int) and 4 <= code <= 29:  # QMK KC_A through KC_Z
+                    location = f"{chr(ord('A') + code - 4)} ({location})"
+                shortcuts[key["side"]].append(f"{layer['name']} · {location}")
+    lines = []
+    for side, label in (("left", "Izquierda"), ("right", "Derecha")):
+        if shortcuts[side]:
+            names = ", ".join(shortcuts[side])
+            lines.append(f"- {label} ({side}) — {names}. Mantén Boot {BOOT_HOLD_MS / 1000:g} s.")
+        else:
+            lines.append(f"- {label} ({side}) — sin tecla Boot. Pulsa dos veces el reset físico.")
+    return "\n".join(lines)
+
+
 def check(folder, config):
     from verify import OUT, validate_board, package
     from test_input import Matrix, compare_input, compare_matrix
@@ -57,20 +83,37 @@ def check(folder, config):
         _, paused = validate_board(still, keyboard, side, "companions", settings["idleMs"],
                                    settings["sleepMs"], len(config["layers"]), still=True)
         assert paused != uf2
-        files[f"Pausa/{keyboard}-{side}-pausa.uf2"] = paused
-        files[f"V1.2/{keyboard}-{side}-V1.2.uf2"] = uf2
-        files[f"Anterior/{keyboard}-{side}-anterior.uf2"] = original
-    text = f"""# Flan{size} · Eduardo · dos nice!view
+        files[f"Eco/{keyboard}-{side}-eco.uf2"] = paused
+        files[f"Normal/{keyboard}-{side}-normal.uf2"] = uf2
+        files[f"Respaldo/{keyboard}-{side}-anterior.uf2"] = original
+    text = f"""# Flan{size} · V1.2 · perfil Eduardo · dos nice!view
 
-Prueba local de firmware para nice!nano v2. Usa el par de la misma carpeta.
+## Elige un solo modo
 
-- `V1.2` mantiene la animación durante el reposo.
-- `Pausa` añade una opción de ahorro para Ramiel. En batería la imagen queda fija durante el reposo y vuelve a moverse al escribir o conectar USB. Conserva las actualizaciones de estado y la animación de otros diseños.
-- `Anterior` contiene una copia exacta de la exportación que sirvió de referencia para volver al perfil previo. No se leyó el firmware instalado en las placas.
+- **Eco** deja fija la imagen de Ramiel al entrar en reposo con batería. Al escribir o conectar USB vuelve a animarse. Sigue mostrando los cambios de estado y conserva las animaciones de otros diseños.
+- **Normal** mantiene la animación durante el reposo.
 
-Se conservan las {len(config['layers'])} capas, las pantallas y los tiempos de la configuración original. El reposo empieza tras {settings['idleMs']//1000} s y la suspensión está configurada a {settings['sleepMs']//1000} s. La izquierda pide intervalos de 7,5 ms al escribir, 15 ms tras 8 s sin teclas pulsadas y 30 ms tras 30 s sin pulsaciones o al entrar en reposo, lo que ocurra antes. El reloj de la pantalla se mantiene independiente. Pueden tardar más la primera tecla derecha y la reconexión.
+Ambos modos conservan las {len(config['layers'])} capas y las preferencias de pantalla. El reposo empieza tras {settings['idleMs']//1000} s y la suspensión está configurada a {settings['sleepMs']//1000} s. La radio entre mitades pide 7,5 ms al escribir, 15 ms tras 8 s sin teclas pulsadas y 30 ms tras 30 s o al entrar en reposo, lo que ocurra antes. La primera tecla derecha y la reconexión pueden tardar más.
 
-Comprobar los seis UF2 con `shasum -a 256 -c SHA256SUMS` en la carpeta extraída. Se verificaron los binarios, el mapa, los pines y la configuración. La corriente, la latencia y el funcionamiento físico siguen pendientes.
+## Instalación de prueba en nice!nano v2
+
+Descomprime el ZIP y conserva los dos UF2 que te funcionan. En macOS puedes verificar el paquete ejecutando `shasum -a 256 -c SHA256SUMS` en la carpeta extraída.
+
+1. Conecta solo la izquierda con un cable USB de datos. Pulsa reset dos veces seguidas o usa el atajo Boot del firmware instalado. Comprueba que aparece la unidad NICENANO.
+2. Copia a la raíz de NICENANO únicamente el UF2 con `left` del modo elegido. Espera a que desaparezca la unidad y se reinicie la placa. Comprueba la escritura por USB desde la izquierda antes de continuar.
+3. Repite con la derecha y el archivo `right` de la misma carpeta. Con ambas mitades encendidas, prueba teclas de cada lado, combinaciones, pantallas, Bluetooth y despertar desde reposo y suspensión.
+
+El mapa incluido tiene estos accesos. Solo sirven para entrar al modo de arranque si el firmware que ya está instalado los incluye.
+
+{boot_notes(config)}
+
+## Recuperación
+
+La carpeta `Respaldo` contiene el par de la exportación local anterior. Para volver a esa versión instala ambos archivos en sus lados respectivos. No se leyó el contenido de las placas.
+
+Los UF2 se verificaron en software. La corriente, la latencia y el funcionamiento físico siguen pendientes.
+
+[Guía de nice!nano](https://nicekeyboards.com/docs/nice-nano/getting-started/) · [Instalación de ZMK](https://zmk.dev/docs/user-setup#flash-uf2-files)
 """
     package(output / f"Flan{size}-Eduardo-V1.2-local.zip", files, text.encode())
 
