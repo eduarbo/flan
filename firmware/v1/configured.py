@@ -88,6 +88,34 @@ def check_inputs(before, after):
     assert "&bootloader" not in new and "&bth" not in new
 
 
+def rollback_pair(folder, config, job_id):
+    """Only accept a previous export with the same compiled map, pinout and mode."""
+    from firmware_jobs import root_for
+    other = root_for(job_id)
+    if other == folder:
+        raise ValueError("The rollback must come from a different build.")
+    manifest = json.loads((other / "download-manifest.json").read_text())
+    assert manifest["id"] == job_id and manifest["configuration"] == config
+    report = json.loads((other / "export/verification.json").read_text())
+    assert report.get("power_mode") is True and report["id"] == job_id
+    assert (other / "custom.keymap").read_bytes() == (folder / "custom.keymap").read_bytes()
+    pair = {}
+    for side in SIDES:
+        root = other / "firmware" / side
+        receipt = json.loads((root / "build-attestation.json").read_text())
+        assert receipt["inputs_unchanged_after_build"] and receipt["inputs"]["configuration"] == config
+        assert receipt["variant"] == side and receipt["profile"] == "configured"
+        for name in (".config", "zephyr.dts"):
+            old = (root / "zephyr" / name).read_bytes()
+            assert hashlib.sha256(old).hexdigest() == receipt["outputs"][name]
+            assert old == (folder / "firmware" / side / "zephyr" / name).read_bytes()
+        filename = f"{config['keyboard']}-{side}.uf2"
+        pair[side] = (other / "export" / filename).read_bytes()
+        assert hashlib.sha256(pair[side]).hexdigest() == manifest["files"][filename] == receipt["outputs"]["zmk.uf2"]
+        assert pair[side] != (folder / "export" / filename).read_bytes()
+    return pair
+
+
 def check(folder, config, previous):
     from verify import OUT, validate_board, package
     from test_input import Matrix, compare_input, compare_matrix
@@ -100,6 +128,10 @@ def check(folder, config, previous):
     output.mkdir(parents=True, exist_ok=True)
     files = {name: (folder / "export" / name).read_bytes()
              for name in ("configuration.json", "verification.json")}
+    rollback_id = os.environ.get("FLAN36_ROLLBACK_ID")
+    rollback = rollback_pair(folder, config, rollback_id) if rollback_id else {}
+    recovery = ("El respaldo conserva Eco y Normal con el mismo mapa y sin tecla Boot."
+                if rollback else "El respaldo conserva el atajo Boot original anterior a la migración.")
     for side in SIDES:
         before = previous / "firmware" / side / "zephyr"
         after = folder / "firmware" / side / "zephyr"
@@ -116,7 +148,7 @@ def check(folder, config, previous):
         else:
             compare_matrix(Matrix(before / "zmk.elf"), Matrix(after / "zmk.elf"), optimized=False)
         files[f"Instalar/{keyboard}-{side}.uf2"] = uf2
-        files[f"Respaldo/{keyboard}-{side}-anterior.uf2"] = original
+        files[f"Respaldo/{keyboard}-{side}-anterior.uf2"] = rollback.get(side, original)
     exercise(previous / "firmware/left/zephyr/zmk.elf",
              folder / "firmware/left/zephyr/zmk.elf",
              folder / "firmware/right/zephyr/zmk.elf", int(size), len(config["layers"]))
@@ -153,7 +185,7 @@ Este par ya no tiene tecla Boot. Se conserva el bootloader para entrar por doble
 
 ## Recuperación
 
-La carpeta `Respaldo` contiene el par de la exportación local anterior con su atajo Boot original. Para volver a esa versión instala ambos archivos en sus lados respectivos. No se leyó el contenido de las placas.
+La carpeta `Respaldo` contiene el par de una exportación local anterior. {recovery} Para volver a esa versión instala ambos archivos en sus lados respectivos. No se leyó el contenido de las placas.
 
 Los UF2 se verificaron en software. La corriente, la latencia y el funcionamiento físico siguen pendientes.
 

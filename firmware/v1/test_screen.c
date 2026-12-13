@@ -46,7 +46,7 @@ static void k_timer_start(struct k_timer *t, int64_t delay, int period) {
 #define BIT(n) (1u << (n))
 enum { SCREEN_INFO_MONO_VTILED = 1, SCREEN_INFO_MONO_MSB_FIRST = 2,
        SCREEN_INFO_X_ALIGNMENT_WIDTH = 4, SCREEN_INFO_EPD = 8, SCREEN_INFO_DOUBLE_BUFFER = 16,
-       PIXEL_FORMAT_MONO10 = 1, W = 160, H = 68 };
+       PIXEL_FORMAT_MONO01 = 0, PIXEL_FORMAT_MONO10 = 1, W = 160, H = 68 };
 struct device { int unused; };
 static const struct device panel;
 struct lvgl_disp_data {
@@ -75,6 +75,41 @@ static int display_write(const struct device *dev, int x, int y,
 #undef lvgl_flush_cb_mono
 void __real_flan_view_invalidate(void) { flan_view_invalidate(); }
 #include "screen.c"
+
+/* Exercise the baseline through the actual Zephyr pixel callback. */
+static void reference_pixel(lv_disp_drv_t *d, uint8_t *p, lv_coord_t width, lv_coord_t x,
+                            lv_coord_t y, lv_color_t color, lv_opa_t alpha) {
+    lvgl_set_px_cb_mono(d, p, width, x, y, color, alpha);
+}
+
+static void packed_rows(lv_disp_drv_t *drv) {
+    uint8_t src[H * ROW_BYTES + 1], dest[sizeof src], ref[sizeof src];
+    for (unsigned i = 0; i < sizeof src; i++) src[i] = i * 31u;
+    for (int top = 0; top < H; top++) {
+        for (int last = top; last < H; last++) {
+            lv_area_t clip = {0, top, W - 1, last}, buf = {0, top / 2, W - 1, H - 1};
+            memset(ref, 0xa5, sizeof ref);
+            memset(dest, 0xa5, sizeof dest);
+            for (int y = top; y <= last; ++y) for (int x = 0; x < W; ++x) {
+                bool white = src[1 + y * ROW_BYTES + x / 8] & (128 >> (x % 8));
+                reference_pixel(drv, ref + 1, W, x, y - buf.y1,
+                                white ? lv_color_black() : lv_color_white(), LV_OPA_COVER);
+            }
+            assert(flan_v1_copy_panel(drv, dest + 1, src + 1, &clip, &buf));
+            assert(!memcmp(ref, dest, sizeof ref));
+            clip.x2--;
+            assert(!flan_v1_copy_panel(drv, dest + 1, src + 1, &clip, &buf));
+        }
+    }
+    lv_area_t all = {0, 0, W - 1, H - 1};
+    mono.cap.current_pixel_format = PIXEL_FORMAT_MONO10;
+    assert(!flan_v1_copy_panel(drv, dest, src, &all, &all));
+    mono.cap.current_pixel_format = PIXEL_FORMAT_MONO01;
+    mono.cap.screen_info |= SCREEN_INFO_MONO_VTILED;
+    assert(!flan_v1_copy_panel(drv, dest, src, &all, &all));
+    mono.cap.screen_info = SCREEN_INFO_X_ALIGNMENT_WIDTH;
+    fprintf(stderr, "Packed rows: all 2346 intervals, partial buffers and fallback OK\n");
+}
 
 void lv_timer_resume(lv_timer_t *t) {
     if (eco) __wrap_lv_timer_resume(t);
@@ -337,7 +372,8 @@ int main(int argc, char **argv) {
     driver.draw_buf = &buffer;
     driver.flush_cb = flush;
     driver.user_data = &mono;
-    driver.set_px_cb = lvgl_set_px_cb_mono;
+    driver.set_px_cb = (eco || !strcmp(argv[1], "catalog")) ? lvgl_set_px_cb_mono : reference_pixel;
+    if (!strcmp(argv[1], "catalog")) packed_rows(&driver);
     driver.rounder_cb = lvgl_rounder_cb_mono;
     assert(lv_disp_drv_register(&driver));
     if (scenes) {

@@ -25,6 +25,43 @@ void __wrap_flan_view_invalidate(void) {
     frame.synced = false;
     __real_flan_view_invalidate();
 }
+
+#ifdef FLAN_V1_PACKED
+/* The scene stores MSB first. LS0xx needs the same bits LSB first in each byte.
+ * memcpy keeps partial rows and unaligned sources valid. */
+void flan_v1_copy_words(uint8_t *dst, const uint8_t *src, unsigned count) {
+    for (unsigned i = 0; i < count; ++i) {
+        uint32_t v;
+        __builtin_memcpy(&v, src + 4 * i, sizeof v);
+#if defined(__ARM_ARCH_7EM__)
+        __asm__("rbit %0, %1" : "=r"(v) : "r"(v));
+        v = __builtin_bswap32(v);
+#else
+        v = (v & 0x55555555u) << 1 | (v >> 1 & 0x55555555u);
+        v = (v & 0x33333333u) << 2 | (v >> 2 & 0x33333333u);
+        v = (v & 0x0f0f0f0fu) << 4 | (v >> 4 & 0x0f0f0f0fu);
+#endif
+        __builtin_memcpy(dst + 4 * i, &v, sizeof v);
+    }
+}
+
+bool flan_v1_copy_panel(lv_disp_drv_t *driver, uint8_t *dst, const uint8_t *src,
+                        const lv_area_t *clip, const lv_area_t *buffer) {
+    _Static_assert(ROW_BYTES % 4 == 0, "whole 32-bit words per row");
+    const struct lvgl_disp_data *data = driver->user_data;
+    if (driver->set_px_cb != lvgl_set_px_cb_mono || !data ||
+        data->display_dev != DEVICE_DT_GET(DT_CHOSEN(zephyr_display)) ||
+        data->cap.current_pixel_format != PIXEL_FORMAT_MONO01 ||
+        data->cap.screen_info != SCREEN_INFO_X_ALIGNMENT_WIDTH ||
+        data->cap.x_resolution != U1_WIDTH || buffer->x1 != 0 || clip->x1 != 0 ||
+        buffer->x2 != U1_WIDTH - 1 || clip->x2 != U1_WIDTH - 1 ||
+        clip->y1 < 0 || clip->y1 < buffer->y1 || clip->y2 > buffer->y2 ||
+        clip->y2 < clip->y1 || clip->y2 >= U1_HEIGHT) return false;
+    flan_v1_copy_words(dst + (clip->y1 - buffer->y1) * ROW_BYTES, src + clip->y1 * ROW_BYTES,
+                       (clip->y2 - clip->y1 + 1) * (ROW_BYTES / 4));
+    return true;
+}
+#endif
 #endif
 
 static int send_rows(unsigned y, unsigned count, const uint8_t *data) {

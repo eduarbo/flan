@@ -34,7 +34,7 @@ foreach(name view render drawing header scenes assets duo life city aquarium sol
   target_sources(bench PRIVATE "${display}/${name}.c")
 endforeach()
 target_include_directories(bench PRIVATE "${LV}" "${CMAKE_CURRENT_SOURCE_DIR}" "${common}" "${display}")
-target_compile_definitions(bench PRIVATE LV_CONF_SKIP LV_COLOR_DEPTH=1 LV_USE_THEME_DEFAULT=0
+target_compile_definitions(bench PRIVATE FLAN_V1_PACKED=1 LV_CONF_SKIP LV_COLOR_DEPTH=1 LV_USE_THEME_DEFAULT=0
   LV_FONT_MONTSERRAT_18=1 LV_FONT_MONTSERRAT_16=1 LV_FONT_UNSCII_8=1 LV_USE_USER_DATA=1 LV_MEM_SIZE=131072)
 set_source_files_properties("${LV}/src/misc/lv_timer.c" PROPERTIES COMPILE_DEFINITIONS
   "lv_timer_resume=__real_lv_timer_resume;lv_timer_handler=__real_lv_timer_handler")

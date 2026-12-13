@@ -38,7 +38,11 @@ Comparación con el mismo contenido y las mismas entradas a 32 768 Hz. Los bytes
 
 La escena compartida usa `FLAN_FIELD` en claro, dos pantallas, 40 pulsaciones, cinco minutos sin teclear y una pulsación derecha tras el reposo. Los dos paneles reciben las mismas marcas de tiempo simuladas. Esta prueba adicional usa el reloj de 32 768 Hz y el tiempo de reposo del perfil Eduardo.
 
-Las 119 107 capturas de 160 × 68 píxeles fueron idénticas al comparar los dos firmwares a 1 000 y 32 768 Hz. Se recorrieron 31 diseños por lado. Se incluyeron cambios de capa, escritura, USB en reposo y recuperación de imagen. La primera versión duplicaba una llamada cuando una animación se reactivaba a sí misma. Ahora el temporizador usa el plazo que devuelve LVGL y la prueba incluye ese caso.
+Las 119 107 capturas de 160 × 68 píxeles fueron idénticas al comparar los dos recorridos en LVGL a 1 000 y 32 768 Hz. Se recorrieron 31 diseños por lado. Se incluyeron cambios de capa, escritura, USB en reposo y recuperación de imagen. La primera versión duplicaba una llamada cuando una animación se reactivaba a sí misma. Ahora el temporizador usa el plazo que devuelve LVGL y la prueba incluye ese caso.
+
+**Copia de pantalla del 13 de diciembre.** En la V1 con diseños de Flan, la imagen de un bit ya viene dibujada. Para filas completas de nice!view el firmware invierte los bits de cada byte de 32 píxeles a la vez. Conserva la función de Zephyr para recortes parciales en X y otros formatos. Se comprobaron los 2346 intervalos verticales posibles, incluidos buffers parciales y datos desalineados.
+
+En los dos ELF del perfil Eduardo se comparó la función `paint` con la entrega anterior del mismo perfil (`c10dfd7`). El cuadro completo pasó de 757 346 a 2803 instrucciones en Cortex-M4 emulado. El código añade 208 bytes por lado, con el mismo tamaño de datos y BSS. Se simularon las dos consultas de LVGL al contexto y al dispositivo. Se ejecutaron la función de capacidades LS0xx, la conversión y la escritura en memoria. No es una medición de corriente ni de todo el trabajo de renderizado. Se mantuvo la agrupación de filas SPI. En el ensayo de 320 s, escoger los tres huecos más largos solo ahorró un 0.67 % de bytes a la izquierda y un 0.04 % a la derecha.
 
 En emulación Cortex-M4 se conservaron los eventos de entrada en 4 812 barridos con las 12 imágenes izquierdas de Flan clásico y en otros 362 con el perfil Eduardo de Flan36. La rutina de matriz ejecutó un 23,2–23,3 % menos de instrucciones. La separación entre activar una columna y la primera lectura pasó de 37 a 34 instrucciones. Falta comprobar el margen eléctrico en el PCB.
 
@@ -97,6 +101,7 @@ done
 sh "$a/test.sh" --host-only
 sh "$a/test_host.sh"
 sh "$v/test_screen.sh"
+python3 -B "$v/test_paint.py" build/flan-v1.2/fw/*-companions/zephyr/zmk.elf
 python3 -B "$v/test_input.py"
 python3 -B "$v/verify.py"
 ```
@@ -107,7 +112,13 @@ El verificador compara pines, capas y configuración de referencia, inspecciona 
 
 Usa el configurador local para cargar el JSON, elegir las pantallas y generar ambos UF2. En **Pantallas → En reposo** se simulan las cuatro combinaciones de alimentación. Después de instalar el par se puede cambiar de modo sin volver a compilar.
 
-Para repetir la comparación de migración y generar el ZIP con respaldo, define `FLAN36_CONFIGURATION` con el JSON de la carpeta verificada anterior a la migración (`build/firmware-configurations/<id anterior>/configuration.json`, esquema 5, con sus ELF y recibos). El configurador y los comandos siguientes usan el mismo compilador. Se necesitan las referencias stock y companions y el simulador local de la guía de firmware.
+Para repetir la comparación de migración y generar el ZIP con respaldo, define `FLAN36_CONFIGURATION` con el JSON de la carpeta verificada anterior a la migración (`build/firmware-configurations/<id anterior>/configuration.json`, esquema 5, con sus ELF y recibos). El configurador y los comandos siguientes usan el mismo compilador. Se necesitan las referencias stock y companions y el simulador local de la guía de firmware. Si cambió el código compartido de pantalla, actualizar primero la referencia local. El verificador compara los hashes de los fuentes además de los píxeles.
+
+```sh
+FLAN36_DISPLAY_PROFILE=companions sh tools/build_firmware.sh left right right-no-display
+python3 -B tools/check_firmware.py --profile companions --zephyr "$FLAN36_ZMK_WORKSPACE/zephyr"
+python3 -B tools/display_preview/build.py --profile companions --workspace "$FLAN36_ZMK_WORKSPACE"
+```
 
 ```sh
 export FLAN36_DISPLAY_PROFILE=configured
@@ -115,11 +126,16 @@ sh tools/build_firmware.sh left right
 python3 -B tools/check_firmware.py --profile configured --zephyr "$FLAN36_ZMK_WORKSPACE/zephyr"
 python3 -B tools/display_preview/build.py --profile configured --workspace "$FLAN36_ZMK_WORKSPACE"
 python3 -B tools/display_preview/verify_configuration.py --configuration "$FLAN36_CONFIGURATION" --nm "${CROSS_COMPILE}nm"
-python3 -B firmware/v1/configured.py check
+# Para incluir el par previo con Eco y Normal, usar el ID de su exportación local verificada.
+FLAN36_ROLLBACK_ID="$ID_ECO_ANTERIOR" python3 -B firmware/v1/configured.py check
+job=$(PYTHONPATH=tools python3 -B -c 'from firmware_configuration import directory; print(directory())')
+python3 -B firmware/v1/test_paint.py "$job"/firmware/*/zephyr/zmk.elf
 node tools/display_preview/check_power_mode.cjs --download
 ```
 
 La prueba de navegador usa el sitio local activo en el puerto 8770 con Playwright. El verificador rechaza diferencias de pines, capas o asignaciones ajenas al cambio de Boot al selector. Compara el par con la descarga verificada y deja `build/flan-v1.2/configured/<id>/Flan36-Eduardo-V1.2-todos-los-disenos.zip`. Verifica los archivos extraídos con `shasum -a 256 -c SHA256SUMS`. La prueba ARM ejecuta los dos ELF con radio, almacenamiento y dibujo simulados. Comprueba los plazos de las 961 parejas ordenadas con cuatro alimentaciones y dos modos. LVGL prueba los 31 diseños en cada lado y conserva el reloj de las partidas tras una pausa de 60 s. La prueba del navegador usa los dos lienzos de cada configuración. La aceptación física sigue pendiente.
+
+Si se omite `FLAN36_ROLLBACK_ID`, el respaldo será el par original con Boot que se usó para comprobar la migración. El ZIP local de esta revisión usa el par de Eco y Normal anterior a la optimización de pantalla, con el mismo mapa, las mismas opciones y los mismos pines. La nueva compilación y su respaldo entran al bootloader con doble reset.
 
 ### Comparación con V1.1
 

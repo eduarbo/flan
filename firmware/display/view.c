@@ -5,6 +5,10 @@ static struct flan_display display;
 static lv_obj_t *surface;
 /* The frame the panel is given: the renderer's, or the boot treatment's while it lasts. */
 static const uint8_t *shown = display.image + 8;
+#ifdef FLAN_V1_PACKED
+bool flan_v1_copy_panel(lv_disp_drv_t *driver, uint8_t *dst, const uint8_t *src,
+                        const lv_area_t *clip, const lv_area_t *buffer);
+#endif
 /* LVGL 8's indexed-image decoder allocates scanline buffers on each refresh.
  * Draw this already-rasterized 1-bit surface through the configured pixel
  * callback instead. LVGL retains clipping, invalidation and display flushing. */
@@ -12,6 +16,9 @@ static void paint(lv_event_t *event) {
     lv_draw_ctx_t *draw = lv_event_get_draw_ctx(event);
     lv_disp_drv_t *driver = lv_obj_get_disp(surface)->driver;
     const lv_area_t *clip = draw->clip_area, *buffer = draw->buf_area;
+#ifdef FLAN_V1_PACKED
+    if (flan_v1_copy_panel(driver, draw->buf, shown, clip, buffer)) return;
+#endif
     int width = buffer->x2 - buffer->x1 + 1;
     int x1 = clip->x1 < 0 ? 0 : clip->x1, x2 = clip->x2 > 159 ? 159 : clip->x2;
     int y1 = clip->y1 < 0 ? 0 : clip->y1, y2 = clip->y2 > 67 ? 67 : clip->y2;

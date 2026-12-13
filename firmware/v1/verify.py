@@ -79,6 +79,8 @@ def check_calls(prefix, elf, left, mode, still, runtime):
         required.add(("send", "flan_keys_local") if left else
                      ("flan_display_events_refresh_state", "flan_sync_route"))
     required = {(caller, "__wrap_" + target) for caller, target in required}
+    if mode == "companions":
+        required.add(("paint", "flan_v1_copy_panel"))
     required.update({("activity_expiry_function", "z_impl_k_timer_start"),
                      ("activity_expiry_function", "k_work_submit")})
     listing = subprocess.check_output([prefix+"objdump", "-d", elf], text=True)
@@ -116,7 +118,8 @@ def check_binary(folder, dt, left, mode, still, runtime):
                "ls0xx_write", "display_timer"):
         assert (fn in names) == (mode != "bare"), fn
     assert ("__wrap_rotate_canvas" in names) == (mode == "status")
-    for fn in ("flan_display_step", "__wrap_flan_view_invalidate", "flan_cell_millivolts", "watch_work"):
+    for fn in ("flan_display_step", "__wrap_flan_view_invalidate", "flan_cell_millivolts", "watch_work",
+               "flan_v1_copy_panel", "flan_v1_copy_words"):
         assert (fn in names) == (mode == "companions"), fn
     assert ("__wrap_flan_view_update" in names) == still
     assert ("flan_mode_eco" in names) == runtime

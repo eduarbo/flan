@@ -26,6 +26,7 @@
 | 1.3 | **Verificado con LVGL.** Las pantallas enlazadas aplican la misma pausa incluso con diseños diferentes. Sin enlace se usa la fuente local. | [Prueba de pantalla](../firmware/v1/test_screen.c) para cada diseño a ambos lados. El reloj de las tres partidas se conservó al reanudar después de 60 s. Se comprobaron los indicadores y la primera tecla. |
 | 1.4 | **Verificado en el configurador local.** Se generó el par personal y otro con Bongo Cat, Acuario y animación de encendido. | [Prueba de navegador](../tools/display_preview/check_power_mode.cjs) con Ramiel, Luna y Acuario, Mapa de calor y Plasma. Se comprobó la descarga, el ZIP personal, el respaldo y la vista móvil. [Reproducción](../firmware/v1/README.md). |
 | 1.5 | **Pendiente de banco**. Lucca prepara la prueba con ambas placas. | Medir corriente y latencia por mitad, con énfasis en la izquierda. Comprobar escritura, BLE, USB de cada lado, despertar, selección tras reinicio y autonomía en las mismas condiciones. |
+| 1.6 | **Verificado en software.** La copia de un cuadro completo en el perfil personal pasó de 757 346 a 2803 instrucciones ARM por lado, con 208 bytes más de programa y la misma RAM estática. | [Prueba del código enlazado](../firmware/v1/test_paint.py) y [comparación de píxeles](../firmware/v1/test_screen.c). Se verificaron 24 UF2 generales, el par personal y un par mixto. El respaldo personal de esta entrega mantiene Eco y Normal sin Boot en CFG. Queda medir el efecto eléctrico en 1.5. |
 
 ### 2. Placas, montaje y personalización
 
