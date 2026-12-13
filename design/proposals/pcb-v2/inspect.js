@@ -6,6 +6,32 @@ import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js';
 const el = id => document.getElementById(id);
 const view = el('view');
 const state = {side:0, choice:0, steps:0, theme:0, sensor:1};
+const sample = [0,0];
+const lcd = el('lcd');
+const texture = new T.CanvasTexture(lcd);
+texture.colorSpace = T.SRGBColorSpace;
+texture.magFilter = T.NearestFilter;
+function statusPanel(hand){
+    const side=state.side, index=sample[side];
+    const frame=atob(data.frames[hand][index]);
+    const ctx=lcd.getContext('2d');
+    const raster=ctx.createImageData(160,68);
+    for(let p=0;p<10880;p++){
+        const i=side?p:10879-p;
+        const white=frame.charCodeAt(i>>3)&(1<<(i&7));
+        const k=p*4;
+        raster.data[k]=white?230:22;
+        raster.data[k+1]=white?238:44;
+        raster.data[k+2]=white?222:44;
+        raster.data[k+3]=255;
+    }
+    ctx.putImageData(raster,0,0);
+    texture.needsUpdate=true;
+    Array.from(el('supply').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    const mode=['3.8 V','USB','sin lectura'][index];
+    lcd.setAttribute('aria-label',(side?'Derecha':'Izquierda')+' · '+mode+
+        (side?(index===2?' · Sin enlace':' · Enlazada'):' · CFG · 61 palabras por minuto'));
+}
 const colors = {dark:0x253237, ivory:0xffefd1, accent:0x89b9ac, plate:0x4e7074,
     brass:0xffbc35, body:0x29494b, glass:0x557577, pcb:0x176255, theme:0xe66836};
 const themes = [[0xe66836,0xf2ac78], [0x435995,0xa4b9e0], [0x477d66,0xaaca92]];
@@ -87,6 +113,8 @@ function select(reframe){
     el('name').textContent=labels[choice];
     el('note').textContent=details[choice];
     el('power').hidden=choice!==1;
+    el('dock').hidden=choice!==2;
+    if(choice===2)statusPanel(which);
     energy();
     const check=data.checks[which];
     el('gap').textContent='Holgura nominal de carcasa '+check.trim_chassis.toFixed(2)+' mm · Guía del pasador '+check.pin_guide.toFixed(2)+' mm por lado.';
@@ -125,6 +153,13 @@ async function load(){
             ball.position.set(center.x,center.y,center.z+size.z/2-4);
             mesh.add(frame,pcb,carrier,ball);
         }
+        if(group==='ball' && name.endsWith('-display.stl')){
+            // Local center of the glass in revI. Compensate the carrier angle.
+            const image=new T.Mesh(new T.PlaneGeometry(28,11.9),new T.MeshBasicMaterial({map:texture}));
+            image.position.set(hand==='left'?123:37,-33.8,14.32);
+            image.rotation.z=-angle*Math.PI/180;
+            mesh.add(image);
+        }
         mesh.position.set(...at);
         mesh.rotation.z=angle*Math.PI/180;
         scene.add(mesh);
@@ -136,6 +171,11 @@ async function load(){
             select(id==='choice'||id==='side');
         });
     }
+    Array.from(el('supply').children).forEach((button,i)=>button.onclick=()=>{
+        sample[state.side]=i;
+        statusPanel(state.side?'right':'left');
+        render();
+    });
     el('minutes').oninput=energy;
     el('reset').onclick=center;
     new ResizeObserver(resize).observe(view);

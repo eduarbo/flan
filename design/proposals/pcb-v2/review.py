@@ -116,6 +116,7 @@ def build():
             "parts": instances,
             "checks": checks,
             "costs": accessory_costs(),
+            "frames": json.loads((OUTPUT / "landscape.json").read_text()),
         },
         separators=(",", ":"),
     )

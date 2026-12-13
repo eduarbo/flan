@@ -59,8 +59,9 @@ def build():
             "",
         ):
             entries[path.relative_to(OUT).as_posix()] = path
-    for name in ("desmontaje", "extension", "movil", "pantalla", "touchpad"):
+    for name in ("desmontaje", "estado", "extension", "movil", "pantalla", "touchpad"):
         entries["vistas/" + name + ".png"] = OUT / (name + ".png")
+    entries["pruebas/landscape.json"] = OUT / "landscape.json"
     for directory, name in [
         ("retained", "retention"),
         ("cad", "checks"),
@@ -110,6 +111,11 @@ def build():
         "gauges.py",
         "inspect.html",
         "inspect.js",
+        "landscape.h",
+        "landscape_zmk.c",
+        "test_compact.py",
+        "test_landscape.c",
+        "test_landscape.py",
         "mate.py",
         "mechanical.py",
         "package_study.py",

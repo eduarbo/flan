@@ -21,6 +21,8 @@ footer{margin-top:24px;color:#506660;font-size:12px}a{color:inherit}
 @media(max-width:710px){section{grid-template-columns:1fr;gap:8px}aside{border:none;padding:0}button{font-size:13px;padding:9px 10px}#view{min-height:290px;height:42vh}header{gap:4px}nav{gap:1px}#hint{font-size:11px;bottom:8px}h1{margin:16px 0}header strong{font-size:18px}}
 [hidden]{display:none!important}#power{margin-bottom:12px}#sensor{width:fit-content;margin:8px 0}input{display:block;margin:9px 0;width:100%;accent-color:#193c3b}
 #estimate{font-size:14px;font-weight:650;margin-bottom:6px}#power p:last-child{font-size:12px}
+#lcd{width:min(320px,100%);image-rendering:pixelated;touch-action:auto;height:auto;border-radius:4px}
+#supply{width:fit-content;margin:8px 0}#dock p{font-size:12px}
 </style>
 <main>
 <header><strong>Flan36 <span style="font-weight:400">/ V2</span></strong><span class="tag">Estudio de ajuste · Sin fabricar</span></header>
@@ -32,7 +34,10 @@ footer{margin-top:24px;color:#506660;font-size:12px}a{color:inherit}
 <section><div><label>Orden de desmontaje</label><div class="controls" id="steps"><button>Armado</button><button>Pasadores</button><button>Módulo</button><button>Carcasa</button><button>Marco</button></div>
 <p id="action" aria-live="polite"></p></div><aside><small id="name"></small><p id="note"></p><div id="power" hidden><nav id="sensor" aria-label="Sensor y soporte"><button>Gen6s</button><button>Pinnacle</button></nav>
 <label for="minutes">Uso activo <span id="use"></span></label><input id="minutes" type="range" min="0" max="30" value="10">
-<p id="estimate" aria-live="polite"></p><p>Estimación a 30 días con 76 mAh útiles, 3.7 V de batería y 90 % de eficiencia. Sensor a 3 V, apagado el resto del día. Faltan radio adicional, arranque y mediciones.</p></div><p id="gap"></p></aside></section>
+<p id="estimate" aria-live="polite"></p><p>Estimación a 30 días con 76 mAh útiles, 3.7 V de batería y 90 % de eficiencia. Sensor a 3 V, apagado el resto del día. Faltan radio adicional, arranque y mediciones.</p></div><div id="dock" hidden><label>Estado simulado · U1</label>
+<nav id="supply" aria-label="Fuente de la mitad visible"><button>Batería</button><button>USB</button><button>Sin datos</button></nav>
+<canvas id="lcd" width="160" height="68" aria-label="Estado del panel horizontal"></canvas>
+<p>Captura de firmware con datos de prueba. USB indica alimentación local. Cada mitad conserva su propia selección.</p></div><p id="gap"></p></aside></section>
 <footer>Flan36 · Talavera · Geometría exterior. Se omiten la electrónica interior y el cableado. Los sensores representan su volumen máximo de estudio. No conectar.
 <br>Keycaps KLP Lame de braindefender · CC BY-SA 4.0 · Three.js · MIT · Flan · GPL-3.0-or-later. Ver las atribuciones del repositorio.</footer>
 </main>

@@ -31,7 +31,7 @@ El paquete incluye los cierres **con seguro**. Para probar primero solo el mecan
 
 1. **Pantalla sola.** nice!view en J2, marco Talavera y ambos rellenos. La entrada al bootloader de la nice!nano se mantiene en el reset físico.
 2. **Touchpad en vez de la pantalla.** El soporte toma carga del lateral y pasa sobre el hueco. [Cirque Gen6s TM023023-1-306I](https://www.cirque.com/glidepoint-circle-trackpads/) usa I²C, seis contactos y una envolvente de referencia Ø23 × 5.05. [Pinnacle TM023023](https://www.mouser.com/pdfdocs/TM023023_SPI-I2C-PINNTrackpad_SPEC1-11.pdf#page=5) usa otro conector de 12 contactos. Su máximo sin cubierta adicional es Ø23.45 × 5.36. En el alojamiento original quedaban solo 0.075 por lado. [pinnacle.py](pinnacle.py) genera la segunda cuna con 0.30 nominales por lado y Z máximo 22.76.
-3. **Trackball lateral y pantalla reubicada.** [Pimoroni PIM447](https://shop.pimoroni.com/products/trackball-breakout) ocupa 25 × 22 × 11. La bola del visor es ilustrativa. El fabricante indica 3.3 o 5 V. **No conectarlo a la salida propuesta de 3.0 V.** [display.py](display.py) gira la nice!view 90° en sentidos opuestos, abre paso a los contactos y deja 0.30 bajo el respaldo y 0.40 al espaciador y al zócalo. El módulo, el adaptador y su fijación final siguen sin calificar. La pantalla horizontal también requerirá rotar el contenido en firmware.
+3. **Trackball lateral y pantalla reubicada.** [Pimoroni PIM447](https://shop.pimoroni.com/products/trackball-breakout) ocupa 25 × 22 × 11. La bola del visor es ilustrativa. El fabricante indica 3.3 o 5 V. **No conectarlo a la salida propuesta de 3.0 V.** [display.py](display.py) gira la nice!view 90° en sentidos opuestos, abre paso a los contactos y deja 0.30 bajo el respaldo y 0.40 al espaciador y al zócalo. El módulo, el adaptador y su fijación final siguen sin calificar. El visor muestra capturas del panel de estado horizontal de prueba. La posición del área activa sobre el cristal es aproximada.
 
 [port.py](port.py) genera un inserto para el marco sin pantalla y evalúa una salida provisional desde J3. Un calibre vertical de 10.2 × 0.5 pasa por el hueco. La banda horizontal de 0.20 deja 0.25 al marco y 0.30 al soporte del touchpad. Son dos secciones de control independientes. No demuestran que se pueda doblar el flex, soldarlo ni aliviar la tracción. Faltan además el retorno J2 para la pantalla desplazada, las tolerancias del cable real, retención del inserto y validación del sensor en su cuna.
 
@@ -49,6 +49,24 @@ El paquete incluye los cierres **con seguro**. Para probar primero solo el mecan
 El FFC de cada sensor exige su propio adaptador. La interfaz común en esta etapa es mecánica. Para el adaptador eléctrico hay que verificar identificación, orientación del contacto 1, tensión, resistencias de bus, estado al desconectar y ausencia de retorno por GPIO. J2 conserva su propia rama. Los datos de batería y la protección de polaridad estudiada provienen de la U1 A0. Con nice!nano se mantienen las limitaciones de revI.
 
 La pantalla original y TWIM0 comparten 0x40003000 en el árbol del nRF52840 fijado en el repositorio. [buses.py](buses.py) probó SPIM2 para el panel en 0x40023000, TWIM1 para el gestor y TWIM0 para el puerto. No cambia la placa ni el firmware en uso. En las dos compilaciones ARM de banco, con RC, el incremento frente al panel A0 fue de 212 bytes de imagen por lado. Se ocuparon 74 456 bytes de RAM a la izquierda y 61 884 a la derecha. Se verificaron los símbolos de bajo consumo. El ensayo no incorpora controlador de puntero ni habilita AUX. Se descartan los binarios al terminar.
+
+### Pantalla horizontal de la extensión
+
+En **Trackball + LCD** se puede simular batería, USB y pérdida de datos por separado en cada mitad. El visor muestra las salidas del [ensayo de LVGL](test_landscape.py). En la izquierda se distinguen la ruta de escritura, la fuente local, la capa, las palabras por minuto y cinco perfiles. La línea continua indica conexión y la discontinua indica vínculo guardado. En la derecha se ve el enlace entre mitades. USB no acredita carga. La tensión procede de la última lectura válida disponible para ese evento. Puede quedar desactualizada entre eventos.
+
+En el montaje normal la pantalla gira 90° en sentido antihorario respecto al plano de píxeles. Con las poses de la extensión la [imagen de estado](landscape.h) queda invertida 180° en la izquierda y directa en la derecha. Se escribe en el orden de bits del LS0xx. El [adaptador de ZMK](landscape_zmk.c) usa sus eventos y la última muestra disponible sin añadir consultas periódicas al gestor de energía. El ensayo usa un perfil propio de estado. Los 31 diseños verticales y la selección Eco y Normal siguen en el firmware V1.
+
+Se probaron 259 estados por lado bajo LVGL con datos simulados. Se comparó la copia directa con el dibujo por píxel de Zephyr. Al cambiar únicamente el indicador de 3.8 V a USB se enviaron 7 de 68 filas. Repetir el estado no disparó otro refresco. Se comprobó la reposición de la imagen después de perder la copia de referencia. La prueba de ARM comprueba el enlace de los eventos, la pantalla y los tres buses. Quedan el panel real, las dos orientaciones, la primera tecla, el cambio de alimentación y las corrientes.
+
+| Prueba Flan36 con reloj RC | RAM izquierda en bytes | RAM derecha en bytes |
+|---|---:|---:|
+| Estado vertical con los tres buses | 74 456 | 61 884 |
+| Estado horizontal con el mapa de memoria de A0 | 61 776 | 44 716 |
+| Estado horizontal con 64 KiB por mitad | 61 776 | 44 724 |
+
+**Prueba aislada de memoria.** La última variante deja 3760 bytes de margen de enlace en la izquierda y 20 812 en la derecha. [El ensayo en Cortex-M4 emulado](test_compact.py) ejecuta la rutina de arranque enlazada con los 192 KiB superiores sin mapear. En 1024 combinaciones por mitad se comprobó la lectura posterior, la conservación de las solicitudes de retención y el fallo de escritura. La prueba no arranca el sistema completo. La versión ordinaria de A0 conserva 96 KiB a la izquierda y 256 KiB a la derecha.
+
+La reducción de RAM permite ensayar apagar una sección de 32 KiB adicional en la izquierda. No se le asigna un ahorro de corriente sin medición. Antes de adoptar esta variante hay que medir el máximo de pila y uso dinámico durante conexión, actividad simultánea y despertar. Para pasar a una imagen que use más RAM hay que seguir la [secuencia de reinicio de A0](u1-a0/firmware/README.md#ram-y-despertar-por-tecla). El ensayo descarta todos los binarios y mantiene AUX y carga apagadas.
 
 ### Consumo antes de elegir el puntero
 
@@ -120,6 +138,10 @@ python3 -B "$v/pair_energy.py"
 python3 -B "$v/test_pair_energy.py"
 # Requiere FLAN36_ZMK_WORKSPACE y CROSS_COMPILE del entorno fijado de U1.
 python3 -B "$v/buses.py"
+python3 -B "$v/buses.py" --horizontal
+# El ensayo de memoria usa pyelftools 0.33 y Unicorn 2.1.4.
+python3 -B "$v/buses.py" --horizontal --compact
+python3 -B "$v/test_landscape.py"
 python3 -B "$v/review.py"
 node "$v/test_review.cjs"
 python3 -B "$v/package_study.py"

@@ -36,12 +36,31 @@ const path = require('node:path');
     await page.locator('#minutes').fill('1');
     assert.match(await page.locator('#estimate').textContent(), /Quedan 639/);
     await pick('choice',2); await pick('theme',1); await pick('side',1); await snap('extension');
+    const readLcd=()=>page.locator('#lcd').evaluate(el=>el.toDataURL());
+    const frames=new Set();
+    for (const side of [1,0]){
+      await pick('side',side);
+      for (let i=0;i<3;i++){
+        await pick('supply',i);
+        frames.add(await readLcd());
+      }
+    }
+    assert.equal(frames.size,6);
+    await pick('supply',1);
+    const leftUsb=await readLcd();
+    await pick('side',1);
+    assert.equal(await page.locator('#supply button').nth(2).getAttribute('aria-pressed'),'true');
+    await pick('supply',0);
+    await pick('side',0);
+    assert.equal(await readLcd(),leftUsb);
+    await snap('estado');
+    await pick('side',1);
     for (let i=1;i<=4;i++) await pick('steps',i);
     await snap('desmontaje');
     await page.setViewportSize({width:360,height:800});
     await page.locator('#reset').click(); await snap('movil');
-    assert.equal(shows.size,5);
+    assert.equal(shows.size,6);
     assert.deepEqual(errors,[]);
-    console.log('Offline · both halves, three assemblies, five positions, three finishes, desktop and mobile');
+    console.log('Offline · both halves, three assemblies, five positions, three finishes, six LCD frames, separate USB, desktop and mobile');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

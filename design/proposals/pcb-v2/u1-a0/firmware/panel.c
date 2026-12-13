@@ -9,6 +9,7 @@
 #include "panel_state.h"
 #include "refresh.h"
 #include "rows.h"
+#ifdef CONFIG_NICE_VIEW_WIDGET_STATUS
 #ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
 #include "turn.h"
 #endif
@@ -24,6 +25,8 @@ void __wrap_draw_battery(lv_obj_t *canvas, const struct status_state *state) {
     init_label_dsc(&label, LVGL_FOREGROUND, &lv_font_unscii_8, LV_TEXT_ALIGN_LEFT);
     lv_canvas_draw_text(canvas, 0, 4, 33, &label, text);
 }
+
+#endif
 
 #define PANEL DT_CHOSEN(zephyr_display)
 #define LCD DT_PHANDLE(PANEL, panel)

@@ -2,6 +2,7 @@
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 
+import argparse
 import os
 import re
 import shutil
@@ -36,7 +37,7 @@ AUX = """
 """
 
 
-def build(temp, workspace, side):
+def build(temp, workspace, side, horizontal, compact):
     name = f"36-{side}-panel-rc"
     dest = temp / "fw" / name
     conf = [FW / "panel.conf"]
@@ -44,6 +45,19 @@ def build(temp, workspace, side):
     if side == "left":
         conf.append(FW / "central.conf")
         overlays.insert(0, FW / "central.overlay")
+    module = FW
+    if horizontal:
+        module = temp / "module"
+        settings = temp / f"{side}.conf"
+        settings.write_text(
+            "CONFIG_NICE_VIEW_WIDGET_STATUS=n\nCONFIG_LV_FONT_UNSCII_8=y\n"
+            + ("CONFIG_ZMK_WPM=y\n" if side == "left" else "")
+        )
+        conf.append(settings)
+    if compact:
+        overlay = temp / "compact.overlay"
+        overlay.write_text("&sram0 { reg = <0x20000000 0x10000>; };\n")
+        overlays.append(overlay)
     keymap = temp / "keymaps/flan36.keymap"
     command = [
         os.environ.get("FLAN36_WEST", "west"),
@@ -57,7 +71,7 @@ def build(temp, workspace, side):
         "--",
         f"-DSHIELD=flan36_{side} nice_view",
         f"-DZMK_CONFIG={temp}/config",
-        f"-DZMK_EXTRA_MODULES={FW}",
+        f"-DZMK_EXTRA_MODULES={module}",
         "-DEXTRA_CONF_FILE=" + ";".join(map(str, conf)),
         "-DEXTRA_DTC_OVERLAY_FILE=" + ";".join(map(str, overlays)),
         f"-DKEYMAP_FILE={keymap}",
@@ -74,7 +88,7 @@ def build(temp, workspace, side):
     if job.returncode:
         sys.exit(job.stdout[-2400:])
     verify.OUT = temp
-    verify.check(36, side, "panel", "rc")
+    verify.check(36, side, "panel", "rc", horizontal=horizontal, compact=compact)
     z = dest / "zephyr"
     cfg = (z / ".config").read_text()
     for name in ("SPIM2", "TWIM0", "TWIM1"):
@@ -90,10 +104,21 @@ def build(temp, workspace, side):
         int(re.search(r"^([0-9a-f]+) \w _image_ram_end$", sym, re.MULTILINE)[1], 16)
         - 0x20000000
     )
+    if compact:
+        from test_compact import exercise
+
+        exercise(z / "zmk.elf")
     print(side, "SPIM2 + TWIM0 + TWIM1, RAM", used, flush=True)
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--horizontal", action="store_true")
+    parser.add_argument("--compact", action="store_true")
+    args = parser.parse_args()
+    compact, horizontal = args.compact, args.horizontal
+    if compact and not horizontal:
+        parser.error("--compact requires --horizontal")
     workspace = Path(os.environ["FLAN36_ZMK_WORKSPACE"]).resolve()
     os.environ.update(
         ZEPHYR_BASE=str(workspace / "zephyr"), ZEPHYR_TOOLCHAIN_VARIANT="cross-compile"
@@ -121,8 +146,27 @@ def main():
             layout.replace("&bootloader", "&none")
         )
         (temp / "dock.overlay").write_text(AUX)
+        if horizontal:
+            module = temp / "module"
+            shutil.copytree(FW, module)
+            for source in (
+                HERE / "landscape.h",
+                HERE / "landscape_zmk.c",
+                ROOT / "firmware/display/assets.h",
+                ROOT / "firmware/display/assets.c",
+            ):
+                shutil.copy(source, module)
+            with (module / "CMakeLists.txt").open("a") as file:
+                file.write("\nzephyr_library_sources(landscape_zmk.c assets.c)\n")
+                if compact:
+                    file.write("""
+zephyr_library_compile_definitions(FLAN_U1_DOCK_64)
+if(NOT CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  zephyr_library_sources(ram.c)
+endif()
+""")
         for side in ("left", "right"):
-            build(temp, workspace, side)
+            build(temp, workspace, side, horizontal, compact)
 
 
 if __name__ == "__main__":

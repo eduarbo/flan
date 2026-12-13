@@ -16,7 +16,7 @@ PINS = {int(k): (int(port), int(pin)) for k, port, pin in re.findall(
 assert len(PINS) == 18
 
 
-def check_calls(elf, central, panel):
+def check_calls(elf, central, panel, horizontal=False):
     """Check the calls in the ARM image, including GNU ld interposition."""
     targets = {("activity_expiry_function", "z_impl_k_timer_start"),
                ("activity_expiry_function", "k_work_submit")}
@@ -44,7 +44,7 @@ def check_calls(elf, central, panel):
             ("blank", "u1_refresh_blank"),
             ("write_panel", "write_lines"),
         })
-    if panel and central:
+    if panel and central and not horizontal:
         targets.update((name, "__wrap_rotate_canvas") for name in
                        ("draw_top", "widget_layer_status_work_cb", "widget_output_status_work_cb"))
     code = subprocess.check_output([os.environ["CROSS_COMPILE"] + "objdump", "-d", str(elf)],
@@ -58,8 +58,8 @@ def check_calls(elf, central, panel):
     assert not targets, (elf, targets)
 
 
-def check_memory(folder, central, config, tree, symbols):
-    size = 96 if central else 256
+def check_memory(folder, central, config, tree, symbols, compact=False):
+    size = 64 if compact else 96 if central else 256
     start = 0x20000000
     limit = start + size * 1024
     assert int(config["SRAM_SIZE"]) == size and int(config["SRAM_BASE_ADDRESS"], 0) == start
@@ -79,10 +79,11 @@ def check_memory(folder, central, config, tree, symbols):
     assert all(start <= addr < end for sym, addr in addresses.items() if "stack" in sym
                and start <= addr < 0x20040000)
     for sym in ("u1_ram_probe", "u1_limit_ram", "__init_u1_limit_ram"):
-        assert (sym in addresses) == central, (folder, sym)
+        assert (sym in addresses) == (central or compact), (folder, sym)
 
 
-def check(n, side, profile, clock):
+def check(n, side, profile, clock, *, horizontal=False, compact=False):
+    assert not compact or (horizontal and profile == "panel")
     name = f"{n}-{side}-{profile}-{clock}"
     folder = OUT / "fw" / name / "zephyr"
     config = dict(re.findall(r"^CONFIG_(\w+)=(.+)$", (folder / ".config").read_text(), re.M))
@@ -123,7 +124,7 @@ def check(n, side, profile, clock):
     expected = (ROOT / f"firmware/config/flan{n}.keymap").read_text()
     assert (OUT / f"keymaps/flan{n}.keymap").read_text() == expected.replace("&bootloader", "&none")
     central = side == "left"
-    check_memory(folder, central, config, tree, symbols)
+    check_memory(folder, central, config, tree, symbols, compact)
     assert config.get("ZMK_KSCAN_MATRIX_POLLING") != "y"
     assert config["ZMK_KSCAN_DEBOUNCE_PRESS_MS"] == config["ZMK_KSCAN_DEBOUNCE_RELEASE_MS"] == "-1"
     assert "debounce-scan-period-ms" not in tree
@@ -147,20 +148,33 @@ def check(n, side, profile, clock):
     else:
         assert config.get("BT_GAP_AUTO_UPDATE_CONN_PARAMS") != "y"
     panel = profile == "panel"
-    check_calls(elf, central, panel)
+    check_calls(elf, central, panel, horizontal)
     assert (config.get("ZMK_DISPLAY") == "y") == panel
     assert ("zephyr,display = &u1_panel;" in tree) == panel
     assert (" write_panel" in symbols) == panel
     assert (" __wrap_lv_timer_handler" in symbols) == panel
-    assert (" __wrap_rotate_canvas" in symbols) == (central and panel)
+    assert (" __wrap_rotate_canvas" in symbols) == (central and panel and not horizontal)
     if panel:
-        if central:
+        if horizontal:
+            assert config.get("NICE_VIEW_WIDGET_STATUS") != "y"
+            assert config["USB_DEVICE_STACK"] == "y"
+            assert " rotate_canvas" not in symbols and " lv_canvas_transform" not in symbols
+            for symbol in ("dock_paint", "dock_work_cb", "zmk_event_sub_dockzmk_usb_conn_state_changed",
+                           "zmk_event_sub_dockzmk_battery_state_changed", "flan_font"):
+                assert f" {symbol}\n" in symbols, symbol
+            assert " T zmk_display_status_screen\n" in symbols
+            events = ("layer_state", "wpm_state", "endpoint", "ble_active_profile") if central else (
+                "split_peripheral_status",)
+            for key in events:
+                assert f" zmk_event_sub_dockzmk_{key}_changed\n" in symbols, key
+        elif central:
             assert " rotate_canvas" not in symbols and " cbuf_tmp." not in symbols
             assert " lv_canvas_transform" not in symbols and config["NICE_VIEW_WIDGET_STATUS"] == "y"
         assert config["ZMK_DISPLAY_WORK_QUEUE_DEDICATED"] == "y"
         assert config["LV_DISP_DEF_REFR_PERIOD"] == "30" and config["LV_COLOR_DEPTH"] == "1"
         assert config["LS0XX"] == "y"
-        assert " __wrap_draw_battery" in symbols and " draw_battery" not in symbols
+        assert (" __wrap_draw_battery" in symbols) == (not horizontal)
+        assert " draw_battery" not in symbols
         assert " bolt\n" not in symbols and config["LV_FONT_UNSCII_8"] == "y"
         assert config["ZMK_DISPLAY_BLANK_ON_IDLE"] == "y"
         assert config["ZMK_DISPLAY_TICK_PERIOD_MS"] == "50"
