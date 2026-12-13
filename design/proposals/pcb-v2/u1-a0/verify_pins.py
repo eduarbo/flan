@@ -205,6 +205,49 @@ def check_power(board, mcu):
     print("U2 · 33/33 · VSET2, ramas, USB, capa de masa y exclusión RF correctos")
 
 
+def check_usb_return(board, vias):
+    """Check the filled GND regions directly beneath the D+ crossover."""
+    bridge, = [t for t in board.GetTracks() if t.GetNetname() == "/USB_DP"
+               and not isinstance(t, pcb.PCB_VIA) and t.GetLayer() == pcb.F_Cu]
+    points = [bridge.GetStart(), bridge.GetEnd()]
+    transitions = [v.GetPosition() for v in vias if v.GetNetname() == "/USB_DP"]
+    assert all(pt in transitions for pt in points)
+    assert bridge.GetLength() <= pcb.FromMM(1.45)
+    center = pcb.VECTOR2I((points[0].x + points[1].x) // 2, (points[0].y + points[1].y) // 2)
+    planes = {}
+    for layer in (pcb.In1_Cu, pcb.In2_Cu):
+        zone, = [z for z in board.Zones() if z.GetNetname() == "/GND" and z.GetLayer() == layer]
+        assert zone.IsFilled()
+        poly = zone.GetFilledPolysList(layer)
+        idx, = [i for i in range(poly.OutlineCount()) if poly.Contains(center, i)]
+        planes[layer] = (poly, idx)
+    # The nearest via by distance alone can belong to a different island.
+    ground = [v.GetPosition() for v in vias if v.GetNetname() == "/GND" and
+              all(poly.Contains(v.GetPosition(), idx) for poly, idx in planes.values())]
+    distances = [min((pt - v).EuclideanNorm() for v in ground) / 1e6
+                 for pt in sorted(points, key=lambda pt: pt.x)]
+    assert distances[0] <= 1.08 and distances[1] <= .61, distances
+
+    # Sample trace centerlines every 10 µm, except at D+ via clearances.
+    for track in board.GetTracks():
+        if isinstance(track, pcb.PCB_VIA) or track.GetNetname() not in (
+                "/USB_DM", "/USB_DP", "/PHY_DM", "/PHY_DP"):
+            continue
+        layer = pcb.In2_Cu if track.GetLayer() == pcb.B_Cu else pcb.In1_Cu
+        poly, idx = planes[layer]
+        start, end = track.GetStart(), track.GetEnd()
+        n = max(1, math.ceil(track.GetLength() / 10000))
+        for i in range(n + 1):
+            pt = pcb.VECTOR2I(start.x + round((end.x - start.x) * i / n),
+                              start.y + round((end.y - start.y) * i / n))
+            if track.GetNetname() == "/USB_DP" and any(
+                    (pt - v).EuclideanNorm() <= pcb.FromMM(.365) for v in points):
+                continue
+            assert poly.Contains(pt, idx), (track.GetNetname(), pt)
+    print(f"USB · D+ {bridge.GetLength()/1e6:.2f} mm en F.Cu · "
+          f"vías comunes de masa a {distances[0]:.3f} y {distances[1]:.3f} mm")
+
+
 def check_copper(board, connector):
     # The J1 hole-to-copper rule relies on the full 0.25 mm annular ring.
     assert all(p.GetSize() == pcb.VECTOR2I_MM(1.5, 1.5) for p in connector.values())
@@ -226,6 +269,7 @@ def check_copper(board, connector):
             if t.GetLayer() != pcb.B_Cu:
                 assert signal == "/USB_DP" and t.GetLayer() == pcb.F_Cu
                 assert max(t.GetStart().y, t.GetEnd().y) <= pcb.FromMM(88)
+    check_usb_return(board, vias)
     print(f"{len(vias)} vías de 0.45/0.20 mm · USB inferior salvo el cruce de D+ en J6")
 
 
