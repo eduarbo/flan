@@ -60,7 +60,7 @@ def check_calls(elf, central, panel):
 
 
 def check_memory(folder, central, config, tree, symbols):
-    size = 128 if central else 256
+    size = 96 if central else 256
     start = 0x20000000
     limit = start + size * 1024
     assert int(config["SRAM_SIZE"]) == size and int(config["SRAM_BASE_ADDRESS"], 0) == start

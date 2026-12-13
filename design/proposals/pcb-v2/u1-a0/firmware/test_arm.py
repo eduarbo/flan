@@ -12,7 +12,7 @@ from unicorn.arm_const import (UC_CPU_ARM_CORTEX_M4, UC_ARM_REG_SP, UC_ARM_REG_P
                                UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3,
                                UC_ARM_REG_LR)
 
-STACK = 0x2001fff0
+STACK = 0x20017ff0
 END, CALLBACK = 0xfc000, 0xfd000
 PORTS = (0x50000000, 0x50000300)
 
@@ -22,7 +22,7 @@ class Matrix:
         self.cpu = m = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_THUMB | uc.UC_MODE_MCLASS)
         m.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4)
         m.mem_map(0, 0x100000)
-        m.mem_map(0x20000000, 0x20000)
+        m.mem_map(0x20000000, 0x18000)
         m.mem_map(PORTS[0], 4096)
         with Path(file).open("rb") as f:
             elf = ELFFile(f)
@@ -70,7 +70,7 @@ class Matrix:
     def rotation(self, symbol):
         """Exercise the linked nice!view rotation. Stub allocation and redraw only."""
         m = self.cpu
-        obj, buf, heap = 0x20016000, 0x20017000, 0x20019000
+        obj, buf, heap = 0x20014000, 0x20014800, 0x20015b00
         assert self.symbols["_image_ram_end"] <= obj
         # lv_canvas_t.dsc at +60 on the pinned 32-bit LVGL build.
         # TRUE_COLOR, 68 x 68, 1 byte per lv_color_t even at depth 1.
@@ -217,13 +217,13 @@ class Matrix:
         m.hook_del(handle)
 
     def ram(self):
-        # Drive the init entry from the actual image. The upper 128 KiB are
+        # Drive the init entry from the actual image. The upper 160 KiB are
         # unmapped for the entire test, including both advertising and scans.
         m = self.cpu
         power, clear = 0x40000980, 0x40000988
         entry = self.u32(self.symbols["__init_u1_limit_ram"])
         assert entry == self.symbols["u1_limit_ram"] | 1
-        assert self.symbols["__kernel_ram_end"] == 0x20020000
+        assert self.symbols["__kernel_ram_end"] == 0x20018000
         probe = self.symbols["u1_ram_probe"]
         m.mem_map(0x40000000, 4096)
         writes = []
@@ -233,7 +233,7 @@ class Matrix:
             if op == uc.UC_MEM_READ:
                 assert reg == power
                 return
-            assert reg == clear and value == 0x3c
+            assert reg == clear and value == 0x3e
             writes.append(value)
             if respond:
                 machine.mem_write(power, struct.pack("<I", self.u32(power) & ~value))
@@ -242,10 +242,10 @@ class Matrix:
                             begin=0x40000000, end=0x40000fff)
         # Reset, already off, partial, retention in each unused section,
         # retention outside the mask, missing low section, write ignored.
-        cases = [(0xffff, 0xffc3, 0), (3, 3, 0), (0x17, 3, 0),
-                 (0x3003f, 0x30003, 0), (0x3e, 0x3e, -16), (0x3d, 0x3d, -16),
-                 (0x3f, 0x3f, -5)]
-        for bit in range(18, 22):
+        cases = [(0xffff, 0xffc1, 0), (1, 1, 0), (0x17, 1, 0),
+                 (0x1003f, 0x10001, 0), (0x3e, 0x3e, -16), (0x3d, 1, 0),
+                 (3, 1, 0), (0x3f, 0x3f, -5)]
+        for bit in range(17, 22):
             retained = 0x3f | (1 << bit)
             cases.append((retained, retained, -16))
         for before, after, rc in cases:
@@ -256,7 +256,7 @@ class Matrix:
             m.emu_start(entry, END, count=100)
             assert m.reg_read(UC_ARM_REG_PC) == END and m.reg_read(UC_ARM_REG_SP) == STACK
             assert m.reg_read(UC_ARM_REG_R0) == (rc & 0xffffffff)
-            assert writes == ([0x3c] if before != after or not respond else [])
+            assert writes == ([0x3e] if before != after or not respond else [])
             assert self.u32(power) == after
             assert struct.unpack("<IIi", m.mem_read(probe, 12)) == (before, after, rc)
         m.hook_del(handle)
