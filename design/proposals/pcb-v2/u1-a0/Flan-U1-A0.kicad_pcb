@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(general
-		(thickness 0.6)
+		(thickness 0.8)
 		(legacy_teardrops no)
 	)
 	(paper "A4")
@@ -4521,10 +4521,10 @@
 			)
 		)
 	)
-	(footprint "Flan_A0:USB_918_418K2023S40033"
+	(footprint "Flan_A0:USB_UJ20-C-H-G-MSMT-3-P16-TR"
 		(layer "B.Cu")
 		(uuid "3ec03334-f20d-4d4d-9951-d7a95e35f674")
-		(at 108.89 79.58 180)
+		(at 108.89 79.08 180)
 		(property "Reference" "J6"
 			(at 0 0 0)
 			(layer "B.SilkS")
@@ -4537,7 +4537,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "918-418K2023S40033"
+		(property "Value" "UJ20-C-H-G-MSMT-3-P16-TR"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -4549,7 +4549,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.sameskydevices.com/product/resource/uj20-c-h-g-msmt-3-p16-tr.pdf"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -4577,8 +4577,8 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(pad "A1" smd rect
-			(at 3.2 -7.1 180)
-			(size 0.6 0.8)
+			(at 3.2 -7.46 180)
+			(size 0.6 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/GND")
 			(pinfunction "GND")
@@ -4587,8 +4587,8 @@
 			(uuid "a54f0035-8332-4b72-899a-cfc714a97bba")
 		)
 		(pad "A4" smd rect
-			(at 2.4 -7.1 180)
-			(size 0.6 0.8)
+			(at 2.4 -7.46 180)
+			(size 0.6 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/USB_IN")
 			(pinfunction "VBUS")
@@ -4597,8 +4597,8 @@
 			(uuid "614891db-aa32-4e22-affc-3443c1b6dffa")
 		)
 		(pad "A5" smd rect
-			(at 1.25 -7.1 180)
-			(size 0.3 0.8)
+			(at 1.25 -7.46 180)
+			(size 0.3 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/CC1")
 			(pinfunction "CC1")
@@ -4607,8 +4607,8 @@
 			(uuid "815fd7d8-d4d4-4ede-bf79-b60122efe308")
 		)
 		(pad "A6" smd rect
-			(at 0.25 -7.1 180)
-			(size 0.3 0.8)
+			(at 0.25 -7.46 180)
+			(size 0.3 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/USB_DP")
 			(pinfunction "D+")
@@ -4617,8 +4617,8 @@
 			(uuid "01fd2532-eccf-4a7d-b203-48173cf1676b")
 		)
 		(pad "A7" smd rect
-			(at -0.25 -7.1 180)
-			(size 0.3 0.8)
+			(at -0.25 -7.46 180)
+			(size 0.3 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/USB_DM")
 			(pinfunction "D-")
@@ -4627,8 +4627,8 @@
 			(uuid "611670f7-f66a-455a-8d54-4c13ab3c6c78")
 		)
 		(pad "A8" smd rect
-			(at -1.25 -7.1 180)
-			(size 0.3 0.8)
+			(at -1.25 -7.46 180)
+			(size 0.3 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "unconnected-(J6-SBU1-PadA8)")
 			(pinfunction "SBU1")
@@ -4637,8 +4637,8 @@
 			(uuid "83449ebc-ec53-44b1-a625-915d9a6dd200")
 		)
 		(pad "A9" smd rect
-			(at -2.4 -7.1 180)
-			(size 0.6 0.8)
+			(at -2.4 -7.46 180)
+			(size 0.6 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/USB_IN")
 			(pinfunction "VBUS")
@@ -4647,8 +4647,8 @@
 			(uuid "ece9e166-89c4-4d67-8083-cc3214ad37bb")
 		)
 		(pad "A12" smd rect
-			(at -3.2 -7.1 180)
-			(size 0.6 0.8)
+			(at -3.2 -7.46 180)
+			(size 0.6 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/GND")
 			(pinfunction "GND")
@@ -4657,8 +4657,8 @@
 			(uuid "7f9946f7-b1fb-460a-9df4-0785c4144ca5")
 		)
 		(pad "B5" smd rect
-			(at -1.75 -7.1 180)
-			(size 0.3 0.8)
+			(at -1.75 -7.46 180)
+			(size 0.3 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/CC2")
 			(pinfunction "CC2")
@@ -4667,8 +4667,8 @@
 			(uuid "78950939-9a6d-436f-9295-2259038e48e3")
 		)
 		(pad "B6" smd rect
-			(at -0.75 -7.1 180)
-			(size 0.3 0.8)
+			(at -0.75 -7.46 180)
+			(size 0.3 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/USB_DP")
 			(pinfunction "D+")
@@ -4677,8 +4677,8 @@
 			(uuid "35ff3566-cc68-4097-a05f-9e7d38a580a5")
 		)
 		(pad "B7" smd rect
-			(at 0.75 -7.1 180)
-			(size 0.3 0.8)
+			(at 0.75 -7.46 180)
+			(size 0.3 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "/USB_DM")
 			(pinfunction "D-")
@@ -4687,8 +4687,8 @@
 			(uuid "924b3521-0507-473e-8bbc-fb16e90b9620")
 		)
 		(pad "B8" smd rect
-			(at 1.75 -7.1 180)
-			(size 0.3 0.8)
+			(at 1.75 -7.46 180)
+			(size 0.3 1.1)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(net "unconnected-(J6-SBU2-PadB8)")
 			(pinfunction "SBU2")
@@ -4697,9 +4697,9 @@
 			(uuid "1a4e417a-e91c-4e14-9d82-9e46427b2ecf")
 		)
 		(pad "S1" thru_hole oval
-			(at -5.54 -6.09 180)
-			(size 0.9 1.8)
-			(drill oval 0.65 1.4)
+			(at -5.62 -6.1 180)
+			(size 1 1.5)
+			(drill oval 0.6 1.1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
@@ -4709,9 +4709,9 @@
 			(uuid "778b6005-1a7d-4375-b40c-79c5a773b0e5")
 		)
 		(pad "S1" thru_hole oval
-			(at -5.54 -2.089999 180)
-			(size 0.9 2.1)
-			(drill oval 0.65 1.7)
+			(at -5.62 -2.1 180)
+			(size 1 1.9)
+			(drill oval 0.6 1.5)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
@@ -4721,9 +4721,9 @@
 			(uuid "19b3877f-1e3f-41c0-b3de-2e9b5890d5b8")
 		)
 		(pad "S1" thru_hole oval
-			(at 5.54 -6.09 180)
-			(size 0.9 1.8)
-			(drill oval 0.65 1.4)
+			(at 5.62 -6.1 180)
+			(size 1 1.5)
+			(drill oval 0.6 1.1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
@@ -4733,9 +4733,9 @@
 			(uuid "1a8f978d-75c6-4365-b742-49c10d55bcb7")
 		)
 		(pad "S1" thru_hole oval
-			(at 5.54 -2.089999 180)
-			(size 0.9 2.1)
-			(drill oval 0.65 1.7)
+			(at 5.62 -2.1 180)
+			(size 1 1.9)
+			(drill oval 0.6 1.5)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
@@ -4745,7 +4745,7 @@
 			(uuid "24fdb194-ab1a-4abe-9fa1-1cfd9a41fd30")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../../../../build/flan-u1-a0/usb-918.step"
+		(model "${KIPRJMOD}/../../../../build/flan-u1-a0/usb-uj20.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7350,7 +7350,7 @@
 	)
 	(gr_line
 		(start 100.65 80)
-		(end 104.31 80)
+		(end 104.27 80)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -7370,8 +7370,8 @@
 		(uuid "6f08604f-e81e-4ecb-81d0-963c26ee3330")
 	)
 	(gr_line
-		(start 104.31 80)
-		(end 104.31 85.74)
+		(start 104.27 80)
+		(end 104.27 85.78)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -7380,8 +7380,8 @@
 		(uuid "354e7b0d-4f45-4fc9-b253-5779b4e95398")
 	)
 	(gr_line
-		(start 104.31 85.74)
-		(end 113.47 85.74)
+		(start 104.27 85.78)
+		(end 113.51 85.78)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -7390,7 +7390,7 @@
 		(uuid "e08c77e1-43d5-407f-9ec4-73523398ac7b")
 	)
 	(gr_line
-		(start 113.47 80)
+		(start 113.51 80)
 		(end 117.13 80)
 		(stroke
 			(width 0.05)
@@ -7400,8 +7400,8 @@
 		(uuid "99e0fb3b-e492-43fd-a6b2-50fa2dc55c36")
 	)
 	(gr_line
-		(start 113.47 85.74)
-		(end 113.47 80)
+		(start 113.51 85.78)
+		(end 113.51 80)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -11709,7 +11709,7 @@
 	)
 	(segment
 		(start 106.14 88.55)
-		(end 107.64 87.05)
+		(end 107.64 87.10)
 		(width 0.1)
 		(layer "B.Cu")
 		(net "/CC1")
@@ -11724,7 +11724,7 @@
 		(uuid "b17b6166-1748-490b-9eb4-9184a5e9ae64")
 	)
 	(segment
-		(start 107.64 87.05)
+		(start 107.64 87.10)
 		(end 107.64 86.65)
 		(width 0.1)
 		(layer "B.Cu")
@@ -11820,7 +11820,7 @@
 		(uuid "1c11def3-4fb3-4b4c-b7d0-a66b524fa8f9")
 	)
 	(segment
-		(start 110.64 87.05)
+		(start 110.64 87.10)
 		(end 111.94 88.35)
 		(width 0.1)
 		(layer "B.Cu")
@@ -11853,7 +11853,7 @@
 	)
 	(segment
 		(start 110.64 86.65)
-		(end 110.64 87.05)
+		(end 110.64 87.10)
 		(width 0.1)
 		(layer "B.Cu")
 		(net "/CC2")

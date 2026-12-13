@@ -11,22 +11,22 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "tools/freecad"))
 import rim_frame  # Registers the features used by the saved model.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from battery_fit import battery_study
+from battery_fit import battery_study, seated_display, check_bay
 
 V = App.Vector
 OUT = ROOT / "build/flan-u1-a0"
-THICKNESS = 0.6
-THICKNESS_TOLERANCE = .10
+THICKNESS = 0.8
+THICKNESS_TOLERANCE = .05
 BBL_TOLERANCE = .254
 
 
-def cable_study(side, model, frame, base):
+def cable_study(side, model, frame, base, display):
     """Sweep a metal plug and an upper-bound overmold through the case opening."""
     usb = next(s for s in model.Solids if abs(s.BoundBox.XLength - 8.94) < 0.001)
     box = usb.BoundBox
     x, y, z = box.Center.x, box.YMax, box.Center.z
     assert abs(box.ZLength - 3.16) < .001
-    assert abs(y + 13.18) < .001
+    assert abs(y + 12.68) < .001
     metal = rim_frame.rounded_y(x - 4.14, x + 4.14, y, -6, z - 1.215, z + 1.215, 1.16)
     # Conservative flush stop. Width and height from USB-IF, corner radius assumed.
     grip = rim_frame.rounded_y(x - 6.175, x + 6.175, y, -6, z - 3.25, z + 3.25, 1.25)
@@ -45,6 +45,8 @@ def cable_study(side, model, frame, base):
         candidate.exportStep(str(file))
         saved = Part.read(str(file))
         assert len(saved.Solids) == len(original.Solids) and abs(saved.Volume - candidate.Volume) < .1
+        if name == "frame":
+            check_bay(saved, side, display)
         gaps = []
         for delta in (-BBL_TOLERANCE, 0, BBL_TOLERANCE):
             moved = grip.copy()
@@ -58,7 +60,7 @@ def check(doc, side, step, prefix):
         return doc.getObject(side + "_" + name).Shape.copy()
 
     ref = shape("NanoV2Visual0").BoundBox
-    display = shape("NiceView")
+    display = seated_display(shape, side)
     frame = shape("RimFrame_talavera")
     # Keep the underside on the original headers. STEP excludes copper and mask.
     pcb = max(step.Solids, key=lambda s: s.Volume).BoundBox
@@ -107,7 +109,7 @@ def check(doc, side, step, prefix):
     lower = Part.makeBox(m.XLength, m.YLength, depth, V(m.XMin, m.YMin, m.ZMin))
     antenna = Part.makeBox(m.XLength, 3.8, depth, V(m.XMin, m.YMin, m.ZMin))
     for part in ("Cell_adafruit_1570", "Cell_301230", "MCUHeaders", "NiceView"):
-        d = antenna.distToShape(shape(part))[0]
+        d = antenna.distToShape(display if part == "NiceView" else shape(part))[0]
         print(f"A0 {prefix}{side} · antena / {part} = {d:.4f} mm", flush=True)
         assert d > 0
     upper = lower.copy()
@@ -126,11 +128,18 @@ def check(doc, side, step, prefix):
         ("display", display), ("marco", frame), ("base", base),
         ("portapines", shape("MCUHeaders")), ("batería", shape("Cell_adafruit_1570")),
     ]:
-        distance = model.distToShape(other)[0]
+        # Restrict the distant case faces before the expensive STEP comparison.
+        # A gap below the expansion is exact. Fall back if the minimum lies outside.
+        region = model.BoundBox
+        region.enlarge(1.)
+        near = [f for f in other.Faces if region.intersect(f.BoundBox)] if label == "base" else []
+        distance = model.distToShape(Part.makeCompound(near) if near else other)[0]
+        if near and distance >= 1.:
+            distance = model.distToShape(other)[0]
         print(f"A0 {side} · STEP / {label} = {distance:.4f} mm", flush=True)
         assert distance > 0, label
-    battery_study(prefix + side, shape, model, BBL_TOLERANCE)
-    cable_study(prefix + side, model, frame, base)
+    frame, base = battery_study(prefix + side, shape, model, BBL_TOLERANCE, frame, base, display)
+    cable_study(prefix + side, model, frame, base, display)
 
 
 if __name__ == "__main__":

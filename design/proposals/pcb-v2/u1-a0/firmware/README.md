@@ -36,12 +36,30 @@ LSOUT2 permanece apagada. Los GPIO de J3 y la interrupción de U2 en P1.10 está
 
 ## Medición y diagnóstico
 
-Se revisaron para el nPM1304 el [bus de 16 bits de dirección](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/ctrl_reg/doc/frontpage.html), los [eventos de medida](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/ctrl_reg/doc/main-registers.html), [VBUS](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/vbusin.html) y los [interruptores de carga de los periféricos](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/loadsw/doc/frontpage.html). El código solo usa el subconjunto necesario para inhibir carga, leer estados, medir VBAT y controlar la alimentación de las ramas.
+Se revisaron para el nPM1304 el [bus de 16 bits de dirección](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/ctrl_reg/doc/frontpage.html), los [eventos de medida](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/ctrl_reg/doc/main-registers.html), [VBUS](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/vbusin.html) y los [interruptores de carga de los periféricos](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/loadsw/doc/frontpage.html). El código solo usa el subconjunto necesario para inhibir carga, verificar el perfil térmico, leer estados, medir VBAT y NTC y controlar la alimentación de las ramas.
 
 Cada 60 s de actividad y al reanudar, ZMK solicita una [conversión puntual de VBAT](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/saadc/doc/frontpage.html). Se descarta la bandera anterior y se verifica VBUS antes y después de convertir. TWIM1 se suspende entre consultas. No se lee VDDH como batería. Sin USB, ZMK estima el porcentaje por tensión para BLE. La pantalla muestra el último voltaje a décimas de voltio, «--» sin muestra o «USB» con alimentación externa. El indicador original de nice!view interpretaba USB como carga. El enlace sustituye esa función y la prueba comprueba que no queda el rayo en el ejecutable.
+
+### Inhibición de carga y termistor
+
+En el arranque se ordena apagar la carga y se exige leerla apagada antes de programar los [límites de U2](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/charger.html). Se bloquea la recarga automática y se exige el NTC de 10 kΩ. Para el [103JT-025](https://www.semitec-global.com/uploads/2022/01/P9-JT-Thermistor.pdf), la tabla da 18 070 Ω a 10 °C y 5811 Ω a 40 °C. El código de 10 bits es `1024 × R / (R + 10000)`. Redondeando hacia dentro se escriben 659 para COLD y COOL, 377 para WARM y HOT. Nordic admite umbrales adyacentes iguales. Se verifican ambos bytes de cada límite.
+
+Los [temporizadores del gestor](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/saadc/doc/frontpage.html) para una eventual carga quedan configurados a 64 ms para la celda y 4 ms para el chip. Se relee 0x50B y se emite el pulso de aplicación en 0x50C, de solo escritura. **No hay orden de inicio de carga.** El pulso no prueba la cadencia física. Verificarla en banco y limitar a 100 pF la capacidad total en paralelo con el NTC.
+
+En batería se conservan las ocho operaciones I²C del camino normal de VBAT. Con VBUS, cada solicitud comprueba el perfil y pide una conversión nueva del termistor. Un error de configuración o lectura provoca otro intento de inhibición. Un bus caído puede impedirlo. La medida de software cada 60 s de actividad no sirve como corte térmico independiente.
+
+| `sample.ntc_raw` válido | `sample.thermal` | Resultado en USB |
+|---|---|---|
+| 0–1 | Posible corto | `-ERANGE` |
+| 2–377 | Caliente | `-ERANGE` |
+| 378–658 | Dentro de la ventana nominal | `-ENODATA` si VBAT se pudo medir |
+| 659–1021 | Frío | `-ERANGE` |
+| 1022–1023 | Posible circuito abierto | `-ERANGE` |
+
+Comprobar primero `diagnostics` y `result`. Con muestra ausente, el cero inicial no significa corto. La ventana se refiere a la resistencia medida. Un desprendimiento con continuidad eléctrica puede dar un valor normal. Verificar el retardo entre la superficie de la celda y el sensor, su aislamiento, tolerancias y la respuesta ante desprendimiento antes de considerar una versión que cargue.
 
 Con USB conectado, la tensión de BAT puede flotar si SW1 está abierto. `-ENODATA` retiene la última estimación BLE y `-EAGAIN` descarta una transición. El porcentaje puede quedar desactualizado. El bit 0 de [BCHGCHARGESTATUS](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/charger.html) está reservado. No inferir presencia de celda ni corriente real.
 
 El símbolo `u1_probe` se inspecciona por **SWD**. USB no transmite este diagnóstico. Aceptar una instantánea solo si `sequence` tiene el mismo valor par distinto de cero antes y después. Comprobar `uptime_ms`, `result` y `sample`. Con `diagnostics` se conservan los bytes de NTC (0x332), estado (0x334), [motivo del fallo](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/charger.html) (0x336) y sensores (0x337). No se limpian los fallos del cargador.
 
-[test_power.c](test_power.c) inyecta 14 fallos de bus durante arranque, 8 al medir sin USB y 13 con USB. Cubre además lectura vencida, espera agotada, cambios de alimentación, conmutadores, carga persistente, umbral y desbordamiento de tiempo. No ejecuta el planificador, la pantalla ni el silicio. Faltan las [pruebas físicas y el presupuesto de autonomía](../README.md).
+[test_power.c](test_power.c) inyecta 38 fallos de bus durante el arranque, 8 al medir sin USB y 31 con USB. Recorre los 1024 códigos del termistor y altera por separado 11 registros del perfil. Cubre además lectura vencida, espera agotada, cambios de alimentación, conmutadores, carga persistente, umbral y desbordamiento de tiempo. No ejecuta el planificador, la pantalla ni el silicio. Faltan las [pruebas físicas y el presupuesto de autonomía](../README.md).

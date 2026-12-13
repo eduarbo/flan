@@ -9,7 +9,13 @@ int u1_wr(uint16_t reg, uint8_t value);
 void u1_wait_ms(unsigned ms);
 int u1_start(bool panel);
 int u1_set_panel(bool on);
+/* A valid NTC measurement does not prove pack presence or thermal contact. */
+enum u1_thermal {
+    U1_NTC_UNKNOWN, U1_NTC_SHORT, U1_NTC_HOT, U1_NTC_IN_RANGE, U1_NTC_COLD, U1_NTC_OPEN
+};
 struct u1_sample {
+    uint16_t ntc_raw;
+    enum u1_thermal thermal;
     int mv;
     uint8_t vbus, charge, fault, fault_sensor, ntc;
     bool diagnostics;

@@ -80,8 +80,41 @@ def check_power(board, mcu):
         assert {net(p) for p in lands} == {signal, "GND"}
         assert all(p.GetSize() == pcb.VECTOR2I_MM(.4, .7) for p in lands)
         assert abs((lands[0].GetPosition() - lands[1].GetPosition()).EuclideanNorm() - pcb.FromMM(.7)) <= 2
+    # End points of the two sensor extensions in battery_fit.sensor_lead.
+    # Unlike the host, A0 is not mirrored between hands.
+    assert board.FindFootprintByReference("J5").GetLayer() == pcb.B_Cu
+    for k, dx in (("1", 3.57), ("2", 5.17)):
+        land = pads(board, "J5")[k]
+        assert land.GetPosition() == pcb.VECTOR2I_MM(108.89 + dx, 91.1)
+        assert land.GetSize() == pcb.VECTOR2I_MM(1, 1.4)
     socket = board.FindFootprintByReference("J6")
     assert socket.GetLayer() == pcb.B_Cu
+    # Same Sky, pp. 2–3, projected through the PCB from the top.
+    # Verify placement independently of KiCad's duplicate-pad connectivity.
+    part = "UJ20-C-H-G-MSMT-3-P16-TR"
+    assert socket.GetValue() == part and str(socket.GetFPID().GetLibItemName()) == "USB_" + part
+    origin = pcb.VECTOR2I_MM(108.89, 79.08)
+    assert socket.GetPosition() == origin
+    offsets = dict(zip("A1 A4 B8 A5 B7 A6 A7 B6 A8 B5 A9 A12".split(),
+                       (-3.2, -2.4, -1.75, -1.25, -.75, -.25, .25, .75, 1.25, 1.75, 2.4, 3.2)))
+    tabs = {(dx, dy) for dx in (-5.62, 5.62) for dy in (2.1, 6.1)}
+    for p in socket.Pads():
+        k = p.GetNumber()
+        pos = p.GetPosition() - origin
+        if k == "S1":
+            dx, dy = pcb.ToMM(pos.x), pcb.ToMM(pos.y)
+            tabs.remove((dx, dy))
+            assert p.GetDrillSize() == pcb.VECTOR2I_MM(.6, 1.5 if dy == 2.1 else 1.1)
+            assert p.GetSize() == pcb.VECTOR2I_MM(1, 1.9 if dy == 2.1 else 1.5)
+        else:
+            assert pos == pcb.VECTOR2I_MM(offsets[k], 7.46)
+            assert p.GetSize() == pcb.VECTOR2I_MM(.6 if abs(offsets[k]) > 2 else .3, 1.1)
+            assert p.IsOnLayer(pcb.B_Cu) and not p.IsOnLayer(pcb.F_Cu)
+    assert not tabs
+    corners = {tuple(pcb.VECTOR2I_MM(dx, dy)) for dx in (-4.62, 4.62) for dy in (.92, 6.70)}
+    edges = {tuple(point - origin) for item in board.GetDrawings() if item.GetLayer() == pcb.Edge_Cuts
+             for point in (item.GetStart(), item.GetEnd())}
+    assert corners <= edges
     usb = defaultdict(list)
     for p in socket.Pads():
         usb[p.GetNumber()].append(net(p))
@@ -96,7 +129,7 @@ def check_power(board, mcu):
                         (16, "PM_SCL"), (19, "PM_SDA"), (3, "PM_IRQ")]:
         assert net(mcu[str(pin)]) == signal
     assert board.GetCopperLayerCount() == 4
-    assert board.GetDesignSettings().GetBoardThickness() == pcb.FromMM(.6)
+    assert board.GetDesignSettings().GetBoardThickness() == pcb.FromMM(.8)
     layers = {pcb.F_Cu, pcb.In1_Cu, pcb.In2_Cu, pcb.B_Cu}
     assert any(layers <= set(z.GetLayerSet().Seq()) and z.GetDoNotAllowTracks()
                and z.GetDoNotAllowVias() and z.GetDoNotAllowZoneFills()
@@ -211,6 +244,7 @@ def host(model, side, coords):
         for p in fp.Pads():
             if net(p) in ("BAT_PLUS", "BAT_SW", "VCC", "RESET"):
                 ends[net(p)].append(fp.GetReference() + "." + p.GetNumber())
+    assert net(pads(board, "J1")["2"]) == "GND"
     assert sorted(ends["BAT_PLUS"]) == ["J1.1", "SW1.1"]
     assert set(ends["RESET"]) == {"U1.RST", "SW2.1"}
     assert sorted(ends["BAT_SW"]) == ["SW1.2", "U1.RAW"]
