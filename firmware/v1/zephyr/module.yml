@@ -1,3 +1,5 @@
 name: flan_v1
 build:
   cmake: .
+  settings:
+    dts_root: .

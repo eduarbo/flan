@@ -57,7 +57,7 @@ def controls(dt, keyboard, side, layer_count=4):
     return [(label, layer.props["bindings"].value) for label, layer in layers.items()]
 
 
-def check_calls(prefix, elf, left, mode, still):
+def check_calls(prefix, elf, left, mode, still, runtime):
     # A linked wrapper need not be called by the intended driver.
     required = set()
     if left:
@@ -75,6 +75,9 @@ def check_calls(prefix, elf, left, mode, still):
             required.update({("refresh", "flan_view_invalidate"), ("refresh", "lv_timer_resume")})
     if still:
         required.add(("refresh", "flan_view_update"))
+    if runtime:
+        required.add(("send", "flan_keys_local") if left else
+                     ("flan_display_events_refresh_state", "flan_sync_route"))
     required = {(caller, "__wrap_" + target) for caller, target in required}
     required.update({("activity_expiry_function", "z_impl_k_timer_start"),
                      ("activity_expiry_function", "k_work_submit")})
@@ -88,7 +91,7 @@ def check_calls(prefix, elf, left, mode, still):
     assert not required, (elf, required)
 
 
-def check_binary(folder, dt, left, mode, still):
+def check_binary(folder, dt, left, mode, still, runtime):
     elf = folder / "zmk.elf"
     binary = (folder / "zmk.bin").read_bytes()
     start, length = dt.label2node["code_partition"].props["reg"].to_nums()
@@ -116,7 +119,8 @@ def check_binary(folder, dt, left, mode, still):
     for fn in ("flan_display_step", "__wrap_flan_view_invalidate", "flan_cell_millivolts", "watch_work"):
         assert (fn in names) == (mode == "companions"), fn
     assert ("__wrap_flan_view_update" in names) == still
-    check_calls(prefix, elf, left, mode, still)
+    assert ("flan_mode_eco" in names) == runtime
+    check_calls(prefix, elf, left, mode, still, runtime)
     data = (folder / "zmk.uf2").read_bytes()
     assert len(data) == ((len(binary) + 255) // 256) * 512
     for i in range(len(data)//512):
@@ -130,7 +134,7 @@ def check_binary(folder, dt, left, mode, still):
     return data
 
 
-def validate_board(folder, keyboard, side, mode, idle_ms=30000, sleep_ms=900000, layer_count=4, still=False):
+def validate_board(folder, keyboard, side, mode, idle_ms=30000, sleep_ms=900000, layer_count=4, still=False, runtime=False):
     dt = dtlib.DT(str(folder / "zephyr.dts"))
     cfg = dict(re.findall(r"^CONFIG_(\w+)=(.*)$", (folder / ".config").read_text(), re.M))
     left = side == "left"
@@ -154,7 +158,7 @@ def validate_board(folder, keyboard, side, mode, idle_ms=30000, sleep_ms=900000,
         assert cells(spi["cs-gpios"]) == [dt.label2node["pro_micro"].props["phandle"].to_num(), 14, 0]
         for pinstate in ("slim_spi_default", "slim_spi_sleep"):
             assert dt.label2node[pinstate].nodes["group1"].props["psels"].to_nums() == [0x40008, 0x50006]
-    return controls(dt, keyboard, side, layer_count), check_binary(folder, dt, left, mode, still)
+    return controls(dt, keyboard, side, layer_count), check_binary(folder, dt, left, mode, still, runtime)
 
 
 def check(size, side, mode):

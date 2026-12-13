@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description: Switch the two displays between Eco and Normal on the central
+compatible: "flan,power-mode"
+include: zero_param.yaml

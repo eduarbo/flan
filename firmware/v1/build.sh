@@ -14,7 +14,7 @@ test "$(git -C modules/lib/gui/lvgl rev-parse HEAD)" = 8a6a2d1d29d17d1e4bdc94c24
 for dep in app zephyr modules/lib/gui/lvgl; do test -z "$(git -C "$dep" status --porcelain)"; done
 size=${1:?36, 42, 46 or 54}
 side=${2:?left or right}
-mode=${3:?status, bare, companions, configured or still}
+mode=${3:?status, bare, companions, configured, still or runtime}
 case "$size" in 36|42|46|54) ;; *) exit 2;; esac
 case "$side" in left|right) ;; *) exit 2;; esac
 shield="flan${size}_$side"
@@ -26,7 +26,7 @@ overlay=
 case "$mode" in
   status) shield="$shield nice_view" ;;
   bare) extra="$root/firmware/config/no-display.conf" ;;
-  companions|configured|still)
+  companions|configured|still|runtime)
     shield="$shield nice_view"
     modules="$modules;$root/firmware/display"
     extra="$root/firmware/display/companions.conf"
@@ -43,9 +43,14 @@ case "$mode" in
   *) exit 2;;
 esac
 build="$output/$size-$side-$mode"
+runtime=OFF
+if [ "$mode" = runtime ]; then
+  runtime=ON
+  keymap=$(python3 -B "$here/configured.py" keymap "$side")
+fi
 still=OFF
 if [ "$mode" = still ]; then still=ON; fi
 "${FLAN36_WEST:-west}" build -s "$workspace/app" -d "$build" -b nice_nano_v2 -- \
   "-DSHIELD=$shield" "-DZMK_CONFIG=$root/firmware/config" \
-  "-DFLAN_V1_STILL=$still" "-DZMK_EXTRA_MODULES=$modules" "-DEXTRA_CONF_FILE=$extra" \
+  "-DFLAN_V1_RUNTIME=$runtime" "-DFLAN_V1_STILL=$still" "-DZMK_EXTRA_MODULES=$modules" "-DEXTRA_CONF_FILE=$extra" \
   "-DEXTRA_DTC_OVERLAY_FILE=$overlay" "-DKEYMAP_FILE=$keymap"

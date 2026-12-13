@@ -6,6 +6,10 @@
 #include <string.h>
 #include <lvgl.h>
 #include "view.h"
+#define FLAN_V1_RUNTIME 1
+static bool selected_eco = true, showing;
+bool flan_mode_eco(void) { return selected_eco; }
+bool flan_mode_notice(void) { return showing; }
 #define __real_flan_view_update flan_view_update
 #include "still.c"
 #undef __real_flan_view_update
@@ -126,12 +130,12 @@ static struct flan_input input = {
     .active = 1, .dark = 1, .battery = 76, .battery_known = 1, .link = 1, .connected = 1,
 };
 static lv_timer_t *animation;
-static bool paired, rest_test, still;
+static bool paired, rest_test, still, runtime;
 static unsigned rest_ticks, rest_bytes, rest_frames, usb_frames, battery_frames, resume_frames;
 static int full_ms;
 static bool awake;
 static void animate(lv_timer_t *timer) {
-    uint16_t next = still ? __wrap_flan_view_update(&input, now) : flan_view_update(&input, now);
+    uint16_t next = (still || runtime) ? __wrap_flan_view_update(&input, now) : flan_view_update(&input, now);
     if (paired) {
         if (input.active && (!awake || now - full_ms >= 5000)) {
             full_ms = now;
@@ -155,6 +159,12 @@ static void pair_event(void) {
         input.dark = 0;
         input.shared = 2;
         input.show_percent = 1;
+    } else if (runtime && (now == 6000 || now == 7500 || now == 8000 || now == 9500)) {
+        showing = now == 6000 || now == 8000;
+        if (showing) selected_eco = !selected_eco;
+    } else if (runtime && (now == 400000 || now == 500000)) {
+        /* Adopt a new status snapshot while already parked. */
+        selected_eco = !selected_eco;
     } else if (now == 305001) {
         input.active = 0;
         if (rest_test) input.sync.life |= FLAN_LIFE_REST;
@@ -195,11 +205,28 @@ static void scene_event(void) {
     }
 }
 
+/* Compare the 68 by 15 layer strip, after actual LVGL and display flush. */
+static void check_label(const char *label) {
+    uint8_t band[H][W / 8] = {0};
+    struct flan_layer layer = flan_layer_of(&input);
+    if (label) layer.name = label;
+    flan_layer_draw(&band[0][0], &layer, input.dark);
+    /* The scene is MSB-first. The LS0xx driver takes each byte LSB-first. */
+    for (int x = 0; x < H; x++) {
+        for (int y = 0; y < FLAN_BAND_ROWS; y++) {
+            int panel_bit = (pixels[x][y / 8] >> (y % 8)) & 1;
+            int scene_bit = (band[x][y / 8] >> (7 - y % 8)) & 1;
+            assert(panel_bit == scene_bit);
+        }
+    }
+}
+
 int main(int argc, char **argv) {
     assert(argc == 4);
     if (!strcmp(argv[3], "32768")) rate = 32768;
     still = !strcmp(argv[1], "still");
-    eco = still || !strcmp(argv[1], "eco");
+    runtime = !strcmp(argv[1], "runtime");
+    eco = runtime || still || !strcmp(argv[1], "eco");
     bool scenes = strcmp(argv[2], "status");
     rest_test = !strncmp(argv[2], "rest-", 5);
     paired = rest_test || !strncmp(argv[2], "pair-", 5);
@@ -248,6 +275,11 @@ int main(int argc, char **argv) {
             if (display_timer.due == clock_tick) display_timer.due += FRAME_TICKS;
             lv_timer_handler();
         }
+        if (runtime && !input.side) {
+            if (now == 6100) check_label("NORM");
+            if (now == 8100) check_label("ECO");
+            if (now == 7600 || now == 9600) check_label(NULL);
+        }
         if (clock_tick % FRAME_TICKS == 0) {
             // The idle frames deliberately differ. Compare the full active
             // session, and again after the first wake refresh has had 100 ms.
@@ -256,6 +288,9 @@ int main(int argc, char **argv) {
             ++snapshots;
         }
         if (now >= 306000 && now < 895000) {
+            if (runtime && (now < 400000 || now > 500200)) {
+                assert(frames == last_frames && octets == last_bytes);
+            }
             rest_frames += frames - last_frames;
             rest_bytes += octets - last_bytes;
         }
@@ -266,7 +301,8 @@ int main(int argc, char **argv) {
     if (rest_test) {
         fprintf(stderr, "idle %s %s: %u ticks, %u frames, %u bytes, usb %u, battery %u, wake %u\n",
                 argv[1], argv[2], rest_ticks, rest_frames, rest_bytes, usb_frames, battery_frames, resume_frames);
-        if (still) assert(!rest_ticks && !rest_frames && !rest_bytes);
+        if (runtime) assert(selected_eco && rest_frames > 300 && rest_frames < 1000);
+        else if (still) assert(!rest_ticks && !rest_frames && !rest_bytes);
         else assert(rest_ticks > 1000 && rest_frames > 1000 && rest_bytes > 0);
         assert(usb_frames > 5 && battery_frames && resume_frames);
     }

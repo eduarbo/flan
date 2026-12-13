@@ -56,5 +56,6 @@ for scene in rest-left rest-right; do
     "$tmp/out/bench" eco "$scene" 32768 > "$tmp/eco.bin"
     "$tmp/out/bench" still "$scene" 32768 > "$tmp/still.bin"
     cmp "$tmp/eco.bin" "$tmp/still.bin"
-    echo "$scene: identical active snapshots"
+    "$tmp/out/bench" runtime "$scene" 32768 > /dev/null
+    echo "$scene: identical active snapshots, live mode switch OK"
 done

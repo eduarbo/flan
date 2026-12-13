@@ -50,7 +50,11 @@ La radio de la izquierda ya puede pasar a 30 ms sin esperar a que una pantalla c
 
 El temporizador de actividad ahora usa la hora del último evento de ZMK para saltarse comprobaciones prematuras. En emulación ARM con el teclado intacto desde el arranque hasta la suspensión, el perfil de 30 s pasó de 32 a 4 vencimientos de ese temporizador y el de 300 s de 302 a 4. ZMK ejecutó 3 comprobaciones en ambos. No cuentan otras fuentes de actividad. Se conservaron los instantes de reposo y suspensión, incluida la recuperación ante un fallo de suspensión simulado.
 
-El ZIP del perfil Eduardo ofrece dos modos. Elige el par de una sola carpeta. `Eco` ahorra trabajo de pantalla con Ramiel. En batería mantiene el dibujo fijo durante el reposo. Las actualizaciones de estado se siguen dibujando. La animación se reanuda al teclear o conectar USB. Los demás diseños mantienen su comportamiento. El modo `Normal` mantiene también la animación de Ramiel en reposo. `Respaldo` contiene la exportación anterior para recuperación.
+El ZIP personal incluye un solo par en `Instalar`. Al compilar, cada atajo Boot de la exportación pasa a alternar **Eco** y **Normal** con un toque. El LEEME del ZIP indica la tecla exacta. Para volver al bootloader se usa doble reset físico en cada mitad. `Respaldo` conserva la exportación anterior con sus atajos originales.
+
+**Eco** es el valor inicial. En batería, Ramiel queda fijo durante el reposo y sigue mostrando los cambios de estado. La animación vuelve al teclear o conectar USB. **Normal** mantiene la animación en reposo. Los demás diseños, la radio y los tiempos de suspensión se conservan en ambos modos.
+
+La izquierda indica `ECO` o `NORM` durante 1,5 s y guarda la última elección al terminar ese plazo. Espera dos segundos antes de apagarla. El modo viaja en el mensaje de estado habitual. La izquierda envía una copia adicional tras el cambio o la reconexión. La derecha arranca en Eco hasta recibir el estado de la izquierda. No hay sondeo periódico nuevo.
 
 | Escena compartida en batería durante 589 s sin eventos | Cuadros Normal → Eco | Bytes SPI simulados Normal → Eco |
 |---|---:|---:|
@@ -96,17 +100,17 @@ El verificador compara pines, capas y configuración de referencia, inspecciona 
 Usa una exportación local verificada del configurador con esquema `flan-firmware-5`. Define `FLAN36_CONFIGURATION` con la ruta a su `configuration.json`. El siguiente ejemplo corresponde al Flan36.
 
 ```sh
-sh firmware/v1/build.sh 36 left configured
-sh firmware/v1/build.sh 36 right configured
-sh firmware/v1/build.sh 36 left still
-sh firmware/v1/build.sh 36 right still
+sh firmware/v1/build.sh 36 left runtime
+sh firmware/v1/build.sh 36 right runtime
 python3 -B firmware/v1/configured.py check
 ```
 
-El proceso lee la referencia de `build/firmware-configurations/` y deja los cuatro UF2 de prueba y los dos anteriores en un ZIP separado bajo `build/flan-v1.2/configured/<id>/`. Exige que la configuración y el árbol de dispositivos de cada lado coincidan byte por byte con la compilación verificada. Se comprueban además el origen del mapa de teclas y los archivos de regreso. Se preservan los tiempos elegidos en el configurador, incluso si difieren de los 30 s y 15 min del perfil clásico.
+El proceso conserva la referencia de `build/firmware-configurations/` y deja el par de prueba y el anterior en un ZIP bajo `build/flan-v1.2/configured/<id>/`. La exportación original y el configurador general siguen incluyendo Boot. Para regenerar el par con el selector usa los comandos anteriores sobre una exportación con al menos un atajo Boot.
+
+Se compara cada asignación del ELF y el árbol de dispositivos con la referencia. Solo se admite el cambio de Boot al selector y la renumeración de referencias que genera. En emulación ARM se prueban pulsación, liberación, guardado, restauración y mensajes duplicados o perdidos. Se simulan los servicios del sistema, la memoria persistente y el enlace. La prueba de LVGL comprueba el rótulo, su retirada y la pausa y reanudación del dibujo. Sigue pendiente comprobar ambos módulos físicos.
 
 ### Comparación con V1.1
 
-Las referencias de V1.1 se generan con `11eb8cf` y la misma configuración local. Conserva sus directorios de compilación en `build/flan-v1/`. Para repetir la prueba de tiempos en un par de imágenes usa `python3 -B "$a/test_deadlines.py" build/flan-v1/fw/36-left-status build/flan-v1.2/fw/36-left-status`. El ensayo requiere que ambas imágenes tengan la misma configuración y cubre reposo de 30 o 300 s y suspensión de 15 min. Para `still` compara con el directorio `configured` de la misma mitad.
+Las referencias de V1.1 se generan con `11eb8cf` y la misma configuración local. Conserva sus directorios de compilación en `build/flan-v1/`. Para repetir la prueba de tiempos en un par de imágenes usa `python3 -B "$a/test_deadlines.py" build/flan-v1/fw/36-left-status build/flan-v1.2/fw/36-left-status`. El ensayo requiere que ambas imágenes tengan la misma configuración y cubre reposo de 30 o 300 s y suspensión de 15 min. Las opciones de compilación `still` y `configured` se conservan para reproducir las comparaciones históricas de los modos fijos.
 
 Fuentes de Flan bajo GPL-3.0-or-later. El paquete incluye las licencias de las dependencias y los créditos de los diseños.
