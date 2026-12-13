@@ -4698,8 +4698,8 @@
 		)
 		(pad "S1" thru_hole oval
 			(at -5.62 -6.1 180)
-			(size 1 1.5)
-			(drill oval 0.6 1.1)
+			(size 1 1.6)
+			(drill oval 0.6 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
@@ -4722,8 +4722,8 @@
 		)
 		(pad "S1" thru_hole oval
 			(at 5.62 -6.1 180)
-			(size 1 1.5)
-			(drill oval 0.6 1.1)
+			(size 1 1.6)
+			(drill oval 0.6 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
@@ -7350,7 +7350,7 @@
 	)
 	(gr_line
 		(start 100.65 80)
-		(end 104.27 80)
+		(end 104.07 80)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -7370,8 +7370,8 @@
 		(uuid "6f08604f-e81e-4ecb-81d0-963c26ee3330")
 	)
 	(gr_line
-		(start 104.27 80)
-		(end 104.27 85.78)
+		(start 104.07 80)
+		(end 104.07 85.78)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -7379,9 +7379,31 @@
 		(layer "Edge.Cuts")
 		(uuid "354e7b0d-4f45-4fc9-b253-5779b4e95398")
 	)
+	(gr_arc
+		(start 104.07 85.78)
+		(mid 104.57 86.28)
+		(end 105.07 85.78)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "4e42af13-8997-4e13-a250-865360dc6721")
+	)
+	(gr_arc
+		(start 112.71 85.78)
+		(mid 113.21 86.28)
+		(end 113.71 85.78)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "29300412-7916-46fc-b20a-4103b961badc")
+	)
 	(gr_line
-		(start 104.27 85.78)
-		(end 113.51 85.78)
+		(start 105.07 85.78)
+		(end 112.71 85.78)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -7390,7 +7412,7 @@
 		(uuid "e08c77e1-43d5-407f-9ec4-73523398ac7b")
 	)
 	(gr_line
-		(start 113.51 80)
+		(start 113.71 80)
 		(end 117.13 80)
 		(stroke
 			(width 0.05)
@@ -7400,8 +7422,8 @@
 		(uuid "99e0fb3b-e492-43fd-a6b2-50fa2dc55c36")
 	)
 	(gr_line
-		(start 113.51 85.78)
-		(end 113.51 80)
+		(start 113.71 85.78)
+		(end 113.71 80)
 		(stroke
 			(width 0.05)
 			(type default)

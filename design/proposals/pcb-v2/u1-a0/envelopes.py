@@ -37,6 +37,7 @@ for side in (-1, 1):
         parts.append(Part.makeBox(1.49, length, .2,
                                   V(4.23 if side == 1 else -5.72, -pos - length/2, 0)))
         parts.append(Part.makeBox(.2, length, .70, V(side*5.62 - .1, -pos - length/2, -.70)))
+    # Section A-A: tails extend 0.80 mm past the 6.50 mm shell.
     for x in (.25, .75, 1.25, 1.75, 2.275, 2.525, 3.075, 3.325):
-        parts.append(Part.makeBox(.20, .70, .12, V(side*x-.10, -7.20, 0)))
+        parts.append(Part.makeBox(.20, .80, .12, V(side*x-.10, -7.30, 0)))
 Part.makeCompound(parts).exportStep(str(OUT / 'usb-uj20.step'))

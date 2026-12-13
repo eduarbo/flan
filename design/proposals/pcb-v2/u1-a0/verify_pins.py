@@ -3,6 +3,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 """
 from collections import defaultdict
 from pathlib import Path
+import math
 import re
 import pcbnew as pcb
 
@@ -104,17 +105,39 @@ def check_power(board, mcu):
         if k == "S1":
             dx, dy = pcb.ToMM(pos.x), pcb.ToMM(pos.y)
             tabs.remove((dx, dy))
-            assert p.GetDrillSize() == pcb.VECTOR2I_MM(.6, 1.5 if dy == 2.1 else 1.1)
-            assert p.GetSize() == pcb.VECTOR2I_MM(1, 1.9 if dy == 2.1 else 1.5)
+            assert p.GetDrillSize().y >= 2 * p.GetDrillSize().x, "J6 plated slot < 2:1"
+            assert p.GetDrillSize() == pcb.VECTOR2I_MM(.6, 1.5 if dy == 2.1 else 1.2)
+            assert p.GetSize() == pcb.VECTOR2I_MM(1, 1.9 if dy == 2.1 else 1.6)
         else:
             assert pos == pcb.VECTOR2I_MM(offsets[k], 7.46)
             assert p.GetSize() == pcb.VECTOR2I_MM(.6 if abs(offsets[k]) > 2 else .3, 1.1)
             assert p.IsOnLayer(pcb.B_Cu) and not p.IsOnLayer(pcb.F_Cu)
     assert not tabs
-    corners = {tuple(pcb.VECTOR2I_MM(dx, dy)) for dx in (-4.62, 4.62) for dy in (.92, 6.70)}
-    edges = {tuple(point - origin) for item in board.GetDrawings() if item.GetLayer() == pcb.Edge_Cuts
-             for point in (item.GetStart(), item.GetEnd())}
-    assert corners <= edges
+    # Routed profile relative to the mating face. Rounded corners are intentional.
+    outline = [g for g in board.GetDrawings() if g.GetLayer() == pcb.Edge_Cuts]
+    edges = {tuple(pt - origin) for g in outline for pt in (g.GetStart(), g.GetEnd())}
+    arc_mids = {tuple(g.GetArcMid() - origin) for g in outline if g.GetShape() == pcb.SHAPE_T_ARC}
+    for sign in (-1, 1):
+        for dx, dy in ((4.82, .92), (4.82, 6.70), (3.82, 6.70)):
+            assert tuple(pcb.VECTOR2I_MM(sign * dx, dy)) in edges
+        assert tuple(pcb.VECTOR2I_MM(sign * 4.32, 7.20)) in arc_mids
+    # Separate the centered width check from depth and registration. The
+    # catalog's ±0.20 mm size limit does not guarantee copper registration.
+    min_half_gap = (9.64 - .20 - (8.94 + .20)) / 2
+    assert min_half_gap > .149
+    radius = .50
+    # Compare a simple fillet with the two semicircular milling reliefs at
+    # the same width, centered shell and nominal depth. No tolerance claim
+    # about positioning of the cut relative to the electrical contacts.
+    depth = 6.70 - 6.50
+    fillet = radius - math.hypot(radius - min_half_gap, radius - depth)
+    assert min(min_half_gap, depth) > fillet
+    # 3.20 + 0.30 is the outer edge of the last wide contact.
+    assert math.hypot(4.32 - 3.50, 6.91 - 6.70) - radius > .30
+    land_start = 7.46 - 1.10 / 2
+    assert land_start - 6.70 >= .20
+    print(f"J6 · ancho centrado extremo {min_half_gap:.3f} mm/lado · sin alivio a fondo nominal "
+          f"{fillet:.3f} mm · solape nominal {6.50 + .80 - land_start:.3f} mm")
     usb = defaultdict(list)
     for p in socket.Pads():
         usb[p.GetNumber()].append(net(p))

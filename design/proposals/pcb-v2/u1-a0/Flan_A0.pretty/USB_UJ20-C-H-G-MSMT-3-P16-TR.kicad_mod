@@ -144,8 +144,8 @@
 	)
 	(pad "S1" thru_hole oval
 		(at -5.62 6.1)
-		(size 1 1.5)
-		(drill oval 0.6 1.1)
+		(size 1 1.6)
+		(drill oval 0.6 1.2)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(thermal_bridge_angle 45)
@@ -162,8 +162,8 @@
 	)
 	(pad "S1" thru_hole oval
 		(at 5.62 6.1)
-		(size 1 1.5)
-		(drill oval 0.6 1.1)
+		(size 1 1.6)
+		(drill oval 0.6 1.2)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(thermal_bridge_angle 45)

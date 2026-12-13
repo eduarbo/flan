@@ -16,8 +16,31 @@ from battery_fit import battery_study, seated_display, check_bay
 V = App.Vector
 OUT = ROOT / "build/flan-u1-a0"
 THICKNESS = 0.8
-THICKNESS_TOLERANCE = .05
+# Stress the actual 0.70–0.90 mm catalog range, independent of the drawing note.
+THICKNESS_TOLERANCE = .10
 BBL_TOLERANCE = .254
+
+
+def check_cutout(step):
+    """Fit a square-corner gauge to the real edge, not just the connector STEP."""
+    slab = max(step.Solids, key=lambda s: s.Volume)
+    mouth = next(s.BoundBox for s in step.Solids if abs(s.BoundBox.XLength - 8.94) < .001)
+    # 8.94 + 0.20 shell width, plus another 0.20 to simulate an undersize
+    # centered cut. Keep depth nominal. Registration is a separate unknown.
+    def gap(width, depth, dx=0, dy=0):
+        gauge = Part.makeBox(width, depth, 1.5, V(mouth.Center.x - width/2 + dx,
+                                                 mouth.YMax - depth + dy, -.25))
+        return slab.distToShape(gauge)[0]
+    nominal = gap(8.94, 6.50)
+    wide = gap(9.34, 6.50)
+    offset = min(gap(9.34, 6.50, dx, -.075) for dx in (-.075, .075))
+    print(f"J6 · calibre nominal {nominal:.4f} mm · ancho adverso {wide:.4f} mm"
+          f" · desplazamiento de ensayo {offset:.4f} mm", flush=True)
+    assert nominal > .19 and wide > .14 and offset > .07
+    # Separate sensitivity test. A fixed face at maximum shell length
+    # does not model the float allowed by the anchor slots.
+    if gap(8.94, 6.80) < .001:
+        print("J6 · posible interferencia a 6.80 mm con la boca fija · sin calificar", flush=True)
 
 
 def cable_study(side, model, frame, base, display):
@@ -27,6 +50,11 @@ def cable_study(side, model, frame, base, display):
     x, y, z = box.Center.x, box.YMax, box.Center.z
     assert abs(box.ZLength - 3.16) < .001
     assert abs(y + 12.68) < .001
+    # Section A-A, separate the sixteen tails from nearby pads and tabs.
+    tails = [s.BoundBox for s in model.Solids
+             if abs(s.BoundBox.XLength - .20) < .001 and abs(s.BoundBox.YLength - .80) < .001
+             and abs(s.BoundBox.ZLength - .12) < .001 and abs(s.BoundBox.Center.x - x) < 3.5]
+    assert len(tails) == 16 and all(abs(y - t.YMin - 7.30) < .001 for t in tails)
     metal = rim_frame.rounded_y(x - 4.14, x + 4.14, y, -6, z - 1.215, z + 1.215, 1.16)
     # Conservative flush stop. Width and height from USB-IF, corner radius assumed.
     grip = rim_frame.rounded_y(x - 6.175, x + 6.175, y, -6, z - 3.25, z + 3.25, 1.25)
@@ -144,6 +172,7 @@ def check(doc, side, step, prefix):
 
 if __name__ == "__main__":
     step = Part.read(str(ROOT / "build/flan-u1-a0/u1.step"))
+    check_cutout(step)
     paths = [Path(p) for p in sys.argv if p.endswith(".FCStd")]
     for path in paths or [ROOT / "mechanical/revI/Flan36.FCStd"]:
         prefix = "" if path.stem == "Flan36" else path.stem + "-"
