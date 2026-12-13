@@ -81,6 +81,28 @@ static int u1_last_mv(void) { return 3760; }
 static bool zmk_usb_is_powered(void) { return false; }
 #include "widgets.h"
 
+/* Encode 1-based source indices in 13 bitplanes. Include the complement
+ * to detect any constant border pixels, then high-frequency patterns. */
+static void check_turn(void) {
+    enum { COUNT = CANVAS_SIZE * CANVAS_SIZE };
+    lv_color_t test[COUNT], reference[COUNT];
+    lv_obj_t *canvas = lv_canvas_create(lv_scr_act());
+    lv_canvas_set_buffer(canvas, reference, CANVAS_SIZE, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
+    uint32_t seed = 40913;
+    for (unsigned n = 0; n < 90; ++n) {
+        for (unsigned i = 0; i < COUNT; ++i) {
+            seed = seed * 1664525u + 1013904223u;
+            unsigned bit = n < 26 ? (((i + 1) >> (n / 2)) ^ n) & 1 : seed >> 31;
+            test[i] = reference[i] = bit ? lv_color_white() : lv_color_black();
+        }
+        rotate_canvas(canvas, reference);
+        __wrap_rotate_canvas(canvas, test);
+        assert(!memcmp(test, reference, sizeof test));
+    }
+    lv_obj_del(canvas);
+    fprintf(stderr, "90 nice!view rotations matched across all 4624 pixels\n");
+}
+
 static struct zmk_widget_status widget;
 static struct status_state status = {
     .selected_endpoint.transport = ZMK_TRANSPORT_BLE,
@@ -109,6 +131,10 @@ int main(int argc, char **argv) {
     driver.set_px_cb = lvgl_set_px_cb_mono;
     driver.rounder_cb = lvgl_rounder_cb_mono;
     assert(lv_disp_drv_register(&driver));
+    if (!strcmp(argv[1], "rotate")) {
+        check_turn();
+        return 0;
+    }
     make_widget(&widget, lv_scr_act());
     paint(0);
     draw_middle(widget.obj, widget.cbuf2, &status);

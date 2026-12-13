@@ -119,6 +119,15 @@ En el arranque [ram.c](ram.c) solicita desactivar solo S2–S5 del bloque 8. Si 
 
 ### Pantalla de estado
 
+[El giro directo](turn.h) actúa solo en los tres lienzos cuadrados del indicador de la izquierda. El [código de nice!view](https://github.com/zmkfirmware/zmk/blob/edf5c0814fd3ea202e43aad2d68fd32e882a518c/app/boards/shields/nice_view/widgets/util.c) copiaba cada lienzo de 68 × 68 a un segundo búfer y pasaba por la transformación genérica de LVGL. Ahora permuta cuatro píxeles a la vez en el mismo búfer e invalida el lienzo. Se mantienen el tiempo de actualización y el indicador de palabras por minuto.
+
+En las ocho izquierdas con pantalla frente a `6c6b282`, el giro de un patrón binario pasó de 1 176 281 a 15 445 instrucciones de Cortex-M4 en Unicorn (−98.7 %). Se sustituyen las llamadas de reserva, liberación e invalidación. La reserva temporal de dos bloques de 68 bytes desaparece. El [ensayo con LVGL](test_refresh.c) compara los 4624 píxeles en 26 planos de coordenadas y 64 patrones pseudoaleatorios. La secuencia de 30 s se compara además con el giro original. Medir con la misma traza de escritura y el mismo panel. El porcentaje solo corresponde al giro, sin contar dibujo, radio ni transmisión.
+
+```sh
+p=36-left-panel-rc/zephyr/zmk.elf
+python3 -B "$a/firmware/test_arm.py" --rotation "build/flan-u1-a0-6c6b282/fw/$p" "build/flan-u1-a0/fw/$p"
+```
+
 [refresh.c](refresh.c) detiene el temporizador de 50 ms cuando LVGL indica que no hay tareas pendientes. La primera invalidación lo reactiva respetando la fase anterior. Reiniciarlo siempre a 50 ms fusionaba dos cuadros durante una ráfaga. Al apagar se descarta la fase para respetar el arranque de ZMK.
 
 [rows.h](rows.h) reserva 1360 bytes para la última imagen de 160 × 68 más un indicador. Envía filas completas y agrupa cambios próximos en hasta cuatro escrituras por bloque. Tras apagar o detectar error de SPI, reenvía todos los datos solicitados hasta confirmar un cuadro entero. El [controlador LS0xx](https://github.com/zephyrproject-rtos/zephyr/blob/dacab4875df72109b96cc8977547a0dc04875bcd/drivers/display/ls0xx.c) añade dos bytes por fila y dos por transacción.

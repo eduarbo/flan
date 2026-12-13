@@ -20,7 +20,14 @@ sed -n '/^void lvgl_set_px_cb_mono/,$p' "$w/zephyr/modules/lvgl/lvgl_display_mon
     sed '/^#include/d' "$nice/util.h"
     sed '/^#include/d; /^void draw_battery(/,/^}/d' "$nice/util.c"
     sed -n '/^void __wrap_draw_battery(/,/^}/p' panel.c | sed 's/__wrap_draw_battery/draw_battery/'
-    sed -n '/^static void draw_top(/,/^static void set_battery_status(/{ /^static void set_battery_status(/!p; }' "$nice/status.c"
+    cat <<'TURN'
+#include "turn.h"
+static void render_turn(lv_obj_t *canvas, lv_color_t pixels[]) {
+    if (adaptive) __wrap_rotate_canvas(canvas, pixels);
+    else rotate_canvas(canvas, pixels);
+}
+TURN
+    sed -n '/^static void draw_top(/,/^static void set_battery_status(/{ /^static void set_battery_status(/!p; }' "$nice/status.c" | sed 's/rotate_canvas(/render_turn(/g'
     echo 'static void make_widget(struct zmk_widget_status *widget, lv_obj_t *parent) {'
     sed -n '/widget->obj = lv_obj_create(parent)/,/lv_canvas_set_buffer(bottom/p' "$nice/status.c"
     echo '}'
@@ -30,7 +37,7 @@ cmake_minimum_required(VERSION 3.20)
 project(flan_lvgl C)
 file(GLOB_RECURSE src "${LV}/src/*.c")
 add_executable(refresh "${FW}/test_refresh.c" ${src})
-target_include_directories(refresh PRIVATE "${LV}" "${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(refresh PRIVATE "${LV}" "${CMAKE_CURRENT_SOURCE_DIR}" "${FW}")
 target_compile_definitions(refresh PRIVATE LV_CONF_SKIP LV_COLOR_DEPTH=1 LV_USE_THEME_DEFAULT=0
   LV_FONT_MONTSERRAT_18=1 LV_FONT_MONTSERRAT_16=1 LV_FONT_UNSCII_8=1 LV_USE_USER_DATA=1 LV_MEM_SIZE=131072)
 # Emulate GNU ld --wrap on macOS. Leave LVGL's other files untouched.
@@ -40,6 +47,7 @@ target_link_libraries(refresh PRIVATE m)
 END
 cmake -S "$tmp" -B "$tmp/out" -G Ninja -DLV="$lv" -DFW="$PWD"
 cmake --build "$tmp/out" --parallel 4
+"$tmp/out/refresh" rotate
 "$tmp/out/refresh" stock > "$tmp/stock.bin"
 "$tmp/out/refresh" adaptive > "$tmp/adaptive.bin"
 cmp "$tmp/stock.bin" "$tmp/adaptive.bin"

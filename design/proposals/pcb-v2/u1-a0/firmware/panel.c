@@ -9,6 +9,9 @@
 #include "panel_state.h"
 #include "refresh.h"
 #include "rows.h"
+#ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
+#include "turn.h"
+#endif
 
 /* Stock nice!view maps USB presence to a charging bolt. A0 never enables charging.
  * Use only the last battery sample. Repainting must not wake the PMIC bus. */

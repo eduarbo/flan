@@ -67,6 +67,53 @@ class Matrix:
     def attach(self):
         self.code_hook = self.cpu.hook_add(uc.UC_HOOK_CODE, self.execute)
 
+    def rotation(self, symbol):
+        """Exercise the linked nice!view rotation. Stub allocation and redraw only."""
+        m = self.cpu
+        obj, buf, heap = 0x20016000, 0x20017000, 0x20019000
+        assert self.symbols["_image_ram_end"] <= obj
+        # lv_canvas_t.dsc at +60 on the pinned 32-bit LVGL build.
+        # TRUE_COLOR, 68 x 68, 1 byte per lv_color_t even at depth 1.
+        m.mem_write(obj + 60, struct.pack("<III", 4 | (68 << 10) | (68 << 21), 4624, buf))
+        source = bytes(((i * 37 ^ (i >> 3) ^ (i >> 7)) & 1) for i in range(4624))
+        expected = bytes(source[(67 - x) * 68 + y] for y in range(68) for x in range(68))
+        m.mem_write(buf - 4, b"left" + source + b"tail")
+        stubs = {self.symbols[k] & ~1: k for k in
+                 ("lv_obj_invalidate", "lv_mem_alloc", "lv_mem_free")}
+        count = redraws = allocations = 0
+        live = set()
+
+        def trace(cpu, pc, size, data):
+            nonlocal count, redraws, allocations
+            if pc not in stubs:
+                count += 1
+                return
+            arg = cpu.reg_read(UC_ARM_REG_R0)
+            if stubs[pc] == "lv_mem_alloc":
+                assert arg == 68 and allocations < 2
+                block = heap + allocations * 128
+                allocations += 1
+                live.add(block)
+                cpu.reg_write(UC_ARM_REG_R0, block)
+            elif stubs[pc] == "lv_mem_free":
+                live.remove(arg)
+            else:
+                assert arg == obj
+                redraws += 1
+            cpu.reg_write(UC_ARM_REG_PC, cpu.reg_read(UC_ARM_REG_LR))
+
+        hook = m.hook_add(uc.UC_HOOK_CODE, trace)
+        m.reg_write(UC_ARM_REG_SP, STACK)
+        m.reg_write(UC_ARM_REG_R0, obj)
+        m.reg_write(UC_ARM_REG_R1, buf)
+        m.reg_write(UC_ARM_REG_LR, END | 1)
+        m.emu_start(self.symbols[symbol] | 1, END, count=2000000)
+        m.hook_del(hook)
+        assert m.reg_read(UC_ARM_REG_PC) == END and m.reg_read(UC_ARM_REG_SP) == STACK
+        assert m.mem_read(buf - 4, 4632) == b"left" + expected + b"tail"
+        assert redraws and not live and allocations == (2 if symbol == "rotate_canvas" else 0)
+        return count
+
     def u32(self, at):
         return struct.unpack("<I", self.cpu.mem_read(at, 4))[0]
 
@@ -432,7 +479,14 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions to validate the ELF files.")
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rotation", action="store_true", help="Compare two left-panel ELF rotations only")
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     args = parser.parse_args()
-    compare(args.before, args.after)
+    if args.rotation:
+        old = Matrix(args.before).rotation("rotate_canvas")
+        new = Matrix(args.after).rotation("__wrap_rotate_canvas")
+        assert new < old
+        print(f"4624 pixels OK, rotation {old} -> {new} instructions ({100*(new/old-1):+.1f}%)")
+    else:
+        compare(args.before, args.after)

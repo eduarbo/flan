@@ -43,6 +43,9 @@ def check_calls(elf, central, panel):
             ("blank", "u1_refresh_blank"),
             ("write_panel", "write_lines"),
         })
+    if panel and central:
+        targets.update((name, "__wrap_rotate_canvas") for name in
+                       ("draw_top", "widget_layer_status_work_cb", "widget_output_status_work_cb"))
     if not targets:
         return
     code = subprocess.check_output([os.environ["CROSS_COMPILE"] + "objdump", "-d", str(elf)],
@@ -150,7 +153,11 @@ def check(n, side, profile, clock):
     assert ("zephyr,display = &u1_panel;" in tree) == panel
     assert (" write_panel" in symbols) == panel
     assert (" __wrap_lv_timer_handler" in symbols) == panel
+    assert (" __wrap_rotate_canvas" in symbols) == (central and panel)
     if panel:
+        if central:
+            assert " rotate_canvas" not in symbols and " cbuf_tmp." not in symbols
+            assert " lv_canvas_transform" not in symbols and config["NICE_VIEW_WIDGET_STATUS"] == "y"
         assert config["ZMK_DISPLAY_WORK_QUEUE_DEDICATED"] == "y"
         assert config["LV_DISP_DEF_REFR_PERIOD"] == "30" and config["LV_COLOR_DEPTH"] == "1"
         assert config["LS0XX"] == "y"
