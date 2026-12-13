@@ -349,7 +349,7 @@ body.editor-beside .preview .key-editor .palette-bar input { min-width: 0; flex:
 #designs button {width:auto;min-width:0;min-height:46px;padding:9px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px}
 #designs button span {font-size:13px}#designs button small {font-size:10px;color:var(--muted)}
 .catalog-search input {width:100%;min-width:0}.display-scenarios .setting-label{font-size:13px;color:var(--muted)}
-#display-state{margin-top:6px}
+#display-state,#rest-controls .segments{margin-top:6px}
 @media(max-width:760px){#designs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* One row per design: initial choice and shortcut membership share the catalog. */

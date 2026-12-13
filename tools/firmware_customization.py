@@ -24,10 +24,11 @@ THEME_NODE = '/ { behaviors { dth: dtheme { compatible = "flan,display-theme"; #
 POWER_HOLD_MS = 2000
 POWER_NODE = ('/ { behaviors { pwr: poweroff { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; '
               f'flavor = "tap-preferred"; tapping-term-ms = <{POWER_HOLD_MS}>; bindings = <&soft_off>, <&none>; }}; }}; }};\n')
+MODE_NODE = ('/ { behaviors { pmode: pmode { compatible = "flan,power-mode"; '
+             '#binding-cells = <0>; }; }; };\n')
 # Boot is ZMK's &bootloader behind the same kind of hold: a touch does nothing, BOOT_HOLD_MS restarts
 # the half the key is on into its bootloader (the hold-tap forwards which half the key is on). The
-# reset button is inside the case, so every layout the configurator builds has one on each half:
-# where the layout has none, on the settings layer, bottom row, inner column.
+# classic layouts can fill vacant Boot slots. The personal map uses physical reset.
 BOOT_HOLD_MS = 2000
 BOOT_NODE = ('/ { behaviors { bth: boothold { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; '
              f'flavor = "tap-preferred"; tapping-term-ms = <{BOOT_HOLD_MS}>; bindings = <&bootloader>, <&none>; }}; }}; }};\n')
@@ -109,7 +110,9 @@ def side_of(position):
 
 
 def with_boot_keys(profile):
-    """A layout as the configurator builds it: each Boot key behind its hold, and one on each half."""
+    """Keep explicit Boot holds. Only the classic layouts fill vacant default slots."""
+    if profile.get('id') == 'eduarbo':
+        return profile
     for layer in profile['layers']:
         for b in layer['bindings']:
             if b['behavior'] == 'bootloader': b.update(behavior='bth', args=['0', '0'])
@@ -172,7 +175,7 @@ def validate_custom(config):
         fields = {'key': {'type','key','mods'}, 'modtap': {'type','key','mod'},
                   'layer': {'type','layer','mode'}, 'none': {'type'}, 'trans': {'type'}}
         if config['schema'] in ('flan-firmware-4', 'flan-firmware-5'):
-            fields.update(display={'type','target'}, poweroff={'type'}, bootloader={'type'}, reset={'type'}, basetoggle={'type'}, bt={'type','profile'}, btclear={'type'},
+            fields.update(display={'type','target'}, poweroff={'type'}, pmode={'type'}, bootloader={'type'}, reset={'type'}, basetoggle={'type'}, bt={'type','profile'}, btclear={'type'},
                           output={'type','to'}, capsword={'type'}, sticky={'type','mod'}, repeat={'type'},
                           design={'type','target'}, designprev={'type','target'}, toss={'type'}, game={'type','control'}, layertap={'type','key','layer'}, click={'type','button'}, pointer={'type','dir'}, scroll={'type','dir'})
         if type(a) is not dict or a.get('type') not in fields or set(a) != fields[a['type']]:
@@ -277,7 +280,7 @@ def binding(action, profile):
 
 
 def base_profile(profile, keyboard='flan36'):
-    """A layout as published, with the configurator's Boot keys, on one of the sizes."""
+    """A layout with its own defaults, on one of the sizes."""
     from keymap_profiles import keymap_path
     from keyboard_sizes import sized
     if profile == 'eduarbo':
@@ -358,7 +361,7 @@ def pointing(config):
 
 
 def boot_hold(profile):
-    """Whether a built layout carries a Boot key; the configurator's always do."""
+    """Whether a layout carries a Boot key."""
     return any(b['behavior'] == 'bth' for layer in profile['layers'] for b in layer['bindings'])
 
 
@@ -367,7 +370,7 @@ def keymap_source(config):
     from keyboard_sizes import rows
     profile = profile_for(config); settings = config.get('settings', defaults(config.get('keymap', 'classic')))
     extra = ((THEME_NODE if theme_toggle(config) else '') + (DESIGN_NODE if design_key(config) else '') + (TOSS_NODE if toss_key(config) else '') + (GAME_NODE if game_keys(config) else '') + (POWER_NODE if power_off(config) else '')
-             + (BOOT_NODE if boot_hold(profile) else ''))
+             + (MODE_NODE if uses(config, 'pmode') else '') + (BOOT_NODE if boot_hold(profile) else ''))
     head = POINTING_INCLUDE if pointing(config) else ''
     if config.get('keymap') == 'eduarbo':
         return head + eduarbo_dts(profile, rows(config.get('keyboard', 'flan36'))).replace('tapping-term-ms = <250>',f'tapping-term-ms = <{settings["tappingTerm"]}>') + extra

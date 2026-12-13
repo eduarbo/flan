@@ -21,6 +21,7 @@ export function legend(binding,layer){
   const [a,b]=binding.args,label=s=>pretty[s]||(/^N\d$/.test(s)?s.slice(1):s||'');
   if(binding.behavior==='bt')return {tap:a==='BT_SEL'?'BT '+(Number(b)+1):tr('Borrar BT','Clear BT'),hold:''};
   if(binding.behavior==='out')return {tap:a==='OUT_USB'?'USB':a==='OUT_TOG'?'USB ⇄ BT':'Bluetooth',hold:''};
+  if(binding.behavior==='pmode')return {tap:'Eco',hold:'Normal'};
   if(binding.behavior==='bth')return {tap:'Boot',hold:'2 s'};
   if(binding.behavior==='bootloader'||binding.behavior==='sys_reset')return {tap:binding.behavior==='bootloader'?'Boot':'Reset',hold:''};
   if(binding.behavior==='lt')return {tap:label(b),hold:layerNames()[a]||tr('Capa ','Layer ')+a};
@@ -44,7 +45,7 @@ export function keyLabels(sim,snapshot){
     if(snapshot.modifierMask&34&&!b.custom)label={...label,tap:shifted[label.tap]||label.tap};
     // The dot marks the owner's edits, not a layout's own keys written as editor actions (`own`).
     const kb=keymap.layers[snapshot.layer].bindings[i];
-    return {...label,inherited,custom:!!kb.custom&&!kb.own};
+    return {...label,inherited,toggle:b.behavior==='pmode',custom:!!kb.custom&&!kb.own};
   });
 }
 // The map's frame, in mm: Flan36's is 280 × 104, or 114 wide and 200 tall with each half on its own row. The
@@ -75,6 +76,8 @@ export function paintKey(button,label,pressed){
   button.firstChild.textContent=label.tap;button.dataset.long=String(label.tap.length>6);
   if(button.lastChild.textContent!==label.hold){button.lastChild.textContent=label.hold;fit(button.lastChild);}
   button.classList.toggle('inherited',label.inherited);button.setAttribute('aria-pressed',String(pressed));
-  button.setAttribute('aria-label',`${label.tap||tr('Sin función','No function')}${label.hold?tr(', mantener ',', hold ')+label.hold:''} · ${button.dataset.side==='left'?tr('izquierda','left'):tr('derecha','right')}${label.custom?tr(' · cambiada',' · changed'):''}`);
-  if(label.custom)button.title=tr('El punto: la cambiaste respecto al original','The dot: you changed it from the original');else button.removeAttribute('title');
+  const action=label.toggle?tr('Alternar Eco y Normal con un toque','Tap to switch Eco and Normal')
+    :`${label.tap||tr('Sin función','No function')}${label.hold?tr(', mantener ',', hold ')+label.hold:''}`;
+  button.setAttribute('aria-label',`${action} · ${button.dataset.side==='left'?tr('izquierda','left'):tr('derecha','right')}${label.custom?tr(' · cambiada',' · changed'):''}`);
+  if(label.toggle)button.title=action;else if(label.custom)button.title=tr('El punto: la cambiaste respecto al original','The dot: you changed it from the original');else button.removeAttribute('title');
 }

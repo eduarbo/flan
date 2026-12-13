@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from firmware_configuration import read, directory, identifier, design_of, theme_of, percent_of, DESIGNS
-from firmware_customization import layers_of
+from firmware_customization import layers_of, uses
 from firmware_customization import theme_toggle, power_off, design_key, game_keys, layer_names_words, boot_treatment
 from firmware_inputs import verify_attestation, build_directory, sha
 from check_ported import resources, modifier_order, DISPLAY_ALLOWANCE
@@ -27,9 +27,10 @@ from check_ported import resources, modifier_order, DISPLAY_ALLOWANCE
 #   the design key, when bound                                                             376
 #   the power-off key with the key that wakes the half again, when bound                   668
 #   the boot treatment, when set (564 on the left with the meeting; 8/16 B of RAM)        548
-# The Boot key every built layout carries needs nothing: its hold lives in the left half.
+# Personal revI builds add matrix/radio/display scheduling. The mode key also
+# includes a GATT supply characteristic and the display policy for a split pair.
 # DISPLAY_ALLOWANCE, for the first line, is check_ported's: the reference pair is held to it too.
-FLASH_ALLOWANCE = {'runtime_theme_toggle': 512, 'runtime_design_key': 512, 'power_off_key': 1024, 'game_controls': 2048, 'boot_treatment': 768}
+FLASH_ALLOWANCE = {'rev_i': 6144, 'power_mode': 4096, 'runtime_theme_toggle': 512, 'runtime_design_key': 512, 'power_off_key': 1024, 'game_controls': 2048, 'boot_treatment': 768}
 
 
 def packets(binary, states, configured=False):
@@ -57,8 +58,11 @@ def verify(config_path, nm):
                          'Configured native pixels equal live preview', 'Compiled per-half favorites and peer masks', 'Idle and low-cell policy',
                          'USB wake and frame caps', 'No steady animation allocations',
                          'RAM within stock; flash within stock plus %d B for the display supply readout and refresh, %d B for each of the theme shortcut and the design key and %d B for the power-off key, when bound' % (DISPLAY_ALLOWANCE, FLASH_ALLOWANCE['runtime_theme_toggle'], FLASH_ALLOWANCE['power_off_key'])]}
-    optional = {'runtime_theme_toggle': theme_toggle(config), 'runtime_design_key': design_key(config), 'power_off_key': power_off(config), 'game_controls': game_keys(config), 'boot_treatment': bool(boot_treatment(config))}
+    optional = {'rev_i': config.get('keymap') == 'eduarbo' or uses(config, 'pmode'),
+                'power_mode': uses(config, 'pmode'), 'runtime_theme_toggle': theme_toggle(config), 'runtime_design_key': design_key(config), 'power_off_key': power_off(config), 'game_controls': game_keys(config), 'boot_treatment': bool(boot_treatment(config))}
     report.update(optional)
+    if optional["power_mode"]:
+        report["checks"].append("Linked Eco/Normal selector, shared scene policy and split power callbacks")
     allowance = DISPLAY_ALLOWANCE + sum(FLASH_ALLOWANCE[name] for name, used in optional.items() if used)
     check = json.loads((target / 'firmware-check.json').read_text())
     assert check['configuration'] == config and check['display_profile'] == 'configured' and check['keyboard'] == config['keyboard']
@@ -72,6 +76,13 @@ def verify(config_path, nm):
         verify_attestation(stock_build(side), 'stock')
         verify_attestation(side, 'companions')
         if side == 'left': modifier_order(build_directory(side, 'configured') / 'zephyr/zmk.elf', nm)
+        if optional["power_mode"]:
+            elf = build_directory(side, 'configured') / 'zephyr/zmk.elf'
+            symbols = {s.split()[-1] for s in subprocess.check_output([nm, '--defined-only', elf], text=True).splitlines() if s}
+            required = {'__wrap_flan_view_update', 'flan_mode_eco', 'flan_supply_changed', 'flan_peer_supply'}
+            required.update({'__wrap_flan_keys_local', 'notified'} if side == 'left'
+                            else {'__wrap_flan_sync_route', 'flan_supply_service'})
+            assert not required - symbols, (side, required - symbols)
         selected = target / f'preview/configured-{side}/preview'
         reference = ROOT / f'build/display-preview/companions-{side}/preview'
         assert sha(selected) == host[side]['binary_sha256'] and sha(reference) == live[side]['binary_sha256']
@@ -131,7 +142,7 @@ def verify(config_path, nm):
         assert len({metrics['allocations'] for metrics, _ in actual[20:25]}) == 1
         for index in (26, 28):
             m = actual[index][0]
-            # Only the heat map has nothing to move at rest: a game nobody started demonstrates itself.
+            # Native renderer before the revI wrapper applies the split's power policy.
             if index == 26 and design != 14:
                 assert 0 < m['next_ms'] <= 2000, 'Living scene or attract mode must continue in standby'
             else:

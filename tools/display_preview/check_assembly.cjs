@@ -6,7 +6,7 @@ const {base,config,sorted,settings,open,keys,current,displays,theme,mode,layer,c
 const out=path.resolve(__dirname,'../../build/display-preview/assembly');
 // Edited keys, times, the runtime light/dark shortcut, the power-off key, a Boot key of the owner's, ZMK's
 // Bluetooth, output and typing actions, and a different theme on each display. The classic one also gives
-// up the Boot key every layout gets on its left half, to see the installer say so.
+// up its default left Boot key, to see the installer say so.
 const configs=['eduarbo','classic'].map(keymap=>{const symbols=keymap==='eduarbo'?4:2,adjust=3;
  return sorted(config(keymap,[0,'dark'],[10,'light'],{settings:{...settings(keymap),tappingTerm:keymap==='eduarbo'?230:220,...(keymap==='eduarbo'?{idleMs:45000,sleepMs:1200000}:{sleepMs:600000})},
   bindings:[{layer:0,position:0,action:{type:'key',key:'A',mods:8}},{layer:symbols,position:1,action:{type:'modtap',key:'ESC',mod:'LCTRL'}},
@@ -75,10 +75,9 @@ if(process.argv.includes('--fixtures')){for(const c of configs)fs.writeFileSync(
   await assign(page,3,0,{type:'poweroff'});assert.match(await page.locator('#edit-system .option:has([data-option=poweroff])').textContent(),/2 s.*tecla interior del pulgar/);
   assert.equal(await page.locator('#edit-keys,#edit-layer,#edit-typing,#edit-empty').evaluateAll(all=>all.some(e=>!e.hidden)),false,'Only the kind in view shows its choices');
   assert.deepEqual([await page.locator('[data-position="0"] span').textContent(),await page.locator('[data-position="0"] small').textContent()],['Apagar','2 s']);
-  // A Boot key for the half that has none: one touch restarts that half into its bootloader.
-  // Eduardo's settings layer keeps its one Boot key, on the left, behind a hold; the owner can add more.
-  assert.deepEqual(await page.locator('[data-position="20"]').evaluateAll(all=>all.map(b=>[b.firstChild.textContent,b.lastChild.textContent,b.classList.contains('custom')].join())),['Boot,2 s,false']);
-  await assign(page,3,29,{type:'bootloader'});assert.match(await page.locator('#edit-position').textContent(),/^Derecha · /);assert.match(await page.locator('#edit-system .option:has([data-option=bootloader])').textContent(),/Mantenla 2 s.*NICENANO.*Cada mitad/);
+  // Eco / Normal is the personal default. A Boot key can still be explicitly assigned.
+  assert.deepEqual(await page.locator('[data-position="20"]').evaluateAll(all=>all.map(b=>[b.firstChild.textContent,b.lastChild.textContent,b.classList.contains('custom')].join())),['Eco,Normal,false']);
+  await assign(page,3,29,{type:'bootloader'});assert.match(await page.locator('#edit-position').textContent(),/^Derecha · /);assert.match(await page.locator('#edit-system .option:has([data-option=bootloader])').textContent(),/Mantenla 2 s.*NICENANO.*reset físico/);
   // ZMK's own Bluetooth, output and typing actions.
   for(const [position,action]of [[15,{type:'bt',profile:2}],[18,{type:'output',to:'toggle'}],[19,{type:'capsword'}],[26,{type:'sticky',mod:'LSHFT'}],[27,{type:'repeat'}],[28,{type:'btclear'}]])await assign(page,3,position,action);
   // The next design on a key, and ZMK's mouse keys, which say what they change for the computer.

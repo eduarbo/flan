@@ -46,6 +46,7 @@ export class EduardoSimulation{
   // the other two are only named.
   if(binding.behavior==='sk'){if(down&&!tap){const index=Object.keys(bits).indexOf(a);this.m._ek_event(224+index,1,0,Math.floor(time)>>>0);this.sticky.add(index);this.action=tr('Pegajoso: ','Sticky: ')+a;}return;}
   if(binding.behavior==='caps_word'||binding.behavior==='key_repeat'){if(down&&!tap)this.action=binding.behavior==='caps_word'?tr('Mayúsculas por palabra (ZMK)','Caps Word (ZMK)'):tr('Repetir la última tecla (ZMK)','Repeat the last key (ZMK)');return;}
+  if(binding.behavior==='pmode'){if(down&&!tap){this.action='Eco / Normal';this.changed({type:'pmode'});}return;}
   if(binding.behavior==='dth'){if(down&&!tap){this.action=tr('Pantalla: claro/oscuro','Display: light/dark');this.changed({type:'theme',target:Number(a)});}return;}
   if(binding.behavior==='dds'){if(down&&!tap){this.action=Number(a)&4?tr('Pantalla: diseño anterior','Display: previous design'):tr('Pantalla: siguiente diseño','Display: next design');this.changed({type:'design',target:Number(a)&3,direction:Number(a)&4?-1:1});}return;}
   if(binding.behavior==='gctl'){this.action=tr('Juego de pantalla','Display game');this.changed({type:'game',control:Number(a),down});return;}

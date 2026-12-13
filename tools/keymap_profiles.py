@@ -24,7 +24,7 @@ SETTINGS = [
     _d('display', 'both'), _d('designprev', 'both'), _g('up'), _d('design', 'both'), {'type': 'repeat'},
     _d('designprev', 'left'), _g('p1left'), _g('p1down'), _g('p1right'), _d('design', 'left'),
     _d('designprev', 'right'), _g('left'), _g('down'), _g('right'), _d('design', 'right'),
-    {'type': 'bootloader'}, _g('reset'), _g('start'), _g('pause'), _d('display', 'left'),
+    {'type': 'pmode'}, _g('reset'), _g('start'), _g('pause'), _d('display', 'left'),
     _d('display', 'right'), {'type': 'bt', 'profile': 0}, {'type': 'bt', 'profile': 1}, {'type': 'bt', 'profile': 2}, {'type': 'toss'},
 ]
 
@@ -110,11 +110,11 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     profile = export_eduarbo()
-    from firmware_customization import THEME_NODE, DESIGN_NODE, TOSS_NODE, GAME_NODE, POWER_NODE, BOOT_NODE
+    from firmware_customization import THEME_NODE, DESIGN_NODE, TOSS_NODE, GAME_NODE, POWER_NODE, MODE_NODE, BOOT_NODE
     used = {b['behavior'] for layer in profile['layers'] for b in layer['bindings']}
     # The behaviors of its settings layer, defined as the configurator's builds define them.
     nodes = ''.join(node for behavior, node in (('dth', THEME_NODE), ('dds', DESIGN_NODE), ('toss', TOSS_NODE), ('gctl', GAME_NODE),
-                                                ('pwr', POWER_NODE), ('bth', BOOT_NODE)) if behavior in used)
+                                                ('pwr', POWER_NODE), ('pmode', MODE_NODE), ('bth', BOOT_NODE)) if behavior in used)
     outputs = {keymap_path('eduarbo'): eduarbo_dts(profile) + nodes, keymap_path('colemak-dh'): colemak_dts(),
                EDUARBO / 'profile.json': json.dumps(profile, ensure_ascii=False, indent=2) + '\n'}
     for path, content in outputs.items():

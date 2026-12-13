@@ -88,7 +88,7 @@ export function createInstaller({getJob,getConfig,assignBoot=()=>{}}){
     const label=k=>`${names[k.layer]} · ${legend(sizedProfile(config.keymap,config.keyboard).layers[0].bindings[k.position],0).tap||tr('tecla ','key ')+(k.position+1)}`;
     $('install-boot-text').textContent=found.length?tr(`Con esta configuración, su tecla Boot queda en ${found.map(label).join(', ')}.`,`With this configuration, its Boot key is on ${found.map(label).join(', ')}.`)
       :tr(`Esta configuración no deja tecla Boot en la ${halfName[side]}: su próxima instalación necesitará el botón de reset.`,`This configuration leaves no Boot key on the ${halfName[side]} half: its next installation will need the reset button.`);
-    $('add-boot-key').hidden=!!found.length;
+    $('add-boot-key').hidden=!!found.length||config.keymap==='eduarbo';
   }
   // The outcome says what happened, whether the half can be unplugged, and what comes next.
   function report(state){
@@ -138,7 +138,9 @@ export function createInstaller({getJob,getConfig,assignBoot=()=>{}}){
     $('install-controls').hidden=state==='busy'||state==='done';
     if(ready&&side!=='test'){
       const name=halfName[side];
-      $('install-instructions').textContent=tr(`Conecta solo la mitad ${name} por USB y ponla en modo de arranque: con su tecla Boot o pulsando reset dos veces. Aparece la unidad NICENANO.`,`Connect only the ${name} half over USB and put it in its bootloader: with its Boot key or by pressing reset twice. The NICENANO drive appears.`);
+      $('install-instructions').textContent=bootKeys(getConfig())[side].length
+        ?tr(`Conecta solo la mitad ${name} por USB y ponla en modo de arranque: con su tecla Boot o pulsando reset dos veces. Aparece la unidad NICENANO.`,`Connect only the ${name} half over USB and put it in its bootloader: with its Boot key or by pressing reset twice. The NICENANO drive appears.`)
+        :tr(`Conecta solo la mitad ${name} por USB y pulsa dos veces su reset físico. Aparece la unidad NICENANO.`,`Connect only the ${name} half over USB and double-tap its reset button. The NICENANO drive appears.`);
       $('install-confirm-label').textContent=tr(`Conecté solo la mitad ${name}.`,`I connected only the ${name} half.`);
       $('install-half').textContent=tr(`Instalar ${name}`,`Install ${name} half`);
       boot();if(state!=='ready')report(state);
@@ -161,7 +163,8 @@ export function createInstaller({getJob,getConfig,assignBoot=()=>{}}){
       message=device?tr(`${device.name} detectado · nice!nano v2. Listo para recibir la mitad ${halfName[side]}.`,`${device.name} found · nice!nano v2. Ready to receive the ${halfName[side]} half.`)
         :found.devices.length>1?tr('Hay varios controladores en modo de arranque. Deja conectado solo el de esta mitad.','Several controllers are in their bootloader. Leave only this half’s connected.')
         :other?tr(`Veo la unidad ${other.name}, pero se identifica como «${other.board||'desconocido'}», no como un nice!nano v2. No se instalará ahí.`,`I see the ${other.name} drive, but it identifies as “${other.board||'unknown'}”, not as a nice!nano v2. Nothing will be installed there.`)
-        :tr('No veo un nice!nano en modo de arranque. Usa su tecla Boot o pulsa reset dos veces, y comprueba que el cable transmite datos.','I do not see a nice!nano in its bootloader. Use its Boot key or press reset twice, and check that the cable carries data.');
+        :bootKeys(getConfig())[side].length?tr('No veo un nice!nano en modo de arranque. Usa su tecla Boot o pulsa reset dos veces, y comprueba que el cable transmite datos.','I do not see a nice!nano in its bootloader. Use its Boot key or press reset twice, and check that the cable carries data.')
+        :tr('No veo un nice!nano en modo de arranque. Pulsa reset dos veces y comprueba que el cable transmite datos.','I do not see a nice!nano in its bootloader. Press reset twice and check that the cable carries data.');
     }catch(error){if(run!==runs)return;device=null;message=error.message;}
     if(manual===true){await new Promise(done=>setTimeout(done,Math.max(0,450-(performance.now()-started))));searching=false;if(run!==runs){changed();return;}}
     $('device-status').textContent=message;changed();

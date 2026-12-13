@@ -4,6 +4,7 @@
 #include <zephyr/sys/atomic.h>
 #include <drivers/behavior.h>
 #include "mode.h"
+#include "power.h"
 #include "sync.h"
 #include "theme.h"
 
@@ -14,6 +15,7 @@ BUILD_ASSERT(IS_ENABLED(CONFIG_FLAN_DISPLAY_SYNC));
 #define MODE_PRESENT BIT(24)
 #define MODE_ECO BIT(25)
 #define MODE_REPLAY BIT(26)
+#define MODE_SUPPLY (7u << 27)
 static atomic_t eco = ATOMIC_INIT(1);
 bool flan_mode_eco(void) { return atomic_get(&eco) != 0; }
 
@@ -29,7 +31,7 @@ bool flan_mode_notice(void) { return atomic_get(&notice) != 0; }
 uint32_t __real_flan_keys_local(void);
 uint32_t __wrap_flan_keys_local(void) {
     return __real_flan_keys_local() | MODE_PRESENT | (flan_mode_eco() ? MODE_ECO : 0)
-        | (atomic_get(&replay) ? MODE_REPLAY : 0);
+        | (atomic_get(&replay) ? MODE_REPLAY : 0) | ((uint32_t)flan_local_supply() << 27);
 }
 
 /* Early split packets may precede GATT discovery. Force one fresh snapshot
@@ -39,10 +41,13 @@ static void mode_replay(struct k_work *work) {
     flan_sync_touch();
 }
 static K_WORK_DELAYABLE_DEFINE(replay_work, mode_replay);
+void flan_replay_supply(void) {
+    k_work_reschedule(&replay_work, K_SECONDS(2));
+}
 static void mode_connected(struct bt_conn *conn, uint8_t err) {
     struct bt_conn_info info;
     if (!err && !bt_conn_get_info(conn, &info) && info.role == BT_CONN_ROLE_CENTRAL)
-        k_work_reschedule(&replay_work, K_SECONDS(2));
+        flan_replay_supply();
 }
 BT_CONN_CB_DEFINE(flan_mode_conn) = {.connected = mode_connected};
 
@@ -74,7 +79,7 @@ static int mode_pressed(struct zmk_behavior_binding *binding, struct zmk_behavio
     flan_display_changed();
     flan_sync_touch();
     k_work_reschedule(&finish_work, K_MSEC(1500));
-    k_work_reschedule(&replay_work, K_SECONDS(2));
+    flan_replay_supply();
     return ZMK_BEHAVIOR_OPAQUE;
 }
 static int mode_released(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
@@ -87,12 +92,16 @@ static const struct behavior_driver_api api = {
 BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &api);
 #else
 bool flan_mode_notice(void) { return false; }
+static atomic_t peer;
+enum flan_supply flan_peer_supply(void) { return atomic_get(&peer); }
 
 struct flan_route __real_flan_sync_route(uint8_t *, uint8_t *, uint32_t *);
 struct flan_route __wrap_flan_sync_route(uint8_t *mods, uint8_t *windows, uint32_t *keys) {
     struct flan_route route = __real_flan_sync_route(mods, windows, keys);
     if (*keys & MODE_PRESENT) atomic_set(&eco, !!(*keys & MODE_ECO));
-    *keys &= ~(MODE_PRESENT | MODE_ECO | MODE_REPLAY);
+    uint8_t value = (*keys & MODE_SUPPLY) >> 27;
+    atomic_set(&peer, (*keys & MODE_PRESENT) && value <= SUPPLY_LOW ? value : SUPPLY_UNKNOWN);
+    *keys &= ~(MODE_PRESENT | MODE_ECO | MODE_REPLAY | MODE_SUPPLY);
     return route;
 }
 #endif

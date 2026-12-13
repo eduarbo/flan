@@ -106,7 +106,7 @@ async function generate(page,expected){
     // Stock RAM; stock flash plus fixed amounts: the display's supply readout and refresh in every build, and each optional key.
     const half=receipt.halves[side];assert.ok(half.resources.ram<=half.stock_resources.ram);assert.ok(half.resources.flash<=half.budget.flash);
     assert.ok(Number.isInteger(receipt.display_flash_allowance)&&receipt.display_flash_allowance>0);
-    assert.equal(half.budget.flash-half.stock_resources.flash,receipt.display_flash_allowance+(receipt.runtime_theme_toggle?512:0)+(receipt.runtime_design_key?512:0)+(receipt.power_off_key?1024:0)+(receipt.game_controls?2048:0));
+    assert.equal(half.budget.flash-half.stock_resources.flash,receipt.display_flash_allowance+(receipt.rev_i?6144:0)+(receipt.power_mode?4096:0)+(receipt.runtime_theme_toggle?512:0)+(receipt.runtime_design_key?512:0)+(receipt.power_off_key?1024:0)+(receipt.game_controls?2048:0)+(receipt.boot_treatment?768:0));
   }
   return {submitted,receipt,href};
 }

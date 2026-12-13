@@ -11,10 +11,10 @@ const activityText={Activo:tr('Activo','Active'),Eco:'Eco','Batería baja':tr('B
 const keyIndex=position=>position<0||position>=36?-1:position>=30?15+(position-30)%3:Math.floor(position/10)*5+position%5;
 // Sample typing leans on the index and middle fingers, as typing does.
 const sampleKeys=[6,7,8,1,2,11,12,3,13,6,7,16,0,5,9,15,4,10,14,17];
-export function createPorted({getState,present,canAdvance,getPolarity,status,getDesigns=()=>null,getThemes=()=>null,getBoot=()=>null,getPets=()=>null,getGames=()=>0,onFrames=()=>{},autoKeys=()=>false,keepAwake=()=>false,getIdleMs=()=>30000,together=()=>true,isVisible=()=>true}){
+export function createPorted({getState,present,getMode=()=>null,canAdvance,getPolarity,status,getDesigns=()=>null,getThemes=()=>null,getBoot=()=>null,getPets=()=>null,getGames=()=>0,onFrames=()=>{},autoKeys=()=>false,keepAwake=()=>false,getIdleMs=()=>30000,together=()=>true,isVisible=()=>true}){
   let enabled=false,suspended=false,busy=false,pending=false,time=0,last=performance.now(),due=Infinity;
   let session=crypto.randomUUID(),generation=0,frames=null,rendered=null,paw=0;
-  const lastActivity={left:0,right:0};
+  const lastActivity={left:0,right:0},frozen={left:null,right:null},reserve={left:false,right:false};
   const keys={left:0,right:0};
   // What the left half would tell the right (firmware/display/duo.h): each hand's presses, the layer
   // and the sticks thrown, a few times a second while they change. Both displays get the same message.
@@ -54,7 +54,7 @@ export function createPorted({getState,present,canAdvance,getPolarity,status,get
       }
       const active={};
       for(const side of ['left','right'])active[side]=autoKeys()||keepAwake()||time-lastActivity[side]<getIdleMs();
-      const told=message(now,state.left.layer||0,!active.left);
+      const told=message(now,state.left.layer||0,!(state.left.active??active.left));
       for(const side of ['left','right'])payload[side]={...state[side],wpm:state[side].wpm.at(-1),
         dark:Number(getPolarity(side)==='dark'),
         // Bits 16–23 carry the left's WPM to the connected right display, as in flan_keys_word.
@@ -67,12 +67,29 @@ export function createPorted({getState,present,canAdvance,getPolarity,status,get
         paw:pulse?(side==='left'&&!state.left.link?0:Number(sample.last==='right')):paw,now,
         shared:Number(side==='left'||!!state.right.link),syncMs:told.message.ms,handLeft:told.message.hand[0],handRight:told.message.hand[1],
         syncLayer:told.message.layer,toss:told.message.toss,life:told.message.life,clock:0,...warmth(side,state.right.link)};
+      const mode=getMode();
+      const joined=payload.left.design===1&&payload.right.design===1&&payload.right.link;
+      const sides=['left','right'];
+      for(const side of sides){
+        const s=payload[side];
+        reserve[side]=!s.usb&&(s.battery<=15||(reserve[side]&&s.battery<20));
+      }
+      for(const side of sides){
+        const s=payload[side],group=joined?sides:[side];
+        const idle=!(joined?payload.left.active:s.active);
+        const pause=mode&&s.design===1&&group.some(k=>!payload[k].usb&&
+          (payload[k].battery<10||(idle&&(reserve[k]||mode==='eco'))));
+        if(!pause){frozen[side]=null;continue;}
+        frozen[side]??=joined?told.message.ms:now;
+        if(joined)s.clock=(frozen[side]-now)>>>0;
+        else s.now=frozen[side];
+      }
       try{
         const data=await renderRequest('ported',payload);if(!enabled||session!==requestSession){release(requestSession);continue;}
         onFrames(data);frames=data;rendered={left:payload.left.design,right:payload.right.design,dark:{left:payload.left.dark,right:payload.right.dark}};generation++;
         const pairs=data.designs?Object.entries(data.designs):[[null,data]];
         for(const [design,pair]of pairs)for(const side of ['left','right'])present(side,pair[side].frame,design);
-        const delays=pairs.flatMap(([,pair])=>Object.values(pair).map(x=>x.metrics.next_ms)).filter(Boolean);
+        const delays=pairs.flatMap(([,pair])=>sides.map(side=>frozen[side]===null?pair[side].metrics.next_ms:0)).filter(Boolean);
         // Deliver activity transitions even when both scenes are already static.
         const boundaries=autoKeys()?[]:Object.values(lastActivity).flatMap(t=>[t+8000,t+getIdleMs()]).filter(t=>t>now);
         due=Math.min(Infinity,...delays.map(t=>now+t),...boundaries,told.next);
@@ -98,7 +115,7 @@ export function createPorted({getState,present,canAdvance,getPolarity,status,get
   return {
     draw,
     activity(){lastActivity.left=time;},
-    enable(on){release(session);enabled=on;session=crypto.randomUUID();frames=null;time=lastActivity.left=lastActivity.right=0;due=Infinity;keys.left=keys.right=0;
+    enable(on){frozen.left=frozen.right=null;reserve.left=reserve.right=false;release(session);enabled=on;session=crypto.randomUUID();frames=null;time=lastActivity.left=lastActivity.right=0;due=Infinity;keys.left=keys.right=0;
       hands[0]=hands[1]=tosses=pulsed=sample.left=sample.right=0;sample.last='left';sent=null;for(const side of ['left','right']){heat[side].fill(0);lastKey[side]=255;}last=performance.now();draw();},
     press(pressed){
       if(!enabled)return;
@@ -114,7 +131,7 @@ export function createPorted({getState,present,canAdvance,getPolarity,status,get
     },
     // The stick for the pet both displays share: the left half tells the right.
     toss(){if(enabled){tosses++;draw();}},
-    inspect(){return {enabled,generation,time,frames:inspectFrames(frames),rendered,engine,keys:{...keys},scheduled:Number.isFinite(due),
+    inspect(){return {parked:{left:frozen.left!==null,right:frozen.right!==null},enabled,generation,time,frames:inspectFrames(frames),rendered,engine,keys:{...keys},scheduled:Number.isFinite(due),
       sync:sent&&{...sent,hand:[...sent.hand]},heat:{left:[...heat.left],right:[...heat.right]}};}
   };
 }

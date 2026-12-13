@@ -108,7 +108,7 @@ export function normalizeConfig(data){
  if(keymap==='eduarbo'&&s.quickTap!==0)throw Error(tr('El layout eduarbo necesita Repetir toque en 0','The eduarbo layout needs Quick tap at 0'));
  if(!Array.isArray(bindings)||bindings.length>layers*keys)throw Error(tr('Demasiadas teclas','Too many keys'));
  const seen=new Set(),shapes={key:'key,mods,type',modtap:'key,mod,type',layer:'layer,mode,type',none:'type',trans:'type'};
- if(current||version==='flan-firmware-4')Object.assign(shapes,{display:'target,type',poweroff:'type',bootloader:'type',reset:'type',basetoggle:'type',bt:'profile,type',btclear:'type',output:'to,type',capsword:'type',sticky:'mod,type',repeat:'type',design:'target,type',designprev:'target,type',toss:'type',game:'control,type',layertap:'key,layer,type',click:'button,type',pointer:'dir,type',scroll:'dir,type'});
+ if(current||version==='flan-firmware-4')Object.assign(shapes,{display:'target,type',poweroff:'type',pmode:'type',bootloader:'type',reset:'type',basetoggle:'type',bt:'profile,type',btclear:'type',output:'to,type',capsword:'type',sticky:'mod,type',repeat:'type',design:'target,type',designprev:'target,type',toss:'type',game:'control,type',layertap:'key,layer,type',click:'button,type',pointer:'dir,type',scroll:'dir,type'});
  for(const e of bindings){
   if(!e||fields(e)!=='action,layer,position'||!Number.isInteger(e.layer)||e.layer<0||e.layer>=layers||!Number.isInteger(e.position)||e.position<0||e.position>=keys||seen.has(e.layer+':'+e.position))throw Error(tr('Posición no válida','Invalid position'));
   seen.add(e.layer+':'+e.position);
@@ -196,6 +196,7 @@ export function customLegend(a){
  if(a.type==='none')return {tap:'',hold:''};if(a.type==='trans')return {tap:'↓',hold:''};
  if(a.type==='layer')return {tap:tr('Capa ','Layer ')+a.layer,hold:a.mode==='hold'?tr('Mantener','Hold'):tr('Alternar','Toggle')};
  if(a.type==='display')return {tap:'◐',hold:{left:tr('Izq','Left'),right:tr('Der','Right'),both:tr('Ambas','Both')}[a.target]};
+ if(a.type==='pmode')return {tap:'Eco',hold:'Normal'};
  if(a.type==='poweroff')return {tap:tr('Apagar','Power off'),hold:'2 s'};
  if(a.type==='bootloader')return {tap:'Boot',hold:'2 s'};
  if(a.type==='reset')return {tap:'Reset',hold:''};

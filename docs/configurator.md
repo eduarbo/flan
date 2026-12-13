@@ -121,6 +121,25 @@ también así, asigna la acción **Apagar el teclado** a una tecla:
 - Apagada, la mitad no responde a las teclas ni mantiene Bluetooth.
 - Si las mitades no están enlazadas, solo se apaga la izquierda.
 
+### Eco y Normal en el perfil Eduardo
+
+En Flan36, toca **Ajustes + Z** para alternar el modo. La capa suele llamarse
+**CFG** y puede estar renombrada. La izquierda indica **ECO** o **NORM** durante
+1,5 s y guarda la elección. Instala ambas mitades de la misma generación.
+
+- **Eco** viene seleccionado de inicio. En reposo, Ramiel compartido se pausa si
+  alguna mitad usa batería y sigue animado si ambas tienen USB.
+- **Normal** sigue animado en reposo. En ambos modos, con alguna batería al 15 %
+  o menos se pausa en reposo hasta el 20 % o hasta conectar esa mitad. Por debajo
+  del 10 % se pausa también durante el uso.
+- Cada pantalla conserva sus indicadores locales. Si falta un dato, Ramiel se
+  pausa en reposo. Los otros diseños conservan su comportamiento.
+
+En **Pantallas → En reposo** puedes probar ambos modos con USB a cada lado,
+en ambos o en ninguno. Es una simulación. Al regenerar se conserva la tecla
+del perfil salvo que la hayas editado. El perfil Eduardo usa doble reset
+físico para entrar en modo de arranque.
+
 ### Entrar en modo de arranque
 
 El botón de reset queda dentro de la carcasa. Consulta **Instalar** para

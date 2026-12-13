@@ -22,13 +22,15 @@ class Half(Matrix):
     def __init__(self, path, left):
         super().__init__(path)
         assert self.symbols["_image_ram_end"] < BUF
-        services = ["z_device_is_ready", "flan_display_changed", "flan_view_update"]
-        services += (["flan_sync_touch", "settings_save_one", "k_work_reschedule",
+        services = ["k_work_reschedule", "z_device_is_ready", "flan_display_changed", "flan_view_update"]
+        services += (["flan_sync_touch", "settings_save_one",
                       "flan_keys_local", "bt_conn_get_info"] if left else
-                     ["zmk_split_bt_peripheral_is_connected"])
+                     ["zmk_split_bt_peripheral_is_connected", "bt_gatt_notify_cb"])
         self.stubs = {self.symbols[k] & ~1: k for k in services}
         self.stubs[CALLBACK] = "read"
         self.store = []
+        self.notifications = []
+        self.busy = False
         self.jobs = []
         self.touches = 0
         self.connected = True
@@ -57,6 +59,10 @@ class Half(Matrix):
             rc = KEYS
         elif name == "flan_view_update":
             rc = 125
+        elif name == "bt_gatt_notify_cb":
+            assert a == 0 and self.u32(b + 12) & 65535 == 1
+            self.notifications.append(cpu.mem_read(self.u32(b + 8), 1)[0])
+            rc = -12 if self.busy else 0  # -ENOMEM
         elif name == "bt_conn_get_info":
             cpu.mem_write(b, bytes([1, a]))  # LE, local role
         elif name == "zmk_split_bt_peripheral_is_connected":
@@ -83,10 +89,18 @@ class Half(Matrix):
         # flan_input: existing display callbacks are stubbed at a 125 ms deadline.
         for active, usb, design in [(0, 0, 1), (1, 0, 1), (0, 1, 1), (0, 0, 2)]:
             state = bytearray(256)
-            state[2], state[11], state[12] = usb, active, design
+            state[1], state[2], state[11], state[12], state[16] = 76, usb, active, design, 1
             self.cpu.mem_write(BUF, bytes(state))
             park = eco and not active and not usb and design == 1
             assert self.call("__wrap_flan_view_update", BUF, 100) == (0 if park else 125)
+
+    def frame(self, side, usb, percent, idle=True, known=True):
+        state = bytearray(256)
+        state[0:3] = bytes([side, percent, usb])
+        state[11], state[12], state[14], state[16] = not idle, 1, 2, known
+        state[133] = 8 if idle else 0  # offsetof(struct flan_input, sync.life)
+        self.cpu.mem_write(BUF, bytes(state))
+        return self.call("__wrap_flan_view_update", BUF, 30000)
 
     def receive(self, word):
         # Execute the peripheral's registered dsync release handler, then the
@@ -158,6 +172,7 @@ def exercise(original, central, peripheral, size, layers):
     reboot.call("mode_load", BUF, 1, CALLBACK | 1, 0)
     reboot.policy(False)
     left = reboot
+    left.jobs.clear()  # Ignore pending supply replays from the unpaired policy checks.
     right.connected = False
     right.receive(send())
     right.policy(True)
@@ -175,3 +190,48 @@ def exercise(original, central, peripheral, size, layers):
     right.receive(send())
     right.policy(True)
     print("ARM mode: tap, release, restore, coalescing, duplicate, lost update, reconnect, USB and idle OK")
+
+    def pair(a, b, expected, idle=True, known=True):
+        def draw():
+            return left.frame(0, *a, idle), right.frame(1, *b, idle, known)
+        draw()  # Supply transitions before delivery over the split.
+        word = send()
+        right.receive(word)
+        assert right.call("flan_peer_supply") == left.call("flan_local_supply")
+        right.call("publish", 0)
+        level = right.notifications[-1]
+        assert level == right.call("flan_local_supply")
+        for value in (level, level, 255):
+            left.cpu.mem_write(BUF + 400, bytes([value]))
+            left.call("notified", 1, 0, BUF + 400, 1)
+            assert left.call("flan_peer_supply") == level
+        jobs = len(left.jobs), len(right.jobs)
+        deadlines = draw()
+        assert deadlines == (expected, expected), (a, b, expected, deadlines)
+        assert jobs == (len(left.jobs), len(right.jobs)), "steady state rescheduled a supply change"
+
+    usb, cell = (1, 0), (0, 76)
+    for eco in (True, False):
+        if not eco:
+            tap(changed[0])
+        for a, b in ((usb, cell), (cell, usb), (usb, usb), (cell, cell)):
+            pair(a, b, 0 if eco and (a == cell or b == cell) else 125)
+            pair(a, b, 125, idle=False)
+    for low_side in (0, 1):
+        for percent, idle, expected in ((15, True, 0), (19, True, 0), (20, True, 125),
+                                         (10, False, 125), (9, False, 0), (80, True, 125)):
+            cells = [usb, usb]
+            cells[low_side] = (0, percent)
+            pair(*cells, expected, idle)
+    pair(usb, cell, 0, known=False)
+    pair(usb, cell, 125)
+    left.call("notified", 1, 0, 0, 0)
+    assert left.call("flan_peer_supply") == 0 and left.frame(0, *usb) == 0
+    right.busy = True
+    before = len(right.jobs)
+    for _ in range(3):
+        right.call("publish", 0)
+    assert len(right.jobs) == before + 2
+    right.busy = False
+    pair(usb, cell, 125)
+    print("ARM split: both modes, four supply pairs, reserve, recovery, bad data and bounded retries OK")

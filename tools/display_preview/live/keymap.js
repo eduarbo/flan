@@ -73,6 +73,7 @@ export class KeySimulation{
     if(binding.behavior==='caps_word'){this.capsWord=!this.capsWord;this.action=tr('Mayúsculas por palabra: ','Caps Word: ')+(this.capsWord?tr('sí','on'):tr('no','off'));}
     if(binding.behavior==='key_repeat'&&this.last){h.repeated=true;this.code(this.last);}
     if(binding.behavior==='pwr'){this.action=tr('Apagar: mantén 2 s','Power off: hold 2 s');this.changed();}
+    else if(binding.behavior==='pmode'){this.action='Eco / Normal';this.changed({type:'pmode'});}
     else if(binding.behavior==='bth'){this.action=tr('Boot: mantén 2 s','Boot: hold 2 s');this.changed();}
     else if(binding.behavior==='dth'){this.action=tr('Pantalla: claro/oscuro','Display: light/dark');this.changed({type:'theme',target:Number(a)});}
     else if(binding.behavior==='dds'){this.action=Number(a)&4?tr('Pantalla: diseño anterior','Display: previous design'):tr('Pantalla: siguiente diseño','Display: next design');this.changed({type:'design',target:Number(a)&3,direction:Number(a)&4?-1:1});}

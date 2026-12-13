@@ -50,11 +50,19 @@ La radio de la izquierda ya puede pasar a 30 ms sin esperar a que una pantalla c
 
 El temporizador de actividad ahora usa la hora del último evento de ZMK para saltarse comprobaciones prematuras. En emulación ARM con el teclado intacto desde el arranque hasta la suspensión, el perfil de 30 s pasó de 32 a 4 vencimientos de ese temporizador y el de 300 s de 302 a 4. ZMK ejecutó 3 comprobaciones en ambos. No cuentan otras fuentes de actividad. Se conservaron los instantes de reposo y suspensión, incluida la recuperación ante un fallo de suspensión simulado.
 
-El ZIP personal incluye un solo par en `Instalar`. Al compilar, cada atajo Boot de la exportación pasa a alternar **Eco** y **Normal** con un toque. El LEEME del ZIP indica la tecla exacta. Para volver al bootloader se usa doble reset físico en cada mitad. `Respaldo` conserva la exportación anterior con sus atajos originales.
+En el configurador, el perfil Eduardo lleva **Eco / Normal** en Ajustes + Z para Flan36. El nombre de la capa puede cambiar. Un toque alterna el modo para las dos mitades. El mapa usa doble reset físico para actualizar cada lado. Las asignaciones explícitas del usuario prevalecen al importar una configuración.
 
-**Eco** es el valor inicial. En batería, Ramiel queda fijo durante el reposo y sigue mostrando los cambios de estado. La animación vuelve al teclear o conectar USB. **Normal** mantiene la animación en reposo. Los demás diseños, la radio y los tiempos de suspensión se conservan en ambos modos.
+**Eco** es el valor inicial. Con Ramiel en ambas pantallas, la pausa se decide en conjunto. Los indicadores de alimentación y carga corresponden a cada placa.
 
-La izquierda indica `ECO` o `NORM` durante 1,5 s y guarda la última elección al terminar ese plazo. Espera dos segundos antes de apagarla. El modo viaja en el mensaje de estado habitual. La izquierda envía una copia adicional tras el cambio o la reconexión. La derecha arranca en Eco hasta recibir el estado de la izquierda. No hay sondeo periódico nuevo.
+| Alimentación al entrar en reposo | Eco | Normal |
+|---|---|---|
+| Dos USB | Animación | Animación |
+| Una o dos baterías con carga suficiente | Pausa | Animación |
+| Alguna batería al 15 % o menos, o falta un dato | Pausa | Pausa |
+
+El ahorro por reserva se mantiene hasta el 20 % o hasta conectar a USB la mitad afectada. Por debajo del 10 % también se pausa la escena durante el uso. La pausa conserva la imagen y permite redibujar los indicadores. No cambia la preferencia guardada. Si las mitades se separan o muestran diseños diferentes, Ramiel usa la alimentación local. Los demás diseños conservan su comportamiento.
+
+La izquierda indica `ECO` o `NORM` durante 1,5 s y guarda la última elección al terminar ese plazo. Espera dos segundos antes de apagarla. El modo viaja en el mensaje de estado habitual. La izquierda envía una copia adicional tras el cambio o la reconexión. La derecha arranca en Eco hasta recibir el estado de la izquierda. La derecha comparte un byte de alimentación por GATT cifrado al enlazar y cambiar de estado. Los reintentos son limitados, sin sondeo periódico.
 
 | Escena compartida en batería durante 589 s sin eventos | Cuadros Normal → Eco | Bytes SPI simulados Normal → Eco |
 |---|---:|---:|
@@ -63,7 +71,7 @@ La izquierda indica `ECO` o `NORM` durante 1,5 s y guarda la última elección a
 
 En esa ventana se midieron solo escrituras de imagen en el simulador. La pantalla permanece alimentada. El ensayo comprobó también el redibujo al cambiar la batería, la animación con USB y una actualización en los primeros 100 ms tras una tecla derecha. Se comparó cada imagen activa antes del reposo y a partir de esos 100 ms. No se compararon los píxeles del tramo intencionalmente estático.
 
-Los nombres Eco y Normal identifican dos compilaciones distintas. Para cambiar de modo hay que instalar el par correspondiente. El archivo `LEEME.md` del ZIP personal indica el acceso Boot de cada mitad según el mapa generado. Si el mapa instalado difiere, usa el atajo de ese mapa o el reset físico.
+La descarga del configurador contiene un único par. El ZIP local de migración incluye además el respaldo de la exportación anterior y la configuración para volver a generarlo.
 
 ## Prueba física pendiente
 
@@ -97,20 +105,24 @@ El verificador compara pines, capas y configuración de referencia, inspecciona 
 
 ### Perfil Eduardo con dos nice!view
 
-Usa una exportación local verificada del configurador con esquema `flan-firmware-5`. Define `FLAN36_CONFIGURATION` con la ruta a su `configuration.json`. El siguiente ejemplo corresponde al Flan36.
+Usa el configurador local para cargar el JSON, elegir las pantallas y generar ambos UF2. En **Pantallas → En reposo** se simulan las cuatro combinaciones de alimentación. Después de instalar el par se puede cambiar de modo sin volver a compilar.
+
+Para repetir la comparación de migración y generar el ZIP con respaldo, define `FLAN36_CONFIGURATION` con el JSON de la carpeta verificada anterior a la migración (`build/firmware-configurations/<id anterior>/configuration.json`, esquema 5, con sus ELF y recibos). El configurador y los comandos siguientes usan el mismo compilador. Se necesitan las referencias stock y companions y el simulador local de la guía de firmware.
 
 ```sh
-sh firmware/v1/build.sh 36 left runtime
-sh firmware/v1/build.sh 36 right runtime
+export FLAN36_DISPLAY_PROFILE=configured
+sh tools/build_firmware.sh left right
+python3 -B tools/check_firmware.py --profile configured --zephyr "$FLAN36_ZMK_WORKSPACE/zephyr"
+python3 -B tools/display_preview/build.py --profile configured --workspace "$FLAN36_ZMK_WORKSPACE"
+python3 -B tools/display_preview/verify_configuration.py --configuration "$FLAN36_CONFIGURATION" --nm "${CROSS_COMPILE}nm"
 python3 -B firmware/v1/configured.py check
+node tools/display_preview/check_power_mode.cjs --download
 ```
 
-El proceso conserva la referencia de `build/firmware-configurations/` y deja el par de prueba y el anterior en un ZIP bajo `build/flan-v1.2/configured/<id>/`. La exportación original y el configurador general siguen incluyendo Boot. Para regenerar el par con el selector usa los comandos anteriores sobre una exportación con al menos un atajo Boot.
-
-Se compara cada asignación del ELF y el árbol de dispositivos con la referencia. Solo se admite el cambio de Boot al selector y la renumeración de referencias que genera. En emulación ARM se prueban pulsación, liberación, guardado, restauración y mensajes duplicados o perdidos. Se simulan los servicios del sistema, la memoria persistente y el enlace. La prueba de LVGL comprueba el rótulo, su retirada y la pausa y reanudación del dibujo. Sigue pendiente comprobar ambos módulos físicos.
+La prueba de navegador usa el sitio local activo en el puerto 8770 con Playwright. El verificador rechaza diferencias de pines, capas o asignaciones ajenas al cambio de Boot al selector. Compara el par con la descarga verificada y deja `build/flan-v1.2/configured/<id>/Flan36-Eduardo-V1.2-local.zip`. Verifica los archivos extraídos con `shasum -a 256 -c SHA256SUMS`. La prueba ARM ejecuta ambos ELF con servicios de radio y almacenamiento simulados. La prueba LVGL cubre el rótulo, la pausa y la reanudación. La aceptación física sigue pendiente.
 
 ### Comparación con V1.1
 
-Las referencias de V1.1 se generan con `11eb8cf` y la misma configuración local. Conserva sus directorios de compilación en `build/flan-v1/`. Para repetir la prueba de tiempos en un par de imágenes usa `python3 -B "$a/test_deadlines.py" build/flan-v1/fw/36-left-status build/flan-v1.2/fw/36-left-status`. El ensayo requiere que ambas imágenes tengan la misma configuración y cubre reposo de 30 o 300 s y suspensión de 15 min. Las opciones de compilación `still` y `configured` se conservan para reproducir las comparaciones históricas de los modos fijos.
+Las referencias de V1.1 se generan con `11eb8cf` y la misma configuración local. Conserva sus directorios de compilación en `build/flan-v1/`. Para repetir la prueba de tiempos en un par de imágenes usa `python3 -B "$a/test_deadlines.py" build/flan-v1/fw/36-left-status build/flan-v1.2/fw/36-left-status`. El ensayo requiere que ambas imágenes tengan la misma configuración y cubre reposo de 30 o 300 s y suspensión de 15 min. Para reproducir las comparaciones históricas de los modos fijos usa las opciones `still` y `configured` del commit `498e92a`.
 
 Fuentes de Flan bajo GPL-3.0-or-later. El paquete incluye las licencias de las dependencias y los créditos de los diseños.

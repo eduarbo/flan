@@ -35,7 +35,7 @@ const visibleDesigns=()=>comparing()?comparison.visibleIds():null;
 // The previews loop on sample typing, as on the Demo wall; in Probar your own keys drive them.
 // With reduced motion they only answer to keys and rest after the configured time.
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,sampleWpm=Array(10).fill(50);
-const looping=()=>!still&&(comparing()?comparison.running():keys.inspect().mode!=='test');
+const looping=()=>!still&&preview!=='rest'&&(comparing()?comparison.running():keys.inspect().mode!=='test');
 // What the firmware would read from the hardware. Keys change it as they would on the keyboard.
 const device={battery:76,usb:0,usbData:1,ble:1,profile:0,profiles:['connected','bonded','bonded','open','open'],link:1,wpm:Array(10).fill(0)};
 // Trying the shortcut flips a display for the test only; editing again shows the saved theme.
@@ -56,7 +56,7 @@ languageButtons($('language'),()=>!!firmware?.installing());
 // them. Only the preview changes; nothing is saved.
 const previews=[
   ['use',tr('En uso','In use'),tr('Bluetooth · perfil 1 · batería al 76 %.','Bluetooth · profile 1 · battery at 76%.'),s=>s],
-  ['rest',tr('En reposo','Idle'),tr('Tras el tiempo de reposo de Ajustes sin teclas: las escenas descansan.','After the idle time set in Settings without keys: the scenes rest.'),s=>({...s,active:0})],
+  ['rest',tr('En reposo','Idle'),tr('Tras el tiempo de reposo de Ajustes sin teclas: las escenas descansan.','After the idle time set in Settings without keys: the scenes rest.'),s=>({...s,active:0,wpm:Array(10).fill(0)})],
   ['usb',tr('Con USB','On USB'),tr('Cable a un equipo y salida USB: las teclas van por USB. Con USB, el nivel de la pila y el rayo de carga salen del voltaje del cargador, que queda abajo.','Cable to a computer and USB output: keys go over USB. On USB, the battery level and the charging bolt come from the charger\'s voltage, shown below.'),s=>({...s,usb:1,ble:0,millivolts:4180})],
   ['power',tr('Solo carga','Charging only'),tr('Cable a un cargador: USB solo da corriente, ningún equipo lo usa, y las teclas siguen por Bluetooth.','Cable to a charger: USB only supplies power, no computer uses it, and keys stay on Bluetooth.'),s=>({...s,usb:1,usbData:0,millivolts:4180})],
   ['low',tr('Batería baja','Low battery'),tr('Por debajo del 10 %: un segmento, y las animaciones se detienen para ahorrar lo que queda.','Below 10%: one segment, and the animations stop to save what is left.'),s=>({...s,battery:6})],
@@ -65,13 +65,31 @@ const previews=[
   ['host',tr('Sin equipo','No computer'),tr('El perfil Bluetooth elegido espera a su equipo (o se está emparejando): tres puntos y ningún ticket relleno.','The chosen Bluetooth profile is waiting for its computer (or pairing): three dots and no ticket filled.'),s=>({...s,connected:0})],
   ['link',tr('Mitades separadas','Halves apart'),tr('La derecha no encuentra a la izquierda: no sabe por dónde van las teclas y lo marca con «?».','The right half cannot find the left: it does not know where the keys go and marks it with “?”.'),(s,side)=>side==='right'?{...s,link:0}:s],
   ['layer',tr('Otra capa','Another layer'),tr('Otra capa activa: su ticket se rellena en la izquierda. La derecha muestra solo lo que está en efecto: Shift y ⌘ pulsados y Bloq Mayús.','Another layer active: its ticket fills on the left. The right shows only what is in effect: Shift and ⌘ held, and Caps Lock.'),s=>({...s,layer:Math.min(2,store.config().layers.length-1),modifiers:0x0a,locks:2,mark:0})]];
-let preview='use',bootStart=null;
+let preview='use',bootStart=null,mode='eco',power='none',noticeTimer=null;
+const hasSwitch=()=>keymap.layers.some(layer=>layer.bindings.some(b=>b.behavior==='pmode'));
+function chooseMode(value,feedback=false){
+  mode=value;
+  clearTimeout(noticeTimer);
+  noticeTimer=feedback?setTimeout(()=>{noticeTimer=null;status();ported?.draw();},1500):null;
+  stateNote();status();ported?.draw();
+}
+$('rest-controls').addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(button?.dataset.modePreview)chooseMode(button.dataset.modePreview);
+  if(button?.dataset.usb){power=button.dataset.usb;stateNote();ported?.draw();}
+});
 $('boot-replay').onclick=()=>{bootStart=ported.inspect().time;ported.draw();};
 function bootPreview(){const variant=bootTreatments.indexOf(store.config().settings.boot);if(bootStart===null||variant<0||comparing())return null;const elapsed=Math.floor(ported.inspect().time-bootStart);if(elapsed>900){bootStart=null;return null;}return {variant,elapsed};}
 $('display-state').replaceChildren(...previews.map(([id,label])=>{const b=document.createElement('button');b.type='button';b.dataset.preview=id;b.textContent=label;return b;}));
 $('display-state').addEventListener('click',event=>{const b=event.target.closest('[data-preview]');if(b){preview=b.dataset.preview;stateNote();ported?.draw();}});
 function stateNote(){
   $('display-state-note').textContent=previews.find(p=>p[0]===preview)[2];
+  const controls=$('rest-controls');
+  controls.hidden=preview!=='rest'||!hasSwitch()||!sides.some(side=>design(side)===1);
+  if(!controls.hidden){
+    for(const b of controls.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.usb===power||b.dataset.modePreview===mode));
+    $('display-state-note').textContent=tr('Simulación de Ramiel. Eco pausa la escena compartida si alguna mitad usa batería. Con ambas por USB se anima.','Ramiel simulation. Eco pauses a shared scene if either half runs on battery. Both on USB keep it animated.');
+  }
   for(const b of $('display-state').children)b.setAttribute('aria-pressed',String(b.dataset.preview===preview));
 }
 function inputs(){
@@ -80,6 +98,10 @@ function inputs(){
   const common={battery:device.battery,usb:device.usb,usbData:device.usbData,ble:device.ble,profile:device.profile,bonded,connected,link:device.link,wpm:looping()?sampleWpm:device.wpm,
     layer:k.layer||0,keymap:Number(k.keymap==='eduarbo'),modifiers:k.modifierMask||0,...keysOf(k),...layerNameWords(store.config().layers)};
   const shown=previews.find(p=>p[0]===preview)[3],left=shown({...common,design:design('left')},'left'),right=shown({...common,design:design('right')},'right');
+  if(preview==='rest'&&!$('rest-controls').hidden){
+    for(const [side,s] of Object.entries({left,right}))if(power==='both'||power===side)Object.assign(s,{usb:1,usbData:0,millivolts:4180});
+  }
+  if(noticeTimer)Object.assign(left,layerNameWords(store.config().layers.map((l,i)=>i===left.layer?{...l,short:mode==='eco'?'ECO':'NORM'}:l)));
   // eduarbo's GUI icon follows its Winux base layer; the others', the setting.
   const windows=k.keymap==='eduarbo'?k.base===1:store.config().settings.gui==='windows';
   const word=(s,side)=>headerWord(s,side,left,{showPercent:store.state[side].percent!==false,windows});
@@ -101,6 +123,7 @@ function snapshot(s){
   if(event?.type==='OUT_USB')device.ble=0;
   if(event?.type==='OUT_BLE')device.ble=1;
   if(event?.type==='OUT_TOG')device.ble^=1;
+  if(event?.type==='pmode')chooseMode(mode==='eco'?'normal':'eco',true);
   if(event?.type==='bootloader'){booting=event.half;status();}
   if(event?.type==='theme'){sides.forEach((side,i)=>{if(event.target===2||event.target===i)toggled[side]=!toggled[side];});displays();}
   if(event?.type==='design'){sides.forEach((side,i)=>{if(event.target===2||event.target===i)advanced[side]+=event.direction||1;});displays();}
@@ -209,6 +232,7 @@ function displays(){
     for(const control of [figure.querySelector('[data-pick]'),$('display-side').querySelector(`[data-side=${side}]`)])control.setAttribute('aria-pressed',String(side===editing));
   }
   $('display-side').querySelector('[data-side=both]').setAttribute('aria-pressed',String(editing==='both'));
+  stateNote();
   const selectedDesign=design(previewSide());
   // Some designs are one scene across both displays when both show them.
   $('display-shared').hidden=!entries[selectedDesign].combo || !onTargets(s=>s.design===selectedDesign);
@@ -240,7 +264,7 @@ function saveState(){
 // The half a held Boot key would restart into its bootloader, until the next change.
 let lastActivity='',booting=null;
 function status(){
-  $('engine-status').textContent=lastActivity==='error'?tr('El simulador no pudo cargar. Recarga la página.','The simulator could not load. Reload the page.'):booting?tr(`La mitad ${sideName[booting].toLowerCase()} entraría en modo de arranque: aparecería NICENANO.`,`The ${sideName[booting].toLowerCase()} half would enter its bootloader: NICENANO would appear.`):off.left&&off.right?tr('Apagado. Cada mitad se enciende con su tecla interior del pulgar.','Off. Each half turns on with its inner thumb key.'):off.right?tr('Derecha apagada; al soltar se apaga la izquierda.','Right half off; releasing turns off the left.'):
+  $('engine-status').textContent=lastActivity==='error'?tr('El simulador no pudo cargar. Recarga la página.','The simulator could not load. Reload the page.'):noticeTimer?(mode==='eco'?'Eco':'Normal'):booting?tr(`La mitad ${sideName[booting].toLowerCase()} entraría en modo de arranque: aparecería NICENANO.`,`The ${sideName[booting].toLowerCase()} half would enter its bootloader: NICENANO would appear.`):off.left&&off.right?tr('Apagado. Cada mitad se enciende con su tecla interior del pulgar.','Off. Each half turns on with its inner thumb key.'):off.right?tr('Derecha apagada; al soltar se apaga la izquierda.','Right half off; releasing turns off the left.'):
     // The activity is ported.js's word for the firmware's state; either language is accepted here.
     ['Reposo','Idle'].includes(lastActivity)?tr('En reposo: pulsa una tecla en Probar.','Idle: press a key in Test.'):['Batería baja','Low battery'].includes(lastActivity)?tr('Batería baja','Low battery'):'';
   $('engine-status').classList.toggle('error',lastActivity==='error');$('power-on').hidden=!(off.left||off.right);
@@ -393,12 +417,12 @@ function settle(position){
   });
 }
 keys=createKeys({store,onSnapshot:snapshot,onSelect:reveal,onPress:pressed=>{ported?.press(pressed);studyControls?.activity();},
-  onWpm:value=>{device.wpm.shift();device.wpm.push(value);ported.draw();},
+  onWpm:value=>{device.wpm.shift();device.wpm.push(value);if(preview!=='rest')ported.draw();},
   onMode:()=>{toggled.left=toggled.right=off.left=off.right=false;advanced.left=advanced.right=0;booting=null;displays();}});
 editor=createEditor({store,keys,reload:()=>keys.reload(),onLayout:settle});
 // From the displays step: the next key chosen opens ready to become this display's light/dark shortcut.
 $('add-theme-key').addEventListener('click',()=>{stepTarget('keys');editor.prepare({type:'display',target:editing},tr(`Elige la tecla que cambiará ${editing==='both'?'ambas pantallas':'la pantalla '+sideName[editing].toLowerCase()} entre claro y oscuro.`,`Choose the key that will switch ${editing==='both'?'both displays':'the '+sideName[editing].toLowerCase()+' display'} between light and dark.`));});
-ported=createPorted({getState:inputs,present:pixels,getPolarity:theme,canAdvance:()=>comparing()?comparison.running():pairVisible,getDesigns:visibleDesigns,getThemes:()=>comparing()?comparison.themes():null,getBoot:bootPreview,getPets:()=>studyControls.state(),getGames:()=>studyControls.games(),onFrames:data=>studyControls.report(data),together:comparing,autoKeys:looping,keepAwake:()=>!still,getIdleMs:()=>store.config().settings.idleMs,
+ported=createPorted({getState:inputs,getMode:()=>!comparing()&&hasSwitch()?mode:null,present:pixels,getPolarity:theme,canAdvance:()=>comparing()?comparison.running():pairVisible,getDesigns:visibleDesigns,getThemes:()=>comparing()?comparison.themes():null,getBoot:bootPreview,getPets:()=>studyControls.state(),getGames:()=>studyControls.games(),onFrames:data=>studyControls.report(data),together:comparing,autoKeys:looping,keepAwake:()=>!still,getIdleMs:()=>store.config().settings.idleMs,
   isVisible:()=>comparing()?comparison.visibleIds().length>0:pairVisible,
   status(message,error=false,activity=''){
     lastActivity=error?'error':activity;status();
@@ -411,7 +435,7 @@ store.subscribe(async state=>{
   displays();settings();editor.summary();firmware.changed();
   // A newly chosen design is already moving in its thumbnail: show it at once.
   const side=previewSide();
-  if(before.keymap!==state.keymap||before.keyboard!==state.keyboard){await keys.reload();settings();editor.summary();}
+  if(before.keymap!==state.keymap||before.keyboard!==state.keyboard){await keys.reload();settings();editor.summary();stateNote();}
   ported.draw();
 });
 (async()=>{
@@ -428,6 +452,7 @@ store.subscribe(async state=>{
 })();
 // Inspection for the checks in tools/display_preview; the page itself does not use it.
 window.flanFirmware={config:()=>store.config(),keys:()=>keys.inspect(),theme,device,off,booting:()=>booting,
+  displayMode:()=>hasSwitch()?mode:null,modeNotice:()=>!!noticeTimer,
   displays:()=>{
     const view=ported.inspect(),all=view.frames?.designs;
     return {...view,frames:all?{left:all[design('left')]?.left,right:all[design('right')]?.right}:view.frames&&{left:view.frames.left,right:view.frames.right},trial:isTrial(),reviewOpen,shown:{left:design('left'),right:design('right')},designs:all||(view.frames&&{pair:view.frames}),editing,preview,looping:looping(),state:inputs(),themes:{left:theme('left'),right:theme('right')}};

@@ -3,6 +3,9 @@
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 from pathlib import Path
+import hashlib
+import json
+import os
 import re
 import sys
 
@@ -11,7 +14,9 @@ if not __debug__:
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from firmware_configuration import read, directory, devicetree, SIDES
-from firmware_customization import BOOT_NODE, keymap_source
+from firmware_customization import keymap_source
+sys.path.insert(0, str(ROOT / 'tools/display_preview'))
+from firmware_jobs import verified_files
 from firmware_inputs import verify_attestation
 
 
@@ -19,34 +24,24 @@ def source():
     config = read()
     if config["schema"] != "flan-firmware-5" or config["keymap"] != "eduarbo":
         raise ValueError("Use the Eduardo profile from the current configurator.")
+    previous = Path(os.environ["FLAN36_CONFIGURATION"]).resolve().parent
+    original = json.loads((previous / "download-manifest.json").read_text())
+    assert original["id"] == previous.name and original["configuration"] == config
     folder = directory(config)
+    assert original["id"] != folder.name and verified_files(folder.name)["configuration"] == config
     assert (folder / "custom.keymap").read_text() == keymap_source(config)
     for side in SIDES:
+        build = previous / "firmware" / side
+        baseline = json.loads((build / "build-attestation.json").read_text())
+        assert baseline["profile"] == "configured" and baseline["variant"] == side
+        assert baseline["inputs_unchanged_after_build"] and baseline["inputs"]["configuration"] == config
+        assert set(baseline["outputs"]) == {"zmk.uf2", "zmk.elf", "zephyr.dts", ".config"}
+        for name, digest in baseline["outputs"].items():
+            assert hashlib.sha256((build / "zephyr" / name).read_bytes()).hexdigest() == digest
+        assert baseline["outputs"]["zmk.uf2"] == original["files"][f"{config['keyboard']}-{side}.uf2"]
         verify_attestation(side, "configured")
         assert (folder / f"{side}.overlay").exists() == bool(devicetree(config, side))
-    return folder, config
-
-
-MODE_NODE = ('/ { behaviors { pmode: pmode { compatible = "flan,power-mode"; '
-             '#binding-cells = <0>; }; }; };\n')
-
-
-def runtime_map(config):
-    # Use the actual configured locations. Never overwrite a non-Boot key.
-    original = keymap_source(config)
-    if original.count(BOOT_NODE) != 1 or "&bth 0 0" not in original:
-        raise ValueError("The source map must have a Boot shortcut to replace.")
-    mapped = original.replace(BOOT_NODE, MODE_NODE).replace("&bth 0 0", "&pmode")
-    assert "&bootloader" not in mapped and "&bth" not in mapped
-    return mapped
-
-
-def write_map(folder, config, side):
-    from verify import OUT
-    path = OUT / "configured" / folder.name / f"runtime-{side}.keymap"
-    path.parent.mkdir(exist_ok=True, parents=True)
-    path.write_text(runtime_map(config))
-    print(path)
+    return folder, config, previous
 
 
 def mode_notes(config):
@@ -59,7 +54,7 @@ def mode_notes(config):
     layers = profile_for(config)["layers"]
     for layer in layers:
         for key, binding, base in zip(keys, layer["bindings"], layers[0]["bindings"], strict=True):
-            if binding["behavior"] == "bth":
+            if binding["behavior"] == "pmode":
                 code = base.get("qmk")
                 location = key["ref"]
                 if isinstance(code, int) and 4 <= code <= 29:  # QMK KC_A through KC_Z
@@ -93,7 +88,7 @@ def check_inputs(before, after):
     assert "&bootloader" not in new and "&bth" not in new
 
 
-def check(folder, config):
+def check(folder, config, previous):
     from verify import OUT, validate_board, package
     from test_input import Matrix, compare_input, compare_matrix
     from test_mode import exercise
@@ -102,16 +97,18 @@ def check(folder, config):
     size = keyboard.removeprefix("flan")
     output = OUT / "configured" / folder.name
     settings = config["settings"]
-    files = {}
+    output.mkdir(parents=True, exist_ok=True)
+    files = {name: (folder / "export" / name).read_bytes()
+             for name in ("configuration.json", "verification.json")}
     for side in SIDES:
-        before = folder / "firmware" / side / "zephyr"
-        assert (output / f"runtime-{side}.keymap").read_text() == runtime_map(config)
-        after = output / f"fw/{size}-{side}-runtime/zephyr"
+        before = previous / "firmware" / side / "zephyr"
+        after = folder / "firmware" / side / "zephyr"
         check_inputs(before, after)
         _, uf2 = validate_board(after, keyboard, side, "companions", settings["idleMs"],
                                 settings["sleepMs"], len(config["layers"]), still=True, runtime=True)
         original = (before / "zmk.uf2").read_bytes()
-        assert original == (folder / "export" / f"{keyboard}-{side}.uf2").read_bytes()
+        assert uf2 == (folder / "export" / f"{keyboard}-{side}.uf2").read_bytes()
+        assert original == (previous / "export" / f"{keyboard}-{side}.uf2").read_bytes()
         assert original != uf2
         if side == "left":
             compare_input(Matrix(before / "zmk.elf"), Matrix(after / "zmk.elf"),
@@ -120,9 +117,9 @@ def check(folder, config):
             compare_matrix(Matrix(before / "zmk.elf"), Matrix(after / "zmk.elf"), optimized=False)
         files[f"Instalar/{keyboard}-{side}.uf2"] = uf2
         files[f"Respaldo/{keyboard}-{side}-anterior.uf2"] = original
-    exercise(folder / "firmware/left/zephyr/zmk.elf",
-             output / f"fw/{size}-left-runtime/zephyr/zmk.elf",
-             output / f"fw/{size}-right-runtime/zephyr/zmk.elf", int(size), len(config["layers"]))
+    exercise(previous / "firmware/left/zephyr/zmk.elf",
+             folder / "firmware/left/zephyr/zmk.elf",
+             folder / "firmware/right/zephyr/zmk.elf", int(size), len(config["layers"]))
     text = f"""# Flan{size} · V1.2 · perfil Eduardo · dos nice!view
 
 ## Alternar Eco y Normal
@@ -133,10 +130,12 @@ Instala una vez el par de `Instalar`. Pulsa y suelta el atajo para cambiar las d
 
 La pantalla izquierda indica `ECO` o `NORM` durante 1,5 s. Empieza en Eco. La izquierda guarda el cambio tras 1,5 s sin otro toque y comunica el modo a la derecha al reconectar. Espera dos segundos antes de cortar la alimentación.
 
-Los dos modos solo se diferencian con Ramiel.
+Con Ramiel compartido, las dos pantallas aplican la misma regla. Cada una indica su propio nivel de batería y alimentación. El cambio automático no modifica tu elección guardada.
 
-- **Eco** deja fija la imagen de Ramiel al entrar en reposo con batería. Al escribir o conectar USB vuelve a animarse. Sigue mostrando los cambios de estado y conserva las animaciones de otros diseños.
-- **Normal** mantiene la animación durante el reposo.
+- **Eco** pausa la imagen en reposo si alguna mitad funciona con batería. Con ambos USB conectados sigue animada.
+- **Normal** mantiene la animación en reposo aun con una sola mitad por USB.
+- Si una mitad usa batería al 15 % o menos, ambas pausan en reposo hasta recuperar el 20 % o conectar esa mitad. Por debajo del 10 % se pausa también al escribir. Si falta una lectura, se pausa en reposo.
+- Los demás diseños mantienen su comportamiento. Para regenerar, importa `configuration.json` en el configurador local actualizado. Usa el par de una misma generación.
 
 Ambos modos conservan las {len(config['layers'])} capas y las preferencias de pantalla. El reposo empieza tras {settings['idleMs']//1000} s y la suspensión está configurada a {settings['sleepMs']//1000} s. La radio entre mitades pide 7,5 ms al escribir, 15 ms tras 8 s sin teclas pulsadas y 30 ms tras 30 s o al entrar en reposo, lo que ocurra antes. La primera tecla derecha y la reconexión pueden tardar más.
 
@@ -147,7 +146,7 @@ Descomprime el ZIP y conserva los dos UF2 que te funcionan. En macOS puedes veri
 1. Conecta solo la izquierda con un cable USB de datos. Pulsa el reset físico dos veces seguidas. Comprueba que aparece la unidad NICENANO.
 2. Copia a la raíz de NICENANO únicamente el UF2 con `left` de `Instalar`. Espera a que desaparezca la unidad y se reinicie la placa. Comprueba la escritura por USB desde la izquierda antes de continuar.
 3. Repite con la derecha y el archivo `right` de la misma carpeta. Con ambas mitades encendidas, prueba teclas de cada lado, combinaciones, pantallas, Bluetooth y despertar desde reposo y suspensión.
-4. Prueba el atajo en batería. Verifica el rótulo, la pausa de Ramiel en Eco y la animación en Normal tras el reposo. Reinicia las dos mitades y confirma el último modo. Prueba también el cambio con la derecha apagada y su posterior reconexión.
+4. Prueba el atajo con ambas en batería, solo la izquierda por USB, solo la derecha y ambas por USB. Verifica el rótulo, la pausa de Ramiel en Eco y la animación en Normal tras el reposo. Reinicia las dos mitades y confirma el último modo. Prueba también el cambio con la derecha apagada y su posterior reconexión.
 
 Este par ya no tiene tecla Boot. Se conserva el bootloader para entrar por doble reset.
 
@@ -163,12 +162,6 @@ Los UF2 se verificaron en software. La corriente, la latencia y el funcionamient
 
 
 if __name__ == "__main__":
-    folder, config = source()
-    if sys.argv[1:] == ["inputs", config["keyboard"]]:
-        print(folder)
-    elif len(sys.argv) == 3 and sys.argv[1] == "keymap" and sys.argv[2] in SIDES:
-        write_map(folder, config, sys.argv[2])
-    elif sys.argv[1:] == ["check"]:
-        check(folder, config)
-    else:
-        raise SystemExit("Expected inputs <keyboard>, keymap <side> or check.")
+    if sys.argv[1:] != ["check"]:
+        raise SystemExit("Expected check with FLAN36_CONFIGURATION set to the previous export.")
+    check(*source())

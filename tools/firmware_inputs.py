@@ -37,6 +37,14 @@ def sources(profile="stock"):
                 if included.suffix in ('.c','.h','.inc'):pending.append(included)
     if profile == 'configured':
         paths += list((ROOT / 'firmware/keymaps').rglob('*'))
+        # Bind the local revI module and its shared radio, deadlines and display code.
+        v1 = ROOT / 'firmware/v1'
+        paths += [v1 / name for name in ('CMakeLists.txt', 'zephyr/module.yml', 'mode.c', 'mode.h',
+                                        'power.c', 'power.h', 'still.c', 'screen.c', 'tick.h')]
+        paths += list((v1 / 'dts').rglob('*.yaml'))
+        common = ROOT / 'design/proposals/pcb-v2/u1-a0/firmware'
+        paths += [common / name for name in ('deadline.cmake', 'deadline.c', 'host.c', 'host_policy.h',
+                                            'idle.c', 'matrix.h', 'radio.c', 'rows.h', 'turn.h')]
         paths += [ROOT / 'tools/keymap_profiles.py', ROOT / 'tools/firmware_customization.py', ROOT / 'tools/keyboard_sizes.py']
         paths += [ROOT / p for p in ('tools/firmware_configuration.py', 'tools/display_preview/build.py',
                   'tools/display_preview/ported_host.c', 'tools/display_preview/verify_configuration.py')]

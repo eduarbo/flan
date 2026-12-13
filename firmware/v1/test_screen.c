@@ -7,7 +7,11 @@
 #include <lvgl.h>
 #include "view.h"
 #define FLAN_V1_RUNTIME 1
+#include "power.h"
 static bool selected_eco = true, showing;
+static enum flan_supply peer_supply = SUPPLY_CELL;
+enum flan_supply flan_peer_supply(void) { return peer_supply; }
+void flan_supply_changed(enum flan_supply supply) { (void)supply; }
 bool flan_mode_eco(void) { return selected_eco; }
 bool flan_mode_notice(void) { return showing; }
 #define __real_flan_view_update flan_view_update
@@ -156,12 +160,28 @@ static void animate(lv_timer_t *timer) {
 static void pair_event(void) {
     if (now == 1) {
         input.design = FLAN_FIELD;
+        if (rest_test) {
+            struct flan_input s = {.battery_known = true, .battery = 15};
+            assert(flan_supply_of(&s, SUPPLY_CELL) == SUPPLY_RESERVE);
+            s.battery = 19;
+            assert(flan_supply_of(&s, SUPPLY_RESERVE) == SUPPLY_RESERVE);
+            s.battery = 20;
+            assert(flan_supply_of(&s, SUPPLY_RESERVE) == SUPPLY_CELL);
+            assert(flan_park(false, true, SUPPLY_RESERVE, SUPPLY_USB));
+            assert(!flan_park(true, false, SUPPLY_CELL, SUPPLY_USB));
+            assert(flan_park(false, false, SUPPLY_LOW, SUPPLY_USB));
+            assert(flan_park(true, true, SUPPLY_USB, SUPPLY_UNKNOWN));
+        }
         input.dark = 0;
         input.shared = 2;
         input.show_percent = 1;
     } else if (runtime && (now == 6000 || now == 7500 || now == 8000 || now == 9500)) {
         showing = now == 6000 || now == 8000;
         if (showing) selected_eco = !selected_eco;
+    } else if (runtime && (now == 307000 || now == 337000 || now == 367000)) {
+        input.usb = now != 367000 && (now == 307000 ? !input.side : input.side);
+        input.battery_known = !input.usb;
+        peer_supply = (now == 367000 || input.usb) ? SUPPLY_CELL : SUPPLY_USB;
     } else if (runtime && (now == 400000 || now == 500000)) {
         /* Adopt a new status snapshot while already parked. */
         selected_eco = !selected_eco;
@@ -170,6 +190,7 @@ static void pair_event(void) {
         if (rest_test) input.sync.life |= FLAN_LIFE_REST;
     } else if (rest_test && (now == 895000 || now == 897101 || now == 898000)) {
         input.usb = now == 895000;
+        peer_supply = input.usb ? SUPPLY_USB : SUPPLY_CELL;
         input.battery_known = !input.usb;
         if (now == 898000) input.battery = 61;
     } else if (now == (rest_test ? 899013 : 315013) || (now <= 5000 && now % 125 == 0)) {
@@ -288,7 +309,9 @@ int main(int argc, char **argv) {
             ++snapshots;
         }
         if (now >= 306000 && now < 895000) {
-            if (runtime && (now < 400000 || now > 500200)) {
+            // Only the status change itself can draw when either side is on battery.
+            if (runtime && (now < 400000 || now > 500200) &&
+                !(now >= 307000 && now < 367200 && (now - 307000) % 30000 < 200)) {
                 assert(frames == last_frames && octets == last_bytes);
             }
             rest_frames += frames - last_frames;

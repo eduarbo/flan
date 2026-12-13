@@ -244,6 +244,17 @@ def verify(zephyr, publish=False, keyboard=None, profile="stock", report_path=No
                     assert any(directory.parent.rglob('design_zmk.c.obj')) == design_key(configuration)
                     # Mouse keys act on the half that talks to the computer; the other carries nothing for them.
                     assert (conf.get('CONFIG_ZMK_POINTING') == 'y') == (central and pointing(configuration))
+                    from firmware_customization import uses
+                    mode_key = uses(configuration, 'pmode')
+                    assert ('pmode' in dt.label2node) == mode_key
+                    assert any(directory.parent.rglob('mode.c.obj')) == mode_key
+                    if mode_key:
+                        node = dt.label2node['pmode']
+                        assert node.props['compatible'].to_strings() == ['flan,power-mode']
+                        assert node.props['#binding-cells'].to_num() == 0
+                    # Earlier display-only exports use the raw stock keymap.
+                    if configuration['schema'] in CUSTOM or selected_keymap == 'eduarbo':
+                        assert ('bth' in dt.label2node) == boot_hold(profile_for(configuration))
                     # Every Boot key is behind its hold, and the hold reaches ZMK's own bootloader behavior.
                     if configuration['schema'] in CUSTOM and boot_hold(profile_for(configuration)):
                         boot = dt.label2node['bth']

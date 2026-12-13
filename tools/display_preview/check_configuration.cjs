@@ -57,7 +57,7 @@ const legacy={schema:'flan-firmware-3',keyboard:'flan36',keymap:'classic',left:2
    await page.locator('#install').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(out,`configuration-${name}.png`)});
   }
   assert.notEqual(jobs[0],jobs[1]);
-  // Every layout is built with a Boot key on each half: classic's own on the right, one added on the left.
+  // The classic layout keeps two Boot keys: classic's own on the right, one added on the left.
   assert.match(await page.locator('#install-boot-text').textContent(),/Boot queda en Ajustes · O\./);
   await page.locator('[data-install-step=left]').click();assert.match(await page.locator('#install-boot-text').textContent(),/Boot queda en Ajustes · B\./);assert.equal(await page.locator('#add-boot-key').isVisible(),false);
   await design(page,'left',3);

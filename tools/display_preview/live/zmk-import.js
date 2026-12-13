@@ -84,6 +84,7 @@ export function importZmk(source,name=tr('Importado','Imported')){
     if(behavior==='caps_word')return {type:'capsword'};
     if(behavior==='key_repeat')return {type:'repeat'};
     if(behavior==='sk'){const bit=modBit[args[0]];return bit?{type:'sticky',mod:leftMod[bit]}:unsupported();}
+    if(behavior==='pmode')return {type:'pmode'};
     if(behavior==='bootloader')return {type:'bootloader'};
     if(behavior==='sys_reset')return {type:'reset'};
     if(behavior==='mkp'){const button={LCLK:'left',RCLK:'right',MCLK:'middle'}[args[0]];return button?{type:'click',button}:unsupported();}

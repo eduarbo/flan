@@ -41,11 +41,18 @@ for variant in "$@"; do
   extra_conf="$ROOT/firmware/display/companions.conf"
   keymap_file="$ROOT/firmware/config/$keyboard.keymap"
   modules="$ROOT/firmware/display"
+  runtime=OFF
   if [ "$PROFILE" = configured ]; then
     test "$variant" = "$part" || { echo 'A configured build is left or right: the configuration names the size' >&2; exit 1; }
     keyboard=$CONFIG_KEYBOARD
     case "$part" in left|right) ;; *) echo 'Configured builds require two displays' >&2; exit 1;; esac
     build_dir=$(python3 "$ROOT/tools/firmware_inputs.py" directory "$variant")
+    if [ -f "$CONFIG_DIR/custom.keymap" ] && grep -q 'compatible = "flan,power-mode"' "$CONFIG_DIR/custom.keymap"; then
+      runtime=ON
+      modules="$ROOT/firmware/v1;$modules"
+    elif [ "$(PYTHONPATH="$ROOT/tools" python3 -c 'from firmware_configuration import read; print(read().get("keymap"))')" = eduarbo ]; then
+      modules="$ROOT/firmware/v1;$modules"
+    fi
     extra_conf="$extra_conf;$CONFIG_DIR/$part.conf"
     # Devicetree of this half beyond its keymap, when the configuration has any.
     if [ -f "$CONFIG_DIR/$part.overlay" ]; then overlays="$overlays;$CONFIG_DIR/$part.overlay"; fi
@@ -59,7 +66,7 @@ for variant in "$@"; do
       if [ "$PROFILE" != stock ]; then
         "$WEST" build -p always -s "$APP" -d "$build_dir" -b nice_nano_v2 -- \
           "-DSHIELD=${keyboard}_$part nice_view" "-DZMK_CONFIG=$ROOT/firmware/config" \
-          "-DZMK_EXTRA_MODULES=$modules" "-DEXTRA_CONF_FILE=$extra_conf" "-DKEYMAP_FILE=$keymap_file" "-DEXTRA_DTC_OVERLAY_FILE=$overlays"
+          "-DFLAN_V1_RUNTIME=$runtime" "-DZMK_EXTRA_MODULES=$modules" "-DEXTRA_CONF_FILE=$extra_conf" "-DKEYMAP_FILE=$keymap_file" "-DEXTRA_DTC_OVERLAY_FILE=$overlays"
       else
       "$WEST" build -p always -s "$APP" -d "$ROOT/build/firmware-$build_variant" -b nice_nano_v2 -- \
         "-DSHIELD=${keyboard}_$part nice_view" "-DZMK_CONFIG=$ROOT/firmware/config"

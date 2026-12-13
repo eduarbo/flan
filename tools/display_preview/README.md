@@ -1113,11 +1113,22 @@ The simulator blanks the displays in the same order, turns each back on with
 its wake key, and offers a button for the rest. Nothing here has run on a
 keyboard: powering off and waking by key, with USB and on battery, is untested.
 
+### Eco and Normal
+
+The Eduardo profile binds `&pmode` instead of Boot at the former settings
+position. Only explicit edits can add Boot to this profile. The generated
+pair uses the revI module and one shared choice, persisted on the left.
+The shared Ramiel scene parks at idle in Eco when either half is on battery.
+Both modes respect low charge. Each status header uses its local supply.
+See [the thresholds and ARM checks](../../firmware/v1/README.md).
+Run `node tools/display_preview/check_power_mode.cjs` against the local
+configurator to check the saved map, two taps and both displays in all
+eight mode and USB combinations. Pass `--download` to request the pair from the local compiler, check its ZIP and inspect both installation steps.
+
 ### Boot key
 
-The reset button is inside the case, so each half needs a key of its own to
-reach its bootloader. `with_boot_keys()` in `firmware_customization.py` turns a
-layout into the one the configurator builds: every `&bootloader` becomes
+In the classic and Colemak layouts, `with_boot_keys()` in
+`firmware_customization.py` prepares the default shortcuts. Each `&bootloader` becomes
 `&bth 0 0`, a ZMK hold-tap (`boothold`, `tap-preferred`, 2 s) whose hold is
 `&bootloader` and whose tap is `&none`, and a half without one gets it on
 layer 3, bottom row, inner column (position 24 left, 25 right) when that
@@ -1128,7 +1139,7 @@ pages (`export_keymap.py`), so map, editor, simulator and firmware agree; the
 attested stock keymap and the published UF2 files are untouched. The editor's
 **Modo de arranque** action (schema 4, `{"type":"bootloader"}`) is the same
 binding. The installer names the key each half will have, or says a half has
-none and opens the editor on layer 3 with the action marked.
+none. Only the classic and Colemak layouts offer to add one from the installer.
 
 The hold costs the right half nothing: with the theme shortcut and the
 power-off key as well it measures 263,176 bytes, as before the Boot hold

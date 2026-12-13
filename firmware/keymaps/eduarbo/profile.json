@@ -1020,13 +1020,10 @@
           "own": true
         },
         {
-          "behavior": "bth",
-          "args": [
-            "0",
-            "0"
-          ],
+          "behavior": "pmode",
+          "args": [],
           "custom": {
-            "type": "bootloader"
+            "type": "pmode"
           },
           "qmk": 0,
           "own": true

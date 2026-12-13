@@ -4,16 +4,27 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(root+'/viewer/package.json');
 const {build}=require('esbuild'),out=root+'/build/display-preview/keymaps';
 const profiles=JSON.parse(fs.readFileSync(root+'/build/display-preview/live/keymap-profiles.json'));
-await build({stdin:{contents:"export * from './tools/display_preview/live/keymap.js';export * from './tools/display_preview/live/eduarbo.js';",resolveDir:root},bundle:true,platform:'node',format:'cjs',outfile:out+'/keymap-test.cjs',define:{__PREVIEW_KEYMAP__:JSON.stringify(profiles.classic),__PREVIEW_PROFILES__:JSON.stringify(profiles)}});
-const {KeySimulation,EduardoSimulation,selectKeymap,scenarios,browserBinding,usageLabel}=require(out+'/keymap-test.cjs');
+await build({stdin:{contents:"export * from './tools/display_preview/live/keymap.js';export * from './tools/display_preview/live/eduarbo.js';export {customBinding} from './tools/display_preview/live/customize.js';",resolveDir:root},bundle:true,platform:'node',format:'cjs',outfile:out+'/keymap-test.cjs',define:{__PREVIEW_KEYMAP__:JSON.stringify(profiles.classic),__PREVIEW_PROFILES__:JSON.stringify(profiles)}});
+const {KeySimulation,EduardoSimulation,customBinding,selectKeymap,scenarios,browserBinding,usageLabel}=require(out+'/keymap-test.cjs');
 const config=(keymap,bindings)=>({settings:{tappingTerm:keymap==='eduarbo'?250:200,quickTap:keymap==='eduarbo'?0:175},bindings});
 assert.equal(usageLabel(104),'F13');assert.equal(usageLabel(115),'F24');assert.equal(usageLabel(76),'Del');
 const factory=(await import(pathToFileURL(root+'/build/display-preview/wasm/keymap-eduarbo.mjs'))).default;
 const module=await factory();assert.equal(module.HEAPU8.byteLength,65536);
-for(let l=0;l<6;l++)for(let p=0;p<36;p++)assert.equal(module._ek_binding(l,p),profiles.eduarbo.layers[l].bindings[p].qmk);
+// The C core supplies the raw QMK table. The settings row actions live above
+// that table, in the ZMK map and browser. Check both sources at every position.
+execFileSync('python3',['-B','tools/keymap_profiles.py','--check'],{cwd:root});
+const raw=JSON.parse(execFileSync(out+'/dump-eduarbo'));
+for(let l=0;l<6;l++)for(let p=0;p<36;p++){
+ const b=profiles.eduarbo.layers[l].bindings[p],where='layer '+l+' position '+p;
+ assert.equal(module._ek_binding(l,p),raw[l][p],where);
+ if(b.own)assert.deepEqual(b,{...customBinding(b.custom,'eduarbo'),own:true},where);
+ else assert.equal(raw[l][p],b.qmk,where);
+}
+assert.equal(profiles.eduarbo.layers[3].bindings[20].behavior,'pmode');
 const checks=[];
 for(const profile of ['classic','colemak-dh','eduarbo']){
  selectKeymap(profile);

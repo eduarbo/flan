@@ -151,16 +151,18 @@ class Configuration(unittest.TestCase):
         with self.assertRaises(ValueError):validate(dict(self.k,bindings=[{'layer':0,'position':0,'action':{'type':'poweroff','hold':500}}]))
         with self.assertRaises(ValueError):validate(dict(self.c,bindings=[{'layer':3,'position':0,'action':{'type':'poweroff'}}]))
     def test_boot_key_on_each_half_behind_a_hold(self):
-        # The reset button is inside the case: whatever the layout, a built keymap has a Boot key on
-        # each half, and none of them is a plain tap.
+        # Both stock layouts keep one held Boot key per half.
         for keymap,added in (('classic',24),('colemak-dh',24)):
             config=dict(self.d,keymap=keymap,settings=defaults(keymap));validate(config);profile=profile_for(config)
             keys=[(l,p) for l,layer in enumerate(profile['layers']) for p,b in enumerate(layer['bindings']) if b['behavior']=='bth']
             self.assertEqual({side_of(p) for _,p in keys},{'left','right'});self.assertIn((3,added),keys);self.assertEqual(len(keys),2)
             source=keymap_source(config);self.assertTrue(source.endswith(BOOT_NODE));self.assertNotIn('&bootloader ',source);self.assertNotIn('&bootloader\n',source)
-        # Eduardo's settings layer (2026-12-03) uses the default positions itself: one Boot key, on the left.
+        # The personal profile uses a live power mode, including after restoring an old export.
         config=dict(self.d,bindings=[]);validate(config);profile=profile_for(config)
-        self.assertEqual([(l,p) for l,layer in enumerate(profile['layers']) for p,b in enumerate(layer['bindings']) if b['behavior']=='bth'],[(3,20)])
+        self.assertEqual([(l,p) for l,layer in enumerate(profile['layers']) for p,b in enumerate(layer['bindings']) if b['behavior']=='pmode'],[(3,20)])
+        self.assertFalse(boot_hold(profile))
+        self.assertNotIn('&bootloader',keymap_source(config))
+        self.assertIn('&pmode',keymap_source(config))
         self.assertTrue(all(f(config) for f in (theme_toggle,power_off,design_key,toss_key,game_keys)));self.assertFalse(pointing(config))
         self.assertEqual([side_of(p) for p in (0,4,5,9,24,25,30,32,33,35)],['left','left','right','right','left','right','left','left','right','right'])
         # A touch does nothing; two seconds reach ZMK's &bootloader, which acts on the half the key is on.
@@ -169,7 +171,7 @@ class Configuration(unittest.TestCase):
         for keymap in ('eduarbo','classic'):self.assertEqual(binding({'type':'bootloader'},keymap)['behavior'],'bth')
         # The owner's own use of the default position wins, and a half can be left without one.
         config=dict(self.d,bindings=[{'layer':3,'position':25,'action':{'type':'none'}}]);validate(config)
-        self.assertEqual({side_of(p) for layer in profile_for(config)['layers'] for p,b in enumerate(layer['bindings']) if b['behavior']=='bth'},{'left'})
+        self.assertEqual({side_of(p) for layer in profile_for(config)['layers'] for p,b in enumerate(layer['bindings']) if b['behavior']=='bth'},set())
     def test_keyboard_and_typing_actions(self):
         wanted={'bt':('bt',['BT_SEL','3']),'btclear':('bt',['BT_CLR']),'output':('out',['OUT_TOG']),'capsword':('caps_word',[]),'sticky':('sk',['LALT']),'repeat':('key_repeat',[])}
         actions=[{'type':'bt','profile':3},{'type':'btclear'},{'type':'output','to':'toggle'},{'type':'capsword'},{'type':'sticky','mod':'LALT'},{'type':'repeat'}]
@@ -265,9 +267,9 @@ class Configuration(unittest.TestCase):
     def test_original_reference_and_legacy(self):
         validate({'schema':'flan-display-1','keyboard':'flan36','left':0,'right':10,'theme':'light'})
         original=json.loads((Path(__file__).resolve().parents[2]/'firmware/keymaps/eduarbo/profile.json').read_text())
-        # The built layout is the reference: its settings layer already has its Boot key behind a hold.
+        # The personal reference already contains the mode key.
         built=profile_for(self.c)['layers'];different=[(l,p) for l,layer in enumerate(original['layers']) for p,b in enumerate(layer['bindings']) if built[l]['bindings'][p]!=b]
-        self.assertEqual(different,[]);self.assertEqual(built[3]['bindings'][20]['behavior'],'bth')
+        self.assertEqual(different,[]);self.assertEqual(built[3]['bindings'][20]['behavior'],'pmode')
         self.assertEqual(binding({'type':'layer','layer':4,'mode':'hold'},'eduarbo')['qmk'],0x5224)
 
 
