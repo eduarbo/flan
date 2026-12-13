@@ -1,4 +1,4 @@
-"""Compare the exported KiCad STEP with the two saved Flan36 assemblies.
+"""Compare the exported KiCad STEP with both halves of a saved Flan assembly.
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 from pathlib import Path
@@ -12,36 +12,97 @@ sys.path.insert(0, str(ROOT / "tools/freecad"))
 import rim_frame  # Registers the features used by the saved model.
 
 V = App.Vector
+OUT = ROOT / "build/flan-u1-a0"
+THICKNESS = 0.6
+THICKNESS_TOLERANCE = .10
+BBL_TOLERANCE = .254
 
 
-def check(doc, side, step):
+def cable_study(side, model, frame, base):
+    """Sweep a metal plug and an upper-bound overmold through the case opening."""
+    usb = next(s for s in model.Solids if abs(s.BoundBox.XLength - 8.94) < 0.001)
+    box = usb.BoundBox
+    x, y, z = box.Center.x, box.YMax, box.Center.z
+    assert abs(box.ZLength - 3.16) < .001
+    assert abs(y + 13.18) < .001
+    metal = rim_frame.rounded_y(x - 4.14, x + 4.14, y, -6, z - 1.215, z + 1.215, 1.16)
+    # Conservative flush stop. Width and height from USB-IF, corner radius assumed.
+    grip = rim_frame.rounded_y(x - 6.175, x + 6.175, y, -6, z - 3.25, z + 3.25, 1.25)
+    # Include ±0.254 mm of header height variance and 0.35 mm of service clearance.
+    half_z = 3.25 + BBL_TOLERANCE + .35
+    cut = rim_frame.rounded_y(x - 6.525, x + 6.525, y - .35, -5,
+                              z - half_z, z + half_z, 1.60)
+    for name, original in [("frame", frame), ("base", base)]:
+        metal_gap = metal.distToShape(original)[0]
+        hit = grip.common(original).Volume
+        assert metal_gap > 0
+        print(f"A0 {side} · {name} · metal {metal_gap:.4f} mm, invasión del plástico {hit:.3f} mm³", flush=True)
+        candidate = original.cut(cut)
+        assert candidate.isValid() and len(candidate.Solids) == len(original.Solids)
+        file = OUT / f"usb-{side}-{name}.step"
+        candidate.exportStep(str(file))
+        saved = Part.read(str(file))
+        assert len(saved.Solids) == len(original.Solids) and abs(saved.Volume - candidate.Volume) < .1
+        gaps = []
+        for delta in (-BBL_TOLERANCE, 0, BBL_TOLERANCE):
+            moved = grip.copy()
+            moved.translate(V(0, 0, delta))
+            gaps.append(moved.distToShape(saved)[0])
+        print(f"A0 {side} · {name} con rebaje · mínimo del plástico {min(gaps):.4f} mm", flush=True)
+        assert min(gaps) >= .34 and saved.distToShape(usb)[0] > 0
+
+def check(doc, side, step, prefix):
     def shape(name):
         return doc.getObject(side + "_" + name).Shape.copy()
 
     ref = shape("NanoV2Visual0").BoundBox
     display = shape("NiceView")
     frame = shape("RimFrame_talavera")
-    # The STEP body omits copper and mask. Align its midplane to the 1 mm reference.
+    # Keep the underside on the original headers. STEP excludes copper and mask.
     pcb = max(step.Solids, key=lambda s: s.Volume).BoundBox
     assert abs(pcb.XLength - ref.XLength) < 0.001 and abs(pcb.YLength - ref.YLength) < 0.001
     assert abs(pcb.XMin) < 0.001 and abs(pcb.YMax) < 0.001
+    assert abs(pcb.ZLength - (THICKNESS - .09)) < .001
+    assert any(abs(p.Volume - 24.99) < .01 for p in step.Solids), "STEP sin U2"
     model = step.copy()
-    model.translate(V(ref.XMin, ref.YMax, ref.Center.z - pcb.Center.z))
+    model.translate(V(ref.XMin, ref.YMax, ref.ZMin + THICKNESS / 2 - pcb.Center.z))
     under = [s for s in model.Solids if s.BoundBox.ZMax < ref.ZMin]
     modules = [s for s in under if s.BoundBox.Center.y < ref.YMax - 17]
-    clock = Part.makeCompound([s for s in under if s.BoundBox.Center.y >= ref.YMax - 17])
+    clock = Part.makeCompound([s for s in under if ref.YMax - 17 <= s.BoundBox.Center.y < ref.YMax - 12])
     assert clock.BoundBox.XLength >= 3.2 - 0.001, "STEP sin el cristal"
     assert modules, "STEP sin el modelo 3D de la radio"
     radio = Part.makeCompound(modules)
     m = radio.BoundBox
     assert abs(m.XLength - 10.5) < 0.001 and abs(m.YLength - 15.5) < 0.001
     assert abs(ref.YMax - m.YMin - 32.7) < 0.001
+    # Two strips, 12 round pins each. Check actual holes against the carrier centers.
+    contacts = doc.getObject(side + "_MCUHeaders").VisualParts[1::2]
+    pins = [(s.BoundBox.Center.x, s.BoundBox.Center.y)
+            for row in contacts for s in row.Shape.Solids]
+    holes = [(ref.XMin + x, ref.YMax - 3.70 - i * 2.54)
+             for x in (1.27, 16.51) for i in range(12)]
+    assert len(pins) == 24 and all(
+        any(abs(x-u) < .001 and abs(y-v) < .001 for u, v in pins) for x, y in holes
+    ), "Patrón de taladros y tiras desalineados"
+    # USB and radio are on the underside. Only the top side moves with board thickness.
+    top = Part.makeCompound([s for s in model.Solids if s.BoundBox.ZMin > ref.ZMin + THICKNESS])
+    assert any(abs(s.Volume - 24.99) < .01 for s in top.Solids)
+    rise = BBL_TOLERANCE + THICKNESS_TOLERANCE
+    top.translate(V(0, 0, rise))
+    joints = Part.makeCompound([
+        Part.makeCylinder(.45, .50, V(x, y, ref.ZMin + THICKNESS + rise))
+        for x, y in holes
+    ])
+    margin = top.distToShape(display)[0]
+    solder = min(joints.distToShape(obstacle)[0] for obstacle in (display, frame))
+    print(f"A0 {prefix}{side} · tira y PCB altos · pantalla {margin:.4f} mm · soldadura {solder:.4f} mm", flush=True)
+    assert margin > .10 and solder > 0
     # Use the entire rectangular envelope, including the antenna and standoff.
     depth = ref.ZMin - m.ZMin
     assert depth >= 2.05
     lower = Part.makeBox(m.XLength, m.YLength, depth, V(m.XMin, m.YMin, m.ZMin))
     upper = lower.copy()
-    upper.translate(V(0, 0, depth + ref.ZLength))
+    upper.translate(V(0, 0, depth + THICKNESS))
     conflict = upper.common(display).Volume
     print(f"A0 {side} · módulo {depth:.4f} mm · arriba invadiría {conflict:.4f} mm³", flush=True)
     assert conflict > 0
@@ -51,26 +112,25 @@ def check(doc, side, step):
         distance = lower.distToShape(obstacle)[0]
         print(f"A0 {side} · margen radio / {part} = {distance:.4f} mm", flush=True)
         assert distance > 0
-    # Current connector envelope only. The actual A0 USB footprint is undecided.
-    usb = rim_frame.as_built({"mcu": shape("NanoV2Visual2")})["mcu"]
-    for label, body, other in [
-        ("STEP / display", model, display),
-        ("STEP / marco", model, frame),
-        ("USB de referencia / marco", usb, frame),
-        ("entrada del cable / marco", rim_frame.plug_corridor({"mcu": usb}), frame),
+    base = shape("Case_rim_base")
+    for label, other in [
+        ("display", display), ("marco", frame), ("base", base),
+        ("portapines", shape("MCUHeaders")), ("batería", shape("Cell_adafruit_1570")),
     ]:
-        distance = body.distToShape(other)[0]
-        print(f"A0 {side} · {label} = {distance:.4f} mm", flush=True)
+        distance = model.distToShape(other)[0]
+        print(f"A0 {side} · STEP / {label} = {distance:.4f} mm", flush=True)
         assert distance > 0, label
-    assert model.common(shape("MCUHeaders")).Volume < 0.001, "Interferencia con los pines"
-    print(f"A0 {side} · pines sin interferencia nominal", flush=True)
+    cable_study(prefix + side, model, frame, base)
 
 
 if __name__ == "__main__":
     step = Part.read(str(ROOT / "build/flan-u1-a0/u1.step"))
-    doc = App.openDocument(str(ROOT / "mechanical/revI/Flan36.FCStd"))
-    try:
-        for side in ("L", "R"):
-            check(doc, side, step)
-    finally:
-        App.closeDocument(doc.Name)
+    paths = [Path(p) for p in sys.argv if p.endswith(".FCStd")]
+    for path in paths or [ROOT / "mechanical/revI/Flan36.FCStd"]:
+        prefix = "" if path.stem == "Flan36" else path.stem + "-"
+        doc = App.openDocument(str(path.resolve()))
+        try:
+            for side in ("L", "R"):
+                check(doc, side, step, prefix)
+        finally:
+            App.closeDocument(doc.Name)

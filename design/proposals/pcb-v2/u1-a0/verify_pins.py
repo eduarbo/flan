@@ -42,12 +42,92 @@ def positions(row):
     return {k: tuple(p.GetPosition() - d1) for k, p in row.items()}
 
 
+def check_power(board, mcu):
+    """Independently check QEAA pin order, power selectors and USB orientation."""
+    pmic = pads(board, "U2")
+    pins = [
+        ("VOUT1", "VSYS"), ("PVSS1", "GND"), ("SW1", "NC"), ("PVDD", "VSYS"),
+        ("SW2", "LX2"), ("PVSS2", "GND"), ("GPIO0", "PM_IRQ"), ("GPIO1", "NC"),
+        ("GPIO2", "NC"), ("GPIO3", "NC"), ("GPIO4", "NC"), ("VDDIO", "SYS_3V"),
+        ("SDA", "PM_SDA"), ("SCL", "PM_SCL"), ("SHPHLD", "HOLD"), ("VSET2", "VSET2"),
+        ("VSET1", "GND"), ("NTC", "NTC"), ("VBAT", "BAT_SW"), ("VSYS", "VSYS"),
+        ("VBUS", "USB_IN"), ("VBUSOUT", "VBUS"), ("CC1", "CC1"), ("CC2", "CC2"),
+        ("LED0", "NC"), ("LED1", "NC"), ("LED2", "NC"), ("LSIN1", "SYS_3V"),
+        ("LSOUT1", "SW_DISP"), ("LSIN2", "SYS_3V"), ("LSOUT2", "SW_AUX"),
+        ("VOUT2", "SYS_3V"), ("AVSS", "GND"),
+    ]
+    assert len(pmic) == len(pins) == 33
+    for i, (function, signal) in enumerate(pins, 1):
+        contact = pmic[str(i)]
+        assert (contact.GetPinFunction(), net(contact)) == (function, signal), i
+    for ref, value, a, b in [
+        ("R4", "150k 1%", "VSET2", "GND"), ("L1", "2.2 uH", "LX2", "SYS_3V"),
+        ("R5", "10k", "SYS_3V", "PM_SCL"), ("R6", "10k", "SYS_3V", "PM_SDA"),
+        ("R7", "10k", "SYS_3V", "PM_IRQ"), ("J5", "NTC de celda", "NTC", "GND"),
+    ]:
+        assert board.FindFootprintByReference(ref).GetValue() == value
+        pair = pads(board, ref)
+        assert [net(pair[str(i)]) for i in (1, 2)] == [a, b], ref
+    for num, sig in enumerate(("USB_IN", "VBUS", "VSYS", "VSYS", "SYS_3V", "BAT_SW",
+                               "SW_DISP", "SW_AUX", "SYS_3V", "V_CORE", "V_CORE"), 3):
+        assert {net(p) for p in pads(board, f"C{num}").values()} == {sig, "GND"}
+    socket = board.FindFootprintByReference("J6")
+    assert socket.GetLayer() == pcb.B_Cu
+    usb = defaultdict(list)
+    for p in socket.Pads():
+        usb[p.GetNumber()].append(net(p))
+    assert dict(usb) == {
+        "A1": ["GND"], "A12": ["GND"], "A4": ["USB_IN"], "A9": ["USB_IN"],
+        "A5": ["CC1"], "B5": ["CC2"], "A8": ["NC"], "B8": ["NC"],
+        "A6": ["USB_DP"], "B6": ["USB_DP"], "A7": ["USB_DM"], "B7": ["USB_DM"],
+        "S1": ["GND"] * 4,
+    }
+    for pin, signal in [(32, "VBUS"), (34, "USB_DM"), (35, "USB_DP"),
+                        (16, "PM_SCL"), (19, "PM_SDA"), (3, "PM_IRQ")]:
+        assert net(mcu[str(pin)]) == signal
+    assert board.GetCopperLayerCount() == 4
+    assert board.GetDesignSettings().GetBoardThickness() == pcb.FromMM(.6)
+    layers = {pcb.F_Cu, pcb.In1_Cu, pcb.In2_Cu, pcb.B_Cu}
+    assert any(layers <= set(z.GetLayerSet().Seq()) and z.GetDoNotAllowTracks()
+               and z.GetDoNotAllowVias() and z.GetDoNotAllowZoneFills()
+               for z in board.FindFootprintByReference("U1").Zones())
+    assert any(z.GetLayer() == pcb.In2_Cu and z.GetNetname() == "/GND" for z in board.Zones())
+    assert all(isinstance(t, pcb.PCB_VIA) or t.GetLayer() != pcb.In2_Cu for t in board.GetTracks())
+    print("U2 · 33/33 · VSET2, ramas, USB, capa de masa y exclusión RF correctos")
+
+
+def check_copper(board, connector):
+    # The J1 hole-to-copper rule relies on the full 0.25 mm annular ring.
+    assert all(p.GetSize() == pcb.VECTOR2I_MM(1.5, 1.5) for p in connector.values())
+    vias = [t for t in board.GetTracks() if isinstance(t, pcb.PCB_VIA)]
+    assert vias
+    for via in vias:
+        assert all(via.GetWidth(layer) == pcb.FromMM(.45) for layer in (pcb.F_Cu, pcb.In1_Cu, pcb.In2_Cu, pcb.B_Cu))
+        assert via.GetDrillValue() == pcb.FromMM(.20)
+        for f in board.GetFootprints():
+            for pad in f.Pads():
+                assert not pad.HitTest(via.GetPosition(), via.GetDrillValue() // 2), (
+                    f.GetReference(), pad.GetNumber(), "taladro de vía sobre pad")
+    for signal, count in [("/USB_DP", 2), ("/USB_DM", 0)]:
+        assert len([v for v in vias if v.GetNetname() == signal]) == count
+        for t in board.GetTracks():
+            if t.GetNetname() != signal or isinstance(t, pcb.PCB_VIA):
+                continue
+            assert t.GetWidth() == pcb.FromMM(.15)
+            if t.GetLayer() != pcb.B_Cu:
+                assert signal == "/USB_DP" and t.GetLayer() == pcb.F_Cu
+                assert max(t.GetStart().y, t.GetEnd().y) <= pcb.FromMM(88)
+    print(f"{len(vias)} vías de 0.45/0.20 mm · USB inferior salvo el cruce de D+ en J6")
+
+
 def prototype():
     board = pcb.LoadBoard(str(HERE / "Flan-U1-A0.kicad_pcb"))
     connector = pads(board, "J1")
     mcu = pads(board, "U1")
     assert board.FindFootprintByReference("U1").GetLayer() == pcb.B_Cu
     assert len(mcu) == 61
+    check_power(board, mcu)
+    check_copper(board, connector)
     coords = positions(connector)
     assert set(coords.values()) == {(x, 2540000 * i) for x in (0, 15240000) for i in range(12)}
     for label, (pin, gpio) in PINS.items():

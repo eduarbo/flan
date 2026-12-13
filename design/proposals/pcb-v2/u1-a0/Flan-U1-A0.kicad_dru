@@ -1,0 +1,21 @@
+(version 1)
+# FR4, 1 oz. https://jlcpcb.com/capabilities/Capabilities?type=1
+(rule "Taladro a cobre"
+ (constraint hole_clearance (min 0.25mm)))
+(rule "Taladro de pad a cobre interior"
+ (layer inner)
+ (condition "A.Type == 'Pad' || B.Type == 'Pad'")
+ (constraint hole_clearance (min 0.30mm)))
+(rule "Via a pista o pad"
+ (condition "A.Type == 'Via' || B.Type == 'Via'")
+ (constraint clearance (min 0.125mm)))
+# J1 has a 0.25 mm ring. At 0.125 mm copper spacing its drill clears
+# via copper by at least 0.375 mm. The reverse measurement starts at the via drill.
+(rule "Taladro de via junto a J1"
+ (layer inner)
+ (condition "(A.Type == 'Via' && B.memberOfFootprint('J1')) || (B.Type == 'Via' && A.memberOfFootprint('J1'))")
+ (constraint hole_clearance (min 0.25mm)))
+(rule "Entre vias"
+ (condition "A.Type == 'Via' && B.Type == 'Via'")
+ (constraint clearance (min 0.10mm))
+ (constraint hole_clearance (min 0.225mm)))
