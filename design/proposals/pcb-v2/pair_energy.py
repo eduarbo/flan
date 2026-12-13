@@ -36,16 +36,35 @@ def seconds_available(left_uah, right_uah, extra_left, extra_right):
     return min(86400.0, *limits) if limits else 86400.0
 
 
+# Additional current at the battery, relative to a matched idle trace.
+# Compare isolated motion sessions. A key release extends fast BLE to 8 s.
+FAST_S, KEY_S, QUIET_S = 1.5, 8, 30
+
+
+def tail_cost(sessions, fast_ua, pause_ua, key=False):
+    if (
+        type(sessions) is not int
+        or sessions < 0
+        or not all(math.isfinite(x) and x >= 0 for x in (fast_ua, pause_ua))
+    ):
+        raise ValueError("Sesiones o incremento de corriente inválidos")
+    duration = KEY_S if key else FAST_S
+    return sessions * (fast_ua * duration + pause_ua * (QUIET_S - duration)) / 3600
+
+
 def accessory_costs():
     return {
         "touch": {
+            "fast_s": FAST_S,
+            "key_s": KEY_S,
+            "quiet_s": QUIET_S,
             # 13 I²C bytes including addresses, 9 clocks each, 100 frames/s.
             "pull_minute": (3e6 / 4700)
             * (13 * 9 * 100 / 100000)
             * 3
             / (3.7 * 0.9 * 60),
             "pause_session": CIRQUE_UA["Pinnacle"]["idle"]
-            * 1.5
+            * FAST_S
             * 3
             / (3.7 * 0.9 * 3600),
         },
@@ -80,13 +99,19 @@ def study():
         print(
             f"10 min con el resto apagado · {extra:.1f} µAh · márgenes {left - extra:+.1f} / {right - extra:+.1f}"
         )
+        if name == "Pinnacle":
+            for key in (False, True):
+                tail = tail_cost(60, 1200, 0, key)
+                print(
+                    f"Izquierda · 60 pausas de {KEY_S if key else FAST_S} s a +1200 µA y resto sin incremento · {tail:.1f} µAh"
+                )
         print(
             f"Dormido 24 h · {modes['sleep'] * 24 / 1000:.2f} mAh en el sensor frente a "
             f"{daily * 3.7 * 0.90 / 3 / 1000:.2f} mAh/día disponibles en 3 V para todo el equipo por mitad"
         )
 
 
-def pointer_cost(folder, max_gap, sessions):
+def pointer_cost(folder, max_gap, sessions, last_event_us=None):
     """Paired full-session traces on the candidate, including return to idle."""
     if type(sessions) is not int or sessions < 1:
         raise ValueError("Se necesita un número positivo de sesiones diarias")
@@ -103,6 +128,18 @@ def pointer_cost(folder, max_gap, sessions):
             )
     if len(spans) != 1:
         raise ValueError("Las cuatro capturas de sesión deben durar lo mismo")
+    # A complete session must at least cover the fast and short-pause stages.
+    # Without the event instant a long enough file still cannot prove recovery.
+    if last_event_us is not None and (
+        type(last_event_us) is not int or last_event_us < 0
+    ):
+        raise ValueError("Instante de actividad inválido")
+    if round(seconds * 1_000_000) < (last_event_us or 0) + QUIET_S * 1_000_000 or (
+        last_event_us is None and seconds <= QUIET_S
+    ):
+        raise ValueError("Sesión incompleta. Incluir 30 s tras la última actividad")
+    if last_event_us is None:
+        print("Sin marca de última actividad. No se verificó la ventana final de 30 s.")
     if sessions * seconds > HOURS[0] * 3600:
         raise ValueError("Las sesiones exceden el tiempo de uso activo del perfil")
     # Do not offset one cell's incremental cost with noise or savings in another.
@@ -112,7 +149,9 @@ def pointer_cost(folder, max_gap, sessions):
     }
 
 
-def paired(folder, max_gap, capacity, sessions=None):
+def paired(folder, max_gap, capacity, sessions=None, last_event_us=None):
+    if last_event_us is not None and sessions is None:
+        raise ValueError("La marca de actividad requiere --sesiones")
     if max_gap <= 0:
         raise ValueError("El intervalo máximo debe ser positivo")
     daily = budget(MINIMUM_MAH, capacity)
@@ -133,7 +172,7 @@ def paired(folder, max_gap, capacity, sessions=None):
         if len(spans) != 1:
             raise ValueError(f"{state}: duraciones no comparables")
     extra = (
-        pointer_cost(folder, max_gap, sessions)
+        pointer_cost(folder, max_gap, sessions, last_event_us)
         if sessions is not None
         else {"left": 0.0, "right": 0.0}
     )
@@ -172,11 +211,21 @@ if __name__ == "__main__":
         type=int,
         help="Sesiones de puntero por día. Requiere cuatro CSV adicionales",
     )
+    parser.add_argument(
+        "--ultima-actividad-us",
+        type=int,
+        help="Último movimiento o tecla desde el inicio de la sesión en microsegundos",
+    )
     args = parser.parse_args()
     if args.trazas is None:
         if any(
             a is not None
-            for a in (args.max_gap_us, args.hasta_corte_mah, args.sesiones)
+            for a in (
+                args.max_gap_us,
+                args.hasta_corte_mah,
+                args.sesiones,
+                args.ultima_actividad_us,
+            )
         ):
             parser.error("Falta --trazas")
         study()
@@ -185,12 +234,21 @@ if __name__ == "__main__":
             parser.error("Indica --max-gap-us y --hasta-corte-mah")
         try:
             errors = paired(
-                args.trazas, args.max_gap_us, args.hasta_corte_mah, args.sesiones
+                args.trazas,
+                args.max_gap_us,
+                args.hasta_corte_mah,
+                args.sesiones,
+                args.ultima_actividad_us,
             )
         except (ValueError, OSError, csv.Error, OverflowError) as exc:
             parser.error(str(exc))
         if errors:
             raise SystemExit("Revisar · " + ", ".join(errors))
-        print(
-            "Comparación energética dentro de objetivos. Falta aceptación funcional y de autonomía."
-        )
+        if args.sesiones is not None and args.ultima_actividad_us is None:
+            print(
+                "Resultado parcial. Falta situar la última actividad para valorar el ciclo."
+            )
+        else:
+            print(
+                "Consumo calculado dentro de objetivos. Falta comprobar reposo, funcionamiento y autonomía."
+            )

@@ -7,9 +7,12 @@ import tempfile
 
 here = Path(__file__).resolve().parent
 with tempfile.TemporaryDirectory(prefix="flan-pinnacle-") as root:
-    # Stub only the headers consumed by the worker. The ARM build uses real headers.
+    firmware = here.parent / "u1-a0/firmware"
+    # Stub only headers consumed by the worker and the central. The ARM build uses real headers.
     for name in re.findall(
-        r"^#include <((?:zephyr|zmk)/[^>]+)>", (here / "touch_zmk.c").read_text(), re.M
+        r"^#include <((?:zephyr|zmk)/[^>]+)>",
+        (here / "touch_zmk.c").read_text() + "\n" + (firmware / "radio.c").read_text(),
+        re.M,
     ):
         header = Path(root) / name
         header.parent.mkdir(parents=True, exist_ok=True)
@@ -34,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix="flan-pinnacle-") as root:
                         "-I",
                         root,
                         "-I",
-                        here.parent / "u1-a0/firmware",
+                        firmware,
                         "touch_power.c",
                     ]
                     if src == "test_service.c"
@@ -45,6 +48,29 @@ with tempfile.TemporaryDirectory(prefix="flan-pinnacle-") as root:
                 program,
             ],
             cwd=here,
+            check=True,
+        )
+        subprocess.run([program], check=True)
+
+    for timeout in (30000, 300000):
+        subprocess.run(
+            [
+                "cc",
+                "-I",
+                root,
+                "-std=c11",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-Wno-unused-parameter",
+                "-I",
+                here,
+                "-DFLAN_U1_TOUCH_CENTRAL",
+                f"-DCONFIG_ZMK_IDLE_TIMEOUT={timeout}",
+                firmware / "test_radio.c",
+                "-o",
+                program,
+            ],
             check=True,
         )
         subprocess.run([program], check=True)

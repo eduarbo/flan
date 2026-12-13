@@ -51,7 +51,7 @@ def build():
                 ("chassis", "fixed", "body"),
                 ("trim", "trim", "theme"),
                 ("pin", "key", "brass"),
-                ("outer-pin", "key", "brass"),
+                ("outer-pin", "outerkey", "brass"),
                 ("blind", "fill", "dark"),
                 ("outer-blind", "outer", "dark"),
                 ("touch-carrier", "pad", "theme"),
@@ -60,12 +60,18 @@ def build():
             ]:
                 model = (
                     OUTPUT / "retained"
-                    if group in ("trim", "key", "fill", "outer")
+                    if group in ("trim", "key", "outerkey", "fill", "outer")
                     else cad
                 )
                 if name == "chassis":
                     model = OUTPUT / "clips"
                 add(model / f"{side}-{name}.stl", group, color)
+            for piece, color in [
+                ("keeper", "plate"),
+                ("color", "shell"),
+                ("opened", "shell"),
+            ]:
+                add(OUTPUT / "theme" / f"{side}-{piece}.stl", piece, color)
             add(OUTPUT / f"clips/{side}-frame.stl", "frame", "theme")
             add(OUTPUT / f"display/{side}-extension-lcd.stl", "ball", "theme")
             add(OUTPUT / f"port/{side}-insert.stl", "insert", "plate")
@@ -86,6 +92,12 @@ def build():
                 ("pull2", "flex", "dark"),
             ]:
                 add(OUTPUT / "flex" / f"{side}-{piece}.stl", group, color)
+            for piece, color in [("cup", "plate"), ("sensor", "dark")]:
+                add(
+                    OUTPUT / "indexing" / f"{side}-{piece}-index.stl",
+                    "index_" + piece,
+                    color,
+                )
             angle, at = POSE[side]
             for part in ("display", "display-socket"):
                 add(
@@ -131,6 +143,9 @@ def build():
             "meshes": meshes,
             "parts": instances,
             "checks": checks,
+            "swap": json.loads((OUTPUT / "theme/fit.json").read_text()),
+            "indexing": json.loads((OUTPUT / "indexing/fit.json").read_text()),
+            "sensor_x": {side: g.locations(side)[1] for side in ("left", "right")},
             "costs": accessory_costs(),
             "flex": json.loads((OUTPUT / "flex/fit.json").read_text()),
             "sensor_y": g.CY,

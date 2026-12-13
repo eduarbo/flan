@@ -17,7 +17,7 @@ from unicorn.arm_const import (
     UC_ARM_REG_SP,
 )
 
-END, STACK, BASE = 0xFD000, 0x20017FF0, 0x20015000
+END, RAM = 0xFD000, 0x20000000
 ARGS = [UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3]
 
 
@@ -26,25 +26,53 @@ class Cortex:
         self.m = m = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_THUMB | uc.UC_MODE_MCLASS)
         m.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4)
         m.mem_map(0, 0x100000)
-        m.mem_map(0x20000000, 0x18000)
         with path.open("rb") as f:
             elf = ELFFile(f)
             assert elf["e_machine"] == "EM_ARM"
+            symbols = list(elf.get_section_by_name(".symtab").iter_symbols())
+            self.sym = {s.name: s["st_value"] for s in symbols}
+            self.sizes = {s.name: s["st_size"] for s in symbols}
+            self.end = self.sym["__kernel_ram_end"]
+            self.base = self.end - 64  # harness input only, outside the linked image
+            assert RAM < self.sym["_image_ram_end"] <= self.base
+            m.mem_map(RAM, self.end - RAM)
+            assert list(m.mem_regions())[-1][1] == self.end - 1
             for s in elf.iter_segments():
                 if s["p_type"] != "PT_LOAD":
                     continue
-                assert s["p_vaddr"] + s["p_memsz"] <= BASE
+                assert s["p_vaddr"] + s["p_memsz"] <= self.base
                 if s["p_filesz"]:
                     m.mem_write(s["p_vaddr"], s.data())
-            self.sym = {
-                s.name: s["st_value"]
-                for s in elf.get_section_by_name(".symtab").iter_symbols()
-            }
+        self.depths = {}
+        self.stacks = {
+            n
+            for n in self.sym
+            if "stack" in n and RAM <= self.sym[n] < self.base and self.sizes[n] >= 128
+        }
+        self.use("sys_work_q_stack")
         self.steps = 0
         self.handlers = {}
         m.hook_add(uc.UC_HOOK_CODE, self.dispatch)
 
+    def use(self, name):
+        assert name in self.stacks, (name, sorted(self.stacks))
+        self.name = name
+        self.lower = self.sym[name]
+        self.stack = (self.lower + self.sizes[name] - 16) & ~7
+        assert RAM <= self.lower < self.stack < self.base
+
+    def summary(self):
+        print(
+            "ARM",
+            (self.end - RAM) // 1024,
+            "KiB. Isolated SP deltas:",
+            self.depths,
+            flush=True,
+        )
+
     def dispatch(self, m, addr, size, _):
+        self.low = min(self.low, m.reg_read(UC_ARM_REG_SP))
+        assert self.low >= self.lower, (self.name, hex(self.low))
         self.steps += 1
         if addr in self.handlers:
             self.handlers[addr](*(m.reg_read(r) for r in ARGS))
@@ -56,17 +84,19 @@ class Cortex:
 
     def call(self, fn, *args, limit=5000):
         self.steps = 0
+        self.low = self.stack
         m = self.m
         for reg, val in zip(ARGS, args):
             m.reg_write(reg, val)
         if len(args) > 4:
-            m.mem_write(STACK, struct.pack("<I", args[4]))
-        m.reg_write(UC_ARM_REG_SP, STACK)
+            m.mem_write(self.stack, struct.pack("<I", args[4]))
+        m.reg_write(UC_ARM_REG_SP, self.stack)
         m.reg_write(UC_ARM_REG_LR, END | 1)
         m.emu_start(self.sym[fn] | 1, END, count=limit)
         assert (
-            m.reg_read(UC_ARM_REG_PC) == END and m.reg_read(UC_ARM_REG_SP) == STACK
+            m.reg_read(UC_ARM_REG_PC) == END and m.reg_read(UC_ARM_REG_SP) == self.stack
         ), fn
+        self.depths[fn] = max(self.depths.get(fn, 0), self.stack - self.low)
         return m.reg_read(UC_ARM_REG_R0)
 
 
@@ -107,18 +137,21 @@ def power(right):
 def speed(elf):
     # struct dock_state, struct dock_view. Validate both the ABI and the raster.
     cpu = Cortex(elf)
+    assert cpu.end == RAM + 65536
+    if "display_work_stack_area" in cpu.stacks:
+        cpu.use("display_work_stack_area")
     frame = cpu.sym["view"]
     state = bytes([38, 4, 2, 4, 5, 0, 0, 1]) + b"CFG".ljust(10, b"\0")
     history = bytes([25, 32, 26, 27, 50, 64, 55, 42, 54, 61])
     names = [k for k in cpu.sym if k.startswith("dock_render")]
     assert len(names) == 1, names
     fn = names[0]
-    args = (frame, BASE) if fn == "dock_render" else (BASE,)
+    args = (frame, cpu.base) if fn == "dock_render" else (cpu.base,)
 
     def draw(fresh):
         if fresh:
             cpu.m.mem_write(frame, bytes(1389))
-        cpu.m.mem_write(BASE, state + history)
+        cpu.m.mem_write(cpu.base, state + history)
         assert cpu.call(fn, *args, limit=400000) == 1
         result = bytes(cpu.m.mem_read(frame, 1389))
         assert result[1360:] == state + history + b"\1"
@@ -136,11 +169,14 @@ def speed(elf):
     print(
         f"ARM: 10 WPM frames matched, {full} full vs {delta} incremental instructions"
     )
+    cpu.summary()
 
 
 def exercise(folder, compact=False):
     left = Cortex(folder / "36-left-panel-rc/zephyr/zmk.elf")
     right = Cortex(folder / "36-right-bare-rc/zephyr/zmk.elf")
+    assert left.end == RAM + (64 if compact else 96) * 1024
+    assert right.end == RAM + (64 if compact else 256) * 1024
     assert "flan_aux_guard" not in left.sym
     power(right)
     if compact:
@@ -175,6 +211,10 @@ def exercise(folder, compact=False):
     ):
         right.hook(f, cb)
     packets, events, reports = [], [], []
+    # The linked callback must notify the real pacing boundary exactly once.
+    # The native virtual clock runs the pacing implementation separately.
+    activity = []
+    left.hook("flan_pointer_activity", lambda *_: activity.append(1))
 
     def transmit(ptr, *_):
         blob = right.m.mem_read(ptr, 16)
@@ -197,6 +237,8 @@ def exercise(folder, compact=False):
     right.hook("zmk_split_peripheral_report_event", transmit)
     left.hook("input_report", enqueue)
     left.hook("zmk_endpoints_send_mouse_report", hid)
+    if "_k_thread_stack_input" in left.stacks:
+        left.use("_k_thread_stack_input")
     assert right.call("pin_open", session, 0) == 0
     assert sample[2:6] == bytes([0, 0, 1, 30])
     for i, (dx, dy) in enumerate(
@@ -206,16 +248,16 @@ def exercise(folder, compact=False):
         sample[18:21] = bytes(
             [8 | 16 * (dx < 0) | 32 * (dy > 0), dx & 255, (-dy) & 255]
         )
-        assert not right.call("pin_data", session, 10 * i, BASE)
-        value = int.from_bytes(right.m.mem_read(BASE, 4), "little")
+        assert not right.call("pin_data", session, 10 * i, right.base)
+        value = int.from_bytes(right.m.mem_read(right.base, 4), "little")
         assert not sample[2] and value
-        right.m.mem_write(BASE, struct.pack("<IBBHI", 0, 1, 0xF0, 0x4650, value))
-        right.call("split_input_handler_0", BASE)
+        right.m.mem_write(right.base, struct.pack("<IBBHI", 0, 1, 0xF0, 0x4650, value))
+        right.call("split_input_handler_0", right.base)
         assert len(packets) == i + 1
         assert not left.call("zmk_input_split_report_peripheral_event", *packets[-1])
         assert len(events) == i + 1
-        left.m.mem_write(BASE, events[-1])
-        left.call("flan_xy_event", BASE)
+        left.m.mem_write(left.base, events[-1])
+        left.call("flan_xy_event", left.base)
         assert len(reports) == i + 1 and reports[-1] == (dx, dy), reports
         assert not any(left.m.mem_read(left.sym["mouse_report"] + 2, 4))
     for sync, kind, code, value in [
@@ -225,9 +267,9 @@ def exercise(folder, compact=False):
         (1, 240, 0x4650, 256),
         (1, 240, 0x4650, 0),
     ]:
-        left.m.mem_write(BASE, struct.pack("<IBBHI", 0, sync, kind, code, value))
-        left.call("flan_xy_event", BASE)
-    assert len(reports) == 6
+        left.m.mem_write(left.base, struct.pack("<IBBHI", 0, sync, kind, code, value))
+        left.call("flan_xy_event", left.base)
+    assert len(reports) == len(activity) == 6
     # Drive the linked ZMK listeners after behavior dispatch. Physical key scan,
     # the timer generating scroll ticks, and delivery to the host are external.
     dt = (
@@ -261,31 +303,33 @@ def exercise(folder, compact=False):
 
     def act(name, kind, code, value, expected):
         left.m.mem_write(
-            BASE, struct.pack("<IBBHi", devices[name], 1, kind, code, value)
+            left.base, struct.pack("<IBBHi", devices[name], 1, kind, code, value)
         )
         before = len(controls)
-        left.call(callbacks[name], BASE)
+        left.call(callbacks[name], left.base)
         assert len(controls) == before + 1 and controls[-1] == expected, (
             name,
             controls,
         )
         assert not any(left.m.mem_read(left.sym["mouse_report"] + 2, 8))
 
-    left.m.mem_write(BASE, struct.pack("<IBBHi", 0, 1, 1, 0x100, 1))
-    left.call(callbacks["mkp"], BASE)
+    left.m.mem_write(left.base, struct.pack("<IBBHi", 0, 1, 1, 0x100, 1))
+    left.call(callbacks["mkp"], left.base)
     assert not controls
     for button in (0, 2, 1):
         act("mkp", 1, 0x100 + button, 1, (1 << button, 0, 0, 0, 0))
         if button == 0:
-            left.m.mem_write(BASE, events[0])
-            left.call("flan_xy_event", BASE)
+            left.m.mem_write(left.base, events[0])
+            left.call("flan_xy_event", left.base)
             assert controls[-1] == (1, 3, -4, 0, 0)
         act("mkp", 1, 0x100 + button, 0, (0, 0, 0, 0, 0))
     for delta in (1, -1):
         act("msc", 2, 8, delta, (0, 0, 0, delta, 0))
-    assert len(controls) == 9
+    assert len(controls) == 9 and len(activity) == 7
     print("ARM: 3 button pairs, drag with XY, wheel both ways, release and reset OK")
     assert right.call("pin_close", session) == 0 and sample[3:5] == bytes([2, 0])
     print(
         "ARM: 6 motions, 6 split events, 6 HID pairs, 5 invalid events rejected, shutdown OK"
     )
+    left.summary()
+    right.summary()

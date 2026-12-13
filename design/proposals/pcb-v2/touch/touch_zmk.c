@@ -7,11 +7,13 @@
 #ifdef CONFIG_ZMK_SPLIT_ROLE_CENTRAL
 #include <zmk/hid.h>
 #include <zmk/endpoints.h>
+void flan_pointer_activity(void);
 static void flan_xy_event(struct input_event *event) {
     int16_t x, y;
     if (event->type != XY_KIND || event->code != FLAN_XY || !event->sync ||
         !pin_unpack((uint32_t)event->value, &x, &y))
         return;
+    flan_pointer_activity();
     zmk_hid_mouse_movement_set(x, y);
     (void)zmk_endpoints_send_mouse_report();
     zmk_hid_mouse_movement_set(0, 0);

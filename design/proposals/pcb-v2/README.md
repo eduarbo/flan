@@ -8,12 +8,21 @@ El diseño conserva los agujeros y la matriz de Flan36 revI. Requiere un chasis 
 
 | Pieza | Cómo se libera | Qué permanece colocado |
 |---|---|---|
-| Carcasa de color | Con la alimentación desconectada, liberar los seguros por arriba, extraer los dos pasadores hacia el USB y retirar módulo y rellenos. Levantar la carcasa. | Chasis, PCB, batería, switches y plate. La tapa inferior de los cables permanece en el chasis. |
+| Carcasa dividida | En «Solo carcasa», con el equipo apagado, retirar el pasador exterior y su relleno. Mantener abiertas las dos pestañas mientras se levanta la pieza de color. | Módulo, pasador interior, flex, marco, plate, teclas y electrónica. |
+| Carcasa completa | Con la alimentación desconectada, liberar los seguros por arriba, extraer los dos pasadores hacia el USB y retirar módulo y rellenos. Levantar la carcasa. | Chasis, PCB, batería, switches y plate. La tapa inferior de los cables permanece en el chasis. |
 | Marco Talavera | Desconectar el módulo, despejar el puente y liberar los dos clips delanteros y el trasero. La pantalla va sujeta al marco. | Plate y cinco fijaciones. El archivo histórico de imanes corresponde a otra revisión. |
 | Módulo lateral | Liberar solo el pasador del lado de la electrónica y levantar el soporte sin arrastrar el cable. Sustituirlo por el relleno al dejar libre el puerto. | El pasador del otro lado retiene la carcasa. Nunca intercambiar con tensión. |
 | Plate estructural | Retirar keycaps, switches de sus zócalos, marco y tornillos que sujetan el plate. Los tornillos cortos de la PCB pasan por sus huecos. | No exige desoldar los switches en este montaje hot-swap. Se conserva el plate para los cambios frecuentes de color. |
 
 En las dos placas, [plate.py](plate.py) abrió el STEP y cruzó las ventanas de 14 × 14 mm con las mallas de Choc y KLP en sus ángulos reales. Encontró material del reborde del switch que sobresale 0.50 mm por encima de la zona sólida del plate en los 36 puestos. El plate no puede salir verticalmente dejando esos switches fijos. El [marco vigente](../../../tools/freecad/rim_frame.py) usa clips y conserva los apoyos H4 y H5.
+
+### Cambio de color sin tocar el flex
+
+Al levantar 3 mm la carcasa de una pieza con Pinnacle instalado, el volumen de choque con la cuna es de 36.48 mm³ en cada mitad. Para cambios frecuentes, [la alternativa dividida](theme.py) sustituye cada `*-trim` por **dos** piezas de `carcasa/dividida`. En el primer montaje se instala `*-keeper` junto a la electrónica. Después solo se intercambia `*-color`, que cubre tres lados. El marco y el lateral fijo conservan el color de base. Es una variante de V2, incompatible con el chasis revI sin modificar.
+
+- En el visor, abrir **Solo carcasa** y recorrer los cinco pasos. «Lado USB» y «Lado del pulgar» acercan las pestañas. «Desmontaje completo» vuelve al modelo de una pieza.
+- Con las pestañas cerradas, levantar 0.65 mm produce 0.504 mm³ de interferencia por tope. Con una apertura rígida de ensayo de 6° queda un paso de 0.480 mm por pestaña. Se compararon las proyecciones de las mallas durante todo el recorrido vertical libre. Quedan 0.35 mm al tramo fijo y al chasis, 1.53 mm al plate y 9.34 mm al marco. La cubierta deja 1.55 mm en X hasta los volúmenes estudiados del módulo y su cableado.
+- Las cuatro muestras `probetas/test-{front,rear}-{tab,ledge}` se recortan de los sólidos reales. Emparejar las dos del mismo borde. Probar entrada, liberación, recuperación y desgaste antes del conjunto. Verificar después que ambas se mantienen abiertas durante la extracción sin cargar el flex. El visor representa las posiciones extremas. La simulación no resuelve la deformación, la resistencia ni la fatiga.
 
 ### Interfaz mecánica
 
@@ -73,6 +82,22 @@ La pantalla original y TWIM0 comparten 0x40003000 en el árbol del nRF52840 fija
 - El apoyo lateral aporta una superficie adhesiva de 1.75 × 4.05 sobre la U1 y otra de 3.90 × 2.10 en la cara recta del flex. La primera propuesta cruzaba un pad pasante. Se recortó el pie y se comprobó contra los contornos rectangulares de todos los pads de la cara superior y vías en KiCad. Deja 0.375 como mínimo. Las capas de 0.10 y 0.15 son supuestos. El puente deja 0.346 hasta la guía y al menos 0.90 al marco en el barrido estudiado. No se ha medido ninguna fuerza ni probado el adhesivo.
 - En el ZIP, combinar `modulos/Pinnacle/*-cup`, `*-bezel`, `*-guide` y `*-anchor` con las referencias de la misma mitad en `referencias/Pinnacle`. La U1 está situada en las mismas coordenadas. `base-bond` y `face-bond` representan adhesivo. No añadir el inserto genérico. `routing` contiene los estudios KiCad y sus informes. Falta calificar retención, tracción, apilado, metalización, máscara flexible, radios y fatiga. El DRC no cubre esos procesos. No hay archivos de producción.
 
+### Centrado de Pinnacle
+
+**No insertar a ciegas.** En el modelo, la punta del flex alcanza J1 **1.75 mm antes** de que entren las guías de la cuna. Estudiar el asentamiento del sensor fuera del teclado, sin cinta, y comprobar después la posición de J1 respecto a la cinta por separado. Cambiar solo la cubierta evita repetir esta operación.
+
+«Touchpad → Pinnacle → Ver centrado» muestra las dos piezas de `probetas/Pinnacle`. Las tres referencias proceden del [plano de Cirque, figura 2](https://www.mouser.com/pdfdocs/TM023023_SPI-I2C-PINNTrackpad_SPEC1-11.pdf#page=7) y su [recomendación de montaje](https://www.mouser.com/pdfdocs/TM023023_SPI-I2C-PINNTrackpad_SPEC1-11.pdf#page=12). Vista desde arriba y con J1 hacia el pulgar, la placa tiene la misma orientación en ambas manos. En el STEP los ángulos son 150°, 120° y −45°. Se supuso una ranura rectangular de ancho 1.00 en las tres posiciones y fondo a radio 11.00. El plano solo acota un ancho. La probeta mantiene el diámetro exterior como envolvente y omite los planos del borde. Faltan el perfil, las tolerancias de las muescas y la posición del conector de la pieza entregada.
+
+[El cálculo](indexing.py) cruza traslaciones en pasos de 0.01 dentro del juego radial máximo de 0.45 con giros de −2° a +2° cada 0.05°. Usa el disco mínimo, flex de 6.57 × 0.30 y cuna sin desplazamiento. Para caras planas se descartan posiciones que meten una de las esquinas interiores en el material. Las restantes son candidatas, no una prueba de asiento. La última columna compara las cuatro esquinas del terminal con el hueco de J1. Los valores negativos indican invasión.
+
+| Ensayo en mm | Candidatas | Posibles choques con J1 | Margen mínimo en mm |
+|---|---:|---:|---:|
+| Redonda de Ø0.94 a radio 11.60 | 884 | 343 | −0.0705 |
+| Plana de 0.94 desde radio 11.03 | 95 | 0 | +0.0271 |
+| Plana de 0.90 desde radio 11.05 | 441 | 2 | −0.0029 |
+
+Se reprodujo en los STEP de ambas manos una posición que la guía redonda permite pese a chocar con J1. La guía plana de 0.94 la bloquea. También bloquea tres giros incorrectos y las cuatro traslaciones extremas. Subir el juego por cara de 0.03 a 0.05 basta para perder el margen en la simulación. No se presupone esa precisión de impresión ni se sustituye la cuna base del ZIP. Ver `pruebas/indexing.json`.
+
 ### Controlador de banco
 
 [Protocolo RAP de Cirque, GT-AN-090620 v1.6](https://dl.dropboxusercontent.com/s/0g2b2ysrly41hi8/GT-AN-090620%20InterfacingtoPinnacle_I2C-SPI.pdf) y [referencia de Zephyr](https://github.com/zephyrproject-rtos/zephyr/blob/main/drivers/input/input_pinnacle.c). El [controlador](touch/pinnacle.c) comprueba ID 7, estado tras encendido y lectura de configuración en 0x2A. Separa con STOP la selección de registro y la lectura. Usa movimiento relativo y filtra los informes nulos. Los clics y la rueda se controlan desde la izquierda para no requerir gestos ni una segunda transmisión de la derecha.
@@ -91,7 +116,8 @@ La pantalla original y TWIM0 comparten 0x40003000 en el árbol del nRF52840 fija
 - El ensayo anterior solo simulaba el corte fuera del controlador. Ahora se ejecuta el mismo código de registros que se enlaza en ARM. La prueba de servicio simula el gestor y una sonda independiente después de R3. Cubre retorno con el interruptor apagado, encendido sin tensión, lectura desconocida, salida atascada y pérdida de enlace. La sonda simulada se mantiene fuera del firmware. El ensayo de movimiento no generó consultas al gestor.
 - La [prueba nativa](touch/test_host.py) con ASan y UBSan recorrió 262 144 combinaciones de signos y bytes y 21 posiciones de fallo en I²C. Probó también el trabajador con reloj, pines y cola simulados, incluyendo ausencia de arranque, interrupción tardía, contador desbordado, enlace perdido, inactividad, error de GPIO y cola llena.
 - En [Cortex-M4 emulado](touch/test_touch_arm.py) se ejecutaron las funciones RAP y los manejadores ZMK enlazados. También se probaron 32 combinaciones de los cinco bits de estado para cada una de las dos operaciones y ocho rechazos de configuración. La única escritura del control de AUX fue la petición de corte. Seis movimientos dieron seis eventos divididos y seis pares HID correctos. Cinco eventos XY inválidos no generaron informe. Los manejadores de ZMK rechazaron el evento de clic sin origen. Con los dispositivos enlazados pasaron tres pulsaciones con sus liberaciones, un arrastre y ambos sentidos de rueda. Se inyectaron eventos después del procesamiento de teclas, sin emular el escaneo ni la temporización de rueda. Se sustituyeron el bus, la planificación, la transmisión entre mitades y la entrega al host. No se ejecutó un arranque completo del teclado.
-- Con el panel habitual se enlazaron 76 132 / 34 348 bytes de RAM. La variante compacta conserva el panel vertical de estado y deja a la derecha solo el puntero y el teclado. Con 64 KiB por lado se enlazaron **63 452 / 34 356 bytes**, con márgenes de 2084 / 31 180. La izquierda usa 12 680 bytes menos. Las dos rutinas de inicio pasaron 1024 casos por mitad en el emulador. Los márgenes de enlace no miden las pilas. Se prueban los registros de RAM de ambas mitades y la orientación del panel con 259 estados y una etiqueta larga adicional. Esta variante no cambia el firmware V1.
+- El ensayo ARM anterior reservaba memoria y pila de prueba por encima del límite de la variante compacta. Ahora [el emulador](touch/test_touch_arm.py) toma el final de RAM del ELF, deja sus datos auxiliares en 64 bytes disponibles fuera de la imagen y ejecuta las llamadas en áreas de pila enlazadas. Se observaron descensos máximos aislados de 160 bytes para dibujo, 104 para los controles de ratón, 88 para abrir el sensor y 40 para el control de AUX. Falta medir el uso total por hilo e interrupciones en hardware.
+- El perfil de puntero elimina TWIM0 sin uso a la izquierda, que conserva TWIM1 y SPIM2. La derecha conserva los dos buses I²C. Con el panel habitual se enlazaron 75 980 / 34 348 bytes de RAM. La variante compacta conserva el panel vertical de estado y deja a la derecha solo el puntero y el teclado. Con 64 KiB por lado se enlazaron **63 300 / 34 356 bytes**, con márgenes de 2236 / 31 180. La izquierda usa 12 680 bytes menos. Las dos rutinas de inicio pasaron 1024 casos por mitad en el emulador. Los márgenes de enlace no miden las pilas. Se prueban los registros de RAM de ambas mitades y la orientación del panel con 259 estados y una etiqueta larga adicional. Esta variante no cambia el firmware V1.
 
 ### Pantalla horizontal de la extensión
 
@@ -125,6 +151,10 @@ Objetivo de la [U1](u1-a0/README.md#presupuesto-de-energía) de 30 días, 76 mAh
 **Ensayar primero Pinnacle a la derecha en batería**, una vez verificados la pieza y el adaptador físicos. Los 40 µA de sueño de su ficha requieren un intervalo táctil de tres segundos. Su apagado profundo no detecta el tacto. Con 870 µA de sueño en Gen6s tampoco cabe mantener el sensor alimentado. Estudiar activación por tecla o capa de puntero y corte al salir. No equiparar el USB de la izquierda con alimentación de la derecha. Medir el incremento en ambas mitades y la primera acción tras reactivar.
 
 El cálculo ampliado del visor suma 11.2 µAh al día de resistencias y 38.3 µAh de pausas para 10 minutos de movimiento y 60 sesiones. Supone 100 muestras por segundo, 13 bytes por muestra contando direcciones, nueve pulsos por byte a 100 kHz, ambas líneas bajas la mitad del tiempo de reloj y 1.5 s a 1.7 mA al final de cada sesión. Presupone corte el resto del día. Quedan **328 µAh diarios a la derecha y 173 a la izquierda** antes del coste adicional de radio y arranque. Con 1.2 mA hipotéticos extra en la izquierda durante esos diez minutos, faltan 27 µAh al día. El control de corriente permite ajustar esa hipótesis. No son mediciones.
+
+**Coste después del movimiento.** La [central de banco](u1-a0/firmware/radio.c) ahora incluye los desplazamientos XY válidos en la actividad del enlace entre mitades. Una ráfaga continua aplaza la pausa sin renegociar cada cuadro. Después de mover sin pulsar, solicita pasar de 7.5 a 15 ms al cumplirse los 1.5 s de espera del sensor. Respeta los 8 s desde la última liberación de tecla o reconexión, incluso durante un arrastre. A los 30 s de inactividad se solicita el intervalo de 30 ms. El ensayo nativo con reloj simulado cubre 1200 movimientos, 1000 durante arrastre, cambio de orden entre tecla y movimiento, desbordamiento de tiempo, desconexión y recuperación con dos plazos de inactividad. En ARM se sustituye la llamada a la política de radio y se cuenta solo el aviso de movimiento válido.
+
+En «Incluir pausas, bus y radio», con el sensor derecho, ajustar los incrementos de corriente a batería en la izquierda para movimiento, tramo rápido y pausa posterior. Son 60 sesiones **separadas** en el escenario inicial. Si movimiento y tramo rápido costaran 1200 µA adicionales cada uno y la pausa posterior 0, el tramo rápido añadiría 30 µAh/día sin tecla o 160 con tecla al terminar. Sumando diez minutos de movimiento, **faltarían 57 o 187 µAh diarios** respectivamente. Con 1200 µA en ambas etapas de pausa no hay diferencia. Si los incrementos durante movimiento y tramo rápido fuesen iguales, sin coste posterior ni de arranque, el techo para cumplir 30 días sería de 904 µA en 690 s diarios de radio rápida, o 578 µA en 1080 s con tecla al terminar. Solo comparar ahorro real con trazas completas, incluidas las renegociaciones y el retorno a reposo.
 
 Para comparar en banco, usar un directorio con doce CSV de descarga `{before,after}-{left,right}-{typing,pause,sleep}.csv`. Igualar estado, duración, escena, radio y tráfico. Los registros deben provenir de la entrada de batería, con columnas `time_us,current_ua` o formato Nordic. En cada estado las cuatro capturas deben durar lo mismo. El intervalo máximo procede del instrumento. Usar la menor capacidad útil medida de ambas celdas antes de reserva. El verificador marca tanto la regresión diaria por lado como el exceso sobre el presupuesto. Una mejora en la izquierda no oculta una regresión derecha. No extrapolar esta prueba a una autonomía real.
 
@@ -183,6 +213,9 @@ python3 -B "$v/usb_clips.py"
 python3 -B "$v/port.py"
 "$k" -B "$v/flex_pcb.py"
 python3 -B "$v/flex.py"
+python3 -B "$v/theme.py"
+python3 -B "$v/indexing.py"
+sh "$v/u1-a0/firmware/test.sh" --host-only
 python3 -B "$v/touch/test_host.py"
 python3 -B "$v/gauges.py"
 python3 -B "$v/plate.py"
@@ -201,6 +234,6 @@ node "$v/test_review.cjs"
 python3 -B "$v/package_study.py"
 ```
 
-Para comparar capturas se usa `python3 -B "$v/pair_energy.py" --trazas "$CARPETA" --max-gap-us "$INTERVALO_US" --hasta-corte-mah "$CAPACIDAD_MAH"`. Para incluir las sesiones de puntero, añadir `--sesiones "$SESIONES_POR_DIA"`. Las pruebas sintéticas se generan en temporales. El paquete no contiene mediciones de hardware.
+Para comparar capturas se usa `python3 -B "$v/pair_energy.py" --trazas "$CARPETA" --max-gap-us "$INTERVALO_US" --hasta-corte-mah "$CAPACIDAD_MAH"`. Para incluir las sesiones de puntero, añadir `--sesiones "$SESIONES_POR_DIA" --ultima-actividad-us "$ULTIMO_EVENTO_US"`. La marca cuenta desde el inicio de la captura hasta el último movimiento o cambio de tecla, el que ocurra después. Antes se aceptaban muestras sintéticas de diez segundos como ciclos completos. La central requiere 30 segundos después de la actividad para solicitar el intervalo de reposo. El verificador rechaza duraciones menores y deja el análisis parcial si falta la marca. En el banco continuar hasta confirmar el cambio de intervalo y la corriente estable. La duración por sí sola no confirma la recuperación. Las pruebas sintéticas se generan en temporales. El paquete no contiene mediciones de hardware.
 
 Las carpetas de trabajo quedan en `build/flan-v2`. El ZIP selecciona los modelos del estudio y separa los volúmenes de referencia. Los scripts se ejecutan en el repositorio con las dependencias indicadas. Solo el visor es autónomo. El visor incorpora las geometrías de Flan36 y los componentes de terceros identificados en [ATTRIBUTION.md](../../../ATTRIBUTION.md).

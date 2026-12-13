@@ -43,6 +43,13 @@ BUILD_ASSERT(ZMK_KEYMAP_LEN <= 64);
 static struct k_spinlock pace_lock;
 static bool online, armed;
 static uint32_t last_input;
+#ifdef FLAN_U1_TOUCH_CENTRAL
+#include "pinnacle.h"
+BUILD_ASSERT((unsigned)PIN_TIMEOUT_MS < PAUSE_MS);
+static uint16_t fast_ms;
+#else
+#define fast_ms PAUSE_MS
+#endif
 static uint64_t held[2];
 /* On a custom profile the display may stay active for five minutes.
  * Limit the split's short-pause interval independently of that preference. */
@@ -54,11 +61,21 @@ static K_WORK_DELAYABLE_DEFINE(pause_work, short_pause);
 static bool keys_down(void) { return held[0] || held[1]; }
 
 /* Call with pace_lock held. A stale deadline rechecks the elapsed time. */
-static void arm_pause(void) {
-    last_input = k_uptime_get_32();
+static void arm_pause(bool pointer) {
+    uint32_t now = k_uptime_get_32();
+#ifdef FLAN_U1_TOUCH_CENTRAL
+    /* A pointer-only session keeps fast BLE until the sensor timeout.
+     * Never shorten a keyboard or reconnect window already in progress. */
+    uint32_t age = now - last_input;
+    uint32_t remaining = armed && age < fast_ms ? fast_ms - age : 0;
+    fast_ms = !pointer ? PAUSE_MS : remaining > PIN_TIMEOUT_MS ? remaining : PIN_TIMEOUT_MS;
+#else
+    (void)pointer;
+#endif
+    last_input = now;
     if (!armed && online && !keys_down() && zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE) {
         armed = true;
-        k_work_schedule(&pause_work, K_MSEC(PAUSE_MS));
+        k_work_schedule(&pause_work, K_MSEC(fast_ms));
     }
 }
 
@@ -67,9 +84,10 @@ static void short_pause(struct k_work *work) {
     armed = false;
     bool ready = online && !keys_down() && zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;
     uint32_t elapsed = k_uptime_get_32() - last_input;
-    if (ready && elapsed < PAUSE_MS) {
+    bool expired = ready && elapsed >= fast_ms;
+    if (ready && !expired) {
         armed = true;
-        k_work_schedule(&pause_work, K_MSEC(PAUSE_MS - elapsed));
+        k_work_schedule(&pause_work, K_MSEC(fast_ms - elapsed));
     } else if (ready) {
 #if CONFIG_ZMK_IDLE_TIMEOUT > QUIET_MS
         if (elapsed >= QUIET_MS) {
@@ -84,8 +102,28 @@ static void short_pause(struct k_work *work) {
 #endif
     }
     k_spin_unlock(&pace_lock, key);
-    if (ready && elapsed >= PAUSE_MS) restart_link_check(0);
+    if (expired) restart_link_check(0);
 }
+
+#ifdef FLAN_U1_TOUCH_CENTRAL
+/* Relative motion is not a key edge. Reuse one running deadline. The first
+ * valid delta after a pause may request fast BLE, never one request per frame. */
+void flan_pointer_activity(void) {
+    k_spinlock_key_t key = k_spin_lock(&pace_lock);
+    bool resume = false;
+    if (online && !keys_down() && zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE) {
+        resume = atomic_get(&paused);
+        if (resume) {
+            atomic_set(&paused, 0);
+            if (armed) k_work_cancel_delayable(&pause_work);
+            armed = false;
+        }
+        arm_pause(true);
+    }
+    k_spin_unlock(&pace_lock, key);
+    if (resume) restart_link_check(0);
+}
+#endif
 
 int __real_raise_zmk_position_state_changed(struct zmk_position_state_changed ev);
 int __wrap_raise_zmk_position_state_changed(struct zmk_position_state_changed ev) {
@@ -106,7 +144,7 @@ int __wrap_raise_zmk_position_state_changed(struct zmk_position_state_changed ev
             armed = false;
 #endif
         }
-        if (!keys_down() && online) arm_pause();
+        if (!keys_down() && online) arm_pause(false);
         k_spin_unlock(&pace_lock, key);
         if (resume) restart_link_check(0);
     }
@@ -125,7 +163,7 @@ static void reset_pace(enum peer_event peer) {
         if (armed) k_work_cancel_delayable(&pause_work);
         armed = false;
     } else {
-        arm_pause();
+        arm_pause(false);
     }
     k_spin_unlock(&pace_lock, key);
 }

@@ -71,6 +71,12 @@ def build():
         "anclaje",
         "contactos",
         "anclaje-movil",
+        "centrado",
+        "centrado-movil",
+        "pestana-movil",
+        "pestana",
+        "cambio",
+        "cambio-lateral",
     ):
         entries["vistas/" + name + ".png"] = OUT / (name + ".png")
     entries["pruebas/landscape.json"] = OUT / "landscape.json"
@@ -79,6 +85,8 @@ def build():
         ("cad", "checks"),
         ("pinnacle", "limits"),
         ("flex", "fit"),
+        ("theme", "fit"),
+        ("indexing", "fit"),
         ("display", "fit"),
         ("port", "limits"),
         ("clips", "clips"),
@@ -128,6 +136,10 @@ def build():
         entries[f"referencias/Pinnacle/{side}-U1.step"] = (
             OUT / "flex" / f"{side}-U1.step"
         )
+        for part in ("cup-index", "sensor-index"):
+            add_pair("indexing", side + "-" + part, "probetas/Pinnacle")
+        for piece in ("color", "keeper"):
+            add_pair("theme", side + "-" + piece, "carcasa/dividida")
         for suffix in (".json", ".kicad_pcb", ".kicad_pro"):
             key = f"routing/FPC-{side}{suffix}"
             entries[key] = OUT / key
@@ -139,6 +151,9 @@ def build():
         )
     for part in ("base", "key", "sleeve"):
         add_pair("retained", "lock-" + part, "probetas")
+    for edge in ("front", "rear"):
+        for part in ("tab", "ledge"):
+            add_pair("theme", f"test-{edge}-{part}", "probetas")
     for name in ("header-template", "socket-template"):
         add_pair("gauges", name, "probetas")
     for name in [
@@ -151,6 +166,7 @@ def build():
         "gauges.py",
         "inspect.html",
         "inspect.js",
+        "indexing.py",
         "landscape.h",
         "landscape_zmk.c",
         "test_compact.py",
@@ -167,6 +183,7 @@ def build():
         "review.py",
         "test_pair_energy.py",
         "test_review.cjs",
+        "theme.py",
         "usb_clips.py",
         "usb_trial.py",
         "usb_window.py",
@@ -187,7 +204,14 @@ def build():
         entries["fuentes/touch/" + filename] = HERE / "touch" / filename
     entries["fuentes/u1-a0/Flan-U1-A0.kicad_pcb"] = HERE / "u1-a0/Flan-U1-A0.kicad_pcb"
     entries["fuentes/u1-a0/energy.py"] = HERE / "u1-a0/energy.py"
-    for name in ("verify.py", "sensor.c", "power.h", "rows.h"):
+    for name in (
+        "verify.py",
+        "sensor.c",
+        "radio.c",
+        "test_radio.c",
+        "power.h",
+        "rows.h",
+    ):
         entries["fuentes/u1-a0/firmware/" + name] = HERE / "u1-a0/firmware" / name
     assert all(path.is_file() and path.stat().st_size for path in entries.values())
     assert all(

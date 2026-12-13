@@ -67,7 +67,10 @@ def build(temp, workspace, side, horizontal, compact, touch):
     name = f"36-{side}-{profile}-rc"
     dest = temp / "fw" / name
     conf = [FW / "panel.conf"]
-    overlays = [FW / "panel.overlay", temp / "dock.overlay"]
+    # Only the sensor half needs TWIM0. Keep the three-bus fit study as a baseline.
+    overlays = [FW / "panel.overlay"]
+    if not touch:
+        overlays.append(temp / "dock.overlay")
     if side == "left":
         conf.append(FW / "central.conf")
         overlays.insert(0, FW / "central.overlay")
@@ -134,7 +137,8 @@ def build(temp, workspace, side, horizontal, compact, touch):
     )
     z = dest / "zephyr"
     cfg = (z / ".config").read_text()
-    buses = ["TWIM0", "TWIM1"]
+    aux = not touch or not panel
+    buses = ["TWIM0", "TWIM1"] if aux else ["TWIM1"]
     if panel:
         buses.append("SPIM2")
     for name in buses:
@@ -143,7 +147,12 @@ def build(temp, workspace, side, horizontal, compact, touch):
     dts = (z / "zephyr.dts").read_text()
     if panel:
         assert re.search(r"nice_view_spi:.*spi@40023000", dts)
-    assert "dock_sleep:" in dts and "dock_default:" in dts
+    assert ("dock_sleep:" in dts) == aux and ("dock_default:" in dts) == aux
+    assert ("CONFIG_NRFX_TWIM0=y" in cfg) == aux
+    if not aux:
+        assert "i2c0: i2c@40003000" not in dts or re.search(
+            r'i2c0: i2c@40003000 \{[^}]*status = "disabled"', dts
+        )
     sym = subprocess.check_output(
         [os.environ["CROSS_COMPILE"] + "nm", str(z / "zmk.elf")], text=True
     )
@@ -157,6 +166,7 @@ def build(temp, workspace, side, horizontal, compact, touch):
         expected = (
             [
                 "flan_xy_event",
+                "flan_pointer_activity",
                 "zmk_endpoints_send_mouse_report",
                 "zmk_input_split_report_peripheral_event",
             ]
@@ -288,7 +298,9 @@ endif()
             with (module / "CMakeLists.txt").open("a") as f:
                 f.write("""
 zephyr_library_sources(touch_zmk.c)
-if(NOT CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  zephyr_library_compile_definitions(FLAN_U1_TOUCH_CENTRAL)
+else()
   zephyr_library_compile_definitions(FLAN_U1_TOUCH_BENCH)
   zephyr_library_sources(pinnacle.c touch_power.c)
   zephyr_ld_options(-Wl,--undefined=flan_touch_prepare)

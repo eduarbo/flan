@@ -265,6 +265,82 @@ int main(void) {
     }
     assert(requests == base + 4 && link_work.due < 0);
     accept();
+#ifdef FLAN_U1_TOUCH_CENTRAL
+    assert(!online && !armed);
+    flan_pointer_activity();
+    assert(!armed && pause_work.due < 0);
+    now = UINT32_MAX - 4500LL;
+    u1_peer.connected(&right, 0);
+    base = requests;
+    for (int i = 0; i < 1200; ++i) {
+        advance(10);
+        flan_pointer_activity();
+        assert(!paused && requests == base && armed);
+    }
+    assert(fast_ms == 1500);
+    advance(1499);
+    assert(!paused && requests == base);
+    advance(1);
+    assert(paused && requests == base+1 && pending.interval_min == 12);
+    accept();
+    flan_pointer_activity();
+    advance(0);
+    assert(!paused && requests == base+2 && pending.interval_min == 6);
+    accept();
+    edge(UINT8_MAX, 8, true);
+    for (int i = 0; i < 1000; ++i) {
+        advance(10);
+        flan_pointer_activity();
+        assert(!paused && requests == base+2);
+    }
+    edge(UINT8_MAX, 8, false);
+    advance(1000);
+    flan_pointer_activity();
+    advance(6999);
+    assert(!paused && requests == base+2);
+    advance(1);
+    assert(paused && requests == base+3 && pending.interval_min == 12);
+    accept();
+#if CONFIG_ZMK_IDLE_TIMEOUT > QUIET_MS
+    advance(QUIET_MS - 7000 - 1);
+    assert(paused == 1);
+    advance(1);
+    assert(paused == 2 && pending.interval_min == 24);
+    accept();
+#endif
+    flan_pointer_activity();
+    advance(0);
+    assert(!paused && pending.interval_min == 6);
+    accept();
+    advance(1499);
+    assert(!paused);
+    advance(1);
+    assert(paused && pending.interval_min == 12);
+    accept();
+    flan_pointer_activity();
+    advance(0);
+    accept();
+    /* A new key can also extend an already armed pointer deadline. */
+    advance(1400);
+    edge(0, 6, true);
+    edge(0, 6, false);
+    advance(7999);
+    assert(!paused);
+    advance(1);
+    assert(paused && pending.interval_min == 12);
+    accept();
+    u1_peer.disconnected(&right, 0);
+    flan_pointer_activity();
+    assert(!online && !armed && !paused && pause_work.due < 0);
+    /* After a disconnect at 15 ms, a new connection must recover 7.5 ms. */
+    base = requests;
+    u1_peer.connected(&right, 0);
+    advance(2000);
+    assert(requests == base+1 && pending.interval_min == 6);
+    accept();
+    u1_peer.disconnected(&right, 0);
+    puts("Pointer: 1200 frames, 1000 drag frames, wrap, wake, pause and unplug OK");
+#endif
     /* Short pauses are separate from ZMK IDLE. Neither a remote nor a
      * local held key may request 15 ms. Cross the uptime wrap too. */
     assert(pause_work.due < 0 && !online);

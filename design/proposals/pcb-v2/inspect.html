@@ -23,10 +23,10 @@ footer{margin-top:24px;color:#506660;font-size:12px}a{color:inherit}
 #estimate{font-size:14px;font-weight:650;margin-bottom:6px}#power p:last-child{font-size:12px}
 #lcd{width:min(320px,100%);image-rendering:pixelated;touch-action:auto;height:auto;border-radius:4px}
 #supply{width:fit-content;margin:8px 0}#dock p{font-size:12px}
-#detail,#anchorView{background:#ffd989;color:#3a2f1a;margin:2px 0 10px}#detail[aria-pressed=true],#anchorView[aria-pressed=true]{background:#223e39;color:white}
+#detail,#anchorView,#indexView{background:#ffd989;color:#3a2f1a;margin:2px 0 10px}#detail[aria-pressed=true],#anchorView[aria-pressed=true],#indexView[aria-pressed=true]{background:#223e39;color:white}
 #portrait{display:flex;align-items:center;gap:16px;margin-top:20px}#portrait p{max-width:32ch;font-size:13px}#mini{width:68px;height:160px;image-rendering:pixelated;border-radius:4px;flex-shrink:0;box-shadow:0 0 0 4px #223e39}
 #leftPower{width:fit-content}#leftPower button{font-size:12px;padding:6px 8px}
-#ua{text-transform:none}#flexInfo{margin-bottom:10px}#extra{font-weight:600}#power summary{cursor:pointer;font-size:14px;margin-bottom:10px}
+#ua,#fastValue,#slowValue{text-transform:none}#flexInfo{margin-bottom:10px}#extra{font-weight:600}#power summary{cursor:pointer;font-size:14px;margin-bottom:10px}
 </style>
 <main>
 <header><strong>Flan36 <span style="font-weight:400">/ V2</span></strong><span class="tag">Estudio de ajuste · Sin fabricar</span></header>
@@ -35,18 +35,24 @@ footer{margin-top:24px;color:#506660;font-size:12px}a{color:inherit}
 <nav id="theme" aria-label="Acabado"><button>Terracota</button><button>Índigo</button><button>Salvia</button></nav></div>
 <div id="view"><canvas aria-label="Modelo de Flan36. Arrastra para girar y usa la rueda o dos dedos para acercar."></canvas>
 <span id="loading">Cargando las piezas…</span><button id="reset">Centrar ↺</button><span id="hint">Gira y acerca · Pasadores en amarillo</span></div>
-<section><div><label>Orden de desmontaje</label><div class="controls" id="steps"><button>Armado</button><button>Pasadores</button><button>Módulo</button><button>Carcasa</button><button>Marco</button></div>
+<section><div><nav id="route" aria-label="Tipo de desmontaje"><button>Desmontaje completo</button><button>Solo carcasa</button></nav><div class="controls" id="steps"><button>Armado</button><button>Pasadores</button><button>Módulo</button><button>Carcasa</button><button>Marco</button></div>
 <p id="action" aria-live="polite"></p>
+<div id="tabsView" hidden><label>Detalle de los seguros</label>
+<nav id="focus" aria-label="Vista de los seguros"><button>Conjunto</button><button>Lado USB</button><button>Lado del pulgar</button></nav></div>
 <div id="portrait" hidden><canvas id="mini" width="68" height="160" aria-label="Estado vertical de la mitad izquierda"></canvas>
 <div><small>Pantalla izquierda · 64 KiB</small><p>Captura del firmware de prueba. Cambia la alimentación simulada de la izquierda sin afectar al sensor derecho.</p>
 <nav id="leftPower" aria-label="Energía de la izquierda"><button>Batería</button><button>USB</button><button>Sin datos</button></nav></div></div></div><aside><small id="name"></small><p id="note"></p><div id="power" hidden><nav id="sensor" aria-label="Sensor y soporte"><button>Gen6s</button><button>Pinnacle</button></nav>
-<div id="flexInfo"><button id="detail" aria-pressed="false">Ver flex y conector</button> <button id="anchorView" aria-pressed="false">Ver apoyo de J3</button><button hidden id="contacts" aria-pressed="false">Ver contactos sin cinta</button><p id="routing"></p></div>
+<div id="flexInfo"><button id="detail" aria-pressed="false">Ver flex y conector</button> <button id="anchorView" aria-pressed="false">Ver apoyo de J3</button> <button id="indexView" aria-pressed="false">Ver centrado</button> <button hidden id="contacts" aria-pressed="false">Ver contactos sin cinta</button><p id="routing"></p></div>
 <label for="minutes">Uso activo <span id="use"></span></label><input id="minutes" type="range" min="0" max="30" value="10">
 <p id="estimate" aria-live="polite"></p>
 <details id="overhead"><summary>Incluir pausas, bus y radio</summary>
 <label for="sessions">Sesiones diarias <span id="count"></span></label><input id="sessions" type="range" min="1" max="180" value="60">
-<label for="radio">Corriente extra en la otra mitad <span id="ua"></span></label><input id="radio" type="range" min="0" max="1800" step="25" value="0">
-<p id="extra" aria-live="polite"></p><p>Escenario con 100 movimientos por segundo, 1.5 s de espera por sesión, ambas líneas a nivel bajo la mitad de los ciclos y corte al salir. La radio es una hipótesis durante el movimiento. Faltan arranque y pérdidas reales.</p></details><p>Estimación a 30 días con 76 mAh útiles, 3.7 V de batería y 90 % de eficiencia. Sensor a 3 V, apagado el resto del día. Faltan radio adicional, arranque y mediciones.</p></div><div id="dock" hidden><label>Estado simulado · U1</label>
+<label for="radio">Otra mitad al mover <span id="ua"></span></label><input id="radio" type="range" min="0" max="1800" step="25" value="0">
+<div id="tails">
+<label for="fast">Izquierda · pausa rápida <span id="fastValue"></span></label><input id="fast" type="range" min="0" max="1800" step="25" value="0">
+<label for="slow">Izquierda · pausa corta <span id="slowValue"></span></label><input id="slow" type="range" min="0" max="1800" step="25" value="0">
+<p id="comparison"></p></div>
+<p id="extra" aria-live="polite"></p><p>Escenario con 100 movimientos por segundo, 1.5 s de espera por sesión, ambas líneas a nivel bajo la mitad de los ciclos y corte al salir. Corrientes adicionales hipotéticas sobre el reposo de batería. Sesiones separadas. Con el sensor a la izquierda solo se incluye radio durante el movimiento. Faltan arranque y pérdidas reales.</p></details><p>Estimación a 30 días con 76 mAh útiles, 3.7 V de batería y 90 % de eficiencia. Sensor a 3 V, apagado el resto del día. Faltan radio adicional, arranque y mediciones.</p></div><div id="dock" hidden><label>Estado simulado · U1</label>
 <nav id="supply" aria-label="Fuente de la mitad visible"><button>Batería</button><button>USB</button><button>Sin datos</button></nav>
 <canvas id="lcd" width="160" height="68" aria-label="Estado del panel horizontal"></canvas>
 <p>Captura de firmware con datos de prueba. USB indica alimentación local. Cada mitad conserva su propia selección.</p></div><p id="gap"></p></aside></section>

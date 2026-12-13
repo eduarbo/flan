@@ -5,8 +5,8 @@ import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js';
 
 const el = id => document.getElementById(id);
 const view = el('view');
-const state = {side:0, choice:0, steps:0, theme:0, sensor:1};
-let detail=false, anchor=false, contacts=false;
+const state = {side:0, choice:0, steps:0, theme:0, sensor:1, route:0, focus:0};
+let detail=false, anchor=false, contacts=false, indexing=false;
 const sample = [0,0];
 const lcd = el('lcd');
 const texture = new T.CanvasTexture(lcd);
@@ -45,7 +45,7 @@ function statusPanel(hand){
     lcd.setAttribute('aria-label',(side?'Derecha':'Izquierda')+' · '+mode+
         (side?(index===2?' · Sin enlace':' · Enlazada'):' · CFG · 61 palabras por minuto'));
 }
-const colors = {dark:0x253237, ivory:0xffefd1, accent:0x89b9ac, plate:0x4e7074,
+const colors = {shell:0xe66836, dark:0x253237, ivory:0xffefd1, accent:0x89b9ac, plate:0x4e7074,
     brass:0xffbc35, flex:0xf39a24, first:0xf45235, unused:0xacb9af, body:0x29494b, glass:0x557577, pcb:0x176255, theme:0xe66836};
 const themes = [[0xe66836,0xf2ac78], [0x435995,0xa4b9e0], [0x477d66,0xaaca92]];
 const labels = ['Pantalla · nice!view','Touchpad · Ø23 mm','Extensión · 25 × 22 × 11 mm'];
@@ -59,6 +59,15 @@ const order = ['El chasis sostiene la placa y la batería. El aro de color se pu
     'Con el cable del accesorio desconectado, levanta el soporte o el relleno. Los ganchos salen hacia arriba.',
     'Levanta la carcasa exterior sin sacar los switches. El chasis, la placa y la batería permanecen juntos.',
     'El marco sale hacia arriba junto con la pantalla si está montada. Para cambiar el plate estructural sí hay que retirar las teclas, los switches y las fijaciones.'];
+const regularSteps = Array.from(el('steps').children,b=>b.textContent);
+const colorSteps = ['Armado','Pasador exterior','Relleno','Pestañas','Carcasa'];
+const colorOrder = [
+    'Variante de dos piezas. Cambia la cubierta de color sin retirar el módulo. El lateral de la electrónica y el marco quedan fijos.',
+    'Con el teclado apagado, libera el seguro del borde opuesto al módulo. Saca solo ese pasador hacia el USB.',
+    'Levanta el relleno de ese borde. El segundo pasador sigue sujetando el soporte del módulo.',
+    'Separa las dos pestañas de color hacia fuera y mantenlas libres. Es una posición de prueba. Falta medir la fuerza.',
+    'Levanta la pieza de color en vertical. El sensor, el flex, la pantalla si la hay y las teclas se quedan en su sitio.'
+];
 const camera = new T.OrthographicCamera(-1,1,1,-1,.1,1400);
 camera.up.set(0,0,1);
 const scene = new T.Scene();
@@ -87,7 +96,7 @@ controls.addEventListener('change',render);
 
 function resize(){
     const w = view.clientWidth, h = view.clientHeight;
-    const span = anchor?Math.max(10,16*h/w):detail?Math.max(46,54*h/w):Math.max(state.steps ? 157 : 122, (state.choice===2?210:175)*h/w);
+    const span = indexing?Math.max(42,81*h/w):state.focus?Math.max(19,28*h/w):anchor?Math.max(10,16*h/w):detail?Math.max(46,54*h/w):Math.max(state.steps ? 157 : 122, (state.choice===2?210:175)*h/w);
     Object.assign(camera,{left:-span*w/h/2,right:span*w/h/2,top:span/2,bottom:-span/2});
     camera.updateProjectionMatrix();
     const size=renderer.getSize(new T.Vector2());
@@ -99,7 +108,16 @@ function center(){
     const x = 80+side*(state.choice===2?22:-3);
     controls.target.set(x,state.steps?-37:-48,state.steps*1.7+6);
     camera.position.set(x+side*66,-206,222);
-    if(contacts){
+    if(state.focus){
+        const x=state.side?55:105;
+        const y=state.focus===1?-4:-89;
+        controls.target.set(x,y,state.steps===4?8:3);
+        camera.position.set(x+side*93,y+(state.focus===1?95:-95),55);
+    } else if(indexing){
+        const x=data.sensor_x[state.side?'right':'left']+side*4;
+        controls.target.set(x,-data.sensor_y,23);
+        camera.position.set(x,-data.sensor_y-13,130);
+    } else if(contacts){
         const x=data.j3[state.side?'right':'left'];
         controls.target.set(x,-25.6,data.boardTop);
         camera.position.set(x,-25.61,120);
@@ -132,42 +150,70 @@ function energy(){
     el('ua').textContent=radio+' µA';
     const c=data.costs.touch;
     const sensor=free-c.pull_minute*minutes-c.pause_session*sessions;
-    const central=data.costs.margins[1-state.side]-radio*minutes/60;
+    const fast=Number(el('fast').value), slow=Number(el('slow').value);
+    const cost=seconds=>sessions*(seconds*fast+(c.quiet_s-seconds)*slow)/3600;
+    const tail=sideCost=>sideCost.toFixed(1)+' µAh/día';
+    el('tails').hidden=!state.side;
+    el('fastValue').textContent=fast+' µA';
+    el('slowValue').textContent=slow+' µA';
+    el('comparison').textContent='Tras mover, '+c.fast_s+' s rápidos y luego pausa hasta '+c.quiet_s+' s. Coste de las pausas de la izquierda '+tail(cost(c.fast_s))+'. Con una tecla al terminar, '+c.key_s+' s rápidos y '+tail(cost(c.key_s))+' en total. El margen inferior supone solo movimiento.';
+    const central=data.costs.margins[1-state.side]-radio*minutes/60-(state.side?cost(c.fast_s):0);
     const margin=(v)=>v<0?'exceso de '+Math.abs(v).toFixed(0):'margen de '+v.toFixed(0);
     const result=state.side?[central,sensor]:[sensor,central];
     el('extra').textContent='Izquierda, '+margin(result[0])+' µAh/día. Derecha, '+margin(result[1])+' µAh/día.';
     el('extra').style.color=Math.min(...result)<0?'#9c4523':'#195235';
 }
 function select(reframe){
-    const {side,choice,steps,theme} = state;
+    const {side,choice,steps,theme,route,focus} = state;
+    Array.from(el('steps').children).forEach((b,i)=>b.textContent=(route?colorSteps:regularSteps)[i]);
     const which = side?'right':'left';
     const pad=choice===1&&state.sensor===1;
     if(!pad && detail){detail=anchor=false;reframe=true}
+    if(!detail||anchor)indexing=false;
+    el('tabsView').hidden=!route||detail;
+    el('indexView').setAttribute('aria-pressed',String(indexing));
+    el('indexView').textContent=indexing?'Volver al teclado':'Ver centrado';
     if(!anchor)contacts=false;
     el('contacts').hidden=!anchor;
     el('contacts').setAttribute('aria-pressed',String(contacts));
     el('contacts').textContent=contacts?'Mostrar apoyo y cinta':'Ver contactos sin cinta';
     el('anchorView').setAttribute('aria-pressed',String(anchor));
     el('anchorView').textContent=anchor?'Volver al teclado':'Ver apoyo de J3';
-    el('detail').setAttribute('aria-pressed',String(detail&&!anchor));
-    el('detail').textContent=detail&&!anchor?'Volver al teclado':'Ver flex y conector';
+    el('detail').setAttribute('aria-pressed',String(detail&&!anchor&&!indexing));
+    el('detail').textContent=detail&&!anchor&&!indexing?'Volver al teclado':'Ver flex y conector';
     const dims=data.flex[which];
     el('routing').textContent=contacts?'De J3.1 a J3.5, '+data.signals.join(' · ')+'. Los otros cinco contactos quedan libres. Confirmar orientación y continuidad en frío.':anchor?'El pie se apoya en la U1. Dos capas de adhesivo en marfil unen el pie a la placa y al tramo recto de la cinta. Falta ensayar la fuerza de extracción.':'Flex de '+dims.length.toFixed(2)+' mm · Tres curvas. Se separa el sensor por arriba. La cinta queda en J3 y la guía sale con el marco. El sensor necesita centrado antes de insertar la cinta.';
     for(const {mesh,group,hand,initial} of items){
         mesh.visible=hand===which && (group!=='insert'||(choice!==0&&!pad)) && (!['flex','flexguide','cup'].includes(group)||pad) && (!['pad','pinnacle','ball','fill','screen'].includes(group) ||
             group===['fill',state.sensor?'pinnacle':'pad','ball'][choice] || (choice===0&&group==='screen'));
-        if(detail)mesh.visible=hand===which && (group==='flex'||(group==='pinnacle'&&!anchor));
+        if(group.startsWith('index_')){
+            mesh.visible=hand===which && indexing;
+            mesh.position.copy(initial);
+            mesh.position.x+=(side?-1:1)*(group==='index_cup'?16:-16);
+            continue;
+        }
+        if(['color','opened','keeper'].includes(group))mesh.visible=hand===which && !!route &&
+            (group==='keeper'||group===(steps>=3?'opened':'color'));
+        if(group==='trim'&&route)mesh.visible=false;
+        if(detail)mesh.visible=!indexing&&hand===which && (group==='flex'||(group==='pinnacle'&&!anchor));
         if(contacts&&group==='flex')mesh.visible=false;
         if(group==='controller')mesh.visible=anchor && hand===which;
         mesh.position.copy(initial);
-        if(steps>=1&&group==='key') mesh.position.y+=36;
+        if(steps>=1&&(group==='outerkey'||(!route&&group==='key')))mesh.position.y+=36;
+        if(route){
+            if(steps>=2&&group==='outer')mesh.position.z+=37;
+            if(steps===4&&group==='opened')mesh.position.z+=focus?10:26;
+            if(detail&&group==='pinnacle')mesh.position.z=initial.z+12;
+            continue;
+        }
         if(steps>=2&&['outer','pad','pinnacle','ball','fill','cup'].includes(group)) mesh.position.z+=37;
         if(steps>=3&&group==='trim') mesh.position.z+=13;
         if(steps>=4&&['frame','screen','insert','flexguide'].includes(group)) mesh.position.z+=17;
         if(detail&&group==='pinnacle')mesh.position.z=initial.z+12;
     }
-    mats.theme.color.setHex(themes[theme][0]);
-    mats.accent.color.setHex(themes[theme][1]);
+    mats.shell.color.setHex(themes[theme][0]);
+    mats.theme.color.setHex(themes[route?0:theme][0]);
+    mats.accent.color.setHex(themes[route?0:theme][1]);
     for(const id of Object.keys(state)){
         Array.from(el(id).children).forEach((button,i)=>button.setAttribute('aria-pressed',String(state[id]===i)));
     }
@@ -183,7 +229,20 @@ function select(reframe){
     el('gap').textContent=anchor?'Paso mínimo entre el apoyo y la guía al retirar el marco · '+dims.gaps.anchor_guide.toFixed(3)+' mm en CAD.':'Holgura nominal de carcasa '+check.trim_chassis.toFixed(2)+' mm · Guía del pasador '+check.pin_guide.toFixed(2)+' mm por lado.';
     el('action').textContent=contacts?'La marca roja señala J3.1. La numeración se conserva en ambas mitades. El color es una ayuda del visor.':anchor?'La pieza azul sujeta el tramo recto del flex naranja. El puente deja sitio para los componentes de la U1.':detail?'Vista separada. El flex naranja queda conectado a J3. El extremo reforzado entra desde abajo. El juego de la cuna impide confiar en una inserción a ciegas. Se ocultan la cuna y el aro.':pad&&steps===4?'El marco y la guía salen juntos. El flex se queda en J3.':order[steps];
     el('hint').textContent=contacts?'Rojo · J3.1     /     Dorado · J3.2 a J3.5':anchor?'U1 · Vista del apoyo y los adhesivos':detail?'Flex en naranja · Conector en marfil':'Gira y acerca · Pasadores en amarillo';
-    if(reframe) center();
+    if(indexing){
+        const fit=data.indexing;
+        el('hint').textContent='Tres muescas · Vista desde la cara táctil';
+        el('note').textContent='Probeta de centrado fuera del teclado. El modelo supone el perfil de las muescas. No insertar a ciegas.';
+        el('action').textContent='Los círculos marcan cada guía y su muesca. En ambas mitades el sensor conserva la orientación. El conector queda hacia el pulgar.';
+        el('routing').textContent='El extremo del flex alcanza el conector '+fit[which].unguided_mm+' mm antes de que entren las guías. Ensayar primero el centrado sin cinta.';
+        el('gap').textContent='Margen de la punta en la simulación de las guías planas · '+fit.sweeps.flat.min_gap.toFixed(3)+' mm. Con 0.02 mm más de juego por cara aparecen posibles choques.';
+    }
+    if(route&&!detail){
+        el('action').textContent=colorOrder[steps];
+        el('hint').textContent=focus?'Pestaña de color · Apoyo fijo gris':'Solo carcasa · El módulo permanece fijo';
+        el('gap').textContent='Separación mínima en el modelo entre cubierta y componentes del módulo en X · '+data.swap[which].fixed_x.toFixed(2)+' mm.';
+    }
+    if(reframe||(focus&&route)) center();
     else if(detail) render();
     else {
         const shift = new T.Vector3(0, (steps?-37:-48)-controls.target.y, steps*1.7+6-controls.target.z);
@@ -231,6 +290,16 @@ async function load(){
             mask.position.set(x+(a+b)/2,-(front+rear)/2,data.boardTop-.0225);
             mesh.add(mask);
         }
+        if(group.startsWith('index_')){
+            const ref=data.indexing.assumptions;
+            const marker=new T.MeshBasicMaterial({color:0xf2ae38,side:T.DoubleSide});
+            for(const angle of ref.directions){
+                const rad=angle*Math.PI/180;
+                const spot=new T.Mesh(new T.RingGeometry(1.55,1.78,48),marker);
+                spot.position.set(data.sensor_x[hand]+ref.round_radius*Math.cos(rad),-data.sensor_y+ref.round_radius*Math.sin(rad),24.58);
+                mesh.add(spot);
+            }
+        }
         if(name.endsWith('-ribbon.stl')){
             // Surface markers reuse the actual B.Cu finger spacing. No added stock.
             for(const [x,y,z,w,h] of data.contacts[hand]){
@@ -254,9 +323,13 @@ async function load(){
     }
     for(const id of Object.keys(state)){
         Array.from(el(id).children).forEach((button,i)=>button.onclick=()=>{
+            if(id==='route'){
+                state.steps=state.focus=0;
+                detail=anchor=contacts=false;
+            }
             if(id==='steps'&&detail){detail=anchor=false; state[id]=i;select(true);return}
             state[id]=i;
-            select(id==='choice'||id==='side');
+            select(['choice','side','route','focus'].includes(id));
         });
     }
     Array.from(el('leftPower').children).forEach((button,i)=>button.onclick=()=>{
@@ -268,10 +341,11 @@ async function load(){
         statusPanel(state.side?'right':'left');
         render();
     });
-    el('detail').onclick=()=>{detail=anchor||!detail;anchor=false;select(true)};
+    el('detail').onclick=()=>{state.focus=0;detail=indexing||anchor||!detail;indexing=anchor=false;select(true)};
+    el('indexView').onclick=()=>{state.focus=0;detail=indexing=!indexing;anchor=false;select(true)};
     el('contacts').onclick=()=>{contacts=!contacts;select(true)};
-    el('anchorView').onclick=()=>{detail=anchor=!anchor;select(true)};
-    for(const id of ['minutes','sessions','radio'])el(id).oninput=energy;
+    el('anchorView').onclick=()=>{state.focus=0;detail=anchor=!anchor;select(true)};
+    for(const id of ['minutes','sessions','radio','fast','slow'])el(id).oninput=energy;
     el('reset').onclick=center;
     new ResizeObserver(resize).observe(view);
     select(true);

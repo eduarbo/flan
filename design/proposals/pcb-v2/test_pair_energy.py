@@ -7,7 +7,14 @@ import unittest
 from io import StringIO
 from pathlib import Path
 
-from pair_energy import STATES, accessory_costs, paired, pointer_cost, seconds_available
+from pair_energy import (
+    STATES,
+    accessory_costs,
+    paired,
+    pointer_cost,
+    seconds_available,
+    tail_cost,
+)
 
 
 class Paired(unittest.TestCase):
@@ -53,33 +60,68 @@ class Paired(unittest.TestCase):
         self.assertEqual(round(right), 328)
         self.assertEqual(round(left - 1200 * 10 / 60), -27)
 
+    def test_radio_tail(self):
+        left, _ = accessory_costs()["margins"]
+        self.assertEqual(tail_cost(60, 1200, 0), 30)
+        self.assertEqual(tail_cost(60, 1200, 0, True), 160)
+        self.assertEqual(tail_cost(60, 1200, 1200), 600)
+        self.assertEqual(tail_cost(0, 1200, 300), 0)
+        self.assertEqual(round(left - 200 - tail_cost(60, 1200, 0)), -57)
+        self.assertEqual(round(left - 200 - tail_cost(60, 1200, 0, True)), -187)
+        for args in ((-1, 100, 100), (True, 0, 0), (1, math.nan, 0), (1, 100, -1)):
+            with self.assertRaises(ValueError):
+                tail_cost(*args)
+        base = Path(__file__).parent
+        radio = (base / "u1-a0/firmware/radio.c").read_text()
+        pin = (base / "touch/pinnacle.h").read_text()
+        costs = accessory_costs()["touch"]
+        self.assertIn(f'PIN_TIMEOUT_MS = {int(costs["fast_s"]*1000)}', pin)
+        self.assertIn(f'PAUSE_MS = {int(costs["key_s"]*1000)}', radio)
+        self.assertIn(f'QUIET_MS {int(costs["quiet_s"]*1000)}', radio)
+
     def test_session(self):
-        # Ten seconds per cycle, sixty times a day. Synthetic battery currents.
-        for side, active in (("left", 1500), ("right", 1600)):
-            self.write(f"control-{side}-session", 300, 10000000)
-            self.write(f"pointer-{side}-session", active, 10000000)
+        # Forty seconds per cycle, sixty times a day. Synthetic battery currents.
+        for side, active in (("left", 600), ("right", 625)):
+            self.write(f"control-{side}-session", 300, 40000000)
+            self.write(f"pointer-{side}-session", active, 40000000)
         with contextlib.redirect_stdout(StringIO()):
-            extra = pointer_cost(self.folder, 10000000, 60)
+            extra = pointer_cost(self.folder, 40000000, 60)
             self.assertAlmostEqual(extra["left"], 200)
             self.assertAlmostEqual(extra["right"], 1300 / 6)
             self.assertEqual(
-                paired(self.folder, 10000000, 95, 60), ["izquierda: carga diaria"]
+                paired(self.folder, 40000000, 95, 60), ["izquierda: carga diaria"]
             )
-            self.write("pointer-left-session", 250, 10000000)
-            self.assertEqual(pointer_cost(self.folder, 10000000, 60)["left"], 0)
-            self.assertEqual(paired(self.folder, 10000000, 95, 60), [])
+            self.write("pointer-left-session", 250, 40000000)
+            self.assertEqual(pointer_cost(self.folder, 40000000, 60)["left"], 0)
+            self.assertEqual(paired(self.folder, 40000000, 95, 60), [])
             self.write("before-left-typing", 440)
             self.assertEqual(
-                paired(self.folder, 10000000, 95, 60), ["izquierda: aumento diario"]
+                paired(self.folder, 40000000, 95, 60), ["izquierda: aumento diario"]
             )
-            for count in [0, -1, 0.5, 1441]:
+            for count in [0, -1, 0.5, 361]:
                 with self.assertRaises(ValueError):
-                    pointer_cost(self.folder, 10000000, count)
-            self.write("pointer-right-session", 2000, 9999999)
+                    pointer_cost(self.folder, 40000000, count)
+            self.write("pointer-right-session", 2000, 39999999)
             with self.assertRaises(ValueError):
-                pointer_cost(self.folder, 10000000, 60)
+                pointer_cost(self.folder, 40000000, 60)
             with self.assertRaises(ValueError):
                 pointer_cost(self.folder, 1000, 60)
+
+    def test_recovery_window(self):
+        with contextlib.redirect_stdout(StringIO()):
+            for duration in (10000000, 30000000, 40000000):
+                for side in ("left", "right"):
+                    for label in ("control", "pointer"):
+                        self.write(f"{label}-{side}-session", 300, duration)
+                if duration <= 30000000:
+                    with self.assertRaisesRegex(ValueError, "incompleta"):
+                        paired(self.folder, duration, 95, 60)
+            self.assertEqual(paired(self.folder, duration, 95, 60, 10000000), [])
+            for mark in (10000001, -1, True, 10.0):
+                with self.assertRaises(ValueError):
+                    paired(self.folder, duration, 95, 60, mark)
+            with self.assertRaises(ValueError):
+                paired(self.folder, duration, 95, None, 10000000)
 
     def test_gaps(self):
         for end in (199, 201):
