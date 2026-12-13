@@ -60,6 +60,8 @@ static void stop(int reason) {
     last_error = reason ? reason : irq ? irq : close ? close : pin ? pin : sleep;
     k_work_cancel_delayable(&pending);
 }
+/* A missing power-on indication is not an idle, initialized sensor. */
+static void expire(void) { stop(session.active ? 0 : -ETIMEDOUT); }
 static void changed(const struct device *dev, struct gpio_callback *cb, uint32_t pins) {
     k_work_reschedule(&pending, K_NO_WAIT);
 }
@@ -70,8 +72,12 @@ static void service(struct k_work *work) {
     if (!armed)
         goto done;
     uint32_t now = k_uptime_get_32();
-    if (!connected() || pin_expired(&session, now)) {
-        stop(0);
+    if (!connected()) {
+        stop(session.active ? 0 : -ECANCELED);
+        goto done;
+    }
+    if (pin_expired(&session, now)) {
+        expire();
         goto done;
     }
     int high = gpio_pin_get_dt(&dr);
@@ -91,7 +97,7 @@ static void service(struct k_work *work) {
     }
     uint32_t elapsed = k_uptime_get_32() - session.last_ms;
     if (elapsed >= PIN_TIMEOUT_MS) {
-        stop(0);
+        expire();
         goto done;
     }
     k_work_reschedule(&pending, K_MSEC(PIN_TIMEOUT_MS - elapsed));
@@ -121,6 +127,7 @@ int flan_touch_begin(void) {
         if (rc)
             stop(rc);
         else {
+            last_error = 0;
             session.last_ms = k_uptime_get_32();
             armed = true;
             k_work_reschedule(&pending, K_NO_WAIT);
@@ -133,7 +140,7 @@ static int halt(const zmk_event_t *event) {
     if (!connected()) {
         k_mutex_lock(&lock, K_FOREVER);
         if (armed)
-            stop(0);
+            stop(session.active ? 0 : -ECANCELED);
         k_mutex_unlock(&lock);
     }
     return ZMK_EV_EVENT_BUBBLE;

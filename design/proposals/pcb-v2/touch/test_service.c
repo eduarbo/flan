@@ -162,9 +162,35 @@ int main(void) {
     assert(!transfers && delay == 1500);
     tick += 1500;
     service(NULL);
-    quiet(0);
-    tick = UINT32_MAX - 150;
-    start();
+    quiet(-ETIMEDOUT);
+    assert(!transfers && !messages);
+    /* A late power-on edge must not revive an expired session. */
+    dr_value = 1;
+    changed(NULL, NULL, 1 << 15);
+    service(NULL);
+    assert(!armed && !on && !transfers && !messages && last_error == -ETIMEDOUT);
+    dr_value = 0;
+    assert(!flan_touch_begin() && last_error == 0);
+    linked = false;
+    halt(NULL);
+    quiet(-ECANCELED);
+    linked = true;
+    assert(!flan_touch_begin());
+    running = false;
+    service(NULL);
+    quiet(-ECANCELED);
+    running = true;
+    /* A new valid startup just inside the deadline can deliver its first motion. */
+    tick = UINT32_MAX - 150 - (PIN_TIMEOUT_MS - 1);
+    assert(!flan_touch_begin() && last_error == 0);
+    service(NULL);
+    tick += PIN_TIMEOUT_MS - 1;
+    registers[0] = 7;
+    registers[2] = 8;
+    dr_value = 1;
+    changed(NULL, NULL, 1 << 15);
+    service(NULL);
+    assert(armed && session.active && !messages && delay == PIN_TIMEOUT_MS);
     tick += 100;
     move(17);
     assert(messages == 1 && report == 17 && delay == 1500);
@@ -196,5 +222,5 @@ int main(void) {
     service(NULL);
     quiet(-EFAULT);
     assert(messages == 1);
-    puts("Worker: no POR, delayed IRQ, inactivity, wrap, disconnect, idle, I2C, queue, GPIO OK");
+    puts("Worker: POR timeout, late IRQ, cancellation, fresh start, inactivity, wrap, disconnect, idle, I2C, queue, GPIO OK");
 }
