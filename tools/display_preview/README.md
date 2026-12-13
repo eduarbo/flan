@@ -1118,12 +1118,14 @@ keyboard: powering off and waking by key, with USB and on battery, is untested.
 The Eduardo profile binds `&pmode` instead of Boot at the former settings
 position. Only explicit edits can add Boot to this profile. The generated
 pair uses the revI module and one shared choice, persisted on the left.
-The shared Ramiel scene parks at idle in Eco when either half is on battery.
-Both modes respect low charge. Each status header uses its local supply.
+All 31 designs use the same policy, including different designs on the two halves.
+Eco pauses both linked displays at idle when either half runs on battery.
+Each half falls back to its own supply when disconnected. Normal preserves
+each design's native cadence. Both modes respect low charge. Each status header uses its local supply.
 See [the thresholds and ARM checks](../../firmware/v1/README.md).
 Run `node tools/display_preview/check_power_mode.cjs` against the local
 configurator to check the saved map, two taps and both displays in all
-eight mode and USB combinations. Pass `--download` to request the pair from the local compiler, check its ZIP and inspect both installation steps.
+eight mode and USB combinations, including mixed pairs. Pass `--download` to request the pair from the local compiler, check its ZIP and inspect both installation steps.
 
 ### Boot key
 

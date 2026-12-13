@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Restore an existing export in an isolated browser and use the former Boot position.
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {inSpanish,open,mode,layer,load,config,current,pick,sorted,generate,base,noOverflow}=require('./firmware_page.cjs');
+const {inSpanish,open,mode,layer,load,config,current,pick,sorted,generate,base,noOverflow,poses}=require('./firmware_page.cjs');
 const {chromium}=inSpanish(require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright'));
 const saved=process.env.FLAN36_CONFIGURATION?JSON.parse(fs.readFileSync(process.env.FLAN36_CONFIGURATION)):config('eduarbo',[1,'light'],[1,'light']);
 (async()=>{
@@ -33,27 +33,36 @@ const saved=process.env.FLAN36_CONFIGURATION?JSON.parse(fs.readFileSync(process.
     await page.waitForFunction(()=>flanFirmware.keys().layer===0);
     console.log('Two taps, no boot/reset, base restored');
     await page.waitForFunction(()=>!flanFirmware.modeNotice());
-    await pick(page,'left');
-    await page.locator('[data-preview=rest]').click();
-    for(const value of ['eco','normal']){
-      await page.locator('[data-mode-preview='+value+']').click();
-      for(const power of ['none','left','right','both']){
-        const generation=await page.evaluate(()=>flanFirmware.displays().generation);
-        await page.locator('[data-usb='+power+']').click();
-        await page.waitForFunction(g=>flanFirmware.displays().generation>g,generation);
-        const paused=value==='eco'&&power!=='both';
-        await page.waitForFunction(([power,paused])=>{
-          const d=flanFirmware.displays();
-          return ['left','right'].every(side=>!!d.state[side].usb===(power==='both'||power===side)&&
-            d.parked[side]===paused);
-        },[power,paused]);
-        const screens=()=>page.evaluate(()=>['left','right'].map(side=>document.getElementById(side+'-screen').toDataURL()));
-        await page.waitForTimeout(220);
-        const a=await screens();await page.waitForTimeout(640);const b=await screens();
-        for(let i=0;i<2;i++)assert.equal(a[i]===b[i],paused,[value,power,i].join(' '));
-        console.log(value,power,paused?'parked':'animated');
+    async function inspectModes(){
+      const {left,right}=await current(page),ids=[left.design,right.design];
+      await pick(page,'left');
+      await page.locator('[data-preview=rest]').click();
+      for(const value of ['eco','normal']){
+        await page.locator('[data-mode-preview='+value+']').click();
+        for(const power of ['none','left','right','both']){
+          const generation=await page.evaluate(()=>flanFirmware.displays().generation);
+          await page.locator('[data-usb='+power+']').click();
+          await page.waitForFunction(g=>flanFirmware.displays().generation>g,generation);
+          const paused=value==='eco'&&power!=='both';
+          await page.waitForFunction(([power,paused])=>{
+            const d=flanFirmware.displays();
+            return ['left','right'].every(side=>!!d.state[side].usb===(power==='both'||power===side)&&
+              d.parked[side]===paused);
+          },[power,paused]);
+          // A cyclic scene can return to the first pose between two snapshots.
+          await page.waitForTimeout(220);
+          const counts=await poses(page,'#left-screen,#right-screen',paused?680:1400);
+          assert.equal(counts.length,2);
+          for(let i=0;i<2;i++){
+            const context=[ids,value,power,i,counts].join(' ');
+            if(paused||ids[i]===14)assert.equal(counts[i],1,context);
+            else if([1,2,10,11].includes(ids[i]))assert.ok(counts[i]>1,context);
+          }
+          console.log(ids.join('/'),value,power,paused?'parked':'native');
+        }
       }
     }
+    await inspectModes();
     assert.deepEqual(await current(page),prior);
     await page.setViewportSize({width:390,height:844});
     await noOverflow(page);
@@ -76,6 +85,34 @@ const saved=process.env.FLAN36_CONFIGURATION?JSON.parse(fs.readFileSync(process.
       assert.deepEqual(await zip.body(),fs.readFileSync(__dirname+'/../../build/firmware-configurations/'+submitted.id+'/export/'+name));
       console.log('Verified local download and double reset on both halves');
     }
+    for(const [a,b] of [[2,10],[14,11]]){
+      const mixed=structuredClone(saved);
+      mixed.left.design=a;mixed.right.design=b;
+      await load(page,mixed);
+      await page.waitForFunction(([a,b])=>flanFirmware.config().left.design===a&&flanFirmware.config().right.design===b,[a,b]);
+      await inspectModes();
+      assert.deepEqual(sorted(await current(page)),sorted(mixed));
+    }
+    // Hold a live Snake game longer than an unsteered snake could survive.
+    // Its historical browser ID differs from the firmware ID.
+    const game=structuredClone(saved);
+    game.left.design=26;game.right.design=10;
+    await load(page,game);await pick(page,'left');
+    await page.locator('[data-preview=use]').click();
+    await page.locator('.game-controls').first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.querySelector('[data-game-status]')?.textContent==='En juego');
+    await page.locator('[data-preview=rest]').click();
+    await page.locator('[data-usb=right]').click();
+    await page.locator('[data-mode-preview=eco]').click();
+    await page.waitForFunction(()=>flanFirmware.displays().parked.left);
+    await page.waitForTimeout(180);
+    assert.deepEqual(await poses(page,'#left-screen,#right-screen',2700),[1,1]);
+    await page.locator('[data-mode-preview=normal]').click();
+    await page.waitForFunction(()=>!flanFirmware.displays().parked.left);
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator('[data-game-status]').first().textContent(),'En juego');
+    console.log('Snake resumed beside Aquarium without a time jump');
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

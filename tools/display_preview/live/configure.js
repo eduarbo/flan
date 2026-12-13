@@ -85,10 +85,12 @@ $('display-state').addEventListener('click',event=>{const b=event.target.closest
 function stateNote(){
   $('display-state-note').textContent=previews.find(p=>p[0]===preview)[2];
   const controls=$('rest-controls');
-  controls.hidden=preview!=='rest'||!hasSwitch()||!sides.some(side=>design(side)===1);
+  controls.hidden=preview!=='rest'||!hasSwitch();
   if(!controls.hidden){
     for(const b of controls.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.usb===power||b.dataset.modePreview===mode));
-    $('display-state-note').textContent=tr('Simulación de Ramiel. Eco pausa la escena compartida si alguna mitad usa batería. Con ambas por USB se anima.','Ramiel simulation. Eco pauses a shared scene if either half runs on battery. Both on USB keep it animated.');
+    $('display-state-note').textContent=mode==='eco'&&power!=='both'
+      ?tr('Eco pausa ambas pantallas en reposo si alguna usa batería. Cada una muestra su propia carga.','Eco pauses both displays at idle when either half runs on battery. Each shows its own charge.')
+      :tr('Cada diseño conserva su animación habitual. Con una batería al 15 % o menos, ambos se pausan en reposo.','Each design keeps its usual animation. Both pause at idle if either battery is at 15% or less.');
   }
   for(const b of $('display-state').children)b.setAttribute('aria-pressed',String(b.dataset.preview===preview));
 }

@@ -1,6 +1,6 @@
 # Notes for a second PCB version
 
-Collected from the first build of Flan36 revI (2026-11-24). Nothing here is designed yet.
+Collected from the first build of Flan36 revI (2026-11-24). See the [U1 controller study](u1-a0/README.md) and the [current revI and modular V2 plan](../../../docs/progress.md#plan-de-cierre-de-flan--13-de-diciembre-de-2026).
 
 - **Silkscreen labels.** Mark ON and OFF at SW1, BAT+ and GND at J1, and the name of each part by its footprint.
 - **Same switch direction on both halves.** SW1 connects the battery when its lever is toward pad 1. Pad 1 is toward the USB end on the right half and toward the thumb keys on the left half. Wire BAT+ to pad 3 on one half, or turn that footprint, so both switch on the same way.

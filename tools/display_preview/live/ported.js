@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Transport only: all pixels, motion and redraw policy come from shared C/LVGL.
+// C/LVGL draws each scene. The browser schedules frames and simulates the split power policy.
 import {renderRequest,inspectFrames,engine} from './renderer.js';
 import {headerWord} from './header.js';
+import {nativeId} from './review-catalog.js';
 import {tr} from './i18n.js';
 // What the displays are doing, as the status line says it. The Spanish word is also the activity the page
 // passes on (configure.js compares it), so only the text shown changes language.
@@ -14,6 +15,7 @@ const sampleKeys=[6,7,8,1,2,11,12,3,13,6,7,16,0,5,9,15,4,10,14,17];
 export function createPorted({getState,present,getMode=()=>null,canAdvance,getPolarity,status,getDesigns=()=>null,getThemes=()=>null,getBoot=()=>null,getPets=()=>null,getGames=()=>0,onFrames=()=>{},autoKeys=()=>false,keepAwake=()=>false,getIdleMs=()=>30000,together=()=>true,isVisible=()=>true}){
   let enabled=false,suspended=false,busy=false,pending=false,time=0,last=performance.now(),due=Infinity;
   let session=crypto.randomUUID(),generation=0,frames=null,rendered=null,paw=0;
+  const gamePause={left:0,right:0};
   const lastActivity={left:0,right:0},frozen={left:null,right:null},reserve={left:false,right:false};
   const keys={left:0,right:0};
   // What the left half would tell the right (firmware/display/duo.h): each hand's presses, the layer
@@ -68,7 +70,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
         shared:Number(side==='left'||!!state.right.link),syncMs:told.message.ms,handLeft:told.message.hand[0],handRight:told.message.hand[1],
         syncLayer:told.message.layer,toss:told.message.toss,life:told.message.life,clock:0,...warmth(side,state.right.link)};
       const mode=getMode();
-      const joined=payload.left.design===1&&payload.right.design===1&&payload.right.link;
+      const joined=!!payload.right.link,paired=joined&&payload.left.design===payload.right.design;
       const sides=['left','right'];
       for(const side of sides){
         const s=payload[side];
@@ -77,12 +79,22 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
       for(const side of sides){
         const s=payload[side],group=joined?sides:[side];
         const idle=!(joined?payload.left.active:s.active);
-        const pause=mode&&s.design===1&&group.some(k=>!payload[k].usb&&
+        const pause=mode&&!payload.boot&&group.some(k=>!payload[k].usb&&
           (payload[k].battery<10||(idle&&(reserve[k]||mode==='eco'))));
-        if(!pause){frozen[side]=null;continue;}
-        frozen[side]??=joined?told.message.ms:now;
-        if(joined)s.clock=(frozen[side]-now)>>>0;
-        else s.now=frozen[side];
+        // Browser choices include historical study IDs. Read the compiled design ID.
+        const id=nativeId(s.design),game=id>=26&&id<=28;
+        const last=frozen[side];
+        if(last&&(!pause||last.design!==s.design||last.paired!==paired)){
+          if(game&&last.design===s.design)gamePause[side]=(gamePause[side]+now-last.at)>>>0;
+          frozen[side]=null;
+        }
+        if(!game)gamePause[side]=0;
+        else s.clock=(-gamePause[side])>>>0;
+        if(!pause)continue;
+        const habitat=(id>=19&&id<=25)||id===29||id===30;
+        const hold=frozen[side]??={at:now,design:s.design,paired,
+          clock:paired&&!game&&!habitat?(told.message.ms-now)>>>0:s.clock};
+        s.now=hold.at;s.clock=hold.clock;
       }
       try{
         const data=await renderRequest('ported',payload);if(!enabled||session!==requestSession){release(requestSession);continue;}
@@ -115,7 +127,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
   return {
     draw,
     activity(){lastActivity.left=time;},
-    enable(on){frozen.left=frozen.right=null;reserve.left=reserve.right=false;release(session);enabled=on;session=crypto.randomUUID();frames=null;time=lastActivity.left=lastActivity.right=0;due=Infinity;keys.left=keys.right=0;
+    enable(on){gamePause.left=gamePause.right=0;frozen.left=frozen.right=null;reserve.left=reserve.right=false;release(session);enabled=on;session=crypto.randomUUID();frames=null;time=lastActivity.left=lastActivity.right=0;due=Infinity;keys.left=keys.right=0;
       hands[0]=hands[1]=tosses=pulsed=sample.left=sample.right=0;sample.last='left';sent=null;for(const side of ['left','right']){heat[side].fill(0);lastKey[side]=255;}last=performance.now();draw();},
     press(pressed){
       if(!enabled)return;

@@ -42,6 +42,7 @@ target_link_libraries(bench PRIVATE m)
 END
 cmake -S "$tmp" -B "$tmp/out" -G Ninja -DLV="$lv" -DFW="$here"
 cmake --build "$tmp/out" --parallel 4
+for side in left right; do "$tmp/out/bench" catalog "$side" 32768; done
 for hz in 1000 32768; do
     scenes='status left right'
     if [ "$hz" = 32768 ]; then scenes="$scenes pair-left pair-right"; fi

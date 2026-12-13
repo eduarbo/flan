@@ -10,6 +10,7 @@
 #include "power.h"
 static bool selected_eco = true, showing;
 static enum flan_supply peer_supply = SUPPLY_CELL;
+bool flan_supply_connected(void) { return true; }
 enum flan_supply flan_peer_supply(void) { return peer_supply; }
 void flan_supply_changed(enum flan_supply supply) { (void)supply; }
 bool flan_mode_eco(void) { return selected_eco; }
@@ -242,6 +243,79 @@ static void check_label(const char *label) {
     }
 }
 
+/* Run the real renderer on each panel, alongside a different design.
+ * Demand a stopped deadline and frozen time, not a particular animation rate. */
+static void catalog(void) {
+    const struct flan_display *d = flan_view_metrics();
+    uint32_t wall = 2000;
+    input.shared = 1;
+    input.game_pair = 1;
+    input.show_percent = 1;
+    for (unsigned id = 0; id < FLAN_DESIGN_COUNT; ++id) {
+        input.design = id;
+        input.active = true;
+        input.usb = input.side;
+        input.battery_known = !input.usb;
+        peer_supply = input.usb ? SUPPLY_CELL : SUPPLY_USB;
+        selected_eco = true;
+        input.sync.life = id == FLAN_LIFE ? (input.side ? FLAN_LIFE_RIGHT : FLAN_LIFE_LEFT) : 0;
+        input.sync.ms = wall;
+        __wrap_flan_view_update(&input, wall);
+        assert(d->previous.design == id && d->last_ms == wall);
+        if (flan_design_is_game(id)) {
+            assert(flan_view_game_pulse(wall + 8, FG_ENTER));
+            assert(flan_view_game_pulse(wall + 24, 0));
+        }
+        wall += 64;
+        __wrap_flan_view_update(&input, wall);
+        input.active = false;
+        input.sync.life |= FLAN_LIFE_REST;
+        input.sync.ms = wall += 128;
+        assert(!__wrap_flan_view_update(&input, wall));
+        uint32_t sim = 0;
+        if (flan_design_is_game(id)) {
+            assert(d->scene.art.game.context.game.running);
+            sim = d->scene.art.game.context.now;
+        }
+        uint8_t paused[sizeof d->image];
+        memcpy(paused, d->image, sizeof paused);
+        assert(!__wrap_flan_view_update(&input, wall + 30000));
+        assert(d->last_ms == wall && !memcmp(paused, d->image, sizeof paused));
+        input.battery = 63;
+        assert(!__wrap_flan_view_update(&input, wall + 31000));
+        assert(d->previous.battery == 63 && d->last_ms == wall);
+        wall += 60000;
+        selected_eco = false;
+        uint16_t normal = __wrap_flan_view_update(&input, wall);
+        assert(d->last_ms == wall && normal == d->next_ms);
+        if (flan_design_is_game(id)) {
+            assert(d->scene.art.game.context.game.running);
+            assert(d->scene.art.game.context.now == sim && !d->scene.art.game.faults);
+        }
+        selected_eco = true;
+        input.usb = 1;
+        input.battery_known = 0;
+        peer_supply = SUPPLY_USB;
+        wall += 1000;
+        uint16_t plugged = __wrap_flan_view_update(&input, wall);
+        assert(d->last_ms == wall && plugged == d->next_ms);
+        input.usb = 0;
+        input.battery_known = 1;
+        input.battery = 76;
+        assert(!__wrap_flan_view_update(&input, wall += 100));
+        input.active = true;
+        input.sync.life &= ~FLAN_LIFE_REST;
+        input.sync.ms = wall += 500;
+        ++input.sync.hand[1];
+        ++input.keys;
+        __wrap_flan_view_update(&input, wall);
+        assert(d->last_ms == wall && d->previous.keys == input.keys);
+        wall += 500;
+    }
+    fprintf(stderr, "Panel %d: %d designs, 60 s pause, games, status and first key OK\n",
+            input.side, FLAN_DESIGN_COUNT);
+}
+
 int main(int argc, char **argv) {
     assert(argc == 4);
     if (!strcmp(argv[3], "32768")) rate = 32768;
@@ -275,6 +349,7 @@ int main(int argc, char **argv) {
         draw_middle(widget.obj, widget.cbuf2, &status);
         draw_bottom(widget.obj, widget.cbuf3, &status);
     }
+    if (!strcmp(argv[1], "catalog")) { catalog(); return 0; }
     k_timer_start(&display_timer, FRAME_TICKS, FRAME_TICKS);
     int duration = rest_test ? 905000 : paired ? 320000 : scenes ? FLAN_DESIGN_COUNT * 3000 : 90000;
     unsigned snapshots = 0;

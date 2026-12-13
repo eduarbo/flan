@@ -13,6 +13,37 @@
 | Working keyboard | Built | Flan36 in the Color rim case |
 | Flan42, Flan46, Flan54 | Available | [Family](variants.md): routed PCBs with editions, three case styles, ZMK firmware and viewer; complete-configuration cap envelopes checked |
 
+## Plan de cierre de Flan · 13 de diciembre de 2026
+
+**Alcance local.** La prioridad es que el teclado revI actual se pueda seguir configurando y que el ahorro cubra todas las pantallas. En paralelo queda el estudio de la controladora que reutiliza esa PCB. La placa base modular es la etapa siguiente. Lucca mantiene este plan. Una compilación no demuestra ajuste, consumo ni funcionamiento en una placa física.
+
+### 1. Firmware V1 y configurador
+
+| Orden | Resultado y estado | Prueba de cierre |
+|---|---|---|
+| 1.1 | **Verificado en software.** El perfil Eduardo conserva Ajustes + Z para alternar Eco y Normal y mantiene el doble reset físico como entrada al bootloader. | Importación, recarga y descarga desde el JSON anterior. Una asignación cambió respecto al mapa con Boot y se conservaron las otras 215. |
+| 1.2 | **Verificado en ARM emulado.** El selector ya cubre los 31 diseños del firmware, incluidas las 3 variantes antiguas que no aparecen en el selector. | [Prueba de plazos](../firmware/v1/test_mode.py) en 961 parejas ordenadas × 4 combinaciones de USB × 2 modos. Se probaron también reserva, separación, reconexión y restauración. El transporte y el dibujo se simulan aquí. |
+| 1.3 | **Verificado con LVGL.** Las pantallas enlazadas aplican la misma pausa incluso con diseños diferentes. Sin enlace se usa la fuente local. | [Prueba de pantalla](../firmware/v1/test_screen.c) para cada diseño a ambos lados. El reloj de las tres partidas se conservó al reanudar después de 60 s. Se comprobaron los indicadores y la primera tecla. |
+| 1.4 | **Verificado en el configurador local.** Se generó el par personal y otro con Bongo Cat, Acuario y animación de encendido. | [Prueba de navegador](../tools/display_preview/check_power_mode.cjs) con Ramiel, Luna y Acuario, Mapa de calor y Plasma. Se comprobó la descarga, el ZIP personal, el respaldo y la vista móvil. [Reproducción](../firmware/v1/README.md). |
+| 1.5 | **Pendiente de banco**. Lucca prepara la prueba con ambas placas. | Medir corriente y latencia por mitad, con énfasis en la izquierda. Comprobar escritura, BLE, USB de cada lado, despertar, selección tras reinicio y autonomía en las mismas condiciones. |
+
+### 2. Placas, montaje y personalización
+
+| Prioridad | Estado y dependencia | Próxima acción de Lucca y criterio de cierre |
+|---|---|---|
+| 2.0 · Carga izquierda revI | **Diagnóstico físico pendiente**. El [intercambio de baterías](../design/proposals/pcb-v2/notes.md) situó el problema en la mitad izquierda. | Distinguir la controladora de sus uniones RAW y GND en banco. Separar la reparación de la medición de consumo. Verificar carga y descarga reales antes de atribuir al firmware una mejora de autonomía. |
+| 2.1 · Montaje revI | **Parcial**. Los pines sueltos fallaron. Hay una propuesta de tiras fijas y modelos locales. | [Contrastar las alternativas](parts.md) con una muestra real. Exigir retención vertical sin ayuda, continuidad y holgura con pantalla y marco. Comparar costo entregado, kits, repuestos y número de envíos antes de recomendar un pedido. |
+| 2.2 · Controladora U1 sobre revI | **Parcial**. Estudio digital. El dictamen del fabricante afecta la fabricación. | Cotejar la respuesta de JLCPCB con el recorte **9.64 mm** y ranuras delanteras **1.60 mm**. La consulta inicial usó **9.24 y 1.20 mm**. Aplicar la [tabla de aceptación de U1](../design/proposals/pcb-v2/u1-a0/README.md#siguiente-etapa-y-aceptación) para USB-C, cableado, batería, protección térmica, RF, tolerancias y consumo. La espera no bloquea V1. |
+| 2.3 · V2 modular | **Diseño pendiente**. Conservar soporte de revI. | Partir de las [notas del primer armado](../design/proposals/pcb-v2/notes.md). Definir desmontaje de carcasa y marco, comprobar si el plate puede salir sin desoldar, probar cambios repetidos de tema y definir fijación común. Verificar en CAD y luego con prototipo las opciones de sustituir, reubicar o extender la pantalla con touchpad o trackball y medir el consumo de cada módulo. |
+| 2.4 · Distribución | **Solo local por indicación de Eduardo**. | Mantener las descargas y el respaldo verificables. La web pública, las publicaciones, los pedidos, la fabricación y el flasheo quedan fuera de esta entrega. |
+
+### Orden de trabajo de la V2
+
+1. **Base eléctrica.** Resolver orientación de SW1, serigrafía, polaridad y lectura de batería. Verificar ambos lados con el mismo checklist y conservar la guía revI independiente.
+2. **Cambio de tema.** Probar primero marco y carcasa intercambiables con la batería y la placa en su sitio. Medir acceso, holguras y desgaste de los cierres. Evaluar el plate por separado, incluyendo el acceso a los switches.
+3. **Interfaz de módulos.** Definir referencia mecánica, zona libre, conector, alimentación desconectable y presupuesto energético antes de fijar el pinout. Comparar tres montajes con un mismo sistema de sujeción.
+4. **Prueba de intercambio.** Montar pantalla sola, touchpad en su lugar y trackball en una extensión con pantalla reubicada. Verificar alcance de dedos, paso de cables, despeje de antena y USB, desconexión eléctrica, reposo y despertar. Registrar lo que requiere herramientas o retirar switches.
+
 ## Stability and first-build preparation · 2026-10-20
 
 Flan36 is the reference for the first physical build; all four sizes remain in the digital audit. The explorer now blocks geometry exports until the requested size has loaded, keeps PCB/firmware links on that size even after a network failure, and preserves the latest selection during overlapping loads. Configuration validation checks the added keys in Flan42/46/54. The home page now describes physical tests as pending and distinguishes nominal frame height and battery envelopes from measured fit.

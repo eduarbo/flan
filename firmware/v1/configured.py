@@ -130,12 +130,13 @@ Instala una vez el par de `Instalar`. Pulsa y suelta el atajo para cambiar las d
 
 La pantalla izquierda indica `ECO` o `NORM` durante 1,5 s. Empieza en Eco. La izquierda guarda el cambio tras 1,5 s sin otro toque y comunica el modo a la derecha al reconectar. Espera dos segundos antes de cortar la alimentación.
 
-Con Ramiel compartido, las dos pantallas aplican la misma regla. Cada una indica su propio nivel de batería y alimentación. El cambio automático no modifica tu elección guardada.
+Los 31 diseños admiten ambos modos. Con las mitades enlazadas, la pausa se aplica a ambas aunque tengan diseños distintos. Cada una indica su propio nivel de batería y alimentación. El cambio automático no modifica tu elección guardada.
 
-- **Eco** pausa la imagen en reposo si alguna mitad funciona con batería. Con ambos USB conectados sigue animada.
-- **Normal** mantiene la animación en reposo aun con una sola mitad por USB.
+- **Eco** pausa la imagen en reposo si alguna mitad funciona con batería. Con ambos USB conectados se conserva la animación propia de cada diseño.
+- **Normal** mantiene el comportamiento habitual de cada diseño en reposo, incluso con batería.
 - Si una mitad usa batería al 15 % o menos, ambas pausan en reposo hasta recuperar el 20 % o conectar esa mitad. Por debajo del 10 % se pausa también al escribir. Si falta una lectura, se pausa en reposo.
-- Los demás diseños mantienen su comportamiento. Para regenerar, importa `configuration.json` en el configurador local actualizado. Usa el par de una misma generación.
+- Sin enlace, cada mitad decide con su alimentación local. Los diseños estáticos, como el mapa de calor, solo cambian cuando hay datos nuevos.
+- Para regenerar, importa `configuration.json` en el configurador local actualizado. Usa el par de una misma generación.
 
 Ambos modos conservan las {len(config['layers'])} capas y las preferencias de pantalla. El reposo empieza tras {settings['idleMs']//1000} s y la suspensión está configurada a {settings['sleepMs']//1000} s. La radio entre mitades pide 7,5 ms al escribir, 15 ms tras 8 s sin teclas pulsadas y 30 ms tras 30 s o al entrar en reposo, lo que ocurra antes. La primera tecla derecha y la reconexión pueden tardar más.
 
@@ -146,7 +147,7 @@ Descomprime el ZIP y conserva los dos UF2 que te funcionan. En macOS puedes veri
 1. Conecta solo la izquierda con un cable USB de datos. Pulsa el reset físico dos veces seguidas. Comprueba que aparece la unidad NICENANO.
 2. Copia a la raíz de NICENANO únicamente el UF2 con `left` de `Instalar`. Espera a que desaparezca la unidad y se reinicie la placa. Comprueba la escritura por USB desde la izquierda antes de continuar.
 3. Repite con la derecha y el archivo `right` de la misma carpeta. Con ambas mitades encendidas, prueba teclas de cada lado, combinaciones, pantallas, Bluetooth y despertar desde reposo y suspensión.
-4. Prueba el atajo con ambas en batería, solo la izquierda por USB, solo la derecha y ambas por USB. Verifica el rótulo, la pausa de Ramiel en Eco y la animación en Normal tras el reposo. Reinicia las dos mitades y confirma el último modo. Prueba también el cambio con la derecha apagada y su posterior reconexión.
+4. Prueba el atajo con ambas en batería, solo la izquierda por USB, solo la derecha y ambas por USB. Verifica el rótulo, la pausa en Eco y el comportamiento habitual en Normal tras el reposo, tanto con el mismo diseño como con diseños distintos. Reinicia las dos mitades y confirma el último modo. Prueba también el cambio con la derecha apagada y su posterior reconexión.
 
 Este par ya no tiene tecla Boot. Se conserva el bootloader para entrar por doble reset.
 
@@ -158,7 +159,7 @@ Los UF2 se verificaron en software. La corriente, la latencia y el funcionamient
 
 [Guía de nice!nano](https://nicekeyboards.com/docs/nice-nano/getting-started/) · [Instalación de ZMK](https://zmk.dev/docs/user-setup#flash-uf2-files)
 """
-    package(output / f"Flan{size}-Eduardo-V1.2-local.zip", files, text.encode())
+    package(output / f"Flan{size}-Eduardo-V1.2-todos-los-disenos.zip", files, text.encode())
 
 
 if __name__ == "__main__":

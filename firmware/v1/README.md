@@ -52,19 +52,19 @@ El temporizador de actividad ahora usa la hora del último evento de ZMK para sa
 
 En el configurador, el perfil Eduardo lleva **Eco / Normal** en Ajustes + Z para Flan36. El nombre de la capa puede cambiar. Un toque alterna el modo para las dos mitades. El mapa usa doble reset físico para actualizar cada lado. Las asignaciones explícitas del usuario prevalecen al importar una configuración.
 
-**Eco** es el valor inicial. Con Ramiel en ambas pantallas, la pausa se decide en conjunto. Los indicadores de alimentación y carga corresponden a cada placa.
+**Eco** es el valor inicial. Con las mitades enlazadas, la pausa se decide en conjunto para los 31 diseños. Puedes elegir un diseño distinto en cada lado. Los indicadores de alimentación y carga corresponden a cada placa.
 
 | Alimentación al entrar en reposo | Eco | Normal |
 |---|---|---|
-| Dos USB | Animación | Animación |
-| Una o dos baterías con carga suficiente | Pausa | Animación |
+| Dos USB | Ritmo habitual | Ritmo habitual |
+| Una o dos baterías con carga suficiente | Pausa | Ritmo habitual |
 | Alguna batería al 15 % o menos, o falta un dato | Pausa | Pausa |
 
-El ahorro por reserva se mantiene hasta el 20 % o hasta conectar a USB la mitad afectada. Por debajo del 10 % también se pausa la escena durante el uso. La pausa conserva la imagen y permite redibujar los indicadores. No cambia la preferencia guardada. Si las mitades se separan o muestran diseños diferentes, Ramiel usa la alimentación local. Los demás diseños conservan su comportamiento.
+El ahorro por reserva se mantiene hasta el 20 % o hasta conectar a USB la mitad afectada. Por debajo del 10 % también se pausa la escena durante el uso. La pausa conserva la imagen y permite redibujar los indicadores. No cambia la preferencia guardada. Al separarse, cada mitad decide con su propia alimentación. El ritmo habitual respeta las escenas que ya se quedan quietas, como el mapa de calor. Al despertar se reajustan los relojes de los juegos y hábitats para evitar que una partida avance todo el tiempo en reposo.
 
 La izquierda indica `ECO` o `NORM` durante 1,5 s y guarda la última elección al terminar ese plazo. Espera dos segundos antes de apagarla. El modo viaja en el mensaje de estado habitual. La izquierda envía una copia adicional tras el cambio o la reconexión. La derecha arranca en Eco hasta recibir el estado de la izquierda. La derecha comparte un byte de alimentación por GATT cifrado al enlazar y cambiar de estado. Los reintentos son limitados, sin sondeo periódico.
 
-| Escena compartida en batería durante 589 s sin eventos | Cuadros Normal → Eco | Bytes SPI simulados Normal → Eco |
+| Ramiel compartido en batería durante 589 s sin eventos | Cuadros Normal → Eco | Bytes SPI simulados Normal → Eco |
 |---|---:|---:|
 | Izquierda | 4 418 → 0 | 4 799 416 → 0 |
 | Derecha | 4 527 → 0 | 5 608 998 → 0 |
@@ -119,7 +119,7 @@ python3 -B firmware/v1/configured.py check
 node tools/display_preview/check_power_mode.cjs --download
 ```
 
-La prueba de navegador usa el sitio local activo en el puerto 8770 con Playwright. El verificador rechaza diferencias de pines, capas o asignaciones ajenas al cambio de Boot al selector. Compara el par con la descarga verificada y deja `build/flan-v1.2/configured/<id>/Flan36-Eduardo-V1.2-local.zip`. Verifica los archivos extraídos con `shasum -a 256 -c SHA256SUMS`. La prueba ARM ejecuta ambos ELF con servicios de radio y almacenamiento simulados. La prueba LVGL cubre el rótulo, la pausa y la reanudación. La aceptación física sigue pendiente.
+La prueba de navegador usa el sitio local activo en el puerto 8770 con Playwright. El verificador rechaza diferencias de pines, capas o asignaciones ajenas al cambio de Boot al selector. Compara el par con la descarga verificada y deja `build/flan-v1.2/configured/<id>/Flan36-Eduardo-V1.2-todos-los-disenos.zip`. Verifica los archivos extraídos con `shasum -a 256 -c SHA256SUMS`. La prueba ARM ejecuta los dos ELF con radio, almacenamiento y dibujo simulados. Comprueba los plazos de las 961 parejas ordenadas con cuatro alimentaciones y dos modos. LVGL prueba los 31 diseños en cada lado y conserva el reloj de las partidas tras una pausa de 60 s. La prueba del navegador usa los dos lienzos de cada configuración. La aceptación física sigue pendiente.
 
 ### Comparación con V1.1
 

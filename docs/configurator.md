@@ -127,13 +127,16 @@ En Flan36, toca **Ajustes + Z** para alternar el modo. La capa suele llamarse
 **CFG** y puede estar renombrada. La izquierda indica **ECO** o **NORM** durante
 1,5 s y guarda la elección. Instala ambas mitades de la misma generación.
 
-- **Eco** viene seleccionado de inicio. En reposo, Ramiel compartido se pausa si
-  alguna mitad usa batería y sigue animado si ambas tienen USB.
-- **Normal** sigue animado en reposo. En ambos modos, con alguna batería al 15 %
-  o menos se pausa en reposo hasta el 20 % o hasta conectar esa mitad. Por debajo
-  del 10 % se pausa también durante el uso.
-- Cada pantalla conserva sus indicadores locales. Si falta un dato, Ramiel se
-  pausa en reposo. Los otros diseños conservan su comportamiento.
+Los 31 diseños admiten ambos modos, incluso con diseños distintos en cada mitad.
+
+- **Eco** viene seleccionado de inicio. Al entrar en reposo, ambas pantallas se
+  pausan si alguna mitad usa batería. Con los dos USB se mantiene el ritmo habitual.
+- **Normal** conserva el ritmo propio de cada diseño. El mapa de calor sigue
+  esperando datos nuevos sin animarse innecesariamente.
+- En ambos modos, si una batería baja al 15 % se pausa en reposo hasta recuperar
+  el 20 % o conectar esa mitad. Por debajo del 10 % también se pausa durante el uso.
+- Cada pantalla conserva sus indicadores locales. Si falta una lectura, se pausa
+  en reposo. Al perder el enlace cada mitad usa su propia alimentación.
 
 En **Pantallas → En reposo** puedes probar ambos modos con USB a cada lado,
 en ambos o en ninguno. Es una simulación. Al regenerar se conserva la tecla

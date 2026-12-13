@@ -22,9 +22,9 @@ class Half(Matrix):
     def __init__(self, path, left):
         super().__init__(path)
         assert self.symbols["_image_ram_end"] < BUF
-        services = ["k_work_reschedule", "z_device_is_ready", "flan_display_changed", "flan_view_update"]
+        services = ["k_work_reschedule", "z_device_is_ready", "flan_display_changed", "flan_view_update", "flan_view_suspend"]
         services += (["flan_sync_touch", "settings_save_one",
-                      "flan_keys_local", "bt_conn_get_info"] if left else
+                      "flan_keys_local", "bt_conn_get_info", "k_work_cancel_delayable"] if left else
                      ["zmk_split_bt_peripheral_is_connected", "bt_gatt_notify_cb"])
         self.stubs = {self.symbols[k] & ~1: k for k in services}
         self.stubs[CALLBACK] = "read"
@@ -91,13 +91,13 @@ class Half(Matrix):
             state = bytearray(256)
             state[1], state[2], state[11], state[12], state[16] = 76, usb, active, design, 1
             self.cpu.mem_write(BUF, bytes(state))
-            park = eco and not active and not usb and design == 1
+            park = eco and not active and not usb
             assert self.call("__wrap_flan_view_update", BUF, 100) == (0 if park else 125)
 
-    def frame(self, side, usb, percent, idle=True, known=True):
+    def frame(self, side, usb, percent, idle=True, known=True, design=1, shared=2):
         state = bytearray(256)
         state[0:3] = bytes([side, percent, usb])
-        state[11], state[12], state[14], state[16] = not idle, 1, 2, known
+        state[11], state[12], state[14], state[16] = not idle, design, shared, known
         state[133] = 8 if idle else 0  # offsetof(struct flan_input, sync.life)
         self.cpu.mem_write(BUF, bytes(state))
         return self.call("__wrap_flan_view_update", BUF, 30000)
@@ -211,12 +211,24 @@ def exercise(original, central, peripheral, size, layers):
         assert jobs == (len(left.jobs), len(right.jobs)), "steady state rescheduled a supply change"
 
     usb, cell = (1, 0), (0, 76)
+    left.call("secure", 0, 2, 0)
+    assert left.call("flan_supply_connected")
     for eco in (True, False):
         if not eco:
             tap(changed[0])
         for a, b in ((usb, cell), (cell, usb), (usb, usb), (cell, cell)):
             pair(a, b, 0 if eco and (a == cell or b == cell) else 125)
             pair(a, b, 125, idle=False)
+            # Both supplies have been delivered through the linked callbacks.
+            # Exercise each actual ARM wrapper with both shared and mixed scenes.
+            expected = 0 if eco and cell in (a, b) else 125
+            for x in range(31):
+                for y in range(31):
+                    shared = 2 if x == y else 1
+                    result = (left.frame(0, *a, design=x, shared=shared),
+                              right.frame(1, *b, design=y, shared=shared))
+                    assert result == (expected, expected), (eco, a, b, x, y, result)
+    print("ARM deadlines: 961 ordered pairs x 4 supply combinations x 2 modes OK")
     for low_side in (0, 1):
         for percent, idle, expected in ((15, True, 0), (19, True, 0), (20, True, 125),
                                          (10, False, 125), (9, False, 0), (80, True, 125)):
@@ -234,4 +246,13 @@ def exercise(original, central, peripheral, size, layers):
     assert len(right.jobs) == before + 2
     right.busy = False
     pair(usb, cell, 125)
+    tap(changed[0])
+    right.receive(send())
+    left.call("drop", 0, 0)
+    assert not left.call("flan_supply_connected")
+    assert left.frame(0, *usb, design=0, shared=1) == 125
+    assert right.frame(1, *cell, design=9, shared=0) == 0
+    left.call("secure", 0, 2, 0)
+    assert left.frame(0, *usb, design=0, shared=1) == 0  # Waiting for peer
+    pair(usb, usb, 125)
     print("ARM split: both modes, four supply pairs, reserve, recovery, bad data and bounded retries OK")

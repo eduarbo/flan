@@ -16,7 +16,8 @@ static atomic_t supply;
 uint8_t flan_local_supply(void) { return atomic_get(&supply); }
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-static atomic_t peer;
+static atomic_t peer, linked;
+bool flan_supply_connected(void) { return atomic_get(&linked) != 0; }
 enum flan_supply flan_peer_supply(void) { return atomic_get(&peer); }
 
 void flan_supply_changed(enum flan_supply value) {
@@ -102,6 +103,7 @@ static void discover(struct k_work *work) {
 }
 static void secure(struct bt_conn *conn, bt_security_t level, enum bt_security_err err) {
     if (err || level < BT_SECURITY_L2 || !split_link(conn)) return;
+    if (!atomic_set(&linked, 1)) flan_display_changed();
     atomic_clear(&attempts);
     k_work_reschedule(&discovery, K_MSEC(800));
 }
@@ -109,10 +111,14 @@ static void drop(struct bt_conn *conn, uint8_t reason) {
     if (!split_link(conn)) return;
     k_work_cancel_delayable(&discovery);
     atomic_clear(&pending);
-    adopt(SUPPLY_UNKNOWN);
+    atomic_clear(&linked);
+    atomic_clear(&peer);
+    flan_display_changed();
 }
 BT_CONN_CB_DEFINE(flan_supply_link) = {.security_changed = secure, .disconnected = drop};
 #else
+/* The peripheral only reports a shared snapshot while connected. */
+bool flan_supply_connected(void) { return true; }
 static ssize_t read_supply(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                            void *buf, uint16_t len, uint16_t offset) {
     uint8_t value = flan_local_supply();

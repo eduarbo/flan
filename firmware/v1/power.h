@@ -3,7 +3,7 @@
 #include "render.h"
 
 /* The percentage and the USB indicator belong to the local panel. Only the
- * policy for the shared scene uses both supplies. Unknown is never USB. */
+ * idle policy uses both supplies, regardless of the selected designs. Unknown is never USB. */
 enum flan_supply { SUPPLY_UNKNOWN, SUPPLY_USB, SUPPLY_CELL, SUPPLY_RESERVE, SUPPLY_LOW };
 
 static inline enum flan_supply flan_supply_of(const struct flan_input *s, enum flan_supply old) {
@@ -22,6 +22,7 @@ static inline bool flan_park(bool eco, bool idle, enum flan_supply local, enum f
     return eco && (local != SUPPLY_USB || peer != SUPPLY_USB);
 }
 
+bool flan_supply_connected(void);
 void flan_replay_supply(void);
 enum flan_supply flan_peer_supply(void);
 void flan_supply_changed(enum flan_supply supply);
