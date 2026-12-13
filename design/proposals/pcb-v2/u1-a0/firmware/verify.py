@@ -41,7 +41,11 @@ def check(n, side, profile, clock):
         assert (config.get(key) == "y") == (side == "left"), (name, key)
     policy = "CLOCK_CONTROL_NRF_K32SRC_"
     assert config[policy + ("RC_CALIBRATION" if clock == "rc" else "XTAL")] == "y"
-    assert config[policy + ("500PPM" if clock == "rc" else "50PPM")] == "y"
+    assert config[policy + ("500PPM" if clock == "rc" else "150PPM")] == "y"
+    assert config["CLOCK_CONTROL_NRF_ACCURACY"] == ("500" if clock == "rc" else "150")
+    assert (config.get(policy + "RC_CALIBRATION") == "y") == (clock == "rc")
+    assert " u1_activity" in symbols and " activity_timer" in symbols
+    assert (" wpm_timer" in symbols) == (profile == "panel" and side == "left")
     assert "zmk,battery = &u1_power;" in tree and "u1_power: power@6b" in tree
     assert "nfct-pins-as-gpios;" in tree and "gpio-as-nreset;" in tree
     assert "wakeup-source;" in tree and "&bootloader" not in tree
@@ -67,7 +71,5 @@ def check(n, side, profile, clock):
 
 
 if __name__ == "__main__":
-    for args in product((36, 42, 46, 54), ("left", "right"), ("panel", "bare")):
-        check(*args, "rc")
-    for half in ("left", "right"):
-        check(36, half, "panel", "lfxo")
+    for args in product((36, 42, 46, 54), ("left", "right"), ("panel", "bare"), ("rc", "lfxo")):
+        check(*args)

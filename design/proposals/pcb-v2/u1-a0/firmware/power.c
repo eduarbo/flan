@@ -4,14 +4,17 @@
 
 /* Nordic nPM1304 PS, MAIN, VBUSIN, BCHARGER, ADC and LDSW registers. */
 enum {
-    ADC_EVENTS = 0x0002, ADC_CLEAR = 0x0003, VBUS_STATUS = 0x0207,
+    ADC_EVENTS = 0x0002, ADC_CLEAR = 0x0003, VBUS_APPLY = 0x0200,
+    VBUS_LIMIT = 0x0201, VBUS_START = 0x0202, VBUS_STATUS = 0x0207,
     CHARGE_ENABLED = 0x0304, CHARGE_DISABLE = 0x0305,
     DISABLE_SET = 0x0306, DISABLE_CLEAR = 0x0307, NTC_COLD_MSB = 0x0310,
     NTC_STATUS = 0x0332, CHARGE_STATUS = 0x0334, CHARGE_ERROR = 0x0336, ERROR_SENSOR = 0x0337,
+    BUCK2_PWM_CLEAR = 0x0407, PWM_GPIO = 0x040e, BUCK_CTRL = 0x0415, BUCK_STATUS = 0x0434,
     VBAT_MEASURE = 0x0500, NTC_MEASURE = 0x0501, ADC_CONFIG = 0x0509,
     NTC_SELECT = 0x050a, AUTO_TIME = 0x050b, AUTO_APPLY = 0x050c,
     VBAT_MSB = 0x0511, NTC_MSB = 0x0512,
     ADC_LSB = 0x0515, IBAT_ENABLE = 0x0524,
+    GPIO0_MODE = 0x0600, GPIO0_PULLDOWN = 0x060f,
     DISPLAY_ON = 0x0800, DISPLAY_OFF = 0x0801, AUX_OFF = 0x0803,
     SWITCH_STATUS = 0x0804, DISPLAY_MODE = 0x0808,
 };
@@ -77,7 +80,34 @@ static int thermal_profile(bool program) {
     return rc;
 }
 
-int u1_start(bool panel) {
+static int set_checked(uint16_t reg, uint8_t mask, uint8_t value) {
+    int rc = u1_wr(reg, value);
+    return rc ? rc : confirm(reg, mask, value);
+}
+
+static int power_policy(void) {
+    /* R7 pulls the unused IRQ high. The reset pull-down otherwise sinks ~5.9 uA. */
+    int rc = set_checked(GPIO0_MODE, 15, 0);
+    if (!rc) rc = set_checked(GPIO0_PULLDOWN, 1, 0);
+    /* Both selections must stay at 100 mA across a cable change. */
+    if (!rc) rc = set_checked(VBUS_START, 15, 1);
+    if (!rc) rc = set_checked(VBUS_LIMIT, 15, 1);
+    if (!rc) rc = u1_wr(VBUS_APPLY, 1);
+    /* Neither BUCK uses GPIO overrides. Leave VSET, enables and discharge bits alone. */
+    if (!rc) rc = set_checked(PWM_GPIO, 0xff, 0);
+    if (!rc) rc = u1_wr(BUCK2_PWM_CLEAR, 1);
+    uint8_t ctrl;
+    if (!rc) rc = u1_rd(BUCK_CTRL, &ctrl);
+    if (!rc && (ctrl & 2)) rc = set_checked(BUCK_CTRL, 15, ctrl & 0x0d);
+    if (!rc) {
+        u1_wait_ms(1);
+        /* Only BUCK2 powered, mode auto. PWMOK may be high under load. */
+        rc = confirm(BUCK_STATUS, 0x74, 0x40);
+    }
+    return rc;
+}
+
+static int configure(bool panel) {
     /* A CPU restart need not reset the PMIC. No path enables charging or AUX. */
     int rc = u1_wr(CHARGE_DISABLE, 1);
     int off = switches_off();
@@ -87,8 +117,27 @@ int u1_start(bool panel) {
     if (!rc) rc = u1_wr(IBAT_ENABLE, 0);
     if (!rc) rc = confirm(ADC_CONFIG, 0xff, 0);
     if (!rc) rc = confirm(IBAT_ENABLE, 1, 0);
+    if (!rc) rc = power_policy();
     if (!rc) rc = thermal_profile(true);
     if (!rc && panel) rc = u1_set_panel(true);
+    return rc;
+}
+
+int u1_start(bool panel) {
+    int rc = configure(panel);
+    /* A missed first write can leave the previous charge or load state alive.
+     * Retry once with both rails off. Keep the original error visible to Zephyr. */
+    if (rc) (void)configure(false);
+    return rc;
+}
+
+static int inhibit(void) {
+    int rc;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        rc = u1_wr(CHARGE_DISABLE, 1);
+        if (!rc) rc = confirm(CHARGE_ENABLED, 1, 0);
+        if (!rc) return 0;
+    }
     return rc;
 }
 
@@ -107,7 +156,7 @@ static int convert(bool ntc, uint8_t vbus, uint16_t *raw) {
         rc = u1_rd(ntc ? NTC_MSB : VBAT_MSB, &msb);
         if (!rc) rc = u1_rd(ADC_LSB, &lsb);
         if (!rc) rc = u1_rd(VBUS_STATUS, &usb);
-        if (rc || ((usb ^ vbus) & 1)) return rc ? rc : -EAGAIN;
+        if (rc || ((usb ^ vbus) & 0x3f)) return rc ? rc : -EAGAIN;
         *raw = (msb << 2) | ((lsb >> (ntc ? 2 : 0)) & 3);
         return 0;
     }
@@ -127,7 +176,17 @@ int u1_sample(struct u1_sample *out) {
     uint16_t raw;
     *out = (struct u1_sample){0};
     int rc = u1_rd(VBUS_STATUS, &out->vbus);
-    if (rc) return rc;
+    if (rc) {
+        (void)inhibit();
+        return rc;
+    }
+    /* Never publish VBAT during an input fault, suspension or VBUSOUT transition.
+     * Undervoltage alone can indicate a disconnected cable. */
+    if ((out->vbus & 0x16) || ((out->vbus & 0x09) == 0x09) ||
+        ((out->vbus & 0x21) == 0x20)) {
+        rc = inhibit();
+        return rc ? rc : -EAGAIN;
+    }
     if (out->vbus & 1) {
         rc = confirm(CHARGE_ENABLED, 1, 0);
         if (!rc) rc = thermal_profile(false);
@@ -137,14 +196,13 @@ int u1_sample(struct u1_sample *out) {
         if (!rc) rc = u1_rd(NTC_STATUS, &out->ntc);
         if (!rc) rc = convert(true, out->vbus, &out->ntc_raw);
         if (rc) {
-            (void)u1_wr(CHARGE_DISABLE, 1);
+            (void)inhibit();
             return rc;
         }
         out->diagnostics = true;
         out->thermal = classify(out->ntc_raw);
         if (out->thermal != U1_NTC_IN_RANGE) {
-            rc = u1_wr(CHARGE_DISABLE, 1);
-            if (!rc) rc = confirm(CHARGE_ENABLED, 1, 0);
+            rc = inhibit();
             return rc ? rc : -ERANGE;
         }
     }

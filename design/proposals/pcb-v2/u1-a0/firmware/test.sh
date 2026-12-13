@@ -3,15 +3,27 @@
 set -eu
 cd "$(dirname "$0")"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/flan-u1.XXXXXXXX")
-trap 'rm -f "$tmp/test_power"; rmdir "$tmp"' EXIT
+cleanup() {
+    rm -f "$tmp/test_power" "$tmp/test_panel" "$tmp/test_idle" \
+        "$tmp/zephyr/kernel.h" "$tmp/zmk/events/activity_state_changed.h"
+    rmdir "$tmp/zephyr" "$tmp/zmk/events" "$tmp/zmk" "$tmp"
+}
+mkdir -p "$tmp/zephyr" "$tmp/zmk/events"
+trap cleanup EXIT
 cc -std=c11 -Wall -Wextra -Werror power.c test_power.c -o "$tmp/test_power"
 "$tmp/test_power"
+cc -std=c11 -Wall -Wextra -Werror test_panel.c -o "$tmp/test_panel"
+"$tmp/test_panel"
+# The native test provides the two Zephyr/ZMK interfaces used by idle.c.
+touch "$tmp/zephyr/kernel.h" "$tmp/zmk/events/activity_state_changed.h"
+cc -I"$tmp" -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter test_idle.c -o "$tmp/test_idle"
+"$tmp/test_idle"
+if [ "${1:-}" = --host-only ]; then exit 0; fi
 for n in 36 42 46 54; do
     for side in left right; do
         for mode in panel bare; do
-            sh build.sh "$n" "$side" "$mode" rc
+            for clock in rc lfxo; do sh build.sh "$n" "$side" "$mode" "$clock"; done
         done
     done
 done
-for side in left right; do sh build.sh 36 "$side" panel lfxo; done
 python3 -B verify.py

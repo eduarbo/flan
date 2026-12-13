@@ -8,12 +8,20 @@
 /* Independent register model for bus faults. This does not model analog behavior. */
 static uint8_t regs[0x810];
 static unsigned applied, ntc_count, io, fault, elapsed, triggered, turn_on;
+static uint16_t ignore;
+static uint8_t changed;
 static bool dropped, timeout, insert_usb, stuck, forced, latched;
 
 static void reset(void) {
     memset(regs, 0, sizeof(regs));
     regs[0x304] = 1; /* PMIC left in a previous state */
     regs[0x306] = 2;
+    regs[0x600] = 5;
+    regs[0x60f] = 1;
+    regs[0x40e] = 0x88;
+    regs[0x415] = 15;
+    regs[0x434] = 0xe0;
+    ignore = changed = 0;
     regs[0x804] = 0x15;
     regs[0x509] = regs[0x524] = 1;
     regs[0x808] = 1;
@@ -26,7 +34,29 @@ static void reset(void) {
 int u1_wr(uint16_t reg, uint8_t value) {
     assert(reg < sizeof(regs));
     if (++io == fault) return -EIO;
+    if (reg == ignore) return 0;
     switch (reg) {
+    case 0x600: case 0x60f: case 0x40e:
+        assert(!value);
+        regs[reg] = value;
+        break;
+    case 0x201: case 0x202:
+        assert(value == 1);
+        regs[reg] = value;
+        break;
+    case 0x200:
+        assert(value == 1 && regs[0x201] == 1 && regs[0x202] == 1);
+        break;
+    case 0x407:
+        assert(value == 1 && !regs[0x40e]);
+        regs[0x434] &= ~0x20;
+        if (regs[0x415] & 2) regs[0x434] |= 0x10;
+        break;
+    case 0x415:
+        assert(value == (regs[0x415] & 13));
+        regs[reg] = value;
+        regs[0x434] &= ~0x10;
+        break;
     case 0x305:
         assert(value == 1);
         if (!stuck) regs[0x304] = 0;
@@ -70,6 +100,7 @@ int u1_wr(uint16_t reg, uint8_t value) {
     case 0x500:
         assert(value == 1 && !(regs[2] & 1));
         ++triggered;
+        regs[0x207] ^= changed;
         if (insert_usb) regs[0x207] = 1;
         break;
     default: assert(!"unexpected write, charger enable or AUX enable");
@@ -94,6 +125,8 @@ static void ready(void) {
     reset();
     assert(!u1_start(false));
     assert(!turn_on && !regs[0x304] && !(regs[0x804] & 15));
+    assert(!regs[0x600] && !regs[0x60f] && !regs[0x40e]);
+    assert(regs[0x415] == 13 && regs[0x434] == 0xc0);
     assert(!regs[0x509] && !regs[0x524]);
     regs[2] = 3; /* stale ready flag */
     assert(applied == 1 && regs[0x50b] == 1);
@@ -133,10 +166,25 @@ int main(void) {
         reset();
         fault = i;
         assert(u1_start(true) < 0);
-        assert(!turn_on || !(regs[0x804] & 15));
+        assert(!regs[0x304] && !(regs[0x804] & 15));
+        assert(!regs[0x509] && !regs[0x524] && !regs[0x60f]);
+        assert((regs[0x434] & 0x74) == 0x40);
+        assert(turn_on <= 1);
     }
+    const uint16_t skipped[] = {0x600, 0x60f, 0x201, 0x202, 0x40e, 0x407, 0x415};
+    for (unsigned i = 0; i < sizeof(skipped)/sizeof(skipped[0]); i++) {
+        reset(); ignore = skipped[i];
+        assert(u1_start(true) == -EIO && !turn_on);
+    }
+    reset(); regs[0x434] = 0;
+    assert(u1_start(true) == -EIO && !turn_on);
+    reset(); regs[0x434] = 0x44;
+    assert(u1_start(true) == -EIO && !turn_on);
+    reset(); regs[0x434] = 0x40; regs[0x415] = 0;
+    assert(!u1_start(false));
     reset(); stuck = true;
     assert(u1_start(true) < 0 && !turn_on);
+    assert(io == 10); /* two bounded passes stop at charge readback */
     reset(); forced = true;
     assert(u1_start(true) < 0 && !turn_on);
     reset(); dropped = true;
@@ -187,8 +235,25 @@ int main(void) {
         ready(); regs[0x207] = 1; fault = i;
         assert(u1_sample(&s) == -EIO && !s.mv);
     }
-    ready(); regs[0x207] = 1; regs[0x304] = 1;
-    assert(u1_sample(&s) == -EIO && !regs[0x304] && !triggered);
+    for (unsigned i = 0; i <= 4; ++i) {
+        ready(); regs[0x207] = 1; regs[0x304] = 1; fault = i;
+        assert(u1_sample(&s) == -EIO && !regs[0x304] && !triggered);
+    }
+    ready(); regs[0x207] = 5; regs[0x304] = 1; stuck = true;
+    assert(u1_sample(&s) == -EIO && io == 5 && !triggered);
+    for (int bit = 1; bit <= 32; bit <<= 1) {
+        ready(); changed = bit;
+        assert(u1_sample(&s) == -EAGAIN && !s.mv);
+    }
+    const uint8_t faults[] = {3, 4, 5, 9, 17, 32};
+    for (unsigned i = 0; i < sizeof(faults); ++i) {
+        ready(); regs[0x207] = faults[i];
+        assert(u1_sample(&s) == -EAGAIN && !s.mv && !triggered && !ntc_count);
+    }
+    ready(); regs[0x207] = 8;
+    assert(!u1_sample(&s) && s.mv == 3799);
+    ready(); regs[0x207] = 33;
+    assert(u1_sample(&s) == -ENODATA && s.diagnostics);
     ready(); insert_usb = true;
     assert(u1_sample(&s) == -EAGAIN && triggered == 1 && !s.mv);
     ready(); regs[0x511] = 0;

@@ -2,7 +2,7 @@
 if(CONFIG_BOARD_FLAN_U1)
   zephyr_library()
   zephyr_library_include_directories(${APPLICATION_SOURCE_DIR}/include)
-  zephyr_library_sources(power.c sensor.c)
+  zephyr_library_sources(power.c sensor.c idle.c)
   if(CONFIG_ZMK_DISPLAY)
     zephyr_library_sources(panel.c)
     zephyr_library_include_directories(${APPLICATION_SOURCE_DIR}/boards/shields/nice_view/widgets)

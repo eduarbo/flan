@@ -6,6 +6,7 @@
 #include <zmk/usb.h>
 #include "util.h"
 #include "power.h"
+#include "panel_state.h"
 
 /* Stock nice!view maps USB presence to a charging bolt. A0 never enables charging.
  * Use only the last battery sample. Repainting must not wake the PMIC bus. */
@@ -29,40 +30,24 @@ BUILD_ASSERT(DT_PROP(PANEL, height) == DT_PROP(LCD, height));
 static const struct device *const screen = DEVICE_DT_GET(LCD);
 static const struct device *const spi = DEVICE_DT_GET(DT_BUS(LCD));
 static K_MUTEX_DEFINE(lock);
-static bool online;
+static enum panel_state state;
 static bool asleep;
 
-static int shut_down(void) {
-    /* No more SPI writes. SCK and MOSI enter the shield's sleep state, CS stays low. */
-    int rc = pm_device_action_run(spi, PM_DEVICE_ACTION_SUSPEND);
-    if (rc && rc != -EALREADY) return rc;
-    online = false;
-    return u1_panel_power(false);
-}
-
-static int start(void) {
-    if (online) return 0;
-    int rc = u1_panel_power(true);
-    if (rc) return rc;
-    rc = pm_device_action_run(spi, PM_DEVICE_ACTION_RESUME);
-    if (rc && rc != -EALREADY) {
-        (void)u1_panel_power(false);
-        return rc;
-    }
-    online = true;
-    return 0;
+static int panel_spi(bool on) {
+    int rc = pm_device_action_run(spi, on ? PM_DEVICE_ACTION_RESUME : PM_DEVICE_ACTION_SUSPEND);
+    return rc == -EALREADY ? 0 : rc;
 }
 
 static int blank(const struct device *dev) {
     k_mutex_lock(&lock, K_FOREVER);
-    int rc = online ? shut_down() : 0;
+    int rc = u1_stop_panel(&state);
     k_mutex_unlock(&lock);
     return rc;
 }
 
 static int unblank(const struct device *dev) {
     k_mutex_lock(&lock, K_FOREVER);
-    int rc = asleep ? -EBUSY : start();
+    int rc = asleep ? -EBUSY : u1_start_panel(&state);
     k_mutex_unlock(&lock);
     /* The panel loses its image when LSOUT1 is off. ZMK calls this on the LVGL queue. */
     if (!rc && lv_scr_act()) lv_obj_invalidate(lv_scr_act());
@@ -72,7 +57,7 @@ static int unblank(const struct device *dev) {
 static int write_panel(const struct device *dev, uint16_t x, uint16_t y,
                        const struct display_buffer_descriptor *desc, const void *buf) {
     k_mutex_lock(&lock, K_FOREVER);
-    int rc = online && !asleep ? display_write(screen, x, y, desc, buf) : -EACCES;
+    int rc = state == ONLINE && !asleep ? display_write(screen, x, y, desc, buf) : -EACCES;
     k_mutex_unlock(&lock);
     return rc;
 }
@@ -86,10 +71,12 @@ static int format(const struct device *dev, const enum display_pixel_format fmt)
 }
 
 static int init(const struct device *dev) {
-    if (!device_is_ready(screen) || !device_is_ready(DEVICE_DT_GET(DT_CHOSEN(zmk_battery)))) {
+    if (!device_is_ready(DEVICE_DT_GET(DT_CHOSEN(zmk_battery)))) return -ENODEV;
+    state = ONLINE;
+    if (!device_is_ready(screen)) {
+        (void)u1_stop_panel(&state);
         return -ENODEV;
     }
-    online = true;
     return 0;
 }
 
@@ -98,7 +85,7 @@ static int pm_action(const struct device *dev, enum pm_device_action action) {
     int rc = 0;
     k_mutex_lock(&lock, K_FOREVER);
     if (action == PM_DEVICE_ACTION_SUSPEND) {
-        rc = shut_down();
+        rc = u1_stop_panel(&state);
         asleep = !rc;
     } else if (action == PM_DEVICE_ACTION_RESUME) {
         asleep = false;

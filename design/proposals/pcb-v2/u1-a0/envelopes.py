@@ -23,6 +23,15 @@ pmic = Part.makeBox(5, 5, 1, V(-2.5, -2.5, 0))
 pmic = pmic.cut(Part.makeCylinder(.18, .12, V(-1.95, 1.95, .90)))
 pmic.exportStep(str(OUT / 'qeaa.step'))
 
+# TI DPY0002A maximum body and 0.05 mm assembly allowance.
+esd = Part.makeBox(1.1, .7, .5, V(-.55, -.35, 0))
+esd.exportStep(str(OUT / 'dpy.step'))
+
+# SOT1118 maximum plan outline plus 0.1 mm above the 0.65 mm package.
+guard = Part.makeBox(2.1, 2.1, .75, V(-1.05, -1.05, 0))
+guard = guard.cut(Part.makeCylinder(.12, .08, V(-.65, -.65, .70)))
+guard.exportStep(str(OUT / 'sot1118.step'))
+
 # Same Sky UJ20-C-H-G-MSMT-3-P16-TR, pp. 2–3. Y=0 is the mating face.
 # Nominal shell, tongue, mounting ears and tails. No contact or spring model.
 shell = rounded(8.94, 6.50, 3.16, -1.56, 1.48)

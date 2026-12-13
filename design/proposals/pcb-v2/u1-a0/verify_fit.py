@@ -96,6 +96,12 @@ def check(doc, side, step, prefix):
     assert abs(pcb.XMin) < 0.001 and abs(pcb.YMax) < 0.001
     assert abs(pcb.ZLength - (THICKNESS - .09)) < .001
     assert any(abs(p.Volume - 24.99) < .01 for p in step.Solids), "STEP sin U2"
+    assert any(abs(s.BoundBox.Center.x - 7.13) < .001 and abs(s.BoundBox.Center.y + 7.61) < .001
+               and abs(s.Volume - .385) < .001 for s in step.Solids), "STEP sin D5"
+    assert any(abs(s.BoundBox.Center.x - 6.09) < .001 and abs(s.BoundBox.Center.y + 14.65) < .001
+               and abs(s.BoundBox.XLength - 3.2) < .001 for s in step.Solids), "STEP sin Y1"
+    assert any(abs(s.BoundBox.Center.x - 14.345) < .001 and abs(s.BoundBox.Center.y + 7.845) < .001
+               and abs(s.BoundBox.ZLength - .75) < .001 for s in step.Solids), "STEP sin Q1"
     model = step.copy()
     model.translate(V(ref.XMin, ref.YMax, ref.ZMin + THICKNESS / 2 - pcb.Center.z))
     under = [s for s in model.Solids if s.BoundBox.ZMax < ref.ZMin]
@@ -118,6 +124,14 @@ def check(doc, side, step, prefix):
     assert len(pins) == 24 and all(
         any(abs(x-u) < .001 and abs(y-v) < .001 for u, v in pins) for x, y in holes
     ), "Patrón de taladros y tiras desalineados"
+    # The first R11 position left 0.030 mm next to the strip. Check both sides.
+    for x, y, width in [(14.10, 9.73, 1.60), (14.18, 7.31, 1.00)]:
+        body, = [s for s in under if abs(s.BoundBox.Center.x - ref.XMin - x) < .001
+                 and abs(s.BoundBox.Center.y - ref.YMax + y) < .001
+                 and abs(s.BoundBox.XLength - width) < .001]
+        gap = body.distToShape(shape("MCUHeaders"))[0]
+        print(f"A0 {prefix}{side} · {width:g} mm / portapines = {gap:.4f} mm", flush=True)
+        assert gap >= .30
     # USB and radio are on the underside. Only the top side moves with board thickness.
     top = Part.makeCompound([s for s in model.Solids if s.BoundBox.ZMin > ref.ZMin + THICKNESS])
     assert any(abs(s.Volume - 24.99) < .01 for s in top.Solids)

@@ -31,6 +31,16 @@ def evaluate(side, currents, extra_uah=0, daily_uah=DAILY_UAH):
     return total, margin, errors
 
 
+def budget(capacity, to_cutoff=None):
+    """Aplicar la reserva después de descontar la carga inaccesible al corte."""
+    usable = capacity
+    if to_cutoff is not None:
+        if not math.isfinite(to_cutoff) or to_cutoff <= 0:
+            raise ValueError("Se necesita la descarga útil hasta el corte, en mAh")
+        usable = min(usable, to_cutoff)
+    return usable * USABLE * 1000 / DAYS
+
+
 def integrate(samples, max_gap_us):
     """Integrate a continuous discharge trace in µA·µs, including transient peaks."""
     if max_gap_us <= 0:
@@ -64,6 +74,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--capacidad-mah", type=float, default=MINIMUM_MAH)
     parser.add_argument("--max-gap-us", type=int)
+    parser.add_argument("--hasta-corte-mah", nargs=2, type=float, metavar=("IZQ", "DER"))
     for side in LIMITS_UA:
         parser.add_argument("--csv-" + side, nargs=3, metavar=("ESCRITURA", "PAUSA", "SUEÑO"))
         parser.add_argument("--" + side, nargs=3, type=float,
@@ -73,7 +84,11 @@ def main():
     capacity = args["capacidad_mah"]
     if not math.isfinite(capacity) or capacity <= 0:
         parser.error("La capacidad debe ser finita y positiva")
-    limit = capacity * 1000 * USABLE / DAYS
+    try:
+        limits = {s: budget(capacity, observed) for s, observed in
+                  zip(LIMITS_UA, args["hasta_corte_mah"] or (None, None))}
+    except ValueError as exc:
+        parser.error(str(exc))
     traces = [args["csv_" + s] is not None for s in LIMITS_UA]
     if any(traces):
         if not all(traces) or any(args[s] is not None for s in LIMITS_UA):
@@ -97,17 +112,21 @@ def main():
     if any(provided) and not all(provided):
         parser.error("Faltan datos de una mitad")
     print("ENTRADAS EXTERNAS" if all(provided) else "SIMULACIÓN · sin mediciones")
-    print(f"Tope por mitad · {limit/1000:.3f} mAh/día · {limit/24:.2f} µA")
     failed = False
+    autonomy = {}
     for side, targets in LIMITS_UA.items():
+        limit = limits[side]
         try:
             total, margin, errors = evaluate(side, args[side] or targets, args["extra_" + side], limit)
         except ValueError as exc:
             parser.error(str(exc))
         state = "excede " + ", ".join(errors) if errors else "dentro del presupuesto"
-        print(f"{side} · {total/1000:.3f} mAh/día · {total/24:.2f} µA"
+        autonomy[side] = DAYS * limit / total
+        print(f"{side} · {total/1000:.3f} de {limit/1000:.3f} mAh/día · {total/24:.2f} µA"
               f" · margen {margin:+.1f} µAh/día · {state}")
         failed |= bool(errors)
+    limiting = min(autonomy, key=autonomy.get)
+    print(f"Proyección hasta la reserva o corte · {autonomy[limiting]:.2f} días · limita {limiting}")
     return int(failed)
 
 

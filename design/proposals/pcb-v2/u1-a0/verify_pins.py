@@ -52,7 +52,7 @@ def check_power(board, mcu):
         ("SW2", "LX2"), ("PVSS2", "GND"), ("GPIO0", "PM_IRQ"), ("GPIO1", "NC"),
         ("GPIO2", "NC"), ("GPIO3", "NC"), ("GPIO4", "NC"), ("VDDIO", "SYS_3V"),
         ("SDA", "PM_SDA"), ("SCL", "PM_SCL"), ("SHPHLD", "HOLD"), ("VSET2", "VSET2"),
-        ("VSET1", "GND"), ("NTC", "NTC"), ("VBAT", "BAT_SW"), ("VSYS", "VSYS"),
+        ("VSET1", "GND"), ("NTC", "NTC"), ("VBAT", "VBAT_Q"), ("VSYS", "VSYS"),
         ("VBUS", "USB_IN"), ("VBUSOUT", "VBUS"), ("CC1", "CC1"), ("CC2", "CC2"),
         ("LED0", "NC"), ("LED1", "NC"), ("LED2", "NC"), ("LSIN1", "SYS_3V"),
         ("LSOUT1", "SW_DISP"), ("LSIN2", "SYS_3V"), ("LSOUT2", "SW_AUX"),
@@ -66,12 +66,15 @@ def check_power(board, mcu):
         ("R4", "150k 1%", "VSET2", "GND"), ("L1", "2.2 uH DFE201610P-2R2M=P2", "LX2", "SYS_3V"),
         ("R5", "10k", "SYS_3V", "PM_SCL"), ("R6", "10k", "SYS_3V", "PM_SDA"),
         ("R7", "10k", "SYS_3V", "PM_IRQ"), ("J5", "NTC de celda", "NTC", "GND"),
+        ("C14", "100n", "BAT_GATE", "GND"),
+        ("R11", "0R82 1%", "BAT_PASS", "VBAT_Q"),
+        ("R10", "10k", "GND", "BAT_GATE"),
         ("R8", "27R", "USB_DM", "PHY_DM"), ("R9", "27R", "USB_DP", "PHY_DP"),
     ]:
         assert board.FindFootprintByReference(ref).GetValue() == value
         pair = pads(board, ref)
         assert [net(pair[str(i)]) for i in (1, 2)] == [a, b], ref
-    for num, sig in enumerate(("USB_IN", "VBUS", "VSYS", "VSYS", "SYS_3V", "BAT_SW",
+    for num, sig in enumerate(("USB_IN", "VBUS", "VSYS", "VSYS", "SYS_3V", "VBAT_Q",
                                "SW_DISP", "SW_AUX", "SYS_3V", "V_CORE", "V_CORE"), 3):
         assert {net(p) for p in pads(board, f"C{num}").values()} == {sig, "GND"}
     for ref, signal in zip(("D1", "D2", "D3", "D4"), ("USB_DM", "USB_DP", "CC1", "CC2")):
@@ -81,6 +84,38 @@ def check_power(board, mcu):
         assert {net(p) for p in lands} == {signal, "GND"}
         assert all(p.GetSize() == pcb.VECTOR2I_MM(.4, .7) for p in lands)
         assert abs((lands[0].GetPosition() - lands[1].GetPosition()).EuclideanNorm() - pcb.FromMM(.7)) <= 2
+    # PMDPB55XP, transparent top view, Table 2 and Fig. 19. TR2 is the pass device.
+    guard = board.FindFootprintByReference("Q1")
+    assert guard.GetValue() == "PMDPB55XP" and guard.GetLayer() == pcb.F_Cu
+    pins_q = pads(board, "Q1")
+    assert len(pins_q) == 8 and guard.GetOrientationDegrees() == 0
+    for i, (fn, x, y) in enumerate([
+            ("S1", -.65, .875), ("G1", 0, .875), ("D2", .65, .875), ("S2", .65, -.875),
+            ("G2", 0, -.875), ("D1", -.65, -.875), ("D1", -.49, 0), ("D2", .49, 0)], 1):
+        land = pins_q[str(i)]
+        assert land.GetPinFunction() == fn
+        assert land.GetPosition() - guard.GetPosition() == pcb.VECTOR2I_MM(x, y)
+        assert land.GetSize() == (pcb.VECTOR2I_MM(.35, .30) if i <= 6 else pcb.VECTOR2I_MM(.72, 1.05))
+    for signal, members in {
+        "BAT_SW": {"J1.RAW", "Q1.2", "Q1.3", "Q1.8"},
+        "BAT_PASS": {"Q1.1", "Q1.4", "R11.1"},
+        "VBAT_Q": {"R11.2", "C8.1", "U2.19"},
+        "BAT_GATE": {"Q1.5", "Q1.6", "Q1.7", "R10.2", "C14.1"},
+    }.items():
+        actual = {f.GetReference() + "." + p.GetNumber() for f in board.GetFootprints()
+                  for p in f.Pads() if net(p) == signal}
+        assert actual == members, (signal, actual)
+    sense = board.FindFootprintByReference("R11")
+    assert sense.GetLayer() == pcb.B_Cu and sense.GetFPID().GetLibItemName() == "R_0603_1608Metric"
+    tvs = board.FindFootprintByReference("D5")
+    assert tvs.GetValue() == "TPD1E10B06DPYR" and tvs.GetLayer() == pcb.F_Cu
+    lands = pads(board, "D5")
+    for k, name, y in (("1", "USB_IN", 87.26), ("2", "GND", 87.96)):
+        assert net(lands[k]) == name and lands[k].GetPosition() == pcb.VECTOR2I_MM(107.13, y)
+        assert lands[k].GetSize() == pcb.VECTOR2I_MM(.3, .5)
+        assert any(isinstance(t, pcb.PCB_VIA) and net(t) == name and
+                   (t.GetPosition() - lands[k].GetPosition()).EuclideanNorm() <= pcb.FromMM(.50)
+                   for t in board.GetTracks())
     # End points of the two sensor extensions in battery_fit.sensor_lead.
     # Unlike the host, A0 is not mirrored between hands.
     assert board.FindFootprintByReference("J5").GetLayer() == pcb.B_Cu
@@ -216,11 +251,35 @@ def prototype():
         link = pads(board, ref)
         assert [net(link[k]) for k in ("1", "2")] == pair
     assert [net(mcu[k]) for k in ("28", "30", "31")] == ["V_CORE", "V_CORE", "NC"]
+    assert board.FindFootprintByReference("Y1").GetValue() == "Q13FC13500002"
     crystal = pads(board, "Y1")
+    # Epson FC-135 drawing. The entire gap between pads must stay clear on B.Cu.
+    keep, = (z for z in board.Zones() if z.GetZoneName() == "Y1 FC-135")
+    assert keep.GetIsRuleArea() and keep.GetLayer() == pcb.B_Cu
+    assert keep.GetDoNotAllowTracks() and keep.GetDoNotAllowVias() and keep.GetDoNotAllowZoneFills()
+    for x in (105.34, 106.84):
+        for y in (93.75, 95.55):
+            assert keep.GetBoundingBox().Contains(pcb.VECTOR2I_MM(x, y))
+    gap = pcb.BOX2I(pcb.VECTOR2I_MM(105.341, 93.75), pcb.VECTOR2I_MM(1.498, 1.8))
+    assert not any(t.HitTest(gap, False, 0) for t in board.GetTracks()
+                   if isinstance(t, pcb.PCB_VIA) or t.GetLayer() == pcb.B_Cu)
+    assert not any(p.IsOnLayer(pcb.B_Cu) and p.HitTest(gap, False, 0)
+                   for f in board.GetFootprints() for p in f.Pads())
+    lengths = []
     for port, terminal, cap in (("17", "2", "C1"), ("18", "1", "C2")):
         signal = "XL1" if port == "17" else "XL2"
         assert net(mcu[port]) == signal == net(crystal[terminal])
         assert {net(p) for p in pads(board, cap).values()} == {signal, "GND"}
+        assert board.FindFootprintByReference(cap).GetValue() == "8p C0G 0.1p"
+        assert crystal[terminal].GetSize() == pcb.VECTOR2I_MM(1, 1.8)
+        x = 104.84 if terminal == "2" else 107.34
+        assert crystal[terminal].GetPosition() == pcb.VECTOR2I_MM(x, 94.65)
+        segments = [t for t in board.GetTracks() if net(t) == signal]
+        assert segments and all(not isinstance(t, pcb.PCB_VIA) and t.GetLayer() == pcb.B_Cu
+                                for t in segments)
+        lengths.append(sum(t.GetLength() for t in segments) / 1e6)
+    assert max(lengths) < 5.3 and abs(lengths[0] - lengths[1]) < .01
+    print(f"XL1 y XL2 · {lengths[0]:.3f} / {lengths[1]:.3f} mm con ramales · zona central libre")
     aux = pads(board, "J3")
     assert [net(aux[str(i)]) for i in (1, 2, 10)] == ["GND", "V_AUX", "GND"]
     for i, (pin, func) in enumerate(zip([36, 38, 39, 42, 43, 45, 49],
