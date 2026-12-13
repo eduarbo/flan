@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Check advertising arguments and compare two U1 matrix routines on Cortex-M4.
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+from pathlib import Path
+import argparse
+import struct
+import statistics
+from elftools.elf.elffile import ELFFile
+import unicorn as uc
+from unicorn.arm_const import (UC_CPU_ARM_CORTEX_M4, UC_ARM_REG_SP, UC_ARM_REG_PC,
+                               UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3,
+                               UC_ARM_REG_LR)
+
+END, CALLBACK = 0xfc000, 0xfd000
+PORTS = (0x50000000, 0x50000300)
+
+
+class Matrix:
+    def __init__(self, file):
+        self.cpu = m = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_THUMB | uc.UC_MODE_MCLASS)
+        m.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4)
+        m.mem_map(0, 0x100000)
+        m.mem_map(0x20000000, 0x40000)
+        m.mem_map(PORTS[0], 4096)
+        with Path(file).open("rb") as f:
+            elf = ELFFile(f)
+            assert elf["e_machine"] == "EM_ARM"
+            for seg in elf.iter_segments():
+                if seg["p_type"] == "PT_LOAD" and seg["p_filesz"]:
+                    m.mem_write(seg["p_vaddr"], seg.data())
+            syms = {s.name: s["st_value"] for s in elf.get_section_by_name(".symtab").iter_symbols()}
+
+        self.symbols = syms
+        self.pc = syms["kscan_matrix_read"] | 1
+        self.schedule = syms["k_work_reschedule"] & ~1
+        self.interrupt = syms["gpio_nrfx_pin_interrupt_configure"] & ~1
+        self.data = data = syms["kscan_matrix_data_0"]
+        self.config = config = syms["kscan_matrix_config_0"]
+        self.device, = [a for k, a in syms.items() if k.startswith("__device_dts_ord_")
+                        and self.u32(a+4) == config and self.u32(a+16) == data]
+        self.state = syms["kscan_matrix_state_0"]
+        assert self.u32(data+80) == self.state
+        # Let each image run its own qsort, including the two-port fifth row.
+        m.reg_write(UC_ARM_REG_SP, 0x2003fff0)
+        m.reg_write(UC_ARM_REG_R0, self.device)
+        m.reg_write(UC_ARM_REG_LR, END | 1)
+        m.emu_start(syms["kscan_matrix_init"] | 1, END, count=20000)
+        assert m.reg_read(UC_ARM_REG_PC) == END and self.u32(data) == self.device
+        self.rows = self.pins(self.u32(data+4), self.u32(data+8))
+        self.cols = self.pins(self.u32(config), self.u32(config+4))
+        assert self.u32(config+16) == len(self.rows) and self.u32(config+20) == len(self.cols)
+        assert self.u32(config+24) == 1 and self.u32(config+32) == 1
+        assert self.u32(config+8) == self.u32(config+12) == 5
+        m.mem_write(data+12, struct.pack("<I", CALLBACK | 1))
+        m.reg_write(UC_ARM_REG_SP, 0x2003fff0)
+        m.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, self.gpio,
+                   begin=PORTS[0], end=PORTS[0]+4095)
+        self.delays = []
+        self.started = None
+
+    def attach(self):
+        self.cpu.hook_add(uc.UC_HOOK_CODE, self.execute)
+
+    def u32(self, at):
+        return struct.unpack("<I", self.cpu.mem_read(at, 4))[0]
+
+    def pins(self, addr, count):
+        pins = {}
+        for i in range(count):
+            p = addr + i * 12
+            port = self.u32(self.u32(self.u32(p)+4)+4)
+            assert port in PORTS
+            pins[port, 1 << (self.u32(p+4) & 255)] = self.u32(p+8)
+        assert sorted(pins.values()) == list(range(count))
+        return pins
+
+    def gpio(self, m, access, addr, size, value, _):
+        port = PORTS[int(addr >= PORTS[1] + 0x500)]
+        reg = addr - port
+        assert size == 4
+        if access == uc.UC_MEM_WRITE:
+            assert reg in (0x508, 0x50c)
+            col = self.cols[port, value]
+            self.lines.append((col, reg))
+            if reg == 0x508:
+                self.started = self.insns
+            self.col = col if reg == 0x508 else None
+        else:
+            assert reg == 0x510 and self.col is not None
+            if self.started is not None:
+                self.delays.append(self.insns - self.started)
+                self.started = None
+            bits = sum(mask for (p, mask), row in self.rows.items()
+                       if p == port and (row, self.col) in self.keys)
+            self.lines.append((self.col, port, bits))
+            m.mem_write(addr, struct.pack("<I", bits))
+
+    def execute(self, m, pc, size, _):
+        if pc not in (self.schedule, CALLBACK, self.interrupt):
+            self.insns += 1
+            return
+        args = tuple(m.reg_read(reg) for reg in (UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3))
+        if pc == CALLBACK:
+            self.events.append(args)
+        elif pc == self.schedule:
+            self.deadline = args[1:]
+        else:
+            self.irq += 1
+        m.reg_write(UC_ARM_REG_R0, 0)
+        m.reg_write(UC_ARM_REG_PC, m.reg_read(UC_ARM_REG_LR))
+
+    def scan(self, keys):
+        self.keys = keys
+        self.events, self.lines = [], []
+        self.col = self.deadline = None
+        self.insns = self.irq = 0
+        m = self.cpu
+        m.reg_write(UC_ARM_REG_R0, self.device)
+        m.reg_write(UC_ARM_REG_LR, END | 1)
+        m.emu_start(self.pc, END, count=20000)
+        assert m.reg_read(UC_ARM_REG_PC) == END and m.reg_read(UC_ARM_REG_R0) == 0
+        assert m.reg_read(UC_ARM_REG_SP) == 0x2003fff0
+        assert self.lines and (self.irq == len(self.rows)) == (self.deadline is None)
+        return (self.events, self.lines, self.deadline, self.irq,
+                bytes(m.mem_read(self.state, 2 * len(self.rows) * len(self.cols))))
+
+    def advertising(self):
+        # Drive the actual work handler, stubbing scheduler, BLE and profile
+        # queries at their ABI boundaries. Inspect the parameter block at BLE
+        # host entry before the driver consumes its caller's stack object.
+        m = self.cpu
+        self.insns = 0
+        stubs = ("bt_le_adv_start", "bt_le_adv_stop", "k_work_schedule", "k_work_reschedule",
+                 "zmk_ble_active_profile_is_open", "zmk_ble_active_profile_is_connected",
+                 "as_zmk_activity_state_changed")
+        services = {self.symbols[s] & ~1: s for s in stubs}
+        calls = []
+        connected, unpaired = False, False
+
+        def intercept(machine, pc, size, _):
+            if pc not in services:
+                return
+            fn = services[pc]
+            arg, ad, n = [machine.reg_read(r) for r in (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2)]
+            rc = 0
+            if fn == "bt_le_adv_start":
+                assert not connected and ad == self.symbols["zmk_ble_ad"] and n == 3
+                assert machine.reg_read(UC_ARM_REG_R3) == 0
+                fields = struct.unpack("<IIIII", machine.mem_read(arg, 20))
+                assert not fields[4]
+                calls.append(fields)
+            elif fn == "bt_le_adv_stop":
+                calls.append("stop")
+            elif fn.startswith("k_work_"):
+                assert arg == self.symbols["host_work"], (fn, hex(arg), hex(self.symbols["host_work"]), calls)
+                calls.append(("due", n))
+            elif fn == "zmk_ble_active_profile_is_open":
+                rc = int(unpaired)
+            elif fn == "zmk_ble_active_profile_is_connected":
+                rc = int(connected)
+            machine.reg_write(UC_ARM_REG_R0, rc)
+            machine.reg_write(UC_ARM_REG_PC, machine.reg_read(UC_ARM_REG_LR))
+
+        def run(name):
+            m.reg_write(UC_ARM_REG_LR, END | 1)
+            m.reg_write(UC_ARM_REG_R0, 0)
+            m.emu_start(self.symbols[name] | 1, END, count=4000)
+            assert m.reg_read(UC_ARM_REG_PC) == END and m.reg_read(UC_ARM_REG_SP) == 0x2003fff0
+
+        handle = m.hook_add(uc.UC_HOOK_CODE, intercept)
+        run("update_advertising")
+        fast, due = calls
+        assert fast[2:4] == (160, 240) and due == ("due", 30 * 32768), calls
+        calls.clear()
+        run("u1_host_review")
+        slow = (*fast[:2], 874, 874, 0)
+        assert calls == ["stop", slow], calls
+        calls.clear()
+        run("u1_host_event")
+        run("u1_host_review")
+        assert calls == [("due", 0), "stop", fast, due], calls
+        calls.clear()
+        unpaired = True
+        run("u1_host_review")
+        unpaired, connected = False, True
+        run("u1_host_review")
+        assert not calls
+        m.hook_del(handle)
+
+
+def compare(before, after):
+    a, b = Matrix(before), Matrix(after)
+    assert a.rows == b.rows and a.cols == b.cols
+    pins = [(r, c) for r in range(len(a.rows)) for c in range(len(a.cols))]
+    b.advertising()
+    a.attach()
+    b.attach()
+    traces = []
+    for pin in pins:
+        traces.extend([{pin}] * 7 + [set()] * 6)
+    group = set(pins[::3])
+    traces.extend([group, set(), group, set()] + [group] * 14 + [set()] * 6)
+    traces.extend([set(pins)] * 8 + [set()] * 6)
+    traces.extend([{pins[0]}] * 6 + [set()] * 6)
+    totals = [0, 0]
+    holds = [[], []]
+    for n, keys in enumerate(traces):
+        ref, result = a.scan(keys), b.scan(keys)
+        assert ref == result, (n, keys, ref, result)
+        if n < 13 * len(pins):
+            r, c = pins[n // 13]
+            expected = {5: [(r, c, 1)], 12: [(r, c, 0)]}.get(n % 13, [])
+            assert ref[0] == expected
+        if n == len(traces) - 7:
+            assert ref[0] == [(*pins[0], 1)]
+        for i, routine in enumerate((a, b)):
+            totals[i] += routine.insns
+            if n < 13 * len(pins) and n % 13 == 6:
+                holds[i].append(routine.insns)
+    assert ref[3] == len(a.rows)
+    assert sum(holds[1]) < sum(holds[0])
+    assert len(a.delays) == len(b.delays) == len(traces) * len(a.cols)
+    print(f"ADV 160–240 -> 874 -> 160–240 OK, {len(pins)} positions, {len(traces)} scans, {totals[0]} -> {totals[1]} instructions "
+          f"({100*(totals[1]/totals[0]-1):+.1f}%), held {statistics.mean(holds[0]):.1f}"
+          f" -> {statistics.mean(holds[1]):.1f}, GPIO gap {min(a.delays)} -> {min(b.delays)}")
+    assert totals[1] < totals[0]
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Enable assertions to validate the ELF files.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("before", type=Path)
+    parser.add_argument("after", type=Path)
+    args = parser.parse_args()
+    compare(args.before, args.after)

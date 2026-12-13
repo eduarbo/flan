@@ -25,6 +25,7 @@ touch "$tmp/zephyr/bluetooth/bluetooth.h" "$tmp/zephyr/bluetooth/conn.h"
 cc -I"$tmp" -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter test_radio.c -o "$tmp/test_radio"
 "$tmp/test_radio"
 if [ "${1:-}" = --host-only ]; then exit 0; fi
+sh test_host.sh
 sh test_refresh.sh
 for n in 36 42 46 54; do
     for side in left right; do

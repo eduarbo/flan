@@ -60,6 +60,31 @@ La primera tecla que sale de pausa reactiva la búsqueda rápida durante 3 s si 
 
 **Matriz.** Conservar interrupciones, escaneo de 1 ms al pulsar y antirrebote de 5 ms. Con el [integrador de ZMK](https://github.com/zmkfirmware/zmk/blob/edf5c0814fd3ea202e43aad2d68fd32e882a518c/app/module/lib/zmk_debounce/debounce.c) y una entrada alta durante los primeros 6 ms, el paso de 1 ms registra la pulsación a los 5 ms. El paso de 2 ms pierde esa pulsación en la prueba. Se descartó ese cambio.
 
+### Matriz y anuncios al equipo
+
+[La matriz](matrix.h) integra en la rutina de lectura las funciones GPIO y de antirrebote de la revisión fijada de ZMK. Si la tecla ya está estable y la muestra coincide, solo limpia la marca de cambio. La optimización afecta únicamente al controlador de matriz de la izquierda. El mapa, las interrupciones, el periodo de 1 ms y el umbral de 5 ms se conservan.
+
+[La política de anuncios](host_policy.h) mantiene los 100–150 ms de [ZMK](https://github.com/zmkfirmware/zmk/blob/edf5c0814fd3ea202e43aad2d68fd32e882a518c/app/src/ble.c) durante 30 s. Si el perfil ya tiene vínculo y el equipo sigue ausente, solicita **546.25 ms**, uno de los [intervalos de descubrimiento de Apple](https://developer.apple.com/library/archive/qa/qa1931/_index.html). Se conserva el anuncio original para emparejar. Al salir de pausa o cambiar de perfil se vuelve a pedir la ventana rápida. Puede tardar más en reconectar si el equipo regresa por sí solo. La conexión HID establecida y la búsqueda de la derecha siguen sus políticas independientes.
+
+Si la radio rechaza el nuevo intervalo se intenta recuperar el anuncio normal. Hay hasta dos reintentos de recuperación tras un error. Leer por SWD `u1_host_probe.normal`, `quiet`, `slow`, `faults` y `result` para distinguir los arranques locales, el último modo solicitado con éxito y los errores. Confirmar las emisiones y el tiempo hasta la primera tecla con un receptor externo.
+
+**Comparación con `3425252`** en Cortex-M4 emulado. [test_arm.py](test_arm.py) ejecuta los ELF y sustituye el hardware, las consultas de perfil, la programación de tareas y la entrega de eventos. Compara por barrido GPIO, contadores de rebote, interrupciones, plazos y eventos, incluidas pulsaciones de 6 ms, grupos y rebotes. También lee los argumentos al entrar en `bt_le_adv_start`. El [ensayo nativo](test_host.sh) cubre fallos y conexión durante el cambio de intervalo.
+
+| Izquierda | Barridos por imagen | Instrucciones anteriores | Con optimización | Cambio |
+|---|---:|---:|---:|---:|
+| Flan36 y 42 | 362 | 882 771 | 676 860 | −23.3 % |
+| Flan46 y 54 | 440 | 1 318 244 | 1 011 903 | −23.2 % |
+
+En las 16 imágenes, 6416 barridos coincidieron. El mínimo desde activar una columna hasta la primera lectura pasó de 37 a 34 instrucciones. No equivale a ciclos de reloj ni a corriente. Verificar con osciloscopio que la fila se estabilice antes de leer, especialmente en la pista más larga. Exigir cero eventos perdidos o duplicados en ambas mitades. Medir en batería con el mismo patrón de teclas y luego con el equipo vinculado ausente. Separar el tiempo de reconexión del periodo estable.
+
+Para repetir la comparación usar los dos ELF de la misma variante. Conservar el de `3425252` antes de recompilar. El ensayo usó pyelftools y Unicorn 2.1.4 en un entorno temporal de Python.
+
+```sh
+sh "$a/firmware/test_host.sh"
+p=36-left-bare-rc/zephyr/zmk.elf
+python3 -B "$a/firmware/test_arm.py" "build/flan-u1-a0-3425252/fw/$p" "build/flan-u1-a0/fw/$p"
+```
+
 ### Pantalla de estado
 
 [refresh.c](refresh.c) detiene el temporizador de 50 ms cuando LVGL indica que no hay tareas pendientes. La primera invalidación lo reactiva respetando la fase anterior. Reiniciarlo siempre a 50 ms fusionaba dos cuadros durante una ráfaga. Al apagar se descarta la fase para respetar el arranque de ZMK.

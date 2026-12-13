@@ -25,6 +25,10 @@ def check_calls(elf, central, panel):
             ("split_central_eir_found", "__wrap_bt_le_scan_stop"),
             ("split_central_bt_set_enabled", "__wrap_bt_le_scan_stop"),
             ("reconcile", "bt_conn_le_param_update"),
+            ("update_advertising", "u1_host_start"),
+            ("u1_host_start", "bt_le_adv_start"),
+            ("u1_host_review", "bt_le_adv_stop"),
+            ("u1_host_review", "bt_le_adv_start"),
         })
     if panel:
         targets.update({
@@ -43,7 +47,7 @@ def check_calls(elf, central, panel):
         if entry[1]:
             caller = entry[1].split(".")[0]
         else:
-            targets.discard((caller, entry[2]))
+            targets.discard((caller, entry[2].split(".")[0]))
     assert not targets, (elf, targets)
 
 
@@ -92,9 +96,16 @@ def check(n, side, profile, clock):
     assert config["ZMK_KSCAN_DEBOUNCE_PRESS_MS"] == config["ZMK_KSCAN_DEBOUNCE_RELEASE_MS"] == "-1"
     assert "debounce-scan-period-ms" not in tree
     for name_in_elf in ("u1_radio_probe", "bt_conn_cb_u1_peer", "__wrap_bt_le_scan_start",
-                        "__wrap_bt_le_scan_stop", "u1_radio_activity"):
+                        "__wrap_bt_le_scan_stop", "u1_radio_activity", "u1_host_probe",
+                        "u1_host_event", "u1_host_review",
+                        "zmk_event_sub_u1_hostzmk_activity_state_changed",
+                        "zmk_event_sub_u1_hostzmk_ble_active_profile_changed"):
         assert (" " + name_in_elf + "\n" in symbols) == central, (name, name_in_elf)
+    assert " kscan_matrix_read\n" in symbols
+    for helper in ("zmk_debounce_update", "kscan_gpio_pin_get"):
+        assert (" " + helper + "\n" in symbols) != central, (name, helper)
     if central:
+        assert " u1_update_key" not in symbols and " u1_read_gpio" not in symbols
         assert config["BT_LL_SW_SPLIT"] == "y" and config["BT_RECV_BLOCKING"] == "y"
         assert config["ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS"] == "1"
         assert config["ZMK_SPLIT_BLE_PREF_INT"] == "6"
