@@ -77,13 +77,23 @@ Si la radio rechaza el nuevo intervalo se intenta recuperar el anuncio normal. H
 
 En las 16 imágenes, 6416 barridos coincidieron. El mínimo desde activar una columna hasta la primera lectura pasó de 37 a 34 instrucciones. No equivale a ciclos de reloj ni a corriente. Verificar con osciloscopio que la fila se estabilice antes de leer, especialmente en la pista más larga. Exigir cero eventos perdidos o duplicados en ambas mitades. Medir en batería con el mismo patrón de teclas y luego con el equipo vinculado ausente. Separar el tiempo de reconexión del periodo estable.
 
-Para repetir la comparación usar los dos ELF de la misma variante. Conservar el de `3425252` antes de recompilar. El ensayo usó pyelftools y Unicorn 2.1.4 en un entorno temporal de Python.
+Para repetir la comparación usar los dos ELF de la misma variante. Conservar el de `3425252` antes de recompilar. El ensayo usó pyelftools 0.33 y Unicorn 2.1.4 en un entorno temporal de Python.
 
 ```sh
 sh "$a/firmware/test_host.sh"
 p=36-left-bare-rc/zephyr/zmk.elf
 python3 -B "$a/firmware/test_arm.py" "build/flan-u1-a0-3425252/fw/$p" "build/flan-u1-a0/fw/$p"
 ```
+
+### RAM y despertar por tecla
+
+[El mapa de la central](central.overlay) limita a 128 KiB la RAM de Zephyr desde el enlace. Incluye las pilas, el espacio de LVGL y las colas de BLE. La derecha conserva 256 KiB. En el [nRF52840](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/memory.html), los bloques 0–7 y las dos primeras secciones del bloque 8 cubren los primeros 128 KiB. El resto queda fuera de la imagen y del asignador.
+
+En el arranque [ram.c](ram.c) solicita desactivar solo S2–S5 del bloque 8. Si falta alimentación en S0 o S1 o hay retención solicitada en alguna sección de destino, omite la escritura. Los [registros POWER](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/power.html) pueden conservarse al reiniciar por software. El firmware deja intactos los bits de retención de System OFF. Antes de comparar con una imagen que use los 256 KiB, partir de un reinicio por alimentación y comprobar que todas las secciones estén activas.
+
+**Ensayo de límite.** Con la imagen Flan36 con pantalla y reloj RC, añadir 50 KiB de datos sintéticos permitió enlazar 127 KiB. Con 52 KiB adicionales el enlazador rechazó 129 KiB. Las cargas se aplicaron a copias de ensayo. [verify.py](verify.py) comprueba el límite, el puntero de pila inicial y los símbolos. El emulador deja sin mapear la mitad superior y comprueba la función de arranque en once escenarios por izquierda, incluidos reinicio, retención y fallo de escritura. Para las filas comprueba en el [controlador de Zephyr](https://github.com/zephyrproject-rtos/zephyr/blob/dacab4875df72109b96cc8977547a0dc04875bcd/drivers/gpio/gpio_nrfx.c) el disparo por nivel alto sin reservar canales IN de GPIOTE. Este comportamiento ya existía.
+
+**Banco.** Comparar con `90d37bf` en las mismas condiciones de radio y pantalla. Por SWD leer `u1_ram_probe.before`, `after` y `result`. Esperar resultado cero y cambio exclusivo de la máscara `0x3c` a cero si partía activa. Repetir con reinicio por software y al despertar. Desconectar SWD para medir. Los [valores de Nordic](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/_tmp/nrf52840/autodita/current/parameters.i_sleep.html) para 0 y 256 KiB no permiten atribuir una cifra de ahorro a 128 KiB. Evaluar en System ON, incluida la pausa BLE. No atribuir ahorro adicional en System OFF.
 
 ### Pantalla de estado
 

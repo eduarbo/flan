@@ -51,6 +51,30 @@ def check_calls(elf, central, panel):
     assert not targets, (elf, targets)
 
 
+def check_memory(folder, central, config, tree, symbols):
+    size = 128 if central else 256
+    start = 0x20000000
+    limit = start + size * 1024
+    assert int(config["SRAM_SIZE"]) == size and int(config["SRAM_BASE_ADDRESS"], 0) == start
+    assert int(config["SRAM_OFFSET"]) == 0
+    assert "zephyr,sram = &sram0;" in tree
+    region = re.search(r"sram0: memory@20000000 \{([^}]+)\}", tree)[1]
+    assert f"reg = < 0x20000000 {size * 1024:#x} >;" in region
+    addresses = {sym: int(addr, 16) for addr, sym in
+                 re.findall(r"^([0-9a-f]+) \w (\S+)$", symbols, re.M)}
+    assert addresses["_image_ram_start"] == start
+    assert addresses["__kernel_ram_end"] == limit
+    end = addresses["_image_ram_end"]
+    assert end == addresses["z_mapped_end"] and start < end <= limit
+    with (folder / "zmk.bin").open("rb") as f:
+        sp = int.from_bytes(f.read(4), "little")
+    assert addresses["z_main_stack"] < sp <= end
+    assert all(start <= addr < end for sym, addr in addresses.items() if "stack" in sym
+               and start <= addr < 0x20040000)
+    for sym in ("u1_ram_probe", "u1_limit_ram", "__init_u1_limit_ram"):
+        assert (sym in addresses) == central, (folder, sym)
+
+
 def check(n, side, profile, clock):
     name = f"{n}-{side}-{profile}-{clock}"
     folder = OUT / "fw" / name / "zephyr"
@@ -92,6 +116,7 @@ def check(n, side, profile, clock):
     expected = (ROOT / f"firmware/config/flan{n}.keymap").read_text()
     assert (OUT / f"keymaps/flan{n}.keymap").read_text() == expected.replace("&bootloader", "&none")
     central = side == "left"
+    check_memory(folder, central, config, tree, symbols)
     assert config.get("ZMK_KSCAN_MATRIX_POLLING") != "y"
     assert config["ZMK_KSCAN_DEBOUNCE_PRESS_MS"] == config["ZMK_KSCAN_DEBOUNCE_RELEASE_MS"] == "-1"
     assert "debounce-scan-period-ms" not in tree

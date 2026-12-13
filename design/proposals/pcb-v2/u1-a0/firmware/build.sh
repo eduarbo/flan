@@ -25,7 +25,10 @@ case "$mode" in
     bare) extra="$root/firmware/config/no-display.conf";;
     *) exit 2;;
 esac
-if [ "$side" = left ]; then extra="$extra;$here/central.conf"; fi
+if [ "$side" = left ]; then
+    extra="$extra;$here/central.conf"
+    overlays="$here/central.overlay${overlays:+;$overlays}"
+fi
 case "$clock" in
     rc) ;;
     lfxo) extra="$extra;$here/lfxo.conf";;
