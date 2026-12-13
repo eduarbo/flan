@@ -10,6 +10,8 @@ import Part
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "tools/freecad"))
 import rim_frame  # Registers the features used by the saved model.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from battery_fit import battery_study
 
 V = App.Vector
 OUT = ROOT / "build/flan-u1-a0"
@@ -71,6 +73,8 @@ def check(doc, side, step, prefix):
     clock = Part.makeCompound([s for s in under if ref.YMax - 17 <= s.BoundBox.Center.y < ref.YMax - 12])
     assert clock.BoundBox.XLength >= 3.2 - 0.001, "STEP sin el cristal"
     assert modules, "STEP sin el modelo 3D de la radio"
+    series = [s for s in under if abs(s.BoundBox.Center.y - (ref.YMax - 10.73)) < .08]
+    assert len(series) >= 2, "STEP sin las dos resistencias de USB"
     radio = Part.makeCompound(modules)
     m = radio.BoundBox
     assert abs(m.XLength - 10.5) < 0.001 and abs(m.YLength - 15.5) < 0.001
@@ -101,6 +105,11 @@ def check(doc, side, step, prefix):
     depth = ref.ZMin - m.ZMin
     assert depth >= 2.05
     lower = Part.makeBox(m.XLength, m.YLength, depth, V(m.XMin, m.YMin, m.ZMin))
+    antenna = Part.makeBox(m.XLength, 3.8, depth, V(m.XMin, m.YMin, m.ZMin))
+    for part in ("Cell_adafruit_1570", "Cell_301230", "MCUHeaders", "NiceView"):
+        d = antenna.distToShape(shape(part))[0]
+        print(f"A0 {prefix}{side} · antena / {part} = {d:.4f} mm", flush=True)
+        assert d > 0
     upper = lower.copy()
     upper.translate(V(0, 0, depth + THICKNESS))
     conflict = upper.common(display).Volume
@@ -120,6 +129,7 @@ def check(doc, side, step, prefix):
         distance = model.distToShape(other)[0]
         print(f"A0 {side} · STEP / {label} = {distance:.4f} mm", flush=True)
         assert distance > 0, label
+    battery_study(prefix + side, shape, model, BBL_TOLERANCE)
     cable_study(prefix + side, model, frame, base)
 
 

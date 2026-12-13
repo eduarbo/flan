@@ -1,0 +1,13 @@
+identifier: flan_u1
+name: Flan U1 A0
+type: mcu
+arch: arm
+toolchain:
+  - gnuarmemb
+  - zephyr
+supported:
+  - ble
+  - usb_device
+  - i2c
+  - spi
+  - gpio

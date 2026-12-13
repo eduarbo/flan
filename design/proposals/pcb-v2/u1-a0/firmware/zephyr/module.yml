@@ -1,0 +1,6 @@
+name: flan-u1
+build:
+  cmake: .
+  settings:
+    board_root: .
+    dts_root: .

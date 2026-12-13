@@ -1,0 +1,83 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/dts-v1/;
+#include <nordic/nrf52840_qiaa.dtsi>
+#include <dt-bindings/pinctrl/nrf-pinctrl.h>
+
+/ {
+    model = "Flan U1 A0 (SWD)";
+    compatible = "flan,u1";
+    chosen {
+        zephyr,sram = &sram0;
+        zephyr,flash = &flash0;
+        zephyr,code-partition = &code_partition;
+        zmk,battery = &u1_power;
+    };
+
+    pro_micro: connector {
+        compatible = "arduino-pro-micro";
+        #gpio-cells = <2>;
+        gpio-map-mask = <0xffffffff 0xffffffc0>;
+        gpio-map-pass-thru = <0 0x3f>;
+        gpio-map =
+            <0 0 &gpio0 8 0>,   <1 0 &gpio0 6 0>,  <2 0 &gpio0 17 0>,
+            <3 0 &gpio0 20 0>,  <4 0 &gpio0 22 0>, <5 0 &gpio0 24 0>,
+            <6 0 &gpio1 0 0>,   <7 0 &gpio0 11 0>, <8 0 &gpio1 4 0>,
+            <9 0 &gpio1 6 0>,   <10 0 &gpio0 9 0>, <14 0 &gpio1 11 0>,
+            <15 0 &gpio1 13 0>, <16 0 &gpio0 10 0>, <18 0 &gpio1 15 0>,
+            <19 0 &gpio0 2 0>,  <20 0 &gpio0 29 0>, <21 0 &gpio0 31 0>;
+    };
+};
+
+&gpio0 { status = "okay"; };
+&gpio1 { status = "okay"; };
+&gpiote { status = "okay"; };
+&uicr {
+    nfct-pins-as-gpios;
+    gpio-as-nreset;
+};
+
+&pinctrl {
+    pm_active: pm_active {
+        group1 {
+            psels = <NRF_PSEL(TWIM_SCL, 0, 27)>, <NRF_PSEL(TWIM_SDA, 0, 26)>;
+        };
+    };
+    pm_sleep: pm_sleep {
+        group1 {
+            psels = <NRF_PSEL(TWIM_SCL, 0, 27)>, <NRF_PSEL(TWIM_SDA, 0, 26)>;
+            low-power-enable;
+        };
+    };
+};
+
+/* TWIM1 and SPIM0 have separate peripheral IDs. R5/R6 supply the pull-ups. */
+&i2c1 {
+    status = "okay";
+    compatible = "nordic,nrf-twim";
+    clock-frequency = <100000>;
+    pinctrl-0 = <&pm_active>;
+    pinctrl-1 = <&pm_sleep>;
+    pinctrl-names = "default", "sleep";
+    u1_power: power@6b {
+        compatible = "flan,u1-power";
+        reg = <0x6b>;
+    };
+};
+
+zephyr_udc0: &usbd { status = "okay"; };
+
+/* Standalone debug image at reset address, no bootloader on a bare module. */
+&flash0 {
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
+        code_partition: partition@0 {
+            reg = <0 0xf8000>;
+        };
+        storage_partition: partition@f8000 {
+            label = "storage";
+            reg = <0xf8000 0x8000>;
+        };
+    };
+};

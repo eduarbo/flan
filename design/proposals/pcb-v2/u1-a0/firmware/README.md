@@ -1,0 +1,47 @@
+# Flan U1 A0 · firmware de banco
+
+**Solo compilación y pruebas locales. No grabar, fabricar ni alimentar la A0.** Esta placa de ZMK está aislada del firmware publicado. No hay cargador habilitado, gestor de arranque ni imagen UF2. Los binarios empiezan en 0 y reservan los últimos 32 KiB para NVS. Están pensados para un módulo nuevo por SWD en J4. En el primer arranque, Zephyr puede escribir UICR para usar P0.09 y P0.10 como GPIO y P0.18 como RESET. No son compatibles con las nice!nano actuales.
+
+## Reproducir
+
+Desde la raíz, preparar el [entorno fijado de Flan](../../../../../docs/firmware.md) con west 1.5, Ninja, CMake, Python 3, cc y GNU Arm. El script exige los árboles limpios de ZMK `edf5c081` y Zephyr `dacab487`. Activar el entorno de west y definir `FLAN36_ZMK_WORKSPACE` como en esa guía.
+
+```sh
+a=design/proposals/pcb-v2/u1-a0
+export CROSS_COMPILE="$(dirname "$(command -v arm-none-eabi-gcc)")/arm-none-eabi-"
+sh "$a/firmware/test.sh"
+# Para repetir una variante
+sh "$a/firmware/build.sh" 36 left panel rc
+# Para comprobar solo los archivos ya generados
+python3 -B "$a/firmware/verify.py"
+```
+
+La batería de pruebas compila [power.c](power.c) en el host con un bus simulado y después 18 imágenes ARM. Cruza los GPIO del árbol de dispositivos generado con el [mapa comprobado contra KiCad](../verify_pins.py). Revisa el archivo de configuración, la presencia de los controladores y la ausencia del indicador de carga de nice!view en los ELF. El ensayo local pasó con GNU Arm 15.2. CMake no encontró el ejecutable independiente dtc. La comprobación leyó los árboles generados por Zephyr.
+
+- Flan36, 42, 46 y 54, izquierda central con HID USB y derecha periférica, con `panel` o sin él (`bare`). La radio BLE se conserva en ambas. Se generan copias del mapa bajo `build/flan-u1-a0/keymaps`, sustituyendo solo `&bootloader` por `&none`. Los artefactos `.config`, `zephyr.dts`, `zmk.elf`, `zmk.hex` y `zmk.bin` quedan en `build/flan-u1-a0/fw/<talla>-<lado>-<pantalla>-<reloj>/zephyr/`.
+- Base `rc` con calibración y 500 ppm, sin montar Y1, C1 ni C2. Para comparar, las dos mitades de 36 con pantalla también compilan en `lfxo` a 50 ppm. Esa variante presupone un cristal externo de 32.768 kHz con circuito y precisión comprobados. Falta calificarlo.
+- Regulador interno REG1 en DC/DC, REG0 de alta tensión deshabilitado. [Raytac, versión L](https://atta.szlcsc.com/upload/public/pdf/source/20230606/35774BD2C96BA53AFB7E2DA8EC789E8F.pdf#page=35) incluye el inductor y el reloj de 32 MHz. Comprobar arranque y consumo con BUCK2 automático de U2.
+
+## Estados que hay que comprobar en banco
+
+| Estado | Comportamiento previsto | Criterio |
+|---|---|---|
+| Reinicio, incluido reset solo del micro | Ordenar carga, LSOUT2 y LSOUT1 apagados, leer su estado y desactivar ADC automático e IBAT. Solo después admitir LSOUT1 con pantalla. | Verificar físicamente las salidas y el reinicio con fallo de I²C. El firmware no puede garantizar el estado del gestor si el bus falla. |
+| Activo | nice!view por SPI0 en P0.08, P0.06 y P1.11. U2 por TWIM1 a 100 kHz en P0.27 y P0.26, dirección 0x6B. | Medir tráfico, latencia de tecla y picos. Temporizador de pantalla de 50 ms en lugar de 10 ms. El dibujo usa la última lectura disponible sin despertar I²C. |
+| Pausa a los 30 s | ZMK detiene los temporizadores periódicos de pantalla y batería. El controlador bloquea nuevas escrituras, suspende SPI y desactiva LSOUT1. | Verificar CS bajo, ausencia de alimentación por señales y repintado al despertar. |
+| Sueño a los 15 min sin USB | Suspender dispositivos antes de System OFF. El corte de pantalla también es síncrono en esta ruta. | Medir µA con SWD desconectado. Probar primera tecla, reanudación, enlace y pantalla de las dos mitades. |
+| Batería baja | Tras una lectura inferior a 3300 mV se solicitan dos confirmaciones, incluso en pausa. Tres muestras válidas en total, separadas entre 20 y 40 s, solicitan suspensión y System OFF. | USB detectado, error, hueco superior a 40 s o recuperación rompen la serie. Una tecla puede despertar al micro. Se requiere protección física de celda. |
+
+LSOUT2 permanece apagada. Los GPIO de J3 y la interrupción de U2 en P1.10 están reservados. Este ensayo utiliza el panel de estado de nice!view con el indicador de batería adaptado. Los dibujos animados de Flan y los controladores de puntero quedan fuera de esta medición de referencia. Comparar su coste por separado antes de activarlos.
+
+## Medición y diagnóstico
+
+Se revisaron para el nPM1304 el [bus de 16 bits de dirección](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/ctrl_reg/doc/frontpage.html), los [eventos de medida](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/ctrl_reg/doc/main-registers.html), [VBUS](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/vbusin.html) y los [interruptores de carga de los periféricos](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/loadsw/doc/frontpage.html). El código solo usa el subconjunto necesario para inhibir carga, leer estados, medir VBAT y controlar la alimentación de las ramas.
+
+Cada 60 s de actividad y al reanudar, ZMK solicita una [conversión puntual de VBAT](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/core_components/saadc/doc/frontpage.html). Se descarta la bandera anterior y se verifica VBUS antes y después de convertir. TWIM1 se suspende entre consultas. No se lee VDDH como batería. Sin USB, ZMK estima el porcentaje por tensión para BLE. La pantalla muestra el último voltaje a décimas de voltio, «--» sin muestra o «USB» con alimentación externa. El indicador original de nice!view interpretaba USB como carga. El enlace sustituye esa función y la prueba comprueba que no queda el rayo en el ejecutable.
+
+Con USB conectado, la tensión de BAT puede flotar si SW1 está abierto. `-ENODATA` retiene la última estimación BLE y `-EAGAIN` descarta una transición. El porcentaje puede quedar desactualizado. El bit 0 de [BCHGCHARGESTATUS](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/charger.html) está reservado. No inferir presencia de celda ni corriente real.
+
+El símbolo `u1_probe` se inspecciona por **SWD**. USB no transmite este diagnóstico. Aceptar una instantánea solo si `sequence` tiene el mismo valor par distinto de cero antes y después. Comprobar `uptime_ms`, `result` y `sample`. Con `diagnostics` se conservan los bytes de NTC (0x332), estado (0x334), [motivo del fallo](https://docs.nordicsemi.com/r/bundle/ps_npm1304/page/chapters/charger.html) (0x336) y sensores (0x337). No se limpian los fallos del cargador.
+
+[test_power.c](test_power.c) inyecta 14 fallos de bus durante arranque, 8 al medir sin USB y 13 con USB. Cubre además lectura vencida, espera agotada, cambios de alimentación, conmutadores, carga persistente, umbral y desbordamiento de tiempo. No ejecuta el planificador, la pantalla ni el silicio. Faltan las [pruebas físicas y el presupuesto de autonomía](../README.md).

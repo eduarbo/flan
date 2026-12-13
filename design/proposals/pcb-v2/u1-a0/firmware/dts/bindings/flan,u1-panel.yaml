@@ -1,0 +1,7 @@
+description: Flan U1 switchable display
+compatible: "flan,u1-panel"
+include: display-controller.yaml
+properties:
+  panel:
+    type: phandle
+    required: true

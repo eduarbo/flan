@@ -18,7 +18,7 @@ def rounded(width, depth, height, z, radius):
     return body.makeFillet(radius, along_y)
 
 
-# Nordic 4490_483 v1.1, QFN32. Maximum body height plus an allowance for solder.
+# Nordic nPM1304-QEAA layout 1.0, QFN 5 x 5 x 0.9 mm plus 0.1 mm for assembly.
 pmic = Part.makeBox(5, 5, 1, V(-2.5, -2.5, 0))
 pmic = pmic.cut(Part.makeCylinder(.18, .12, V(-1.95, 1.95, .90)))
 pmic.exportStep(str(OUT / 'qeaa.step'))

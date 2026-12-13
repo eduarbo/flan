@@ -44,6 +44,7 @@ def positions(row):
 
 def check_power(board, mcu):
     """Independently check QEAA pin order, power selectors and USB orientation."""
+    assert board.FindFootprintByReference("U2").GetValue() == "nPM1304-QEAA"
     pmic = pads(board, "U2")
     pins = [
         ("VOUT1", "VSYS"), ("PVSS1", "GND"), ("SW1", "NC"), ("PVDD", "VSYS"),
@@ -61,9 +62,10 @@ def check_power(board, mcu):
         contact = pmic[str(i)]
         assert (contact.GetPinFunction(), net(contact)) == (function, signal), i
     for ref, value, a, b in [
-        ("R4", "150k 1%", "VSET2", "GND"), ("L1", "2.2 uH", "LX2", "SYS_3V"),
+        ("R4", "150k 1%", "VSET2", "GND"), ("L1", "2.2 uH DFE201610P-2R2M=P2", "LX2", "SYS_3V"),
         ("R5", "10k", "SYS_3V", "PM_SCL"), ("R6", "10k", "SYS_3V", "PM_SDA"),
         ("R7", "10k", "SYS_3V", "PM_IRQ"), ("J5", "NTC de celda", "NTC", "GND"),
+        ("R8", "27R", "USB_DM", "PHY_DM"), ("R9", "27R", "USB_DP", "PHY_DP"),
     ]:
         assert board.FindFootprintByReference(ref).GetValue() == value
         pair = pads(board, ref)
@@ -71,6 +73,13 @@ def check_power(board, mcu):
     for num, sig in enumerate(("USB_IN", "VBUS", "VSYS", "VSYS", "SYS_3V", "BAT_SW",
                                "SW_DISP", "SW_AUX", "SYS_3V", "V_CORE", "V_CORE"), 3):
         assert {net(p) for p in pads(board, f"C{num}").values()} == {sig, "GND"}
+    for ref, signal in zip(("D1", "D2", "D3", "D4"), ("USB_DM", "USB_DP", "CC1", "CC2")):
+        diode = board.FindFootprintByReference(ref)
+        assert diode.GetValue() == "PESD5V5C1BL"
+        lands = list(pads(board, ref).values())
+        assert {net(p) for p in lands} == {signal, "GND"}
+        assert all(p.GetSize() == pcb.VECTOR2I_MM(.4, .7) for p in lands)
+        assert abs((lands[0].GetPosition() - lands[1].GetPosition()).EuclideanNorm() - pcb.FromMM(.7)) <= 2
     socket = board.FindFootprintByReference("J6")
     assert socket.GetLayer() == pcb.B_Cu
     usb = defaultdict(list)
@@ -82,7 +91,8 @@ def check_power(board, mcu):
         "A6": ["USB_DP"], "B6": ["USB_DP"], "A7": ["USB_DM"], "B7": ["USB_DM"],
         "S1": ["GND"] * 4,
     }
-    for pin, signal in [(32, "VBUS"), (34, "USB_DM"), (35, "USB_DP"),
+    assert board.FindFootprintByReference("C13").GetValue() == "10u"
+    for pin, signal in [(32, "VBUS"), (34, "PHY_DM"), (35, "PHY_DP"),
                         (16, "PM_SCL"), (19, "PM_SDA"), (3, "PM_IRQ")]:
         assert net(mcu[str(pin)]) == signal
     assert board.GetCopperLayerCount() == 4
@@ -92,6 +102,14 @@ def check_power(board, mcu):
                and z.GetDoNotAllowVias() and z.GetDoNotAllowZoneFills()
                for z in board.FindFootprintByReference("U1").Zones())
     assert any(z.GetLayer() == pcb.In2_Cu and z.GetNetname() == "/GND" for z in board.Zones())
+    rf, = (z for z in board.Zones() if z.GetZoneName() == "U1 RF 3.8 mm")
+    assert layers <= set(rf.GetLayerSet().Seq()) and rf.GetIsRuleArea()
+    assert rf.GetDoNotAllowPads() and rf.GetDoNotAllowTracks()
+    assert rf.GetDoNotAllowVias() and rf.GetDoNotAllowZoneFills()
+    anchor = board.FindFootprintByReference("U1").GetPosition()
+    for x in (-5.25, 5.25):
+        for y in (3.95, 8.15):
+            assert rf.GetBoundingBox().Contains(anchor + pcb.VECTOR2I_MM(x, y))
     assert all(isinstance(t, pcb.PCB_VIA) or t.GetLayer() != pcb.In2_Cu for t in board.GetTracks())
     print("U2 · 33/33 · VSET2, ramas, USB, capa de masa y exclusión RF correctos")
 
@@ -108,7 +126,7 @@ def check_copper(board, connector):
             for pad in f.Pads():
                 assert not pad.HitTest(via.GetPosition(), via.GetDrillValue() // 2), (
                     f.GetReference(), pad.GetNumber(), "taladro de vía sobre pad")
-    for signal, count in [("/USB_DP", 2), ("/USB_DM", 0)]:
+    for signal, count in [("/USB_DP", 2), ("/USB_DM", 0), ("/PHY_DP", 0), ("/PHY_DM", 0)]:
         assert len([v for v in vias if v.GetNetname() == signal]) == count
         for t in board.GetTracks():
             if t.GetNetname() != signal or isinstance(t, pcb.PCB_VIA):
@@ -161,6 +179,12 @@ def host(model, side, coords):
     board = pcb.LoadBoard(str(folder / f"{tag}-{side}.kicad_pcb"))
     u = pads(board, "U1")
     assert positions(u) == coords, (tag, side, "U1")
+    # Project the 10.5 x 3.8 mm antenna area onto both host copper faces.
+    corner = u["D1"].GetPosition() + pcb.VECTOR2I_MM(2.37, 25.20)
+    area = pcb.BOX2I(corner, pcb.VECTOR2I_MM(10.50, 3.80))
+    assert not any(t.HitTest(area, False, 0) for t in board.GetTracks()), (tag, side, "RF")
+    assert not any(p.HitTest(area, False, 0) for f in board.GetFootprints() for p in f.Pads())
+    assert not any(z.GetBoundingBox().Intersects(area) for z in board.Zones() if not z.GetIsRuleArea())
     signals = {k: net(p) for k, p in u.items()}
     for k, signal in POWER.items():
         assert signals[k] == signal

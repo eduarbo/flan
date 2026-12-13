@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+if BOARD_FLAN_U1
+config BOARD
+    default "flan_u1"
+config USB_NRFX
+    default y if USB_DEVICE_STACK
+config BT_CTLR
+    default BT
+endif
