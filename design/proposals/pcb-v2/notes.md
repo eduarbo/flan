@@ -1,5 +1,7 @@
 # Notes for a second PCB version
 
+**13 de diciembre de 2026.** El [estudio modular](README.md) parte de estas observaciones. Incluye las dos placas de prueba, los cierres desmontables, la comparación de consumo y los límites del conector USB-C. Las notas siguientes conservan el estado del primer armado.
+
 Collected from the first build of Flan36 revI (2026-11-24). See the [U1 controller study](u1-a0/README.md) and the [current revI and modular V2 plan](../../../docs/progress.md#plan-de-cierre-de-flan--13-de-diciembre-de-2026).
 
 - **Silkscreen labels.** Mark ON and OFF at SW1, BAT+ and GND at J1, and the name of each part by its footprint.

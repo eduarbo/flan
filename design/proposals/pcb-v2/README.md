@@ -1,0 +1,130 @@
+# Flan36 V2 · Estudio modular del 13 de diciembre de 2026
+
+**Estudio local de Lucca. Sin autorización de fabricación ni de alimentación.** Abrir `Flan36-V2.html` en el paquete local permite girar ambas mitades, alternar tres montajes y tres acabados y separar las piezas. En Touchpad se puede variar el uso diario y comparar dos familias de sensores. El visor funciona sin red.
+
+El diseño conserva los agujeros y la matriz de Flan36 revI. Requiere un chasis nuevo para intercambiar la carcasa. El firmware V1 del teclado actual sigue separado de la [U1 A0](u1-a0/README.md). El proyecto KiCad de la placa de teclas hereda los modelos de referencia de revI. Para estudiar la U1 con el sistema térmico y el cableado se usan los sólidos específicos de A0.
+
+## Qué se puede cambiar
+
+| Pieza | Cómo se libera | Qué permanece colocado |
+|---|---|---|
+| Carcasa de color | Con la alimentación desconectada, liberar los seguros por arriba, extraer los dos pasadores hacia el USB y retirar módulo y rellenos. Levantar la carcasa. | Chasis, PCB, batería, switches y plate. La tapa inferior de los cables permanece en el chasis. |
+| Marco Talavera | Desconectar el módulo, despejar el puente y liberar los dos clips delanteros y el trasero. La pantalla va sujeta al marco. | Plate y cinco fijaciones. El archivo histórico de imanes corresponde a otra revisión. |
+| Módulo lateral | Liberar solo el pasador del lado de la electrónica y levantar el soporte sin arrastrar el cable. Sustituirlo por el relleno al dejar libre el puerto. | El pasador del otro lado retiene la carcasa. Nunca intercambiar con tensión. |
+| Plate estructural | Retirar keycaps, switches de sus zócalos, marco y tornillos que sujetan el plate. Los tornillos cortos de la PCB pasan por sus huecos. | No exige desoldar los switches en este montaje hot-swap. Se conserva el plate para los cambios frecuentes de color. |
+
+En las dos placas, [plate.py](plate.py) abrió el STEP y cruzó las ventanas de 14 × 14 mm con las mallas de Choc y KLP en sus ángulos reales. Encontró material del reborde del switch que sobresale 0.50 mm por encima de la zona sólida del plate en los 36 puestos. El plate no puede salir verticalmente dejando esos switches fijos. El [marco vigente](../../../tools/freecad/rim_frame.py) usa clips y conserva los apoyos H4 y H5.
+
+### Interfaz mecánica
+
+Todas las cotas están en mm. X sigue a KiCad, Y se invierte en el STEP y la cara superior del PCB queda en Z 5.4. A la izquierda, el borde interior está en X 135 y el exterior en 18.25. Reflejar las fijaciones en X = 80 para la derecha. La controladora y la numeración de sus señales conservan la orientación.
+
+- Dos orejas del chasis por lado en Y 26.5–31 y 40–44.5. Los dos ganchos del módulo ocupan Y 21.5–25.5 y 45.5–49.5. El alojamiento admite el mismo relleno si no hay módulo.
+- Un pasador de sección 2.40 × 2.40 por lado, eje 3.5 hacia afuera y Z 3, con 0.25 por cara y 0.35 entre oreja y carcasa. Reservar 36 hacia el USB para extraerlo. El conjunto añade hasta 8.4 de ancho por borde sin accesorio. La extensión llega a X 184 en la izquierda, 49 más allá del chasis. Dejar ese espacio entre mitades.
+- La guía recta inicial retenía verticalmente pero permitía que el pasador retrocediera. [retention.py](retention.py) añade un diente inferior. Al desplazarlo 0.35 hacia afuera no topa. A 0.70 interfiere 0.444 mm³ en ambos lados de cada mitad y en la probeta. La primera ventana quedaba oculta bajo el puente del touchpad. Ahora un calibre de Ø1.4 alcanza el diente desde arriba. La geometría permite ensayar 1.05 de liberación en el extremo. Falta comprobar la flexión real, fuerza, orientación de impresión, rotura y desgaste.
+- [mechanical.py](mechanical.py) verificó los STEP reabiertos, el barrido de los pasadores rectos y cinco alturas de extracción, con las dos bases U1, las tapas, los marcos y los plates Color rim. Las teclas dejan al menos 3.44 hasta la carcasa en planta. Los volúmenes nuevos guardan 0.60 al acceso SW1, 2.21 a la zona reservada al cable USB y 0.30 a la proyección de antena. Esas distancias describen las piezas añadidas. El conector USB y la radio siguen sujetos a sus propias pruebas.
+- Los módulos se apoyan a la cota inferior de la tapa de cables, Z −2.75. Si se usan patas, hay que igualar la altura real bajo el módulo. Medir balanceo, torsión del soporte, alcance del pulgar y golpes durante transporte. El imán no interviene en la sujeción.
+
+El paquete incluye los cierres **con seguro**. Para probar primero solo el mecanismo se usan `lock-base`, `lock-sleeve` y `lock-key`. La holgura es nominal, las probetas no traen perfil de laminado. Verificar que el seguro entre sin forzar, retenga al tirar, salga al presionarlo y mantenga la retención tras cambios repetidos antes de ensayar el chasis. Rechazar cualquier contacto con interruptor, batería o cables.
+
+## Montajes y límites eléctricos
+
+1. **Pantalla sola.** nice!view en J2, marco Talavera y ambos rellenos. La entrada al bootloader de la nice!nano se mantiene en el reset físico.
+2. **Touchpad en vez de la pantalla.** El soporte toma carga del lateral y pasa sobre el hueco. [Cirque Gen6s TM023023-1-306I](https://www.cirque.com/glidepoint-circle-trackpads/) usa I²C, seis contactos y una envolvente de referencia Ø23 × 5.05. [Pinnacle TM023023](https://www.mouser.com/pdfdocs/TM023023_SPI-I2C-PINNTrackpad_SPEC1-11.pdf#page=5) usa otro conector de 12 contactos. Su máximo sin cubierta adicional es Ø23.45 × 5.36. En el alojamiento original quedaban solo 0.075 por lado. [pinnacle.py](pinnacle.py) genera la segunda cuna con 0.30 nominales por lado y Z máximo 22.76.
+3. **Trackball lateral y pantalla reubicada.** [Pimoroni PIM447](https://shop.pimoroni.com/products/trackball-breakout) ocupa 25 × 22 × 11. La bola del visor es ilustrativa. El fabricante indica 3.3 o 5 V. **No conectarlo a la salida propuesta de 3.0 V.** [display.py](display.py) gira la nice!view 90° en sentidos opuestos, abre paso a los contactos y deja 0.30 bajo el respaldo y 0.40 al espaciador y al zócalo. El módulo, el adaptador y su fijación final siguen sin calificar. La pantalla horizontal también requerirá rotar el contenido en firmware.
+
+[port.py](port.py) genera un inserto para el marco sin pantalla y evalúa una salida provisional desde J3. Un calibre vertical de 10.2 × 0.5 pasa por el hueco. La banda horizontal de 0.20 deja 0.25 al marco y 0.30 al soporte del touchpad. Son dos secciones de control independientes. No demuestran que se pueda doblar el flex, soldarlo ni aliviar la tracción. Faltan además el retorno J2 para la pantalla desplazada, las tolerancias del cable real, retención del inserto y validación del sensor en su cuna.
+
+### Asignación y alimentación
+
+[mate.py](mate.py) coteja las dos placas generadas y el KiCad de U1 A0. Ambos campos de 24 contactos coinciden y la zona de exclusión de antena sigue libre de cobre de la placa de teclas. Los diez pads de J3 miden 0.6 × 1.2, paso 1.0, Y 25.60 y centro X 122.8 / 37.2. **Son pads de prueba.** El pin 1 está en el extremo de menor X en ambas mitades.
+
+| J3 | Función | Recurso A0 |
+|---|---|---|
+| 1 y 10 | GND | Retorno |
+| 2 | V_AUX | LSOUT2 a través de R3, apagada |
+| 3, 4, 5 | SDA, SCL, IRQ | P0.14, P0.16, P0.15 |
+| 6, 7, 8, 9 | SCK, MOSI, MISO, CS | P0.19, P0.21, P0.23, P0.25 |
+
+El FFC de cada sensor exige su propio adaptador. La interfaz común en esta etapa es mecánica. Para el adaptador eléctrico hay que verificar identificación, orientación del contacto 1, tensión, resistencias de bus, estado al desconectar y ausencia de retorno por GPIO. J2 conserva su propia rama. Los datos de batería y la protección de polaridad estudiada provienen de la U1 A0. Con nice!nano se mantienen las limitaciones de revI.
+
+La pantalla original y TWIM0 comparten 0x40003000 en el árbol del nRF52840 fijado en el repositorio. [buses.py](buses.py) probó SPIM2 para el panel en 0x40023000, TWIM1 para el gestor y TWIM0 para el puerto. No cambia la placa ni el firmware en uso. En las dos compilaciones ARM de banco, con RC, el incremento frente al panel A0 fue de 212 bytes de imagen por lado. Se ocuparon 74 456 bytes de RAM a la izquierda y 61 884 a la derecha. Se verificaron los símbolos de bajo consumo. El ensayo no incorpora controlador de puntero ni habilita AUX. Se descartan los binarios al terminar.
+
+### Consumo antes de elegir el puntero
+
+Objetivo de la [U1](u1-a0/README.md#presupuesto-de-energía) de 30 días, 76 mAh útiles previstos y márgenes de 173 / 813 µAh al día. [pair_energy.py](pair_energy.py) supone batería de 3.7 V, salida de 3 V y 90 % de eficiencia, sin coste de encendido, transmisión adicional ni reposo del accesorio. Las corrientes de las fichas se usan como hipótesis a 3 V. Cirque ensayó Pinnacle a 3.3 V. La capacidad de la celda hasta el corte de Flan sigue sin medir.
+
+| 10 minutos activos diarios y el resto sin alimentación | Coste extra estimado | Margen izquierdo | Margen derecho |
+|---|---:|---:|---:|
+| Gen6s, 11.6 mA | 1 742 µAh | −1 568 µAh | −928 µAh |
+| Pinnacle, 2.9 mA | 435 µAh | −262 µAh | +378 µAh |
+
+**Ensayar primero Pinnacle a la derecha en batería**, una vez identificados la pieza exacta y el adaptador. Los 40 µA de sueño de su ficha requieren un intervalo táctil de tres segundos. Su apagado profundo no detecta el tacto. Con 870 µA de sueño en Gen6s tampoco cabe mantener el sensor alimentado. Estudiar activación por tecla o capa de puntero y corte al salir. No equiparar el USB de la izquierda con alimentación de la derecha. Medir el incremento en ambas mitades y la primera acción tras reactivar.
+
+Para comparar en banco, usar un directorio con doce CSV de descarga `{before,after}-{left,right}-{typing,pause,sleep}.csv`. Igualar estado, duración, escena, radio y tráfico. Los registros deben provenir de la entrada de batería, con columnas `time_us,current_ua` o formato Nordic. En cada estado las cuatro capturas deben durar lo mismo. El intervalo máximo procede del instrumento. Usar la menor capacidad útil medida de ambas celdas antes de reserva. El verificador marca tanto la regresión diaria por lado como el exceso sobre el presupuesto. Una mejora en la izquierda no oculta una regresión derecha. No extrapolar esta prueba a una autonomía real.
+
+## PCB, tiras y fabricación
+
+- [board.py](board.py) deriva dos copias en KiCad 10.0.6. El [PCM12SMTR](https://www.littelfuse.com/assetdocs/littelfuse-ck-slide-pcm-series-datasheet?assetguid=d2f6a96c-7a9a-4c4e-a5aa-4fe3075dffe5#page=2) conserva la posición y el común. En la izquierda se conecta BAT+ al contacto 3. En la derecha sigue en 1. Los dos contactos de encendido quedan hacia USB. Se añadieron marcas de alimentación, polaridad e identificadores. Permanecen en su posición los 108 pads numerados por mitad. Cero infracciones ERC y DRC, conexiones abiertas o diferencias con el esquema bajo las reglas de revI. Probar el sentido real y el cable de batería antes de conceder aceptación.
+- [gauges.py](gauges.py) genera dos plantillas **para evaluación en frío**. La muesca apunta al USB. Dos filas de 12, paso 2.54, separación 15.24, orificios de 1.0 en la inferior y 0.8 en la superior. Validar el diámetro impreso. Retirar las plantillas y comprobar que las dos tiras quedan verticales por sí solas y mantienen contacto tras desmontar. La plantilla no acredita retención, ni sustituye al portador permanente. No usarla al soldar.
+- [usb_window.py](usb_window.py) estudia el [J6 de Same Sky](https://www.sameskydevices.com/product/resource/uj20-c-h-g-msmt-3-p16-tr.pdf#page=2) contra la [tolerancia publicada por JLCPCB](https://jlcpcb.com/capabilities/pcb-capabilities). Al exigir como hipótesis 0.05 de separación y 0.05 de solape, el cuerpo largo deja solo 0.0028 de ventana axial nominal. Con ranuras reducidas 0.08, el margen es −0.040. Manteniendo centro, anillo y margen de cobre al borde, la ranura frontal solo puede crecer de 1.60 a 1.62. Incluso así falta 0.030. La U1 queda sin calificar. Resolver cotas correlacionadas, registro, montaje y espesor con proveedor y muestra. El recorte de J6 pertenece únicamente a la controladora.
+
+### USB-C y cierre del marco
+
+El ensayo anterior de A0 verificaba espacio para el cable y continuidad del sólido. Al medir cuánto material de cada diente entraba en la pared de la base se encontró el fallo. En Flan36 el rebaje dejaba **0 mm³** de los 0.148 originales. Además, al retrasar la boca 0.455 mm, el plástico del cable invadía 0.521 mm³ del marco. El marco original de revI sigue intacto.
+
+**Usar el marco y el chasis V2 como pareja.** [usb_clips.py](usb_clips.py) cambia los brazos delanteros por dos lengüetas verticales de 1.60 × 0.70 mm en cada mitad. Conserva el cierre trasero. Los cuatro dientes nuevos entran 0.25 mm en sus alojamientos, con 0.140 mm³ por diente. Admiten 0.05 mm de levantamiento y topan a 0.30 mm. Se comprobó el espacio para desplazar la punta 0.30 mm durante la liberación. La cubierta del cable de 12.35 × 6.50 mm, radio 1.25 y altura de tira variable en ±0.254, deja 0.35 mm al marco y a la base. Falta ensayar resistencia, flexión, cable real y desmontajes repetidos.
+
+[usb_trial.py](usb_trial.py) genera una copia temporal de U1 con el contorno exterior original. El fondo pasa de 6.70 a 6.98. Se acortan los doce pads posteriores de 1.10 a 0.82, se conservan sus extremos interiores y se ajustan los alivios de las esquinas. Las ranuras pasan a 0.60 × 2.18 y 0.60 × 1.86. Se retira cobre de masa en los alivios y se desplaza un tramo de J2_MOSI 0.05 en In1.Cu. El DRC se hizo tras rellenar las zonas, con reglas originales, cero infracciones, cero conexiones abiertas y paridad con el esquema. El paquete de PCB contiene solo las dos placas de teclas.
+
+| Cuerpo y cola en mm | Ventana A0 | Ventana de ensayo | Posición de la boca de ensayo hacia el interior |
+|---|---:|---:|---:|
+| 6.20 y 0.60 | −0.2427 | +0.0373 | 0.4400 a 0.4773 |
+| 6.80 y 0.60 | −0.2627 | +0.0273 | 0.1027 a 0.1300 |
+
+Se combinan las dos reservas axiales de 0.05 con una reducción de ranuras de 0.08, desplazamiento adverso de 0.075 por eje y patas supuestas 0.20 más largas. También se probaron colas de 1.00. En una comprobación independiente del STEP se evaluó el perfil nominal con calibre de 9.34 de ancho y desplazamiento transversal de ±0.075. La distancia mínima a las esquinas fue 0.0237 para el cuerpo largo y 0.075 para el corto. **Las posiciones axiales no coinciden.** La tolerancia del fondo fresado puede agotar la ventana. Antes de adoptar una variante faltan cotas correlacionadas del conector, tolerancias de fabricación y registro, criterio de solape, soldadura y pruebas de inserción, tracción y datos en las dos orientaciones.
+
+### Comparación de repuestos
+
+Referencias de catálogo en USD para EE. UU., consultadas el 13 de diciembre de 2026. Precios indexados, sin impuestos, sin validar stock efectivo ni cotizar el código postal. Mantener las compras en espera.
+
+| Un proveedor por opción | Para dos mitades | Con repuesto | Límite |
+|---|---:|---:|---|
+| [Samtec SL-112-G-19](https://www.samtec.com/products/sl-112-g-19) y [BBL-112-G-E](https://www.samtec.com/products/bbl-112-g-e) | 4 de cada, 43.76 | 5 de cada, 54.70 | Precio OEM, flete y entrega inciertos. |
+| [DigiKey SL-114-G-19](https://www.digikey.com/en/products/detail/samtec-inc/SL-114-G-19/6693893) y [BBL-112-G-E](https://www.digikey.com/en/products/detail/samtec-inc/BBL-112-G-E/1099342) | 4 de cada, 50.24 | 5 de cada, 62.80 | La hembra requiere recorte. Con [envío desde 4.99](https://www.digikey.com/), mínimos orientativos de 55.23 y 67.79 en un paquete. |
+| [Typeractive EZ-Solder](https://typeractive.xyz/products/ez-machine-sockets-and-headers) | 2 kits, 18 | 3 kits, 27 | Anuncia envío gratuito desde 25. Falta altura total, disponibilidad y prueba de retención. |
+
+Los recortes sobrantes de una tira de 14 no dan una tira completa adicional. La combinación de Samtec tiene 3.8862 de altura nominal. Su extremo alto invade el marco Color rim de revI. Ver [ensayos y combinaciones de Amazon](../../../docs/level-stack.md#controller-clearance). No sustituir una mitad de la pareja con los Mill-Max sueltos.
+
+## Reproducción local
+
+Desde la raíz en macOS con KiCad 10.0.6, CadQuery 2.6.1, NumPy, Shapely, Node, las dependencias fijadas en `viewer` y Playwright. Preparar los STEP A0 de Flan36 con [export.sh y verify_fit.py](u1-a0/README.md#reproducir-desde-la-raíz-en-macos). Los generadores conservan las carpetas de piezas existentes y requieren una salida nueva para regenerar esas piezas. Usar un directorio de trabajo limpio o preservar la salida anterior antes de repetirlos.
+
+```sh
+set -eu
+v=design/proposals/pcb-v2
+k=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
+"$k" -B "$v/board.py"
+"$k" -B "$v/mate.py"
+"$k" -B "$v/usb_window.py"
+"$k" -B "$v/usb_trial.py"
+python3 -B "$v/mechanical.py"
+python3 -B "$v/retention.py"
+python3 -B "$v/display.py"
+python3 -B "$v/pinnacle.py"
+python3 -B "$v/usb_clips.py"
+python3 -B "$v/port.py"
+python3 -B "$v/gauges.py"
+python3 -B "$v/plate.py"
+python3 -B "$v/pair_energy.py"
+python3 -B "$v/test_pair_energy.py"
+# Requiere FLAN36_ZMK_WORKSPACE y CROSS_COMPILE del entorno fijado de U1.
+python3 -B "$v/buses.py"
+python3 -B "$v/review.py"
+node "$v/test_review.cjs"
+python3 -B "$v/package_study.py"
+```
+
+Para comparar capturas se usa `python3 -B "$v/pair_energy.py" --trazas "$CARPETA" --max-gap-us "$INTERVALO_US" --hasta-corte-mah "$CAPACIDAD_MAH"`. No se incluyen trazas ficticias en el paquete.
+
+Las carpetas de trabajo quedan en `build/flan-v2`. El ZIP selecciona los modelos finales y separa los volúmenes de referencia. El visor incorpora las geometrías de Flan36 y los componentes de terceros identificados en [ATTRIBUTION.md](../../../ATTRIBUTION.md).

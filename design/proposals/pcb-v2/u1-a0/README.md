@@ -6,6 +6,8 @@
 
 El [ensamble de inspección](stack.py) genera `build/flan-u1-a0/Flan36-U1-A0.FCStd` con 19 objetos por lado. Activar la visibilidad de pantalla, marco, base y tapa para cerrar el conjunto. Ocultar U1 deja ver los dos terminales del sensor y el par de 105 mm. La mitad derecha está trasladada 125 mm para separar las dos vistas. Las teclas y las piezas ajenas al corte se omiten.
 
+**Corrección del 13 de diciembre.** El rebaje para el cable de esta copia A0 elimina el enganche delantero del marco Flan36. La prueba anterior comprobaba el paso de la clavija y el número de sólidos. Los dientes podían desaparecer sin dividir la pieza. Conservar este conjunto para inspección. El [ensayo modular](../README.md#usb-c-y-cierre-del-marco) incorpora marco y chasis revisados como pareja y comprueba que los cuatro dientes hagan tope. No extrapolarlo a Flan42, 46 o 54.
+
 ## Presupuesto de energía
 
 Objetivo de diseño de **30 días por mitad** con la [PKCELL LP401230 con PCM](https://cdn-shop.adafruit.com/product-files/1570/1570datasheet.pdf#page=2). Se presupuestan los 95 mAh mínimos de fábrica y un 20 % de reserva. Quedan 76 mAh, **2.533 mAh/día o 105.56 µA de promedio**. La ficha mide hasta 3.0 V. Hay que verificar la capacidad útil hasta el corte de Flan a 3.3 V. El esquema conservaba un presupuesto anterior de 80 mAh. Ahora coincide con los 76 mAh de este cálculo. Ninguna cifra de autonomía está medida en esta controladora.
@@ -92,6 +94,8 @@ El conector J1 de **esta controladora** se inserta en U1 de la placa de teclas. 
 
 J3 y J4 son pads de prueba, accesibles retirando la pantalla. No hay conector universal definido. Para un touchpad se reserva I²C e IRQ, para un trackball SPI e IRQ. El mismo puerto podría salir por una placa adaptadora que reemplace el display o por un flex lateral para conservarlo. Falta validar altura, retención, alimentación y controladores de cada sensor. Intercambiar sin USB ni batería.
 
+El [ensayo de buses](../buses.py) separa la pantalla en SPIM2, la expansión en TWIM0 y el gestor en TWIM1. El panel en SPIM0 y TWIM0 comparten periférico. El cambio de ensayo enlazó en ambas mitades de Flan36 con 212 bytes más de imagen por mitad. AUX sigue apagada. El firmware de banco de A0 conserva su asignación original.
+
 **[Firmware ZMK de banco](firmware/README.md).** La placa flan_u1 conserva la matriz, usa P0.09 y P0.10 como GPIO y P0.18 como RESET. La pantalla usa SPI0 y el gestor usa TWIM1. La expansión queda apagada. Antes de habilitar [punteros](https://zmk.dev/docs/hardware-integration/pointing) faltan las pruebas de consumo, los controladores y la validación de recursos. No grabar el firmware de nice!nano en esta placa.
 
 ## Pruebas locales del 12 de diciembre de 2026
@@ -138,6 +142,8 @@ J3 y J4 son pads de prueba, accesibles retirando la pantalla. No hay conector un
 | 6.20 y 0.60 mm | +0.023 | +0.073 | +0.030 | −0.093 | −0.027 |
 
 Se modelan patas rectangulares de 0.20 mm de ancho supuesto y 1.20/0.80 mm de largo. [JLCPCB](https://jlcpcb.com/capabilities/pcb-capabilities) publica +0.13/−0.08 mm para ranuras metalizadas y ±0.075 mm para posición de taladros. Se ensaya una reducción de 0.08 mm en ambas dimensiones, primero centrada y luego con un desplazamiento adverso de 0.075 mm en cada eje. La última columna solo alarga las patas 0.20 mm. Son sensibilidades independientes con el recorte nominal. Falta confirmar las cotas correlacionadas de carcasa, patas y colas, el registro respecto al fresado y la resistencia de la soldadura. **La adaptación sigue sin calificar.**
+
+**Ensayo posterior.** Con 0.05 mm de separación axial y 0.05 mm de solape supuestos, [la ventana de A0](../usb_window.py) cae a +0.0028 mm para el cuerpo largo y a −0.040 con la ranura reducida. La [variante de estudio](../README.md#usb-c-y-cierre-del-marco) varía el fondo del recorte, las ranuras, el cobre de las colas, el plano de masa y un tramo de MOSI en una copia temporal. Sigue sin existir una posición única válida para todos los extremos.
 
 ## Siguiente etapa y aceptación
 

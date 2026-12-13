@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+const { chromium } = require(process.env.FLAN36_PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+const {pathToFileURL} = require('node:url');
+const path = require('node:path');
+
+(async () => {
+  const out = path.resolve(__dirname,'../../../build/flan-v2');
+  const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
+  try {
+    const page = await browser.newPage({viewport:{width:1190,height:890}});
+    const errors = [];
+    page.on('pageerror', e=>{ errors.push(e.message); console.error(e.message) });
+    page.on('request', r=>{ if(!r.url().startsWith('file:')) errors.push(r.url()) });
+    await page.goto(pathToFileURL(path.join(out,'Flan36-V2.html')).href);
+    await page.waitForSelector('#loading',{state:'hidden', timeout:45000});
+    const shows = new Set();
+    async function snap(file){
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      const result=await page.screenshot({path:path.join(out,file+'.png'),fullPage:true});
+      assert(result.length>26000);
+      shows.add(require('node:crypto').createHash('sha256').update(result).digest('hex'));
+    }
+    const pick = async (id,i)=>{
+      const b=page.locator('#'+id+' button').nth(i);
+      await b.click();
+      assert.equal(await b.getAttribute('aria-pressed'),'true');
+    };
+    await snap('pantalla');
+    await pick('choice',1); await pick('theme',2); await snap('touchpad');
+    assert.match(await page.locator('#estimate').textContent(), /Pinnacle.*Exceso de 262/);
+    await pick('side',1);
+    assert.match(await page.locator('#estimate').textContent(), /Quedan 378/);
+    await pick('sensor',0);
+    assert.match(await page.locator('#estimate').textContent(), /Gen6s.*Exceso de 928/);
+    await page.locator('#minutes').fill('1');
+    assert.match(await page.locator('#estimate').textContent(), /Quedan 639/);
+    await pick('choice',2); await pick('theme',1); await pick('side',1); await snap('extension');
+    for (let i=1;i<=4;i++) await pick('steps',i);
+    await snap('desmontaje');
+    await page.setViewportSize({width:360,height:800});
+    await page.locator('#reset').click(); await snap('movil');
+    assert.equal(shows.size,5);
+    assert.deepEqual(errors,[]);
+    console.log('Offline · both halves, three assemblies, five positions, three finishes, desktop and mobile');
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1});

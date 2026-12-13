@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flan36 · Estudio modular V2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#152e2e;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1380px;margin:auto;padding:clamp(15px,3vw,46px)}
+header,nav,.controls,.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.top{justify-content:space-between}
+header{border-bottom:1px solid #c4cbc4;padding-bottom:18px}strong{font-size:22px;letter-spacing:-1px}
+small,label,.tag{font-weight:650;letter-spacing:.08em;text-transform:uppercase;font-size:11px}.tag{color:#9c4523}
+h1{font-weight:530;font-size:clamp(25px,3.15vw,46px);letter-spacing:-.045em;line-height:1.08;margin:24px 0}
+button{font:inherit;font-size:14px;font-weight:550;border:none;border-radius:7px;padding:10px 14px;color:inherit;background:transparent;cursor:pointer}
+button[aria-pressed=true]{background:#193c3b;color:white}button:hover{box-shadow:0 0 0 1px #698988}
+nav{border-radius:10px;background:#e6e8e0;gap:4px;padding:4px}
+#view{position:relative;background:radial-gradient(ellipse at 46% 40%,#fbfcf9,#dce3dc);min-height:360px;height:clamp(400px,53vh,680px);border-radius:16px;margin:16px 0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}#reset{position:absolute;right:12px;top:12px;background:#ffffffb8}
+#hint{position:absolute;bottom:14px;left:18px;font-size:12px;pointer-events:none}#loading{position:absolute;inset:40% 0 auto;text-align:center}
+section{display:grid;grid-template-columns:minmax(0,1.55fr) 1fr;gap:28px;align-items:start}
+.controls{margin-top:10px;gap:5px}#steps{display:flex;gap:4px;flex-wrap:wrap}#steps button{background:#e3e7df}#steps button[aria-pressed=true]{background:#c3582c}
+p{margin:6px 0 14px;max-width:62ch;font-size:14px}aside{border-left:1px solid #bac7be;padding-left:22px}
+footer{margin-top:24px;color:#506660;font-size:12px}a{color:inherit}
+@media(max-width:710px){section{grid-template-columns:1fr;gap:8px}aside{border:none;padding:0}button{font-size:13px;padding:9px 10px}#view{min-height:290px;height:42vh}header{gap:4px}nav{gap:1px}#hint{font-size:11px;bottom:8px}h1{margin:16px 0}header strong{font-size:18px}}
+[hidden]{display:none!important}#power{margin-bottom:12px}#sensor{width:fit-content;margin:8px 0}input{display:block;margin:9px 0;width:100%;accent-color:#193c3b}
+#estimate{font-size:14px;font-weight:650;margin-bottom:6px}#power p:last-child{font-size:12px}
+</style>
+<main>
+<header><strong>Flan36 <span style="font-weight:400">/ V2</span></strong><span class="tag">Estudio de ajuste · Sin fabricar</span></header>
+<div class="top"><h1>Una base, tres montajes</h1><nav id="side" aria-label="Mitad"><button>Izquierda</button><button>Derecha</button></nav></div>
+<div class="top"><nav id="choice" aria-label="Montaje"><button>Pantalla</button><button>Touchpad</button><button>Trackball + LCD</button></nav>
+<nav id="theme" aria-label="Acabado"><button>Terracota</button><button>Índigo</button><button>Salvia</button></nav></div>
+<div id="view"><canvas aria-label="Modelo de Flan36. Arrastra para girar y usa la rueda o dos dedos para acercar."></canvas>
+<span id="loading">Cargando las piezas…</span><button id="reset">Centrar ↺</button><span id="hint">Gira y acerca · Pasadores en amarillo</span></div>
+<section><div><label>Orden de desmontaje</label><div class="controls" id="steps"><button>Armado</button><button>Pasadores</button><button>Módulo</button><button>Carcasa</button><button>Marco</button></div>
+<p id="action" aria-live="polite"></p></div><aside><small id="name"></small><p id="note"></p><div id="power" hidden><nav id="sensor" aria-label="Sensor y soporte"><button>Gen6s</button><button>Pinnacle</button></nav>
+<label for="minutes">Uso activo <span id="use"></span></label><input id="minutes" type="range" min="0" max="30" value="10">
+<p id="estimate" aria-live="polite"></p><p>Estimación a 30 días con 76 mAh útiles, 3.7 V de batería y 90 % de eficiencia. Sensor a 3 V, apagado el resto del día. Faltan radio adicional, arranque y mediciones.</p></div><p id="gap"></p></aside></section>
+<footer>Flan36 · Talavera · Geometría exterior. Se omiten la electrónica interior y el cableado. Los sensores representan su volumen máximo de estudio. No conectar.
+<br>Keycaps KLP Lame de braindefender · CC BY-SA 4.0 · Three.js · MIT · Flan · GPL-3.0-or-later. Ver las atribuciones del repositorio.</footer>
+</main>
+<script>const data=/*DATA*/</script>
+<script>/*APP*/</script></html>

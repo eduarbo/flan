@@ -15,7 +15,7 @@
 
 ## Plan de cierre de Flan · 13 de diciembre de 2026
 
-**Alcance local.** La prioridad es que el teclado revI actual se pueda seguir configurando y que el ahorro cubra todas las pantallas. En paralelo queda el estudio de la controladora que reutiliza esa PCB. La placa base modular es la etapa siguiente. Lucca mantiene este plan. Una compilación no demuestra ajuste, consumo ni funcionamiento en una placa física.
+**Alcance local.** El configurador sigue dando soporte a revI. Lucca mantiene en paralelo los estudios de la controladora U1 sobre esa PCB y de la [base modular V2](../design/proposals/pcb-v2/README.md). Las comprobaciones digitales no acreditan ajuste físico, carga ni autonomía.
 
 ### 1. Firmware V1 y configurador
 
@@ -32,17 +32,17 @@
 | Prioridad | Estado y dependencia | Próxima acción de Lucca y criterio de cierre |
 |---|---|---|
 | 2.0 · Carga izquierda revI | **Diagnóstico físico pendiente**. El [intercambio de baterías](../design/proposals/pcb-v2/notes.md) situó el problema en la mitad izquierda. | Distinguir la controladora de sus uniones RAW y GND en banco. Separar la reparación de la medición de consumo. Verificar carga y descarga reales antes de atribuir al firmware una mejora de autonomía. |
-| 2.1 · Montaje revI | **Parcial**. Los pines sueltos fallaron. Hay una propuesta de tiras fijas y modelos locales. | [Contrastar las alternativas](parts.md) con una muestra real. Exigir retención vertical sin ayuda, continuidad y holgura con pantalla y marco. Comparar costo entregado, kits, repuestos y número de envíos antes de recomendar un pedido. |
-| 2.2 · Controladora U1 sobre revI | **Parcial**. Estudio digital. El dictamen del fabricante afecta la fabricación. | Cotejar la respuesta de JLCPCB con el recorte **9.64 mm** y ranuras delanteras **1.60 mm**. La consulta inicial usó **9.24 y 1.20 mm**. Aplicar la [tabla de aceptación de U1](../design/proposals/pcb-v2/u1-a0/README.md#siguiente-etapa-y-aceptación) para USB-C, cableado, batería, protección térmica, RF, tolerancias y consumo. La espera no bloquea V1. |
-| 2.3 · V2 modular | **Diseño pendiente**. Conservar soporte de revI. | Partir de las [notas del primer armado](../design/proposals/pcb-v2/notes.md). Definir desmontaje de carcasa y marco, comprobar si el plate puede salir sin desoldar, probar cambios repetidos de tema y definir fijación común. Verificar en CAD y luego con prototipo las opciones de sustituir, reubicar o extender la pantalla con touchpad o trackball y medir el consumo de cada módulo. |
+| 2.1 · Montaje revI | **Parcial**. Las piezas sueltas fallaron. Hay dos plantillas de 24 contactos para evaluación en frío y una [comparación de kits y repuestos](../design/proposals/pcb-v2/README.md#comparación-de-repuestos). | Probar [tiras con portador](parts.md) sin la plantilla. Exigir retención vertical, continuidad y holgura con pantalla y marco tras varios cambios. Confirmar existencias y coste entregado con repuestos en un envío antes de cualquier compra. |
+| 2.2 · Controladora U1 sobre revI | **Parcial**. El montaje A0 pierde margen axial en USB-C. La variante con ranuras de 2.18 y 1.86 mm pasa el DRC en copia, con posiciones de montaje distintas según el cuerpo. | Cotejar el dictamen de JLCPCB con A0, recorte de **9.64 mm** y ranuras delanteras de **1.60 mm**. La consulta mencionaba **9.24 y 1.20 mm**. Exigir límites propios para la variante. Aplicar la [tabla de aceptación de U1](../design/proposals/pcb-v2/u1-a0/README.md#siguiente-etapa-y-aceptación) para USB-C, cableado, batería, protección térmica, RF y consumo. |
+| 2.3 · V2 modular | **Prototipo digital.** Hay dos PCB ruteadas de estudio, carcasa, marco, pasadores, probetas y tres montajes en el visor sin red. | Validar los puntos siguientes en el orden indicado. El teclado actual conserva su propia guía y sus descargas. |
 | 2.4 · Distribución | **Solo local por indicación de Eduardo**. | Mantener las descargas y el respaldo verificables. La web pública, las publicaciones, los pedidos, la fabricación y el flasheo quedan fuera de esta entrega. |
 
 ### Orden de trabajo de la V2
 
-1. **Base eléctrica.** Resolver orientación de SW1, serigrafía, polaridad y lectura de batería. Verificar ambos lados con el mismo checklist y conservar la guía revI independiente.
-2. **Cambio de tema.** Probar primero marco y carcasa intercambiables con la batería y la placa en su sitio. Medir acceso, holguras y desgaste de los cierres. Evaluar el plate por separado, incluyendo el acceso a los switches.
-3. **Interfaz de módulos.** Definir referencia mecánica, zona libre, conector, alimentación desconectable y presupuesto energético antes de fijar el pinout. Comparar tres montajes con un mismo sistema de sujeción.
-4. **Prueba de intercambio.** Montar pantalla sola, touchpad en su lugar y trackball en una extensión con pantalla reubicada. Verificar alcance de dedos, paso de cables, despeje de antena y USB, desconexión eléctrica, reposo y despertar. Registrar lo que requiere herramientas o retirar switches.
+1. **Base eléctrica.** Ambas mitades conservan los 108 contactos numerados, el conmutador enciende hacia USB y se indican los polos de J1. Pasaron ERC, DRC, paridad y el cotejo de los 24 contactos de U1. Verificar el interruptor y el arnés reales. Contrastar VBAT y el estado del cargador con el banco.
+2. **Cambio de tema.** El recorte del cable de A0 anulaba los dos dientes delanteros. En el [marco V2](../design/proposals/pcb-v2/usb_clips.py) se comprueban los dos topes por lado y el paso del cable. Probar primero el seguro y los pasadores, luego el conjunto. Medir esfuerzo, desgaste y acceso con todos los soportes. El plate exige sacar los 36 switches del par, sin desoldar. La carcasa exterior se separa con la matriz en su sitio.
+3. **Interfaz de módulos.** Se verificaron el acceso a J3, dos secciones de cable y la distribución de buses en dos imágenes ARM de ensayo. Falta cerrar el flex real, anclaje, protección contra conexión invertida, controlador del sensor y rotación de la pantalla. Mantener AUX apagada hasta verificar tensión, desconexión y corrientes de retorno.
+4. **Intercambio y consumo.** Comparar pantalla, touchpad en su lugar y extensión con trackball y pantalla reubicada. La tensión del PIM447 es incompatible con la salida propuesta. El presupuesto orienta el primer ensayo a Pinnacle a la derecha. Medir también el coste de radio en la izquierda, primera acción, reposo y despertar. Usar [trazas pareadas](../design/proposals/pcb-v2/pair_energy.py) y comprobar ambos márgenes por separado.
 
 ## Stability and first-build preparation · 2026-10-20
 
