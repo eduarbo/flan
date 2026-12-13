@@ -42,6 +42,24 @@ def check_cutout(step):
     if gap(8.94, 6.80) < .001:
         print("J6 · posible interferencia a 6.80 mm con la boca fija · sin calificar", flush=True)
 
+    # The connector envelope stays at the datasheet coordinates. Check the
+    # four tabs against the exported board rather than an idealized drill.
+    tabs = [s for s in step.Solids if abs(s.BoundBox.XLength - .20) < .001
+            and abs(s.BoundBox.ZLength - .70) < .001
+            and abs(abs(s.BoundBox.Center.x - mouth.Center.x) - 5.62) < .001]
+    assert len(tabs) == 4
+    for depth, tail, shift in ((6.80, .80, .14), (6.20, .60, -.16)):
+        clearances = []
+        for tab in tabs:
+            moved = tab.copy()
+            moved.translate(V(0, shift, 0))  # STEP +Y points out of the case
+            clearances.append(slab.distToShape(moved)[0])
+        body_gap = gap(9.34, depth, dy=shift)
+        overlap = depth + tail - shift - 6.91
+        assert min(clearances) > .01 and body_gap > .039 and overlap > .049
+        print(f"J6 · cuerpo {depth:.2f} · holgura {body_gap:.3f} · patas {min(clearances):.3f}"
+              f" · solape teórico {overlap:.3f} mm · solo sensibilidad", flush=True)
+
 
 def cable_study(side, model, frame, base, display):
     """Sweep a metal plug and an upper-bound overmold through the case opening."""

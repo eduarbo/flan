@@ -43,6 +43,36 @@ def positions(row):
     return {k: tuple(p.GetPosition() - d1) for k, p in row.items()}
 
 
+def check_slot_travel(slots, land_start):
+    """Signed axial travel in mm with a centered shell and square-ended tabs."""
+    # Same Sky p. 2. Positive displacement is toward the solder lands.
+    # 0.20 mm anchor width is an envelope assumption, not the tail tolerance.
+    def window(body, tail, shrink=0, dx=0, dy=0, extra_tab=0):
+        low = land_start - body - tail  # zero overlap
+        high = 6.70 - body             # shell touches the cut
+        for center, width, length in slots:
+            tab_center, tab_length = (2.10, 1.20) if center < 4 else (6.10, .80)
+            radius = (width - shrink) / 2
+            # Clearance at the outer corner, including the circular end cap.
+            cap = math.sqrt(radius**2 - (.10 + abs(dx))**2)
+            travel = (length - width - tab_length - extra_tab) / 2 + cap
+            bias = center - tab_center + dy
+            low, high = max(low, bias - travel), min(high, bias + travel)
+        return high - low
+
+    for body, tail, nominal, reduced in ((6.80, .80, .052843, .010),
+                                          (6.20, .60, .072843, .030)):
+        centered = window(body, tail)
+        small = window(body, tail, .08)
+        shifted = min(window(body, tail, .08, .075, y) for y in (-.075, .075))
+        long_tabs = window(body, tail, extra_tab=.20)
+        assert abs(centered - nominal) < .00001 and abs(small - reduced) < .00001
+        assert shifted < 0 and long_tabs < 0  # still unresolved at these corners
+        print(f"J6 · cuerpo {body:.2f} mm · recorrido {centered:+.3f} mm"
+              f" · ranuras reducidas {small:+.3f} mm · con desfase {shifted:+.3f} mm"
+              f" · patas largas en nominal {long_tabs:+.3f} mm")
+
+
 def check_power(board, mcu):
     """Independently check QEAA pin order, power selectors and USB orientation."""
     assert board.FindFootprintByReference("U2").GetValue() == "nPM1304-QEAA"
@@ -133,7 +163,8 @@ def check_power(board, mcu):
     assert socket.GetPosition() == origin
     offsets = dict(zip("A1 A4 B8 A5 B7 A6 A7 B6 A8 B5 A9 A12".split(),
                        (-3.2, -2.4, -1.75, -1.25, -.75, -.25, .25, .75, 1.25, 1.75, 2.4, 3.2)))
-    tabs = {(dx, dy) for dx in (-5.62, 5.62) for dy in (2.1, 6.1)}
+    tabs = {(dx, dy) for dx in (-5.62, 5.62) for dy in (2.13, 6.1)}
+    slots = []
     for p in socket.Pads():
         k = p.GetNumber()
         pos = p.GetPosition() - origin
@@ -141,8 +172,10 @@ def check_power(board, mcu):
             dx, dy = pcb.ToMM(pos.x), pcb.ToMM(pos.y)
             tabs.remove((dx, dy))
             assert p.GetDrillSize().y >= 2 * p.GetDrillSize().x, "J6 plated slot < 2:1"
-            assert p.GetDrillSize() == pcb.VECTOR2I_MM(.6, 1.5 if dy == 2.1 else 1.2)
-            assert p.GetSize() == pcb.VECTOR2I_MM(1, 1.9 if dy == 2.1 else 1.6)
+            assert p.GetDrillSize() == pcb.VECTOR2I_MM(.6, 1.6 if dy == 2.13 else 1.2)
+            assert p.GetSize() == pcb.VECTOR2I_MM(1, 2.0 if dy == 2.13 else 1.6)
+            assert dy - pcb.ToMM(p.GetSize().y) / 2 - .92 >= .20
+            slots.append((dy, pcb.ToMM(p.GetDrillSize().x), pcb.ToMM(p.GetDrillSize().y)))
         else:
             assert pos == pcb.VECTOR2I_MM(offsets[k], 7.46)
             assert p.GetSize() == pcb.VECTOR2I_MM(.6 if abs(offsets[k]) > 2 else .3, 1.1)
@@ -171,6 +204,7 @@ def check_power(board, mcu):
     assert math.hypot(4.32 - 3.50, 6.91 - 6.70) - radius > .30
     land_start = 7.46 - 1.10 / 2
     assert land_start - 6.70 >= .20
+    check_slot_travel(slots, land_start)
     print(f"J6 · ancho centrado extremo {min_half_gap:.3f} mm/lado · sin alivio a fondo nominal "
           f"{fillet:.3f} mm · solape nominal {6.50 + .80 - land_start:.3f} mm")
     usb = defaultdict(list)
