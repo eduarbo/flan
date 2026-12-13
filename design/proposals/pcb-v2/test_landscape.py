@@ -49,11 +49,12 @@ file(GLOB_RECURSE sources "${LV}/src/*.c")
 add_compile_definitions(LV_CONF_SKIP LV_COLOR_DEPTH=1 LV_USE_THEME_DEFAULT=0 LV_USE_USER_DATA=1 LV_MEM_SIZE=131072)
 include_directories("${LV}" "${CMAKE_CURRENT_SOURCE_DIR}" "${V2}/u1-a0/firmware" "${DISPLAY}")
 add_library(pixels STATIC ${sources} "${DISPLAY}/assets.c")
-foreach(side left right)
+foreach(side left right portrait)
   add_executable(${side} "${V2}/test_landscape.c")
   target_link_libraries(${side} PRIVATE pixels m)
 endforeach()
 target_compile_definitions(left PRIVATE DOCK_LEFT)
+target_compile_definitions(portrait PRIVATE DOCK_LEFT DOCK_PORTRAIT)
 """)
         build = tmp / "out"
         subprocess.run(
@@ -80,7 +81,7 @@ target_compile_definitions(left PRIVATE DOCK_LEFT)
         if job.returncode:
             raise SystemExit(job.stdout[-2200:])
         data = {}
-        for side in ("left", "right"):
+        for side in ("left", "right", "portrait"):
             raw = subprocess.check_output([build / side])
             assert len(raw) == 3 * 1360
             frames = [raw[i : i + 1360] for i in range(0, len(raw), 1360)]
@@ -88,7 +89,7 @@ target_compile_definitions(left PRIVATE DOCK_LEFT)
             data[side] = [base64.b64encode(pixels).decode() for pixels in frames]
             print(
                 side,
-                "259 states, same packed and reference pixels, 7 supply rows, wake OK",
+                "259 states, same packed and reference pixels, supply change, wake OK",
             )
         assert (
             json.loads((OUT / "display/fit.json").read_text())["left"]["rotation"] == 90

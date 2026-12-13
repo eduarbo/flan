@@ -96,7 +96,7 @@ J3 y J4 son pads de prueba, accesibles retirando la pantalla. No hay conector un
 
 El [ensayo de buses](../buses.py) separa la pantalla en SPIM2, la expansión en TWIM0 y el gestor en TWIM1. El panel en SPIM0 y TWIM0 comparten periférico. El cambio de ensayo enlazó en ambas mitades de Flan36 con 212 bytes más de imagen por mitad. AUX sigue apagada. El firmware de banco de A0 conserva su asignación original.
 
-**[Firmware ZMK de banco](firmware/README.md).** La placa flan_u1 conserva la matriz, usa P0.09 y P0.10 como GPIO y P0.18 como RESET. La pantalla usa SPI0 y el gestor usa TWIM1. La expansión queda apagada. Antes de habilitar [punteros](https://zmk.dev/docs/hardware-integration/pointing) faltan las pruebas de consumo, los controladores y la validación de recursos. No grabar el firmware de nice!nano en esta placa.
+**[Firmware ZMK de banco](firmware/README.md).** La placa flan_u1 conserva la matriz, usa P0.09 y P0.10 como GPIO y P0.18 como RESET. La pantalla usa SPI0 y el gestor usa TWIM1. La expansión queda apagada. El [ensayo aislado de Pinnacle](../README.md#controlador-de-banco) enlaza el controlador de movimiento derecho y mantiene la pantalla izquierda. Antes de habilitar [punteros](https://zmk.dev/docs/hardware-integration/pointing) faltan las pruebas de consumo, alimentación, enlace y recursos físicos. No grabar el firmware de nice!nano en esta placa.
 
 ## Pruebas locales del 12 de diciembre de 2026
 

@@ -1,6 +1,6 @@
 # Flan36 V2 · Estudio modular del 13 de diciembre de 2026
 
-**Estudio local de Lucca. Sin autorización de fabricación ni de alimentación.** Abrir `Flan36-V2.html` en el paquete local permite girar ambas mitades, alternar tres montajes y tres acabados y separar las piezas. En Touchpad se puede variar el uso diario y comparar dos familias de sensores. El visor funciona sin red.
+**Estudio local de Lucca. Sin autorización de fabricación ni de alimentación.** Abrir `Flan36-V2.html` en el paquete local permite girar ambas mitades, alternar tres montajes y tres acabados y separar las piezas. En Touchpad se puede comparar el uso diario de dos familias de sensores. Elegir Pinnacle y «Ver flex y conector» para inspeccionar la salida de J3. La derecha permite simular también el panel de la izquierda. El visor funciona sin red.
 
 El diseño conserva los agujeros y la matriz de Flan36 revI. Requiere un chasis nuevo para intercambiar la carcasa. El firmware V1 del teclado actual sigue separado de la [U1 A0](u1-a0/README.md). El proyecto KiCad de la placa de teclas hereda los modelos de referencia de revI. Para estudiar la U1 con el sistema térmico y el cableado se usan los sólidos específicos de A0.
 
@@ -30,10 +30,10 @@ El paquete incluye los cierres **con seguro**. Para probar primero solo el mecan
 ## Montajes y límites eléctricos
 
 1. **Pantalla sola.** nice!view en J2, marco Talavera y ambos rellenos. La entrada al bootloader de la nice!nano se mantiene en el reset físico.
-2. **Touchpad en vez de la pantalla.** El soporte toma carga del lateral y pasa sobre el hueco. [Cirque Gen6s TM023023-1-306I](https://www.cirque.com/glidepoint-circle-trackpads/) usa I²C, seis contactos y una envolvente de referencia Ø23 × 5.05. [Pinnacle TM023023](https://www.mouser.com/pdfdocs/TM023023_SPI-I2C-PINNTrackpad_SPEC1-11.pdf#page=5) usa otro conector de 12 contactos. Su máximo sin cubierta adicional es Ø23.45 × 5.36. En el alojamiento original quedaban solo 0.075 por lado. [pinnacle.py](pinnacle.py) genera la segunda cuna con 0.30 nominales por lado y Z máximo 22.76.
+2. **Touchpad en vez de la pantalla.** El soporte toma carga del lateral y pasa sobre el hueco. [Cirque Gen6s TM023023-1-306I](https://www.cirque.com/glidepoint-circle-trackpads/) usa I²C, seis contactos y una envolvente de referencia Ø23 × 5.05. [Pinnacle TM023023](https://www.mouser.com/pdfdocs/TM023023_SPI-I2C-PINNTrackpad_SPEC1-11.pdf#page=5) usa otro conector de 12 contactos. Su máximo sin cubierta adicional es Ø23.45 × 5.36. En el alojamiento original quedaban solo 0.075 por lado. La primera ampliación de [pinnacle.py](pinnacle.py) solo verificaba el diámetro. El visor y el ZIP usan la cuna abierta de [flex.py](flex.py), con 0.30 por lado y Z superior de 24.51 para el sensor.
 3. **Trackball lateral y pantalla reubicada.** [Pimoroni PIM447](https://shop.pimoroni.com/products/trackball-breakout) ocupa 25 × 22 × 11. La bola del visor es ilustrativa. El fabricante indica 3.3 o 5 V. **No conectarlo a la salida propuesta de 3.0 V.** [display.py](display.py) gira la nice!view 90° en sentidos opuestos, abre paso a los contactos y deja 0.30 bajo el respaldo y 0.40 al espaciador y al zócalo. El módulo, el adaptador y su fijación final siguen sin calificar. El visor muestra capturas del panel de estado horizontal de prueba. La posición del área activa sobre el cristal es aproximada.
 
-[port.py](port.py) genera un inserto para el marco sin pantalla y evalúa una salida provisional desde J3. Un calibre vertical de 10.2 × 0.5 pasa por el hueco. La banda horizontal de 0.20 deja 0.25 al marco y 0.30 al soporte del touchpad. Son dos secciones de control independientes. No demuestran que se pueda doblar el flex, soldarlo ni aliviar la tracción. Faltan además el retorno J2 para la pantalla desplazada, las tolerancias del cable real, retención del inserto y validación del sensor en su cuna.
+El estudio inicial de [port.py](port.py) genera el inserto de Gen6s y de la extensión y evalúa la salida desde J3. Un calibre vertical de 10.2 × 0.5 pasa por el hueco. La banda horizontal de 0.20 deja 0.25 al marco y 0.30 al soporte del touchpad. Son dos secciones de control independientes. No demuestran que se pueda doblar el flex, soldarlo ni aliviar la tracción. Faltan el retorno J2 de la pantalla desplazada, el adaptador Gen6s y las pruebas físicas de ambos montajes.
 
 ### Asignación y alimentación
 
@@ -48,7 +48,41 @@ El paquete incluye los cierres **con seguro**. Para probar primero solo el mecan
 
 El FFC de cada sensor exige su propio adaptador. La interfaz común en esta etapa es mecánica. Para el adaptador eléctrico hay que verificar identificación, orientación del contacto 1, tensión, resistencias de bus, estado al desconectar y ausencia de retorno por GPIO. J2 conserva su propia rama. Los datos de batería y la protección de polaridad estudiada provienen de la U1 A0. Con nice!nano se mantienen las limitaciones de revI.
 
-La pantalla original y TWIM0 comparten 0x40003000 en el árbol del nRF52840 fijado en el repositorio. [buses.py](buses.py) probó SPIM2 para el panel en 0x40023000, TWIM1 para el gestor y TWIM0 para el puerto. No cambia la placa ni el firmware en uso. En las dos compilaciones ARM de banco, con RC, el incremento frente al panel A0 fue de 212 bytes de imagen por lado. Se ocuparon 74 456 bytes de RAM a la izquierda y 61 884 a la derecha. Se verificaron los símbolos de bajo consumo. El ensayo no incorpora controlador de puntero ni habilita AUX. Se descartan los binarios al terminar.
+La pantalla original y TWIM0 comparten 0x40003000 en el árbol del nRF52840 fijado en el repositorio. [buses.py](buses.py) probó SPIM2 para el panel en 0x40023000, TWIM1 para el gestor y TWIM0 para el puerto. No cambia la placa ni el firmware en uso. En las dos compilaciones ARM de banco, con RC, el incremento frente al panel A0 fue de 212 bytes de imagen por lado. Se ocuparon 74 456 bytes de RAM a la izquierda y 61 884 a la derecha. Se verificaron los símbolos de bajo consumo. Esta referencia inicial precede al ensayo de Pinnacle y deja AUX apagada. Se descartan los binarios al terminar.
+
+### Flex de Pinnacle
+
+**Solo estudio, sin alimentación.** El candidato es [Cirque TM023023-2023-000, Pinnacle I²C sin cubierta](https://www.mouser.com/pdfdocs/TM023023_SPI-I2C-PINNTrackpad_SPEC1-11.pdf#page=8). No intercambiar con Gen6s. [El dibujo de Molex SD-78127-001](https://4donline.ihs.com/images/VipMasterIC/IC/MOLE/MOLE-S-A0000325714/MOLE-S-A0000325714-1.pdf?hkey=6D3A4C79FDBF58556ACFDE234799DDF0#page=2) corresponde al conector vertical 78127-1128. La entrada de doce vías usa paso 0.50 y ancho de cinta 6.50 ±0.07. El extremo de estudio tiene contactos de 0.35 × 3.08, radio de esquina 0.30, espesor final 0.30 y refuerzo de 4.25. En el sólido se conservan esquinas cuadradas como límite exterior.
+
+| Pad de U1 | J1 del sensor | Señal |
+|---|---|---|
+| J3.1 | 11 | GND |
+| J3.2 | 12 | V_AUX |
+| J3.3 | 10 | SDA |
+| J3.4 | 9 | SCL |
+| J3.5 | 4 | DR, interrupción activa en alto |
+
+- [El trazado](flex_pcb.py) genera dos variantes. Las dos placas conservan la misma orientación aunque la carcasa vaya reflejada. J3.1 queda en X menor y se supone J1.1 en X mayor con la cara sensible arriba y el conector hacia Y creciente. La cara de cobre quedaría hacia Y creciente al subir. Verificar en frío la numeración, cara, giro, continuidad de las cinco vías, aislamiento y ausencia de uniones a los otros siete contactos. Una cinta invertida puede cruzar alimentación y señal.
+- Una sola cara con cobre, 27 tramos de 0.15 y 21 pads por lado. Reglas del estudio de 0.12 entre conductores y al borde. Las dos placas reabiertas coinciden con J3 en U1. KiCad encontró cero infracciones y cero conexiones abiertas. R1 y R2 de 4.7 kΩ hacia V_AUX sobre zona reforzada, 0603 para SDA y 0805 para SCL. Es un punto de partida según la [integración I²C](https://beekeeb.com/cirque-trackpad-i2c-on-corne-keyboard/). Confirmar resistencias presentes, capacidad de línea, tiempos de subida y fugas reales.
+- [Geometría común](flex_geometry.py) de 22.04743 de desarrollo nominal, película de 0.10 y tres curvas estáticas de radio 1.10. El centro del sensor queda en X 126.30 o 33.70, Y 28.95. La entrada en Y 36.15 y la penetración de 2.90 son **hipótesis**. El dibujo no fija la posición exacta del conector montado. La galga deja 0.05 al terminal y la U1 deja 0.095 al flex. Son márgenes nominales sin acumulación de tolerancias.
+- El inserto anterior invadía la cinta en 0.9182 mm³ y se trababa con el marco al levantarlo. Un apoyo periférico deja libre el conector. La nueva guía abierta sale **con** el marco, la cinta queda en J3. El [barrido](flex.py) comprueba siete alturas para retirar cuna y conector y el paso del marco y la guía frente a la proyección de la cinta. Quedan como mínimo 0.30 y 0.45 respectivamente en los dos lados. Desplazar U1 y cinta juntos ±0.354 solo acota el paso por el marco.
+- La primera cuna invadía la proyección de antena y su puente bloqueaba la liberación del pasador. Mover el centro 3.05 hacia el USB y acortar el puente despejó ambos. El diseño reserva el acceso de una punta de Ø1.4 y deja 0.25 hasta la zona reservada de antena, 1.95 alrededor del útil y al menos 1.00 hasta las teclas con las pestañas del aro separadas. El cálculo solo comprueba geometría. Hay que ensayar radio con el dedo sobre el sensor.
+- El [montaje en dos piezas de Cirque](https://www.mouser.com/pdfdocs/TM023023_SPI-I2C-PINNTrackpad_SPEC1-11.pdf#page=12) orienta el ensayo. La cuna apoya por abajo y el aro aislante deja una ventana de Ø21.2. Sus pestañas se separan hacia fuera para retirarlo. En CAD, al subir 0.35 el sensor topa con el aro y al subir 0.60 los dos ganchos topan con la cuna. La posición de liberación se comprobó desplazando cada punta 0.68, sin simular esfuerzo. Hay 0.19 de juego superior para la galga máxima. Falta ajustar la precarga con la cubierta real, comprobar las muescas, evitar giro, validar tacto, resistencia, ESD y ciclos de apertura. No presionar una placa desnuda con el aro de prueba.
+- En el ZIP, combinar `modulos/Pinnacle/*-cup`, `*-bezel` y `*-guide` con las referencias del mismo lado. No añadir el inserto genérico. `routing` contiene los estudios KiCad y sus informes. Falta cotejar la posición real de J1, calificar la retención de la placa y la guía, resolver la descarga de tracción en J3, y calificar el apilado, metalización, máscara flexible, radios y fatiga con el fabricante. El DRC no cubre esos procesos. No hay archivos de producción.
+
+### Controlador de banco
+
+[Protocolo RAP de Cirque, GT-AN-090620 v1.6](https://dl.dropboxusercontent.com/s/0g2b2ysrly41hi8/GT-AN-090620%20InterfacingtoPinnacle_I2C-SPI.pdf) y [referencia de Zephyr](https://github.com/zephyrproject-rtos/zephyr/blob/main/drivers/input/input_pinnacle.c). El [controlador](touch/pinnacle.c) comprueba ID 7, estado tras encendido y lectura de configuración en 0x2A. Separa con STOP la selección de registro y la lectura. Usa movimiento relativo y filtra los informes nulos. Los clics y la rueda se controlan desde la izquierda para no requerir gestos ni una segunda transmisión de la derecha.
+
+[La integración](touch/touch_zmk.c) sustituye solo la pantalla derecha. DR despierta al trabajador sin leer I²C en la interrupción. Empaqueta X e Y en un evento de ZMK por movimiento. La izquierda prepara un informe HID y borra ambos deltas. Tras 1.5 s sin movimiento, al perder enlace o al dejar el estado activo, se solicita el apagado del sensor inicializado, se desconecta DR y se solicita la suspensión de TWIM0. Un fallo de bus puede impedir el apagado. La petición no demuestra corte físico.
+
+**Controles provisionales para banco.** En las copias temporales de Flan36 con `--touch`, mantener primero el pulgar de símbolos y después el de números para entrar a CFG. Las cinco posiciones libres A, S, D, F y G accionan respectivamente clic izquierdo, central, derecho, rueda arriba y rueda abajo. El botón izquierdo se puede mantener durante el movimiento. El verificador comprueba las 36 posiciones de CFG, los cinco códigos nuevos y la ausencia de Boot. Ni el mapa V1 ni su cambio Eco/Normal en CFG + Z se modifican.
+
+**No hay arranque automático.** `flan_touch_begin` queda disponible en la imagen temporal solo para una sesión de banco después de un encendido nuevo comprobado. AUX y carga permanecen deshabilitadas. Falta calificar tensión, retorno por GPIO, corriente de arranque y apagado, y después integrar activación explícita, corte y reentrada. Verificar primera acción, orientación y calibración, entrega BLE y USB, radio durante tecleo y reanudación en equipo real.
+
+- La [prueba nativa](touch/test_host.py) con ASan y UBSan recorrió 262 144 combinaciones de signos y bytes y 21 posiciones de fallo en I²C. Probó también el trabajador con reloj, pines y cola simulados, incluyendo ausencia de arranque, interrupción tardía, contador desbordado, enlace perdido, inactividad, error de GPIO y cola llena.
+- En [Cortex-M4 emulado](touch/test_touch_arm.py) se ejecutaron las funciones RAP y los manejadores ZMK enlazados. Seis movimientos dieron seis eventos divididos y seis pares HID correctos. Cinco eventos XY inválidos no generaron informe. Los manejadores de ZMK rechazaron el evento de clic sin origen. Con los dispositivos enlazados pasaron tres pulsaciones con sus liberaciones, un arrastre y ambos sentidos de rueda. Se inyectaron eventos después del procesamiento de teclas, sin emular el escaneo ni la temporización de rueda. Se sustituyeron el bus, la planificación, la transmisión entre mitades y la entrega al host. No se ejecutó un arranque completo del teclado.
+- Con el panel habitual se enlazaron 76 132 / 34 340 bytes de RAM. La variante compacta conserva el panel vertical de estado y deja a la derecha solo el puntero y el teclado. Con 64 KiB por lado se enlazaron **63 452 / 34 356 bytes**, con márgenes de 2084 / 31 180. La izquierda usa 12 680 bytes menos. Las dos rutinas de inicio pasaron 1024 casos por mitad en el emulador. Los márgenes de enlace no miden las pilas. Se prueban los registros de RAM de ambas mitades y la orientación del panel con 259 estados y una etiqueta larga adicional. Esta variante no cambia el firmware V1.
 
 ### Pantalla horizontal de la extensión
 
@@ -77,7 +111,9 @@ Objetivo de la [U1](u1-a0/README.md#presupuesto-de-energía) de 30 días, 76 mAh
 | Gen6s, 11.6 mA | 1 742 µAh | −1 568 µAh | −928 µAh |
 | Pinnacle, 2.9 mA | 435 µAh | −262 µAh | +378 µAh |
 
-**Ensayar primero Pinnacle a la derecha en batería**, una vez identificados la pieza exacta y el adaptador. Los 40 µA de sueño de su ficha requieren un intervalo táctil de tres segundos. Su apagado profundo no detecta el tacto. Con 870 µA de sueño en Gen6s tampoco cabe mantener el sensor alimentado. Estudiar activación por tecla o capa de puntero y corte al salir. No equiparar el USB de la izquierda con alimentación de la derecha. Medir el incremento en ambas mitades y la primera acción tras reactivar.
+**Ensayar primero Pinnacle a la derecha en batería**, una vez verificados la pieza y el adaptador físicos. Los 40 µA de sueño de su ficha requieren un intervalo táctil de tres segundos. Su apagado profundo no detecta el tacto. Con 870 µA de sueño en Gen6s tampoco cabe mantener el sensor alimentado. Estudiar activación por tecla o capa de puntero y corte al salir. No equiparar el USB de la izquierda con alimentación de la derecha. Medir el incremento en ambas mitades y la primera acción tras reactivar.
+
+El cálculo ampliado del visor suma 11.2 µAh al día de resistencias y 38.3 µAh de pausas para 10 minutos de movimiento y 60 sesiones. Supone 100 muestras por segundo, 13 bytes por muestra contando direcciones, nueve pulsos por byte a 100 kHz, ambas líneas bajas la mitad del tiempo de reloj y 1.5 s a 1.7 mA al final de cada sesión. Presupone corte el resto del día. Quedan **328 µAh diarios a la derecha y 173 a la izquierda** antes del coste adicional de radio y arranque. Con 1.2 mA hipotéticos extra en la izquierda durante esos diez minutos, faltan 27 µAh al día. El control de corriente permite ajustar esa hipótesis. No son mediciones.
 
 Para comparar en banco, usar un directorio con doce CSV de descarga `{before,after}-{left,right}-{typing,pause,sleep}.csv`. Igualar estado, duración, escena, radio y tráfico. Los registros deben provenir de la entrada de batería, con columnas `time_us,current_ua` o formato Nordic. En cada estado las cuatro capturas deben durar lo mismo. El intervalo máximo procede del instrumento. Usar la menor capacidad útil medida de ambas celdas antes de reserva. El verificador marca tanto la regresión diaria por lado como el exceso sobre el presupuesto. Una mejora en la izquierda no oculta una regresión derecha. No extrapolar esta prueba a una autonomía real.
 
@@ -132,6 +168,9 @@ python3 -B "$v/display.py"
 python3 -B "$v/pinnacle.py"
 python3 -B "$v/usb_clips.py"
 python3 -B "$v/port.py"
+"$k" -B "$v/flex_pcb.py"
+python3 -B "$v/flex.py"
+python3 -B "$v/touch/test_host.py"
 python3 -B "$v/gauges.py"
 python3 -B "$v/plate.py"
 python3 -B "$v/pair_energy.py"
@@ -141,6 +180,8 @@ python3 -B "$v/buses.py"
 python3 -B "$v/buses.py" --horizontal
 # El ensayo de memoria usa pyelftools 0.33 y Unicorn 2.1.4.
 python3 -B "$v/buses.py" --horizontal --compact
+python3 -B "$v/buses.py" --touch --emulate-xy
+python3 -B "$v/buses.py" --touch --compact --emulate-xy
 python3 -B "$v/test_landscape.py"
 python3 -B "$v/review.py"
 node "$v/test_review.cjs"
@@ -149,4 +190,4 @@ python3 -B "$v/package_study.py"
 
 Para comparar capturas se usa `python3 -B "$v/pair_energy.py" --trazas "$CARPETA" --max-gap-us "$INTERVALO_US" --hasta-corte-mah "$CAPACIDAD_MAH"`. No se incluyen trazas ficticias en el paquete.
 
-Las carpetas de trabajo quedan en `build/flan-v2`. El ZIP selecciona los modelos finales y separa los volúmenes de referencia. El visor incorpora las geometrías de Flan36 y los componentes de terceros identificados en [ATTRIBUTION.md](../../../ATTRIBUTION.md).
+Las carpetas de trabajo quedan en `build/flan-v2`. El ZIP selecciona los modelos del estudio y separa los volúmenes de referencia. Los scripts se ejecutan en el repositorio con las dependencias indicadas. Solo el visor es autónomo. El visor incorpora las geometrías de Flan36 y los componentes de terceros identificados en [ATTRIBUTION.md](../../../ATTRIBUTION.md).

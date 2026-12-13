@@ -7,7 +7,7 @@ import unittest
 from io import StringIO
 from pathlib import Path
 
-from pair_energy import STATES, paired, seconds_available
+from pair_energy import STATES, accessory_costs, paired, seconds_available
 
 
 class Paired(unittest.TestCase):
@@ -41,6 +41,17 @@ class Paired(unittest.TestCase):
         self.assertEqual(seconds_available(-1, 50, 0, 1000), 0)
         with self.assertRaises(ValueError):
             seconds_available(math.nan, 50, 0, 1000)
+
+    def test_pointer(self):
+        costs = accessory_costs()
+        left, right = costs["margins"]
+        bus = costs["touch"]["pull_minute"]
+        pause = costs["touch"]["pause_session"]
+        self.assertAlmostEqual(bus, 1.12133, places=5)
+        self.assertAlmostEqual(pause, 0.63814, places=5)
+        right -= 10 * (costs["per_minute"]["Pinnacle"] + bus) + 60 * pause
+        self.assertEqual(round(right), 328)
+        self.assertEqual(round(left - 1200 * 10 / 60), -27)
 
     def test_gaps(self):
         for end in (199, 201):

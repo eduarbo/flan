@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 from display import POSE
+import flex_geometry as g
 from pair_energy import accessory_costs
 
 from mechanical import MECH, OUTPUT, ROOT, U1, step
@@ -68,8 +69,18 @@ def build():
             add(OUTPUT / f"clips/{side}-frame.stl", "frame", "theme")
             add(OUTPUT / f"display/{side}-extension-lcd.stl", "ball", "theme")
             add(OUTPUT / f"port/{side}-insert.stl", "insert", "plate")
-            for piece, color in [("carrier", "theme"), ("envelope", "dark")]:
-                add(OUTPUT / f"pinnacle/{side}-pinnacle-{piece}.stl", "pinnacle", color)
+            for piece, group, color in [
+                ("sensor", "pinnacle", "dark"),
+                ("cup", "cup", "theme"),
+                ("bezel", "cup", "accent"),
+                ("socket", "pinnacle", "ivory"),
+                ("ribbon", "flex", "flex"),
+                ("guide", "flexguide", "plate"),
+                ("support", "flex", "glass"),
+                ("pull1", "flex", "dark"),
+                ("pull2", "flex", "dark"),
+            ]:
+                add(OUTPUT / "flex" / f"{side}-{piece}.stl", group, color)
             angle, at = POSE[side]
             for part in ("display", "display-socket"):
                 add(
@@ -116,6 +127,15 @@ def build():
             "parts": instances,
             "checks": checks,
             "costs": accessory_costs(),
+            "flex": json.loads((OUTPUT / "flex/fit.json").read_text()),
+            "sensor_y": g.CY,
+            "contacts": {
+                hand: [
+                    [g.locations(hand)[1] + dx, -g.Y5 - g.T / 2, g.TIP - 1.72, w, h]
+                    for _, dx, w, h, _ in g.fingers()
+                ]
+                for hand in ("left", "right")
+            },
             "frames": json.loads((OUTPUT / "landscape.json").read_text()),
         },
         separators=(",", ":"),

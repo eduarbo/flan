@@ -16,7 +16,7 @@ PINS = {int(k): (int(port), int(pin)) for k, port, pin in re.findall(
 assert len(PINS) == 18
 
 
-def check_calls(elf, central, panel, horizontal=False):
+def check_calls(elf, central, panel, custom_status=False):
     """Check the calls in the ARM image, including GNU ld interposition."""
     targets = {("activity_expiry_function", "z_impl_k_timer_start"),
                ("activity_expiry_function", "k_work_submit")}
@@ -44,7 +44,7 @@ def check_calls(elf, central, panel, horizontal=False):
             ("blank", "u1_refresh_blank"),
             ("write_panel", "write_lines"),
         })
-    if panel and central and not horizontal:
+    if panel and central and not custom_status:
         targets.update((name, "__wrap_rotate_canvas") for name in
                        ("draw_top", "widget_layer_status_work_cb", "widget_output_status_work_cb"))
     code = subprocess.check_output([os.environ["CROSS_COMPILE"] + "objdump", "-d", str(elf)],
@@ -82,8 +82,12 @@ def check_memory(folder, central, config, tree, symbols, compact=False):
         assert (sym in addresses) == (central or compact), (folder, sym)
 
 
-def check(n, side, profile, clock, *, horizontal=False, compact=False):
-    assert not compact or (horizontal and profile == "panel")
+def check(n, side, profile, clock, *, horizontal=False, compact=False, touch=False):
+    assert not (touch and horizontal)
+    if touch:
+        assert profile == ("panel" if side == "left" else "bare")
+    assert not compact or (horizontal and profile == "panel") or touch
+    custom_status = horizontal or (touch and compact and profile == "panel")
     name = f"{n}-{side}-{profile}-{clock}"
     folder = OUT / "fw" / name / "zephyr"
     config = dict(re.findall(r"^CONFIG_(\w+)=(.+)$", (folder / ".config").read_text(), re.M))
@@ -122,6 +126,19 @@ def check(n, side, profile, clock, *, horizontal=False, compact=False):
         r"< (0x\w+) 0x0 &gpio(\d) (0x\w+) 0x0 >", pinmap)}
     assert actual == PINS, (name, actual)
     expected = (ROOT / f"firmware/config/flan{n}.keymap").read_text()
+    if touch:
+        assert n == 36
+        first = expected.index("\n  &none ", expected.index(" settings {")) + 3
+        assert expected[first:first + 30] == "&none " * 5
+        keys = "&mkp LCLK &mkp MCLK &mkp RCLK &msc SCRL_UP &msc SCRL_DOWN "
+        expected = ("#include <dt-bindings/zmk/pointing.h>\n" + expected[:first] + keys
+                    + expected[first + 30:])
+        cfg = tree.split("settings {", 1)[1].split("};", 1)[0]
+        controls = re.findall(r"&(\w+)([^&>]*)", cfg)
+        assert len(controls) == 36, cfg
+        assert [(k, int(v.strip(), 0)) for k, v in controls[10:15]] == [
+            ("mkp", 1), ("mkp", 4), ("mkp", 2), ("msc", 10), ("msc", 65526)]
+        assert "&bootloader" not in cfg
     assert (OUT / f"keymaps/flan{n}.keymap").read_text() == expected.replace("&bootloader", "&none")
     central = side == "left"
     check_memory(folder, central, config, tree, symbols, compact)
@@ -148,14 +165,14 @@ def check(n, side, profile, clock, *, horizontal=False, compact=False):
     else:
         assert config.get("BT_GAP_AUTO_UPDATE_CONN_PARAMS") != "y"
     panel = profile == "panel"
-    check_calls(elf, central, panel, horizontal)
+    check_calls(elf, central, panel, custom_status)
     assert (config.get("ZMK_DISPLAY") == "y") == panel
     assert ("zephyr,display = &u1_panel;" in tree) == panel
     assert (" write_panel" in symbols) == panel
     assert (" __wrap_lv_timer_handler" in symbols) == panel
-    assert (" __wrap_rotate_canvas" in symbols) == (central and panel and not horizontal)
+    assert (" __wrap_rotate_canvas" in symbols) == (central and panel and not custom_status)
     if panel:
-        if horizontal:
+        if custom_status:
             assert config.get("NICE_VIEW_WIDGET_STATUS") != "y"
             assert config["USB_DEVICE_STACK"] == "y"
             assert " rotate_canvas" not in symbols and " lv_canvas_transform" not in symbols
@@ -173,7 +190,7 @@ def check(n, side, profile, clock, *, horizontal=False, compact=False):
         assert config["ZMK_DISPLAY_WORK_QUEUE_DEDICATED"] == "y"
         assert config["LV_DISP_DEF_REFR_PERIOD"] == "30" and config["LV_COLOR_DEPTH"] == "1"
         assert config["LS0XX"] == "y"
-        assert (" __wrap_draw_battery" in symbols) == (not horizontal)
+        assert (" __wrap_draw_battery" in symbols) == (not custom_status)
         assert " draw_battery" not in symbols
         assert " bolt\n" not in symbols and config["LV_FONT_UNSCII_8"] == "y"
         assert config["ZMK_DISPLAY_BLANK_ON_IDLE"] == "y"

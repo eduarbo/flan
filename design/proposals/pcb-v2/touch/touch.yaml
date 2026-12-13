@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description: Flan 23 mm Pinnacle I2C bench carrier
+compatible: "flan,pinnacle"
+include: i2c-device.yaml
+properties:
+  irq-gpios:
+    type: phandle-array
+    required: true

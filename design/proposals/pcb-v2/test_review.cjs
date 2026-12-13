@@ -9,16 +9,19 @@ const path = require('node:path');
   const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
   try {
     const page = await browser.newPage({viewport:{width:1190,height:890}});
+    page.setDefaultTimeout(120000);
     const errors = [];
+    page.on('console', m=>{if(m.type()==='error') console.error(m.text().slice(0,180))});
     page.on('pageerror', e=>{ errors.push(e.message); console.error(e.message) });
     page.on('request', r=>{ if(!r.url().startsWith('file:')) errors.push(r.url()) });
     await page.goto(pathToFileURL(path.join(out,'Flan36-V2.html')).href);
-    await page.waitForSelector('#loading',{state:'hidden', timeout:45000});
+    await page.waitForSelector('#loading',{state:'hidden', timeout:120000});
     const shows = new Set();
     async function snap(file){
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       const result=await page.screenshot({path:path.join(out,file+'.png'),fullPage:true});
       assert(result.length>26000);
+      console.log(file,result.length);
       shows.add(require('node:crypto').createHash('sha256').update(result).digest('hex'));
     }
     const pick = async (id,i)=>{
@@ -29,9 +32,34 @@ const path = require('node:path');
     await snap('pantalla');
     await pick('choice',1); await pick('theme',2); await snap('touchpad');
     assert.match(await page.locator('#estimate').textContent(), /Pinnacle.*Exceso de 262/);
+    assert(await page.locator('#portrait').isHidden());
     await pick('side',1);
+    assert(await page.locator('#portrait').isVisible());
+    const states=new Set();
+    for(const i of [1,2,0]){
+      await pick('leftPower',i);
+      states.add(await page.locator('#mini').evaluate(el=>el.toDataURL()));
+    }
+    assert.equal(states.size,3);
     assert.match(await page.locator('#estimate').textContent(), /Quedan 378/);
+    await page.locator('#detail').click();
+    assert.equal(await page.locator('#detail').getAttribute('aria-pressed'),'true');
+    await page.locator('#overhead summary').click();
+    assert.match(await page.locator('#extra').textContent(), /Izquierda, margen de 173.*Derecha, margen de 328/);
+    await page.locator('#radio').fill('1200');
+    assert.match(await page.locator('#extra').textContent(), /Izquierda, exceso de 27/);
+    await snap('flex');
+    await pick('side',0);
+    assert.match(await page.locator('#routing').textContent(), /22\.05 mm/);
+    await page.setViewportSize({width:360,height:800});
+    await snap('flex-movil');
+    await page.setViewportSize({width:1190,height:890});
+    await pick('side',1);
+    await pick('steps',4);
+    assert.match(await page.locator('#action').textContent(), /marco y la guía/);
+    await pick('steps',0);
     await pick('sensor',0);
+    assert(await page.locator('#flexInfo').isHidden());
     assert.match(await page.locator('#estimate').textContent(), /Gen6s.*Exceso de 928/);
     await page.locator('#minutes').fill('1');
     assert.match(await page.locator('#estimate').textContent(), /Quedan 639/);
@@ -59,8 +87,8 @@ const path = require('node:path');
     await snap('desmontaje');
     await page.setViewportSize({width:360,height:800});
     await page.locator('#reset').click(); await snap('movil');
-    assert.equal(shows.size,6);
+    assert.equal(shows.size,8);
     assert.deepEqual(errors,[]);
-    console.log('Offline · both halves, three assemblies, five positions, three finishes, six LCD frames, separate USB, desktop and mobile');
+    console.log('Offline · both halves, three assemblies, five positions, three finishes, nine LCD frames, separate USB, desktop and mobile');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

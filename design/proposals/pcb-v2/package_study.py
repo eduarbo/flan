@@ -21,8 +21,8 @@ def manual(entries):
         path = (HERE / ref.split("#")[0]).resolve()
         assert path.is_file()
         key = (
-            "fuentes/" + path.name
-            if path.parent == HERE
+            "fuentes/" + path.relative_to(HERE).as_posix()
+            if path.is_relative_to(HERE)
             else path.relative_to(ROOT).as_posix()
         )
         if key in entries:
@@ -59,13 +59,23 @@ def build():
             "",
         ):
             entries[path.relative_to(OUT).as_posix()] = path
-    for name in ("desmontaje", "estado", "extension", "movil", "pantalla", "touchpad"):
+    for name in (
+        "desmontaje",
+        "estado",
+        "extension",
+        "movil",
+        "pantalla",
+        "touchpad",
+        "flex",
+        "flex-movil",
+    ):
         entries["vistas/" + name + ".png"] = OUT / (name + ".png")
     entries["pruebas/landscape.json"] = OUT / "landscape.json"
     for directory, name in [
         ("retained", "retention"),
         ("cad", "checks"),
         ("pinnacle", "limits"),
+        ("flex", "fit"),
         ("display", "fit"),
         ("port", "limits"),
         ("clips", "clips"),
@@ -87,13 +97,27 @@ def build():
             ("clips", "frame", "carcasa"),
             ("display", "extension-lcd", "modulos"),
             ("port", "insert", "modulos"),
-            ("pinnacle", "pinnacle-carrier", "modulos"),
             ("cad", "touch-carrier", "modulos"),
-            ("pinnacle", "pinnacle-envelope", "referencias"),
             ("cad", "touch", "referencias"),
             ("cad", "trackball", "referencias"),
         ]:
             add_pair(directory, side + "-" + part, tag)
+        for part in (
+            "cup",
+            "bezel",
+            "guide",
+            "support",
+            "ribbon",
+            "pull1",
+            "pull2",
+            "sensor",
+            "socket",
+        ):
+            kind = "modulos" if part in ("cup", "guide", "bezel") else "referencias"
+            add_pair("flex", side + "-" + part, kind + "/Pinnacle")
+        for suffix in (".json", ".kicad_pcb", ".kicad_pro"):
+            key = f"routing/FPC-{side}{suffix}"
+            entries[key] = OUT / key
         letter = side[0].upper()
         name = f"pack-{letter}-tray.step"
         entries["referencias/" + name] = ROOT / "build/flan-u1-a0" / name
@@ -108,6 +132,9 @@ def build():
         "board.py",
         "buses.py",
         "display.py",
+        "flex.py",
+        "flex_geometry.py",
+        "flex_pcb.py",
         "gauges.py",
         "inspect.html",
         "inspect.js",
@@ -132,6 +159,18 @@ def build():
         "usb_window.py",
     ]:
         entries["fuentes/" + name] = HERE / name
+    for filename in (
+        "pinnacle.h",
+        "pinnacle.c",
+        "touch.yaml",
+        "touch_zmk.c",
+        "test_pinnacle.c",
+        "test_service.c",
+        "test_host.py",
+        "test_touch_arm.py",
+    ):
+        entries["fuentes/touch/" + filename] = HERE / "touch" / filename
+    entries["fuentes/u1-a0/firmware/verify.py"] = HERE / "u1-a0/firmware/verify.py"
     assert all(path.is_file() and path.stat().st_size for path in entries.values())
     assert all(
         ".." not in Path(name).parts and not Path(name).is_absolute()

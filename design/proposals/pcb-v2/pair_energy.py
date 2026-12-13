@@ -38,6 +38,17 @@ def seconds_available(left_uah, right_uah, extra_left, extra_right):
 
 def accessory_costs():
     return {
+        "touch": {
+            # 13 I²C bytes including addresses, 9 clocks each, 100 frames/s.
+            "pull_minute": (3e6 / 4700)
+            * (13 * 9 * 100 / 100000)
+            * 3
+            / (3.7 * 0.9 * 60),
+            "pause_session": CIRQUE_UA["Pinnacle"]["idle"]
+            * 1.5
+            * 3
+            / (3.7 * 0.9 * 3600),
+        },
         "margins": [evaluate(side, row)[1] for side, row in LIMITS_UA.items()],
         "per_minute": {
             name: modes["active"] * 3 / (3.7 * 0.90 * 60)

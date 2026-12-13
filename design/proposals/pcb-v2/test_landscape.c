@@ -92,7 +92,15 @@ int main(void) {
     sample.usb = true;
     dock_update(sample);
     check(disp, true);
+#ifdef DOCK_PORTRAIT
+    assert(rows > 68 && rows <= 68 + 23);
+    memcpy(sample.label, "ABCDEFGHI", 10);
+    dock_update(sample);
+    check(disp, false);
+    strcpy(sample.label, "CFG");
+#else
     assert(rows == 75);
+#endif
     sample.usb = false;
     sample.tenths = 0;
     sample.connected = false;
