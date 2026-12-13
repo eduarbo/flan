@@ -16,6 +16,37 @@ PINS = {int(k): (int(port), int(pin)) for k, port, pin in re.findall(
 assert len(PINS) == 18
 
 
+def check_calls(elf, central, panel):
+    """Check the calls in the ARM image, including GNU ld interposition."""
+    targets = set()
+    if central:
+        targets.update({
+            ("start_scanning", "__wrap_bt_le_scan_start"),
+            ("split_central_eir_found", "__wrap_bt_le_scan_stop"),
+            ("split_central_bt_set_enabled", "__wrap_bt_le_scan_stop"),
+            ("reconcile", "bt_conn_le_param_update"),
+        })
+    if panel:
+        targets.update({
+            ("display_tick_cb", "__wrap_lv_timer_handler"),
+            ("_lv_inv_area", "__wrap_lv_timer_resume"),
+            ("__wrap_lv_timer_resume", "display_timer_cb"),
+            ("blank", "u1_refresh_blank"),
+            ("write_panel", "write_lines"),
+        })
+    if not targets:
+        return
+    code = subprocess.check_output([os.environ["CROSS_COMPILE"] + "objdump", "-d", str(elf)],
+                                   text=True)
+    caller = None
+    for entry in re.finditer(r"^[0-9a-f]+ <([^>]+)>:|\b(?:bl|b\.w)\s+[0-9a-f]+ <([^>]+)>", code, re.M):
+        if entry[1]:
+            caller = entry[1].split(".")[0]
+        else:
+            targets.discard((caller, entry[2]))
+    assert not targets, (elf, targets)
+
+
 def check(n, side, profile, clock):
     name = f"{n}-{side}-{profile}-{clock}"
     folder = OUT / "fw" / name / "zephyr"
@@ -56,11 +87,31 @@ def check(n, side, profile, clock):
     assert actual == PINS, (name, actual)
     expected = (ROOT / f"firmware/config/flan{n}.keymap").read_text()
     assert (OUT / f"keymaps/flan{n}.keymap").read_text() == expected.replace("&bootloader", "&none")
+    central = side == "left"
+    assert config.get("ZMK_KSCAN_MATRIX_POLLING") != "y"
+    assert config["ZMK_KSCAN_DEBOUNCE_PRESS_MS"] == config["ZMK_KSCAN_DEBOUNCE_RELEASE_MS"] == "-1"
+    assert "debounce-scan-period-ms" not in tree
+    for name_in_elf in ("u1_radio_probe", "bt_conn_cb_u1_peer", "__wrap_bt_le_scan_start",
+                        "__wrap_bt_le_scan_stop", "u1_radio_activity"):
+        assert (" " + name_in_elf + "\n" in symbols) == central, (name, name_in_elf)
+    if central:
+        assert config["BT_LL_SW_SPLIT"] == "y" and config["BT_RECV_BLOCKING"] == "y"
+        assert config["ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS"] == "1"
+        assert config["ZMK_SPLIT_BLE_PREF_INT"] == "6"
+        assert config["ZMK_SPLIT_BLE_PREF_LATENCY"] == "30"
+        assert config["ZMK_SPLIT_BLE_PREF_TIMEOUT"] == "400"
+    else:
+        assert config.get("BT_GAP_AUTO_UPDATE_CONN_PARAMS") != "y"
     panel = profile == "panel"
+    check_calls(elf, central, panel)
     assert (config.get("ZMK_DISPLAY") == "y") == panel
     assert ("zephyr,display = &u1_panel;" in tree) == panel
     assert (" write_panel" in symbols) == panel
+    assert (" __wrap_lv_timer_handler" in symbols) == panel
     if panel:
+        assert config["ZMK_DISPLAY_WORK_QUEUE_DEDICATED"] == "y"
+        assert config["LV_DISP_DEF_REFR_PERIOD"] == "30" and config["LV_COLOR_DEPTH"] == "1"
+        assert config["LS0XX"] == "y"
         assert " __wrap_draw_battery" in symbols and " draw_battery" not in symbols
         assert " bolt\n" not in symbols and config["LV_FONT_UNSCII_8"] == "y"
         assert config["ZMK_DISPLAY_BLANK_ON_IDLE"] == "y"

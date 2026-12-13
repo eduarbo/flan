@@ -7,6 +7,8 @@
 #include "util.h"
 #include "power.h"
 #include "panel_state.h"
+#include "refresh.h"
+#include "rows.h"
 
 /* Stock nice!view maps USB presence to a charging bolt. A0 never enables charging.
  * Use only the last battery sample. Repainting must not wake the PMIC bus. */
@@ -32,6 +34,8 @@ static const struct device *const spi = DEVICE_DT_GET(DT_BUS(LCD));
 static K_MUTEX_DEFINE(lock);
 static enum panel_state state;
 static bool asleep;
+static struct u1_frame frame;
+BUILD_ASSERT(DT_PROP(PANEL, width) == U1_WIDTH && DT_PROP(PANEL, height) == U1_HEIGHT);
 
 static int panel_spi(bool on) {
     int rc = pm_device_action_run(spi, on ? PM_DEVICE_ACTION_RESUME : PM_DEVICE_ACTION_SUSPEND);
@@ -39,7 +43,9 @@ static int panel_spi(bool on) {
 }
 
 static int blank(const struct device *dev) {
+    u1_refresh_blank();
     k_mutex_lock(&lock, K_FOREVER);
+    frame.synced = false;
     int rc = u1_stop_panel(&state);
     k_mutex_unlock(&lock);
     return rc;
@@ -54,10 +60,20 @@ static int unblank(const struct device *dev) {
     return rc;
 }
 
+static int write_lines(unsigned y, unsigned height, const uint8_t *lines) {
+    const struct display_buffer_descriptor desc = {
+        .width = U1_WIDTH, .pitch = U1_WIDTH, .height = height, .buf_size = height * ROW_BYTES,
+    };
+    return display_write(screen, 0, y, &desc, lines);
+}
+
 static int write_panel(const struct device *dev, uint16_t x, uint16_t y,
                        const struct display_buffer_descriptor *desc, const void *buf) {
+    if (x || !desc || desc->width != U1_WIDTH || desc->pitch != U1_WIDTH ||
+        desc->buf_size < desc->height * ROW_BYTES) return -EINVAL;
     k_mutex_lock(&lock, K_FOREVER);
-    int rc = state == ONLINE && !asleep ? display_write(screen, x, y, desc, buf) : -EACCES;
+    int rc = state == ONLINE && !asleep
+        ? u1_flush(&frame, y, desc->height, buf, write_lines) : -EACCES;
     k_mutex_unlock(&lock);
     return rc;
 }
@@ -85,6 +101,7 @@ static int pm_action(const struct device *dev, enum pm_device_action action) {
     int rc = 0;
     k_mutex_lock(&lock, K_FOREVER);
     if (action == PM_DEVICE_ACTION_SUSPEND) {
+        frame.synced = false;
         rc = u1_stop_panel(&state);
         asleep = !rc;
     } else if (action == PM_DEVICE_ACTION_RESUME) {

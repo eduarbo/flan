@@ -19,6 +19,8 @@ Cada cifra de corriente es un límite propuesto en la batería, con radio, panta
 
 **La izquierda limita la autonomía estimada.** El margen diario equivale a 7.22 µA continuos a la izquierda y 33.89 µA a la derecha. Con el perfil propuesto hacen falta 70.8 y 51.6 mAh útiles respectivamente para 30 días. Para conservar además el 20 % de reserva deben estar disponibles hasta el corte al menos 88.5 y 64.5 mAh respectivamente. Medir por separado las dos mitades, con el mismo uso.
 
+La [política de la izquierda](firmware/README.md#consumo-de-la-izquierda) reduce la frecuencia solicitada del enlace en pausa y el tiempo de búsqueda si la derecha no está. Con el panel de estado se detienen revisiones sin imagen nueva y se transmiten las filas modificadas. **Se mantienen los presupuestos originales hasta medir en banco.** Comparar con la revisión local `d4888bf` antes de atribuir un ahorro de batería.
+
 Un accesorio de 100 µA continuos suma 2.4 mAh/día. Solo diez minutos diarios a 1 mA añaden 167 µAh, casi todo el margen de la izquierda con 95 mAh. Probar primero el puntero en la derecha. Medir el coste en ambas mitades, incluida la retransmisión BLE a la central.
 
 ## Arquitectura propuesta
@@ -101,6 +103,8 @@ J3 y J4 son pads de prueba, accesibles retirando la pantalla. No hay conector un
 - **Radio.** La exclusión original de 3.75 mm no cubría los 3.80 mm de antena. El área nueva de 12.59 × 4.20 mm bloquea pistas, pads, vías y rellenos en las cuatro capas hasta el borde. La proyección de los 10.50 × 3.80 mm de antena sobre las ocho bases está libre de cobre según la comprobación geométrica. Las tiras metálicas siguen a los lados y la batería debajo. Comparar alcance, pérdidas, reconexiones y consumo en el case con ambos tamaños de batería según [Raytac §2.3](https://atta.szlcsc.com/upload/public/pdf/source/20230606/35774BD2C96BA53AFB7E2DA8EC789E8F.pdf#page=12).
 - **Firmware.** Las 32 combinaciones de las ocho bases con y sin pantalla, con RC o cristal, pasaron la comprobación de árboles de dispositivos y ELF. En el host pasaron 93 inyecciones de fallo de bus en los recorridos normales, cuatro más con carga heredada, los 1024 códigos del termistor y las pruebas de apagado, recuperación y temporizadores. Aún falta ejecutar el código en hardware.
 
+- **Consumo de la izquierda, 12 de diciembre de 2026.** Se recompilaron las 16 centrales y las ocho derechas con pantalla. Se conservaron las ocho derechas sin pantalla. En las 32 variantes pasaron las comprobaciones de firmware. Configuración y árbol de dispositivos coinciden byte a byte con `d4888bf`. El aumento de flash en la izquierda es de 1424–1440 bytes sin pantalla y 2256–2272 bytes con pantalla. Las pruebas de radio usan un transporte simulado. La [comparación gráfica](firmware/README.md#pantalla-de-estado) usa código real de los widgets y un panel simulado.
+
 ## Fabricación pendiente
 
 - Cuatro capas con In2.Cu de masa sin pistas, cobre supuesto de hasta 1 oz y 99 vías de 0.45/0.20 mm. [JLCPCB](https://jlcpcb.com/capabilities/pcb-capabilities) publica 0.70–0.90 mm de espesor terminado para 0.80 mm nominal. El fresado normal admite ±0.20 mm. El de precisión requiere al menos 50 × 50 mm y tres taladros de utillaje. Esta placa mide 17.78 × 33.10 mm. No presuponer que se admite precisión sin confirmar el panel.
@@ -118,7 +122,7 @@ J3 y J4 son pads de prueba, accesibles retirando la pantalla. No hay conector un
 | USB-C | Fabricante y montaje con muestra de J6 | Espesor terminado y perfil dentro del plano, cuatro anclajes, soldaduras inspeccionadas, continuidad y enumeración repetibles en las dos orientaciones. Verificar aislamiento, retorno, ESD y sobrevoltaje de entrada. |
 | Batería y cables | Banco con paquete identificado y réplica inerte | Confirmar positivo en J1.1, retorno en J1.2, longitud útil, radio, fijación sin presión, armado y extracción sin daño. Calificar Q1 y R11 con fuentes de banco y verificar la lectura de VBAT_Q antes de conectar una celda. |
 | Límites térmicos | Banco con simulador de celda, resistencias patrón y termometría independiente | Verificar inhibición al arranque y en fallo, cortos, apertura, extremos, reinicios y pérdida de contacto. El ensayo de resistencia por sí solo no califica la unión térmica. |
-| Consumo y radio | Banco con dos U1, SWD y registro de corriente | Comparar con la referencia y cumplir el presupuesto de ambas mitades dentro del case. Lucca puede analizar las capturas por separado. |
+| Consumo y radio | Banco con dos U1, SWD y registro de corriente | Medir actividad, pausa, búsqueda y sueño en el case. Confirmar 7.5 → 30 → 7.5 ms, la primera tecla tras la pausa, la reconexión y la ausencia de pérdidas. Lucca comparará la izquierda con `d4888bf` y luego las dos mitades con la referencia. |
 
 1. Comparar con una nice!nano funcional en la misma base, usando la misma batería comprobada, escena, tráfico de teclas, distancia y versión de ZMK. Medir ambas mitades de forma independiente.
 2. Con USB desconectado, integrar corriente en la entrada de batería con un instrumento capaz de registrar picos BLE y fugas en µA. Repetir escritura, pausa, sueño y reconexión con pantalla, sin ella y con cada sensor. Incluir el teclado apagado y comprobar el primer evento tras despertar.
@@ -148,12 +152,18 @@ python3 "$a/energy.py" --extra-izquierda 2400
 
 Las dos últimas simulaciones deben salir con código 1. En la primera, con 80 mAh hasta el corte a la izquierda y 95 a la derecha, la central limitaría la proyección a 27.12 días. `--hasta-corte-mah` recibe las capacidades medidas hasta 3.3 V, izquierda y derecha. Se reserva el 20 % de la menor entre la capacidad declarada y la medida en cada lado. Al medir, pasar `--izquierda` y `--derecha` con las tres medias en µA en orden de la tabla. Usar `--extra-izquierda` o `--extra-derecha` solo para carga adicional en µAh/día aún no incluida. El código 0 indica que las cifras caben en el presupuesto, 1 que lo exceden y 2 que las entradas son inválidas.
 
-Para procesar capturas reales, exportar seis CSV de descarga con cabecera exacta `time_us,current_ua`. El tiempo es un entero creciente en µs y la corriente es positiva en µA. Elegir el hueco máximo según el instrumento. El ejemplo admite 100 µs entre muestras. Se integra por trapecios y se informa la duración, la carga, el pico y la media de cada captura. Para proyectar un día se ponderan las medias por las horas de la tabla. Se rechazan huecos, trazas vacías o sin descarga y muestras no válidas.
+Para procesar capturas reales, exportar seis CSV de descarga con cabecera `time_us,current_ua`. También se acepta la [exportación de Nordic](https://github.com/nordicsemi/pc-nrfconnect-ppk/blob/553f70786be4992419061999db3affdbafccb8e3/src/actions/exportChartAction.ts) con `Timestamp(ms),Current(uA)` y sus canales digitales opcionales. En este segundo formato se convierten milisegundos a microsegundos. Nordic puede omitir muestras sin lectura. El tiempo es un entero creciente en µs y la corriente es positiva en µA. Elegir el hueco máximo según el instrumento. El ejemplo admite 100 µs entre muestras. Se integra por trapecios y se informa la duración, la carga, el pico y la media de cada captura. Para proyectar un día se ponderan las medias por las horas de la tabla. Se rechazan huecos, trazas vacías o sin descarga y muestras no válidas.
 
 ```sh
 python3 "$a/energy.py" --capacidad-mah 95 --max-gap-us 100 \
     --csv-izquierda izq-activa.csv izq-pausa.csv izq-sueno.csv \
     --csv-derecha der-activa.csv der-pausa.csv der-sueno.csv
+```
+
+Para aislar la izquierda, comparar dos trazas de igual duración en la entrada de batería. Mantener la misma tensión, configuración de reloj, pantalla, enlace y secuencia de teclas. Repetir por separado escritura, pausa conectada, pérdida de la derecha y reconexión. Incluir el arranque de la búsqueda en las dos trazas. Comprobar teclas, latencia y ambas mitades antes de aceptar el cambio. La comparación devuelve 1 si aumenta el consumo y 2 si la entrada es inválida. Un único escenario no permite estimar la autonomía.
+
+```sh
+python3 "$a/energy.py" --comparar-izquierda antes.csv despues.csv --max-gap-us 10
 ```
 
 Huellas y modelos de Raytac, cristal, D1–D4, punto de prueba y pasivos de las [bibliotecas de KiCad](https://www.kicad.org/libraries/license/) bajo CC BY-SA 4.0 con excepción de diseño. Símbolos locales de interfaz y huellas propias de U2, J1, J3–J6, Q1 y D5. Las envolventes de U2, J6, Q1 y D5 se regeneran con el exportador.

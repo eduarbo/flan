@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from io import StringIO
 from math import isclose
-from energy import budget, evaluate, integrate, LIMITS_UA
+from energy import budget, compare_left, evaluate, integrate, LIMITS_UA
 
 
 def check():
@@ -27,7 +27,31 @@ def check():
         except ValueError:
             continue
         raise AssertionError(trace)
-    print("Energía OK · picos, huecos, reserva, corte y límites por mitad")
+    # Nordic exports ms and µA, and may omit NaN samples entirely.
+    ppk = "Timestamp(ms),Current(uA)"
+    samples = "0,1\n0.100,9\n0.200,1\n0.250,1\n"
+    for fields in ("", ",D0-D7", ",D0,D1,D2,D3,D4,D5,D6,D7", ",D0-D7,D0,D1,D2,D3,D4,D5,D6,D7"):
+        suffix = ",0" * fields.count(",")
+        data = "\n".join(line + suffix for line in samples.splitlines())
+        result = integrate(StringIO(ppk + fields + "\n" + data), 100)
+        assert result == (mean, charge, peak, span)
+    smaller = integrate(StringIO(ppk + "\n0,1\n0.100,1\n0.200,1\n0.250,1"), 100)
+    delta, saved, percent = compare_left(result, smaller)
+    assert isclose(delta, 3.2) and isclose(saved, 800 / 3.6e9) and isclose(percent, 100*3.2/4.2)
+    assert compare_left(smaller, result)[1] < 0
+    try:
+        compare_left(result, (*smaller[:3], span + .001))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Duraciones distintas")
+    for trace in ("0,1\n0.101,9", "0,1\n0.0015,3", "0,1\n0.1,NaN", "0,1\n0.01,2,3"):
+        try:
+            integrate(StringIO(ppk + "\n" + trace), 100)
+        except ValueError:
+            continue
+        raise AssertionError(trace)
+    print("Energía OK · picos, huecos, reserva, corte, comparación y CSV de Nordic")
 
 
 if __name__ == "__main__":

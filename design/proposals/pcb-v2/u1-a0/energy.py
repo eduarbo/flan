@@ -46,14 +46,28 @@ def integrate(samples, max_gap_us):
     if max_gap_us <= 0:
         raise ValueError("El intervalo máximo debe ser positivo")
     rows = csv.reader(samples)
-    if next(rows, None) != ["time_us", "current_ua"]:
-        raise ValueError("Cabecera esperada time_us,current_ua")
+    header = next(rows, [])
+    ppk = header[:2] == ["Timestamp(ms)", "Current(uA)"]
+    digital = [f"D{i}" for i in range(8)]
+    if ppk:
+        if header[2:] not in ([], ["D0-D7"], digital, ["D0-D7", *digital]):
+            raise ValueError("Columnas desconocidas en la captura de Nordic")
+    elif header != ["time_us", "current_ua"]:
+        raise ValueError("Se requiere time_us,current_ua o Timestamp(ms),Current(uA)")
     first = previous = None
     peak = last = area = 0.
     for n, row in enumerate(rows, 2):
-        if len(row) != 2:
+        if len(row) != len(header) and not (
+                ppk and len(header) >= 10 and len(row) == len(header) - 7 and not any(row[2:])):
             raise ValueError(f"Fila incompleta en {n}")
-        t, i = int(row[0]), float(row[1])
+        if ppk:
+            us = float(row[0]) * 1000
+            if not math.isfinite(us) or abs(us - round(us)) > 1e-4:
+                raise ValueError(f"Tiempo fuera de resolución en {n}")
+            t = round(us)
+        else:
+            t = int(row[0])
+        i = float(row[1])
         if t < 0 or not math.isfinite(i) or i < 0:
             raise ValueError(f"Muestra de descarga inválida en {n}")
         if previous is None:
@@ -70,10 +84,23 @@ def integrate(samples, max_gap_us):
     return area / (previous - first), area / 3.6e9, peak, (previous - first) / 1e6
 
 
+def read_trace(path, max_gap_us):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return integrate(f, max_gap_us)
+
+
+def compare_left(before, after):
+    """Pair one workload on the left. Do not extrapolate a single state to days."""
+    if before[3] != after[3]:
+        raise ValueError("Recorta ambas capturas al mismo intervalo de prueba")
+    return before[0] - after[0], before[1] - after[1], 100 * (1 - after[1] / before[1])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--capacidad-mah", type=float, default=MINIMUM_MAH)
     parser.add_argument("--max-gap-us", type=int)
+    parser.add_argument("--comparar-izquierda", nargs=2, metavar=("ANTES", "DESPUÉS"))
     parser.add_argument("--hasta-corte-mah", nargs=2, type=float, metavar=("IZQ", "DER"))
     for side in LIMITS_UA:
         parser.add_argument("--csv-" + side, nargs=3, metavar=("ESCRITURA", "PAUSA", "SUEÑO"))
@@ -81,6 +108,21 @@ def main():
                             metavar=("ESCRITURA_UA", "PAUSA_UA", "SUEÑO_UA"))
         parser.add_argument("--extra-" + side, type=float, default=0, metavar="UAH_DIA")
     args = vars(parser.parse_args())
+    if args["comparar_izquierda"]:
+        if not args["max_gap_us"] or args["max_gap_us"] <= 0:
+            parser.error("Indica --max-gap-us según la frecuencia del instrumento")
+        if (args["hasta_corte_mah"] or args["capacidad_mah"] != MINIMUM_MAH or
+                any(args[s] or args["csv_" + s] or args["extra_" + s] for s in LIMITS_UA)):
+            parser.error("Compara un solo ensayo por vez, separado de la proyección diaria")
+        try:
+            before, after = (read_trace(p, args["max_gap_us"]) for p in args["comparar_izquierda"])
+            delta, saved, percent = compare_left(before, after)
+        except (OSError, ValueError, OverflowError, csv.Error) as exc:
+            parser.error(str(exc))
+        print(f"Izquierda · {before[3]:g} s · {before[0]:.3f} → {after[0]:.3f} µA de media"
+              f" · pico {before[2]:g} → {after[2]:g} µA")
+        print(f"Ahorro en el ensayo · {delta:+.3f} µA · {saved:+.6f} µAh · {percent:+.2f} %")
+        return int(saved < 0)
     capacity = args["capacidad_mah"]
     if not math.isfinite(capacity) or capacity <= 0:
         parser.error("La capacidad debe ser finita y positiva")
@@ -99,8 +141,7 @@ def main():
             args[side] = []
             for state, path in zip(("escritura", "pausa", "sueño"), args["csv_" + side]):
                 try:
-                    with open(path, encoding="utf-8-sig", newline="") as f:
-                        mean, charge, peak, seconds = integrate(f, args["max_gap_us"])
+                    mean, charge, peak, seconds = read_trace(path, args["max_gap_us"])
                 except (OSError, ValueError, OverflowError, csv.Error) as exc:
                     parser.error(f"{path} · {exc}")
                 args[side].append(mean)

@@ -12,13 +12,15 @@ export CROSS_COMPILE="$(dirname "$(command -v arm-none-eabi-gcc)")/arm-none-eabi
 sh "$a/firmware/test.sh"
 # Solo pruebas nativas con un compilador C
 sh "$a/firmware/test.sh" --host-only
+# Para comparar los cuadros de nice!view con LVGL y el entorno fijado
+sh "$a/firmware/test_refresh.sh"
 # Para repetir una variante
 sh "$a/firmware/build.sh" 36 left panel rc
 # Para comprobar solo los archivos ya generados
 python3 -B "$a/firmware/verify.py"
 ```
 
-La batería de pruebas compila [power.c](power.c) en el host con un bus simulado y después 32 imágenes ARM. Cruza los GPIO del árbol de dispositivos generado con el [mapa comprobado contra KiCad](../verify_pins.py). Revisa el archivo de configuración, la presencia de los controladores y la ausencia del indicador de carga de nice!view en los ELF. El ensayo local pasó con GNU Arm 15.2. CMake no encontró el ejecutable independiente dtc. La comprobación leyó los árboles generados por Zephyr.
+La batería de pruebas compila [power.c](power.c) en el host con un bus simulado, prueba la radio y las filas, compara la salida gráfica y después compila 32 imágenes ARM. Cruza los GPIO del árbol de dispositivos generado con el [mapa comprobado contra KiCad](../verify_pins.py). Revisa el archivo de configuración, la presencia de los controladores y la ausencia del indicador de carga de nice!view en los ELF. El ensayo local pasó con GNU Arm 15.2. CMake no encontró el ejecutable independiente dtc. La comprobación leyó los árboles generados por Zephyr.
 
 - Flan36, 42, 46 y 54, izquierda central con HID USB y derecha periférica, con `panel` o sin él (`bare`). La radio BLE se conserva en ambas. Se generan copias del mapa bajo `build/flan-u1-a0/keymaps`, sustituyendo solo `&bootloader` por `&none`. Los artefactos `.config`, `zephyr.dts`, `zmk.elf`, `zmk.hex` y `zmk.bin` quedan en `build/flan-u1-a0/fw/<talla>-<lado>-<pantalla>-<reloj>/zephyr/`.
 - Base `rc` con calibración y 500 ppm, sin montar Y1, C1 ni C2. Las mismas 16 variantes compilan en `lfxo` a 150 ppm con [Y1 y los dos condensadores](../README.md#reloj-de-bajo-consumo). No usar el perfil de cristal sin esas piezas. Confirmar la precisión y el arranque.
@@ -29,7 +31,7 @@ La batería de pruebas compila [power.c](power.c) en el host con un bus simulado
 | Estado | Comportamiento previsto | Criterio |
 |---|---|---|
 | Reinicio, incluido reset solo del micro | Ordenar carga, LSOUT2 y LSOUT1 apagados, leer su estado y desactivar ADC automático e IBAT. Configurar GPIO0 sin pull-down, limitar la entrada USB a 100 mA en ambos registros y verificar BUCK2 antes de admitir la pantalla. | Verificar físicamente las salidas y el reinicio con fallo de I²C. El firmware no puede garantizar el estado del gestor si el bus falla. |
-| Activo | nice!view por SPI0 en P0.08, P0.06 y P1.11. U2 por TWIM1 a 100 kHz en P0.27 y P0.26, dirección 0x6B. | Medir tráfico, latencia de tecla y picos. Temporizador de pantalla de 50 ms en lugar de 10 ms. El dibujo usa la última lectura disponible sin despertar I²C. |
+| Activo | nice!view por SPI0 en P0.08, P0.06 y P1.11. U2 por TWIM1 a 100 kHz en P0.27 y P0.26, dirección 0x6B. | Medir tráfico, latencia de tecla y picos. Temporizador de 50 ms mientras LVGL necesite actualizar. El dibujo usa la última lectura disponible sin despertar I²C. |
 | Pausa a los 30 s | ZMK detiene los temporizadores periódicos de pantalla y batería. Se pausa WPM en la central con pantalla. Se bloquean escrituras y se suspende SPI antes de cortar LSOUT1. Tras tres intentos fallidos el estado queda incierto. Volver a verificar el corte antes de despertar o dormir. | Verificar CS bajo, ausencia de alimentación por señales y repintado al despertar. |
 | Sueño a los 15 min sin USB | Suspender dispositivos antes de System OFF. El corte de pantalla también es síncrono en esta ruta. | Medir µA con SWD desconectado. Probar primera tecla, reanudación, enlace y pantalla de las dos mitades. |
 | Batería baja | Tras una lectura inferior a 3300 mV se solicitan dos confirmaciones, incluso en pausa. Tres muestras válidas en total, separadas entre 20 y 40 s, solicitan suspensión y System OFF. | USB detectado, error, hueco superior a 40 s o recuperación rompen la serie. Una tecla puede despertar al micro. Se requiere protección física de celda. |
@@ -39,6 +41,32 @@ La batería de pruebas compila [power.c](power.c) en el host con un bus simulado
 [idle.c](idle.c) usa los temporizadores de [actividad](https://github.com/zmkfirmware/zmk/blob/edf5c0814fd3ea202e43aad2d68fd32e882a518c/app/src/activity.c) y [WPM](https://github.com/zmkfirmware/zmk/blob/edf5c0814fd3ea202e43aad2d68fd32e882a518c/app/src/wpm.c) de la revisión fijada. Al recibir IDLE aplaza la siguiente comprobación de actividad 870 s, hasta el umbral de sueño. Después recupera el periodo de un segundo para comprobar USB o reintentar una suspensión fallida. Una tecla durante la pausa restablece el periodo normal. BLE y otros eventos pueden despertar al procesador.
 
 LSOUT2 permanece apagada. Los GPIO de J3 y la interrupción de U2 en P1.10 están reservados. Este ensayo utiliza el panel de estado de nice!view con el indicador de batería adaptado. Los dibujos animados de Flan y los controladores de puntero quedan fuera de esta medición de referencia. Comparar su coste por separado antes de activarlos.
+
+## Consumo de la izquierda
+
+La central mantiene dos enlaces distintos. [radio.c](radio.c) comprueba el rol y actúa solo donde la U1 es central BLE. La conexión HID con el equipo queda bajo la política de ZMK. La U1 admite una sola mitad remota. Revisar la selección de destino si se añaden otros dispositivos BLE.
+
+| Estado | Revisión anterior | Solicitud de A0 | Qué verificar |
+|---|---|---|---|
+| Escritura | 7.5 ms | 7.5 ms, latencia periférica 30 | Conservar la cadencia y detectar teclas perdidas o duplicadas. |
+| Pausa desde los 30 s | 7.5 ms | 30 ms, latencia periférica 7 | Baja de unas 133 a 33 oportunidades de enlace por segundo si se acepta. El espaciado puede añadir 22.5 ms a la espera del primer evento. Medir también el regreso a 7.5 ms. |
+| Derecha ausente | Ventana de 30 ms cada 60 ms | Igual durante 3 s. Después 7.5 ms cada 600 ms | La ventana pasa del 50 % al 1.25 %. La búsqueda sigue abierta. La reconexión puede tardar más, sobre todo con anuncios espaciados. |
+
+La primera tecla que sale de pausa reactiva la búsqueda rápida durante 3 s si falta la derecha. Se mantienen el filtro de duplicados y el emparejamiento de [ZMK](https://github.com/zmkfirmware/zmk/blob/edf5c0814fd3ea202e43aad2d68fd32e882a518c/app/src/split/bluetooth/central.c). El [controlador de Zephyr](https://github.com/zephyrproject-rtos/zephyr/blob/dacab4875df72109b96cc8977547a0dc04875bcd/subsys/bluetooth/host/scan.c) requiere detener y reanudar el escaneo al cambiar su ventana. Si falla la transición se intenta recuperar la configuración previa. Los reintentos tienen límite. Tras un fallo persistente, revisar el estado en banco.
+
+**Diagnóstico por SWD.** En `u1_radio_probe`, `requests` cuenta solicitudes y `confirmations` cuenta notificaciones de cambio. Leer `interval` en unidades de 1.25 ms y `latency` como eventos que puede omitir la derecha. Son la última lectura de un enlace conectado. Un resultado de envío cero no confirma la negociación. Probar una respuesta tardía al volver a escribir. En desconexión, revisar `fast_starts`, `slow_starts` y `scan_errors`. Desconectar SWD para medir corriente.
+
+**Escenario calculado.** En 900 s sin derecha, sin nuevas teclas y sin reconectar, se solicitan 12.7125 s de escucha en vez de 450 s. A los [4.6 mA típicos del receptor a 1 Mbps, 3 V y DC/DC](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/radio.html), las ventanas equivalen a 16.24 frente a 575 µAh en ese riel si se usaran por completo. Se excluyen arranques de radio, colisiones, CPU, enlaces simultáneos y conversión. Esta estimación no entra en el presupuesto de batería. Los intervalos de conexión tampoco equivalen a transmisiones efectivas.
+
+**Matriz.** Conservar interrupciones, escaneo de 1 ms al pulsar y antirrebote de 5 ms. Con el [integrador de ZMK](https://github.com/zmkfirmware/zmk/blob/edf5c0814fd3ea202e43aad2d68fd32e882a518c/app/module/lib/zmk_debounce/debounce.c) y una entrada alta durante los primeros 6 ms, el paso de 1 ms registra la pulsación a los 5 ms. El paso de 2 ms pierde esa pulsación en la prueba. Se descartó ese cambio.
+
+### Pantalla de estado
+
+[refresh.c](refresh.c) detiene el temporizador de 50 ms cuando LVGL indica que no hay tareas pendientes. La primera invalidación lo reactiva respetando la fase anterior. Reiniciarlo siempre a 50 ms fusionaba dos cuadros durante una ráfaga. Al apagar se descarta la fase para respetar el arranque de ZMK.
+
+[rows.h](rows.h) reserva 1360 bytes para la última imagen de 160 × 68 más un indicador. Envía filas completas y agrupa cambios próximos en hasta cuatro escrituras por bloque. Tras apagar o detectar error de SPI, reenvía todos los datos solicitados hasta confirmar un cuadro entero. El [controlador LS0xx](https://github.com/zephyrproject-rtos/zephyr/blob/dacab4875df72109b96cc8977547a0dc04875bcd/drivers/display/ls0xx.c) añade dos bytes por fila y dos por transacción.
+
+[Ensayo nativo](test_refresh.sh) con LVGL, dibujo de nice!view, indicador de la U1 y conversión monocroma de Zephyr. En 30 s de entradas simuladas con escritura, capas, pausa y reactivación, coincidieron las 600 capturas tomadas cada 50 ms. Los dos recorridos produjeron 17 actualizaciones. Las llamadas al temporizador pasaron de 519 a 18, las filas de 1156 a 682 y los bytes SPI calculados de 25 466 a 15 058. No se midió energía ni tráfico físico. [test_rows.c](test_rows.c) cubre los 2346 intervalos de filas, fallos y reenvíos. [test_radio.c](test_radio.c) usa un transporte simulado. [verify.py](verify.py) comprueba las llamadas en el código ARM.
 
 ## Medición y diagnóstico
 

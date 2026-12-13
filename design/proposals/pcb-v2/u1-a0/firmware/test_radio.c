@@ -1,0 +1,196 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Exercise radio.c with a virtual clock and a controllable Zephyr transport. */
+#include <assert.h>
+#include <errno.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdbool.h>
+#define CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS 1
+#define CONFIG_ZMK_SPLIT_BLE_PREF_INT 6
+#define CONFIG_ZMK_SPLIT_BLE_PREF_LATENCY 30
+#define CONFIG_ZMK_SPLIT_BLE_PREF_TIMEOUT 400
+#define CONFIG_BT_LL_SW_SPLIT 1
+#define BUILD_ASSERT(test) _Static_assert(test, #test)
+#define BT_CONN_CB_DEFINE(name) static struct callbacks name
+#define K_MSEC(value) (value)
+#define K_NO_WAIT 0
+#define K_FOREVER -1
+#define K_MUTEX_DEFINE(name) bool name
+#define K_WORK_DELAYABLE_DEFINE(name, fn) struct job name = {fn, -1}
+#define ZMK_LISTENER(...)
+#define ZMK_SUBSCRIPTION(...)
+#define ZMK_EV_EVENT_BUBBLE 0
+
+typedef int atomic_t;
+static int atomic_set(int *p, int n) { int old = *p; *p = n; return old; }
+static int atomic_inc(int *p) { return (*p)++; }
+static int64_t now;
+static int64_t k_uptime_get(void) { return now; }
+static void k_mutex_lock(bool *lock, int timeout) { assert(!*lock); *lock = true; }
+static void k_mutex_unlock(bool *lock) { assert(*lock); *lock = false; }
+struct k_work { int unused; };
+struct job { void (*run)(struct k_work *); int64_t due; };
+static void k_work_reschedule(struct job *j, int ms) { j->due = now + ms; }
+static void k_work_schedule(struct job *j, int ms) { if (j->due < 0) k_work_reschedule(j, ms); }
+static void k_work_cancel_delayable(struct job *j) { j->due = -1; }
+
+typedef int zmk_event_t;
+enum zmk_activity_state { ZMK_ACTIVITY_ACTIVE, ZMK_ACTIVITY_IDLE, ZMK_ACTIVITY_SLEEP };
+static enum zmk_activity_state activity;
+static enum zmk_activity_state zmk_activity_get_state(void) { return activity; }
+
+enum { BT_CONN_ROLE_CENTRAL, HOST, BT_CONN_TYPE_LE, BT_CONN_STATE_CONNECTED,
+       BT_LE_SCAN_TYPE_PASSIVE, BT_LE_SCAN_OPT_FILTER_DUPLICATE,
+       BT_GAP_SCAN_FAST_INTERVAL = 96, BT_GAP_SCAN_FAST_WINDOW = 48 };
+struct bt_le_conn_param { uint16_t interval_min, interval_max, latency, timeout; };
+struct bt_conn_info { int type, role, state; struct { uint16_t interval, latency, timeout; } le; };
+struct bt_conn { struct bt_conn_info info; };
+struct callbacks {
+    void (*connected)(struct bt_conn *, uint8_t);
+    void (*le_param_updated)(struct bt_conn *, uint16_t, uint16_t, uint16_t);
+};
+static struct bt_conn right = {{BT_CONN_TYPE_LE, BT_CONN_ROLE_CENTRAL, BT_CONN_STATE_CONNECTED,
+                                {6, 30, 400}}};
+static struct bt_conn host = {{BT_CONN_TYPE_LE, HOST, BT_CONN_STATE_CONNECTED, {12, 0, 400}}};
+static int bt_conn_get_info(struct bt_conn *c, struct bt_conn_info *info) {
+    *info = c->info;
+    return 0;
+}
+static void bt_conn_foreach(int type, void (*fn)(struct bt_conn *, void *), void *data) {
+    assert(type == BT_CONN_TYPE_LE);
+    fn(&host, data);
+    fn(&right, data);
+}
+static unsigned requests;
+static int transport;
+static struct bt_le_conn_param pending;
+static int bt_conn_le_param_update(struct bt_conn *c, const struct bt_le_conn_param *p) {
+    assert(c == &right && p->interval_min == p->interval_max && p->timeout == 400);
+    assert(4 * p->timeout > (1 + p->latency) * p->interval_max);
+    pending = *p;
+    ++requests;
+    return transport;
+}
+typedef void bt_le_scan_cb_t(void);
+struct bt_le_scan_param { int type, options, interval, window, timeout; };
+static const struct bt_le_scan_param fast = {
+    BT_LE_SCAN_TYPE_PASSIVE, BT_LE_SCAN_OPT_FILTER_DUPLICATE, 96, 48, 0};
+static struct bt_le_scan_param current;
+static void discover(void) {}
+static int start_errors, stop_error;
+static bool scanning;
+int __real_bt_le_scan_start(const struct bt_le_scan_param *p, bt_le_scan_cb_t cb) {
+    assert(cb == discover && p->options == fast.options && p->type == fast.type && !p->timeout);
+    if (scanning) return -EALREADY;
+    if (start_errors) { --start_errors; return -EIO; }
+    current = *p;
+    scanning = true;
+    return 0;
+}
+int __real_bt_le_scan_stop(void) {
+    assert(scanning);
+    scanning = false;
+    return stop_error;
+}
+
+#include "radio.c"
+
+static void advance(int ms) {
+    int64_t end = now + ms;
+    for (int count = 0; ; count++) {
+        struct job *j = &link_work;
+        if (j->due < 0 || (scan_work.due >= 0 && scan_work.due < j->due)) j = &scan_work;
+        if (j->due < 0 || j->due > end) break;
+        assert(count < 32 && j->due >= now);
+        now = j->due;
+        j->due = -1;
+        j->run(NULL);
+    }
+    now = end;
+}
+static void change(enum zmk_activity_state s) {
+    activity = s;
+    assert(!u1_radio_activity(NULL));
+    advance(0);
+}
+static void accept(void) {
+    right.info.le.interval = pending.interval_min;
+    right.info.le.latency = pending.latency;
+    u1_peer.le_param_updated(&right, pending.interval_min, pending.latency, pending.timeout);
+    advance(0);
+}
+int main(void) {
+    u1_peer.connected(&host, 0);
+    u1_peer.le_param_updated(&host, 12, 0, 400);
+    assert(link_work.due < 0);
+    u1_peer.connected(&right, 0);
+    advance(2000);
+    assert(!requests);
+    change(ZMK_ACTIVITY_IDLE);
+    assert(requests == 1 && pending.interval_min == 24 && pending.latency == 7);
+    change(ZMK_ACTIVITY_ACTIVE);
+    assert(requests == 1);
+    accept(); /* The idle confirmation arrived after the keypress. */
+    assert(requests == 2 && pending.interval_min == 6 && pending.latency == 30);
+    accept();
+    advance(60000);
+    assert(requests == 2 && u1_radio_probe.interval == 6);
+    transport = -EBUSY;
+    change(ZMK_ACTIVITY_IDLE);
+    advance(60000);
+    assert(requests == 5 && link_work.due < 0);
+    transport = 0;
+    change(ZMK_ACTIVITY_ACTIVE);
+    change(ZMK_ACTIVITY_IDLE);
+    advance(60000); /* Submission without any confirmation. */
+    assert(requests == 8 && link_work.due < 0);
+    change(ZMK_ACTIVITY_SLEEP);
+    advance(2000);
+    assert(requests == 8);
+    right.info.state = 0;
+    change(ZMK_ACTIVITY_ACTIVE);
+    assert(!__wrap_bt_le_scan_start(&fast, discover));
+    assert(__wrap_bt_le_scan_start(&fast, discover) == -EALREADY);
+    advance(2999);
+    assert(current.interval == 96 && current.window == 48);
+    advance(1);
+    assert(current.interval == 960 && current.window == 12 && scanning);
+    advance(30000);
+    assert(scan_work.due < 0 && requests == 8);
+    change(ZMK_ACTIVITY_IDLE);
+    change(ZMK_ACTIVITY_ACTIVE);
+    assert(current.interval == 96 && current.window == 48);
+    advance(2999);
+    assert(!__wrap_bt_le_scan_stop());
+    advance(20000);
+    assert(!scanning && !found && scan_work.due < 0);
+    /* Failed initial start, retune rollback and recovery after a stop error. */
+    start_errors = 1;
+    assert(__wrap_bt_le_scan_start(&fast, discover) == -EIO);
+    advance(250);
+    assert(scanning && !slow);
+    start_errors = stop_error = 1;
+    advance(2750);
+    assert(scanning && !slow && current.interval == 96);
+    stop_error = 0;
+    advance(500);
+    assert(scanning && slow);
+    assert(!__wrap_bt_le_scan_stop());
+    start_errors = 8;
+    assert(__wrap_bt_le_scan_start(&fast, discover) == -EIO);
+    advance(30000);
+    assert(!scanning && scan_work.due < 0);
+    start_errors = 0;
+    change(ZMK_ACTIVITY_IDLE);
+    change(ZMK_ACTIVITY_ACTIVE);
+    assert(scanning && !slow);
+    assert(!__wrap_bt_le_scan_stop());
+    right.info.state = BT_CONN_STATE_CONNECTED;
+    change(ZMK_ACTIVITY_IDLE);
+    accept();
+    assert(u1_radio_probe.interval == 24);
+    change(ZMK_ACTIVITY_ACTIVE);
+    accept();
+    assert(u1_radio_probe.interval == 6 && requests == 10 && !scanning);
+    puts("BLE OK: host untouched, late replies, retries, scan rollback, stop and wake");
+}
