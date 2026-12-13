@@ -150,6 +150,83 @@ static void move(uint8_t x) {
     assert(!delay && n == transfers); /* IRQ never does I2C. */
     service(NULL);
 }
+/* Bench model only. The supply readback is separate from the controller
+ * request and the I2C peripheral. No PMIC driver or real rail action here. */
+static bool supply, stuck, no_power, unreadable;
+static unsigned requests;
+static int read_supply(void) { return unreadable ? -EIO : (int)supply; }
+static void request_supply(bool enable) {
+    requests++;
+    if (!stuck) supply = enable && !no_power;
+}
+static int cut_supply(void) {
+    if (armed || on || irq_enabled || input)
+        return -EBUSY;
+    request_supply(false);
+    int state = read_supply();
+    return state < 0 ? state : state ? -EBUSY : 0;
+}
+static int start_trial(void) {
+    if (armed || on || irq_enabled || input || !linked || !running)
+        return -EBUSY;
+    int before = read_supply();
+    if (before != 0)
+        return before < 0 ? before : -EBUSY;
+    request_supply(true);
+    int rc = read_supply() == 1 ? flan_touch_begin() : -EIO;
+    if (rc) {
+        int cut = cut_supply();
+        if (cut) return cut;
+    }
+    return rc;
+}
+static void test_rail(void) {
+    unsigned n = transfers, out = messages;
+    linked = running = ready = true;
+    inject = deny = false;
+    dr_value = 0;
+    unreadable = true;
+    assert(start_trial() == -EIO && !requests);
+    unreadable = false;
+    no_power = true;
+    assert(start_trial() == -EIO && !supply && !on && !armed);
+    no_power = false;
+    assert(!start_trial() && supply && !session.active);
+    assert(cut_supply() == -EBUSY && supply);
+    tick += PIN_TIMEOUT_MS;
+    service(NULL);
+    quiet(-ETIMEDOUT);
+    assert(supply && transfers == n);
+    stuck = true;
+    assert(cut_supply() == -EBUSY && supply);
+    unsigned prior = requests;
+    assert(start_trial() == -EBUSY && requests == prior && !armed);
+    stuck = false;
+    unreadable = true;
+    assert(cut_supply() == -EIO);
+    assert(start_trial() == -EIO && transfers == n);
+    unreadable = false;
+    assert(!cut_supply() && !supply);
+    /* A powered bus with stale movement flags is not a fresh POR. */
+    registers[0] = 7;
+    registers[2] = 4;
+    dr_value = 1;
+    assert(!start_trial());
+    service(NULL);
+    quiet(-EAGAIN);
+    assert(messages == out && !cut_supply());
+    registers[2] = 8;
+    assert(!start_trial());
+    service(NULL);
+    assert(session.active && messages == out);
+    move(23);
+    assert(messages == out + 1 && report == 23);
+    tick += PIN_TIMEOUT_MS;
+    service(NULL);
+    quiet(0);
+    assert(!cut_supply() && !supply);
+    puts("Bench supply: failed start, stuck on, unknown readback, stale data, fresh POR and cut OK");
+}
 int main(void) {
     assert(attach(NULL) == -ENODEV);
     ready = true;
@@ -222,5 +299,6 @@ int main(void) {
     service(NULL);
     quiet(-EFAULT);
     assert(messages == 1);
+    test_rail();
     puts("Worker: POR timeout, late IRQ, cancellation, fresh start, inactivity, wrap, disconnect, idle, I2C, queue, GPIO OK");
 }
