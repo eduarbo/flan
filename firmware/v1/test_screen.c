@@ -1,0 +1,249 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Pinned ZMK widget and Flan scenes under real LVGL. Simulate the clock
+ * and LS0xx, comparing the panel at every 10 ms deadline. */
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <lvgl.h>
+#include "view.h"
+
+#define CONFIG_ZMK_DISPLAY_TICK_PERIOD_MS 10
+static unsigned rate = 1000;
+static int64_t clock_tick;
+#define K_TICKS(t) (t)
+#define K_TIMEOUT_ABS_TICKS(t) ((t) - clock_tick)
+#define k_ms_to_ticks_floor64(ms) ((int64_t)(ms) * rate / 1000)
+#define k_ms_to_ticks_ceil32(ms) (((ms) * rate + 999) / 1000)
+struct k_timer { int64_t due; };
+struct k_timer display_timer;
+static int now;
+static bool eco, queued;
+static int64_t k_uptime_ticks(void) { return clock_tick; }
+static int64_t k_timer_remaining_ticks(struct k_timer *t) { return t->due > clock_tick ? t->due - clock_tick : 0; }
+static int64_t k_timer_expires_ticks(struct k_timer *t) { return t->due; }
+void display_timer_cb(void) { queued = true; }
+static void k_timer_stop(struct k_timer *t) { t->due = 0; }
+static void k_timer_start(struct k_timer *t, int64_t delay, int period) {
+    assert(delay > 0 && period == k_ms_to_ticks_ceil32(10));
+    t->due = clock_tick + delay;
+    assert(t->due % period == 0);
+}
+
+#define DEVICE_DT_GET(node) (&panel)
+#define BUILD_ASSERT(...)
+#define BIT(n) (1u << (n))
+enum { SCREEN_INFO_MONO_VTILED = 1, SCREEN_INFO_MONO_MSB_FIRST = 2,
+       SCREEN_INFO_X_ALIGNMENT_WIDTH = 4, SCREEN_INFO_EPD = 8, SCREEN_INFO_DOUBLE_BUFFER = 16,
+       PIXEL_FORMAT_MONO10 = 1, W = 160, H = 68 };
+struct device { int unused; };
+static const struct device panel;
+struct lvgl_disp_data {
+    const struct device *display_dev;
+    struct { int screen_info, x_resolution, current_pixel_format; } cap;
+    bool blanking_on;
+};
+static struct lvgl_disp_data mono = {&panel, {SCREEN_INFO_X_ALIGNMENT_WIDTH, W, 0}, false};
+struct display_buffer_descriptor { unsigned buf_size, width, height, pitch; };
+static uint8_t pixels[H][W / 8];
+static unsigned frames, ticks, quiet, rows, octets, restored;
+static int display_write(const struct device *dev, int x, int y,
+                         const struct display_buffer_descriptor *d, const void *src) {
+    assert(dev == &panel && !x && y >= 0 && y + d->height <= H);
+    assert(d->width == W && d->pitch == W && d->buf_size == d->height * W / 8);
+    memcpy(pixels[y], src, d->buf_size);
+    rows += d->height;
+    octets += 2 + d->height * (W / 8 + 2);
+    if (d->height == H && now >= 5000 && now <= 5100) restored++;
+    return 0;
+}
+#define display_blanking_on(x) assert(0)
+#define display_blanking_off(x) assert(0)
+#define lvgl_flush_cb_mono __real_lvgl_flush_cb_mono
+#include "mono.h"
+#undef lvgl_flush_cb_mono
+void __real_flan_view_invalidate(void) { flan_view_invalidate(); }
+#include "screen.c"
+
+void lv_timer_resume(lv_timer_t *t) {
+    if (eco) __wrap_lv_timer_resume(t);
+    else __real_lv_timer_resume(t);
+}
+uint32_t lv_timer_handler(void) {
+    return eco ? __wrap_lv_timer_handler() : __real_lv_timer_handler();
+}
+static void flush(lv_disp_drv_t *driver, const lv_area_t *rect, lv_color_t *src) {
+    if (eco) __wrap_lvgl_flush_cb_mono(driver, rect, src);
+    else __real_lvgl_flush_cb_mono(driver, rect, src);
+    ++frames;
+}
+
+#define IS_ENABLED(x) (x)
+#define CONFIG_NICE_VIEW_WIDGET_INVERTED 0
+#define CONFIG_ZMK_SPLIT 1
+#define CONFIG_ZMK_SPLIT_ROLE_CENTRAL 1
+enum { ZMK_TRANSPORT_USB, ZMK_TRANSPORT_BLE };
+struct zmk_endpoint_instance { int transport; };
+struct zmk_widget_status {
+    lv_obj_t *obj;
+    lv_color_t cbuf[68 * 68], cbuf2[68 * 68], cbuf3[68 * 68];
+};
+#include "widgets.h"
+
+static struct zmk_widget_status widget;
+static struct status_state status = {
+    .battery = 76, .selected_endpoint.transport = ZMK_TRANSPORT_BLE,
+    .active_profile_connected = true, .active_profile_bonded = true,
+    .profiles_connected = {true}, .profiles_bonded = {true},
+};
+static void paint(int step) {
+    memmove(status.wpm, status.wpm + 1, 9);
+    status.wpm[9] = step % 130;
+    draw_top(widget.obj, widget.cbuf, &status);
+}
+static void status_event(void) {
+    if (now > 10000 && now <= 20000 && now % 1000 == 0) paint(now / 1000);
+    if (now == 10427 || now == 10649 || now == 10701) paint(now / 100);
+    if (now == 20200 || now == 20210 || now == 20220) {
+        status.layer_index = now / 10 % 5;
+        draw_bottom(widget.obj, widget.cbuf3, &status);
+    }
+    /* USB inserted and removed while no key has been pressed for >30 s. */
+    if (now == 55003 || now == 63001) {
+        status.charging = !status.charging;
+        draw_top(widget.obj, widget.cbuf, &status);
+    }
+    if (now == 74002) {
+        status.layer_index = 3;
+        draw_bottom(widget.obj, widget.cbuf3, &status);
+    }
+    if (now == 75203) { status.battery = 68; paint(61); }
+}
+
+static struct flan_input input = {
+    .active = 1, .dark = 1, .battery = 76, .battery_known = 1, .link = 1, .connected = 1,
+};
+static lv_timer_t *animation;
+static bool paired;
+static int full_ms;
+static bool awake;
+static void animate(lv_timer_t *timer) {
+    uint16_t next = flan_view_update(&input, now);
+    if (paired) {
+        if (input.active && (!awake || now - full_ms >= 5000)) {
+            full_ms = now;
+            if (eco) __wrap_flan_view_invalidate();
+            else flan_view_invalidate();
+        }
+        awake = input.active;
+        if (!next && awake) next = 5000;
+    }
+    if (next) {
+        lv_timer_set_period(timer, next);
+        lv_timer_reset(timer);
+        lv_timer_resume(timer);
+    } else lv_timer_pause(timer);
+}
+/* Synchronized light scene, 5 min idle preference, then a right-hand key.
+ * The two renders receive identical synthetic BLE timestamps. */
+static void pair_event(void) {
+    if (now == 1) {
+        input.design = FLAN_FIELD;
+        input.dark = 0;
+        input.shared = 2;
+        input.show_percent = 1;
+    } else if (now == 305001) {
+        input.active = 0;
+    } else if (now == 315013 || (now <= 5000 && now % 125 == 0)) {
+        input.active = 1;
+        ++input.sync.hand[now == 315013 || (now / 125) % 2];
+        ++input.keys;
+    } else if (now % 1000 != 0) return;
+    input.sync.ms = now;
+    animate(animation);
+}
+
+static void scene_event(void) {
+    if (now % 3000 == 1) {
+        input.design = now / 3000;
+        input.dark = !input.dark;
+        input.active = 1;
+        animate(animation);
+    }
+    if (now % 3000 == 303 || now % 3000 == 1050) {
+        ++input.keys;
+        input.wpm = now / 91 % 130;
+        animate(animation);
+    }
+    if (now % 3000 == 1800 || now % 3000 == 2607) {
+        input.active = !input.active;
+        animate(animation);
+    }
+    if (now % 5000 == 0) {
+        if (now == 5000) memset(pixels, 0x5a, sizeof pixels);
+        if (eco) __wrap_flan_view_invalidate();
+        else flan_view_invalidate();
+    }
+}
+
+int main(int argc, char **argv) {
+    assert(argc == 4);
+    if (!strcmp(argv[3], "32768")) rate = 32768;
+    eco = !strcmp(argv[1], "eco");
+    bool scenes = strcmp(argv[2], "status");
+    paired = !strncmp(argv[2], "pair-", 5);
+    input.side = !strcmp(argv[2] + (paired ? 5 : 0), "right");
+    lv_init();
+    static lv_color_t draw[W * H];
+    static lv_disp_draw_buf_t buffer;
+    static lv_disp_drv_t driver;
+    lv_disp_draw_buf_init(&buffer, draw, NULL, W * H);
+    lv_disp_drv_init(&driver);
+    driver.hor_res = W;
+    driver.ver_res = H;
+    driver.draw_buf = &buffer;
+    driver.flush_cb = flush;
+    driver.user_data = &mono;
+    driver.set_px_cb = lvgl_set_px_cb_mono;
+    driver.rounder_cb = lvgl_rounder_cb_mono;
+    assert(lv_disp_drv_register(&driver));
+    if (scenes) {
+        lv_scr_load(flan_view_create());
+        animation = lv_timer_create(animate, 50, NULL);
+    } else {
+        make_widget(&widget, lv_scr_act());
+        paint(0);
+        draw_middle(widget.obj, widget.cbuf2, &status);
+        draw_bottom(widget.obj, widget.cbuf3, &status);
+    }
+    k_timer_start(&display_timer, FRAME_TICKS, FRAME_TICKS);
+    int duration = paired ? 320000 : scenes ? FLAN_DESIGN_COUNT * 3000 : 90000;
+    unsigned snapshots = 0;
+    for (clock_tick = 1; clock_tick <= k_ms_to_ticks_floor64(duration); ++clock_tick) {
+        int ms = clock_tick * 1000 / rate;
+        if (ms != now) {
+            now = ms;
+            lv_tick_inc(1);
+            if (paired) pair_event();
+            else if (scenes) scene_event();
+            else status_event();
+        }
+        if (clock_tick == display_timer.due || queued) {
+            queued = false;
+            ++ticks;
+            if (now > 100 && now <= 10000) ++quiet;
+            if (display_timer.due == clock_tick) display_timer.due += FRAME_TICKS;
+            lv_timer_handler();
+        }
+        if (clock_tick % FRAME_TICKS == 0) {
+            assert(fwrite(pixels, sizeof pixels, 1, stdout) == 1);
+            ++snapshots;
+        }
+    }
+    assert(snapshots == k_ms_to_ticks_floor64(duration) / FRAME_TICKS);
+    assert(frames >= 17 && rows >= 2 * H);
+    if (paired) assert(awake && input.keys == 41 && frames > 100 && (!eco || ticks < snapshots));
+    else if (scenes) assert(restored && input.design == FLAN_DESIGN_COUNT - 1);
+    else assert(eco ? (quiet == 0 && ticks < 300) : (quiet >= 989 && ticks == snapshots));
+    fprintf(stderr, "%s %s: %u ticks, %u frames, %u rows, %u SPI bytes, %d snapshots\n",
+            argv[1], argv[2], ticks, frames, rows, octets, snapshots);
+}

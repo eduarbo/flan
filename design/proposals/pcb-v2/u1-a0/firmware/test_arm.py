@@ -434,9 +434,15 @@ class Matrix:
 
 def compare(before, after):
     a, b = Matrix(before), Matrix(after)
+    cases = b.ram()
+    print(f"RAM {cases} OK", end=", ")
+    compare_input(a, b)
+
+
+def compare_input(a, b):
+    """Exercise the matrix and radio shared by U1 and nice!nano v2."""
     assert a.rows == b.rows and a.cols == b.cols
     pins = [(r, c) for r in range(len(a.rows)) for c in range(len(a.cols))]
-    cases = b.ram()
     b.advertising()
     b.split()
     a.attach()
@@ -467,7 +473,7 @@ def compare(before, after):
     b.check_wake()
     assert sum(holds[1]) < sum(holds[0])
     assert len(a.delays) == len(b.delays) == len(traces) * len(a.cols)
-    print(f"split 6/12/6/12/24/6 OK, RAM {cases} OK, PORT {len(b.rows)} OK, "
+    print(f"split 6/12/6/12/24/6 OK, PORT {len(b.rows)} OK, "
           f"ADV 160–240 -> 874 -> 160–240 OK, {len(pins)} positions, "
           f"{len(traces)} scans, {totals[0]} -> {totals[1]} instructions "
           f"({100*(totals[1]/totals[0]-1):+.1f}%), held {statistics.mean(holds[0]):.1f}"
