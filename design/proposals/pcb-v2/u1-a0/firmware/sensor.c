@@ -57,6 +57,18 @@ static int suspend_bus(int result) {
     return result || rc == -EALREADY ? result : rc;
 }
 
+#ifdef FLAN_U1_TOUCH_BENCH
+#include "touch_power.h"
+int flan_aux_check(bool cut) {
+    if (!device_is_ready(DEVICE_DT_GET(POWER))) return -ENODEV;
+    k_mutex_lock(&bus, K_FOREVER);
+    int rc = resume_bus();
+    if (!rc) rc = suspend_bus(flan_aux_guard(cut));
+    k_mutex_unlock(&bus);
+    return rc;
+}
+#endif
+
 int u1_panel_power(bool on) {
     if (!device_is_ready(DEVICE_DT_GET(POWER))) return -ENODEV;
     k_mutex_lock(&bus, K_FOREVER);

@@ -8,11 +8,18 @@ GND, AUX, SDA, SCL, DR = "GND", "V_AUX", "AUX_SDA", "AUX_SCL", "AUX_IRQ"
 # Pin numbering is referenced to the bare board, never to the mirrored frame.
 SIGNALS = {1: (11, GND), 2: (12, AUX), 3: (10, SDA), 4: (9, SCL), 5: (4, DR)}
 CY = 28.95
+# Flat anchor landing relative to the J3 center in X. Keep clear of J4 and R3.
+LAND = (-6.00, -4.25, 20.10, 24.15)
+ACTIVE, APERTURE, SEAT = 21.60, 22.70, 23.85
+MIN_BOARD, MAX_BOARD = 22.95, 23.45
 R1, R2 = 1.10, 1.10
 Y0, Y1 = 24.60, 26.20
 Y2, Y3 = Y1 + R1, Y1 + R1 + R2
-Y4, Y5 = CY + 7.20 - R2, CY + 7.20
-Z0, Z1, TIP = 10.1862, 15.35, 22.10
+SOCKET_Y = CY + 7.20
+Y5 = SOCKET_Y + 0.01
+Y4 = Y5 - R2
+BOARD_TOP = 9.2862 + 0.80
+Z0, Z1, TIP = BOARD_TOP + 0.10, 15.35, 21.90
 T, END, STIFF = 0.10, 0.30, 4.25
 A = Y1 - Y0
 B = A + math.pi * R1 / 2

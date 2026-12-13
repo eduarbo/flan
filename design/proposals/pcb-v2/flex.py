@@ -76,7 +76,7 @@ def holder():
     # Support the perimeter instead of putting the vertical socket on a solid floor.
     x = g.locations("left")[1]
     sleeve = disk(x, g.CY, 26.4, 15.70, 8.80).cut(
-        disk(x, g.CY, 20.2, 15, 12), disk(x, g.CY, 24.05, 23.50, 4)
+        disk(x, g.CY, 20.2, 15, 12), disk(x, g.CY, g.SEAT, 23.50, 4)
     )
     bridge = block(136.9, 148, 25, 33.4, 15.7, 19)
     # Two opposed catch pockets. The reduced bridge leaves the pin accessible.
@@ -85,9 +85,21 @@ def holder():
         for lo, hi in [(-14, -12.45), (12.45, 14)]
     ]
     post = block(143.8, 148, 21, 39, 12.6, 19)
+    # Below the IC, a stop on three sides admits only the socket end.
+    # It clears the stationary terminal along the whole vertical lift.
+    stop = disk(x, g.CY, 21.0, 19.60, 2.20).cut(
+        block(x - 4.95, x + 4.95, g.CY + 4.15, g.CY + 11.0, 19, 23),
+        disk(x, g.CY, 12.0, 19, 4),
+    )
+    # Intercept the three gross rotations above the FPC tip. A separate IC
+    # recess preserves clearance in the intended orientation.
+    fence = disk(x, g.CY, 21.0, 21.70, 0.85).cut(
+        block(x - 5.55, x + 5.55, g.CY - 6.45, g.CY + 5.45, 21, 23),
+        block(x - 4.95, x + 4.95, g.CY + 4.15, g.CY + 11, 21, 23),
+    )
     return (
         shoe()
-        .fuse(post, bridge, sleeve)
+        .fuse(post, bridge, sleeve, stop, fence)
         .cut(block(121.3, 131.7, g.CY + 4.55, g.CY + 9.45, 15.5, 23.51), *cuts)
         .clean()
     )
@@ -96,7 +108,7 @@ def holder():
 def retainer(c):
     # Clip the cap to the cup, with no load applied by the rigid gauge.
     # The leading ramp is on the free end. Spread both arms to release.
-    ring = disk(c, g.CY, 26.6, 24.70, 1.05).cut(disk(c, g.CY, 21.2, 24, 3))
+    ring = disk(c, g.CY, 26.6, 24.70, 1.05).cut(disk(c, g.CY, g.APERTURE, 24, 3))
     arms = []
     for sign in (-1, 1):
         section = [
@@ -165,6 +177,118 @@ def closure(dest, side, carrier, sensor, plug, flex, frame):
     return distances
 
 
+def anchor(dest, side, flex, model, frame, insert, carrier):
+    x, _ = g.locations(side)
+    j = x + 2.50
+    a, b, front, back = g.LAND
+    board = g.BOARD_TOP
+    foot = block(j + a, j + b, front, back, board + 0.10, 11.90)
+    bridge = block(j + a, j - 0.55, 23.50, 26.95, 11.20, 11.90)
+    lip = block(j - 4.45, j - 0.55, 26.38, 27.10, 11.40, 13.72)
+    body = output(dest, side + "-anchor", foot.fuse(bridge, lip).clean())
+    base = output(
+        dest, side + "-base-bond", block(j + a, j + b, front, back, board, board + 0.10)
+    )
+    face = output(
+        dest, side + "-face-bond", block(j - 4.45, j - 0.55, 27.10, 27.25, 11.51, 13.61)
+    )
+    gaps = {
+        "anchor_board": check_free(body, model, "landing", 0.04),
+        "anchor_flex": check_free(body, flex, "first bend", 0.09),
+    }
+    for a, b in [(face, body), (face, flex), (base, body)]:
+        assert check_free(a, b, "bond") < 0.001
+    check_free(base, model, "board surface")
+    # KiCad omits the outer layers in the STEP. Also check the adhesive
+    # against the nominal 0.80 mm finished board at the attachment site.
+    skin = block(j - 6.2, j + 4.9, 20.0, 26.3, board - 0.045, board)
+    assert check_free(base, skin, "finished surface") < 0.001
+    gaps["anchor_surface"] = check_free(body, skin, "anchor surface", 0.099)
+    gaps["flex_surface"] = check_free(flex, skin, "bond line J3", 0.049)
+    for obj in [base, face, body]:
+        check_free(obj, carrier, "socket lift", 0.2)
+    # The shelf remains below the frame. Project the lip and its bond down
+    # so the separation holds through the entire withdrawal.
+    corridor = block(j - 4.45, j - 0.55, 26.38, 27.25, 0, 14.08)
+    for name, part in [("frame", frame), ("guide", insert)]:
+        gaps["anchor_" + name] = min(
+            check_free(corridor, part, "lip", 0.16),
+            check_free(bridge.translate((0, 0, 0.354)), part, "bridge", 0.15),
+            check_free(foot.translate((0, 0, 0.354)), part, "foot", 0.15),
+        )
+    return gaps
+
+
+def orientation(c, carrier, plug, lid):
+    # Use the actual moving STEP solid. A reversed socket must hit before
+    # the sensor can seat, even over the full radial clearance of the disk.
+    worst = (g.SEAT - g.MIN_BOARD) / 2
+    assert (g.APERTURE - g.ACTIVE) / 2 > worst
+    assert (g.MIN_BOARD - g.APERTURE) / 2 >= 0.12
+    assert (g.SEAT - g.MAX_BOARD) / 2 >= 0.19
+    height = g.TIP + 0.25 - plug.BoundingBox().zmin
+    for side in [-1, 1]:
+        offset = side * worst
+        active = disk(c + offset, g.CY, g.ACTIVE, 24.5, 2)
+        check_free(active, lid, "sensitive area", 0.04)
+    failures = []
+    # 90, 180 and 270 degrees are the three gross orientation errors.
+    for degrees in [90, 180, 270]:
+        turned = plug.rotate((c, -g.CY, 0), (c, -g.CY, 1), degrees)
+        for dx, dy in [(0, 0), (worst, 0), (-worst, 0), (0, worst), (0, -worst)]:
+            jam = carrier.intersect(turned.translate((dx, dy, height))).Volume()
+            assert jam > 0.5, (degrees, dx, dy, jam)
+            failures.append(jam)
+    return {
+        "blocked_poses": len(failures),
+        "tip_clearance": round(plug.BoundingBox().zmin + height - g.TIP, 3),
+        "centered_overlap": round((g.MIN_BOARD - g.APERTURE) / 2, 3),
+        "min_overlap_mm3": round(min(failures), 4),
+        "active_edge": round((g.APERTURE - g.ACTIVE) / 2 - worst, 3),
+    }
+
+
+def alignment(c, plug, flex):
+    # The slot is a gauge. Check the 6.57 mm maximum width and the nominal
+    # 0.30 mm stack separately from the disk's much larger freedom in its seat.
+    def terminal(y, z, width):
+        return block(
+            c - width / 2,
+            c + width / 2,
+            y - g.END + g.T / 2,
+            y + g.T / 2,
+            z - g.STIFF,
+            z,
+        )
+
+    high = 0.354
+    before = terminal(g.SOCKET_Y, 22.10 + high, 6.50)
+    old = before.intersect(plug).Volume()
+    assert abs(old - 0.2613) < 0.001
+    lateral = (g.SEAT - g.MIN_BOARD) / 2
+    blocked = [
+        plug.translate((dx, dy, 0)).intersect(flex).Volume()
+        for dx, dy in [(lateral, 0), (-lateral, 0), (0, lateral), (0, -lateral)]
+    ]
+    assert min(blocked) > 0.25
+    trial = terminal(g.Y5, g.TIP, 6.57)
+    margins = [
+        check_free(trial.translate((dx, dy, dz)), plug, "maximum tip", 0.029)
+        for dx in (-0.03, 0.03)
+        for dy in (-0.03, 0.03)
+        for dz in (-high, high)
+    ]
+    return {
+        "previous_axial_collision_mm3": round(old, 5),
+        "blocked_at_seat_limit": len(blocked),
+        "max_width_poses": len(margins),
+        "min_gap_at_0.03_xy": min(margins),
+        "depth_range": [
+            round(g.TIP + z - plug.BoundingBox().zmin, 3) for z in (-high, high)
+        ],
+    }
+
+
 def model(dest, side):
     x, c = g.locations(side)
     frame = step(OUTPUT / f"clips/{side}-frame.step")
@@ -181,13 +305,13 @@ def model(dest, side):
     insert = output(dest, side + "-guide", blank)
     carrier = output(dest, side + "-cup", mirror(holder(), side == "right"))
     flex = output(dest, side + "-ribbon", raw)
-    sensor = output(dest, side + "-sensor", disk(c, g.CY, 23.45, 23.50, 1.01))
-    body = block(c - 4.15, c + 4.15, g.Y5 - 1.65, g.Y5 + 1.60, 19.20, 23.5)
+    sensor = output(dest, side + "-sensor", disk(c, g.CY, g.MAX_BOARD, 23.50, 1.01))
+    body = block(c - 4.15, c + 4.15, g.SOCKET_Y - 1.65, g.SOCKET_Y + 1.60, 19.20, 23.5)
     plug = output(
         dest,
         side + "-socket",
         body.cut(
-            block(c - 3.35, c + 3.35, g.Y5 - 0.30, g.Y5 + 0.12, 19, 22.32)
+            block(c - 3.35, c + 3.35, g.SOCKET_Y - 0.30, g.SOCKET_Y + 0.12, 19, 22.32)
         ).clean(),
     )
     # Maximum connector gauge and IC clearance. J1 position is a trial datum.
@@ -209,6 +333,7 @@ def model(dest, side):
             )
         )
     gaps = closure(dest, side, carrier, sensor, plug, flex, frame)
+    keyed = orientation(c, carrier, plug, step(dest / (side + "-bezel.step")))
     for i, r in enumerate(pulls):
         for name, item in [("insert", insert), ("frame", frame)]:
             gaps[f"R{i+1}_{name}"] = check_free(r, item, "pull " + name, 0.20)
@@ -255,10 +380,28 @@ def model(dest, side):
     ctrl = step(U1 / "u1.step")
     slab = max(ctrl.Solids(), key=lambda s: s.Volume()).BoundingBox()
     model = ctrl.translate((x + 2.5 - 8.89, -13.6, 9.2862 + 0.40 - slab.center.z))
+    # Place the U1 in keyboard coordinates so the ZIP parts open together.
+    assembly = dest / (side + "-U1.step")
+    model.exportStep(str(assembly))
+    placed = step(assembly)
+    assert len(placed.Solids()) == len(model.Solids())
+    assert (model.Center() - placed.Center()).Length < 0.001
+    assert abs(placed.Volume() - model.Volume()) < 0.02
+    # Preview the same board and components used for collision checks.
+    board, *parts = sorted(model.Solids(), key=lambda obj: obj.Volume(), reverse=True)
+    assert abs(g.BOARD_TOP - board.BoundingBox().zmax - 0.045) < 0.001
+    board.exportStl(str(dest / (side + "-u1.stl")), 0.03, 0.15)
+    cq.Compound.makeCompound(parts).exportStl(
+        str(dest / (side + "-u1-parts.stl")), 0.03, 0.15
+    )
+    gaps.update(anchor(dest, side, flex, model, frame, insert, carrier))
     gaps["controller"] = check_free(flex, model, "U1", 0.0)
     for off in [-0.354, 0.354]:
-        # Shift the complete ribbon and host together. This only bounds the
-        # frame, not displacement at the fixed socket or strain in the flex.
+        # Translate the full ribbon and U1 against the fixed socket and frame.
+        # Rigid poses alone cannot establish strain or electrical contact.
+        gaps["socket_offset_" + str(off)] = check_free(
+            flex.translate((0, 0, off)), plug, "socket depth", 0.04
+        )
         gaps["U1_offset_" + str(off)] = check_free(
             flex.translate((0, 0, off)), model.translate((0, 0, off)), "J3", 0.04
         )
@@ -268,6 +411,8 @@ def model(dest, side):
     assert gaps["controller"] >= 0.04
     return {
         "gaps": gaps,
+        "orientation": keyed,
+        "alignment": alignment(c, plug, flex),
         "old_insert_collision": round(prev, 4),
         "length": round(g.L, 5),
         "tip": g.TIP,

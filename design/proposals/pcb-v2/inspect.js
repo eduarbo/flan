@@ -6,7 +6,7 @@ import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js';
 const el = id => document.getElementById(id);
 const view = el('view');
 const state = {side:0, choice:0, steps:0, theme:0, sensor:1};
-let detail=false;
+let detail=false, anchor=false, contacts=false;
 const sample = [0,0];
 const lcd = el('lcd');
 const texture = new T.CanvasTexture(lcd);
@@ -46,7 +46,7 @@ function statusPanel(hand){
         (side?(index===2?' · Sin enlace':' · Enlazada'):' · CFG · 61 palabras por minuto'));
 }
 const colors = {dark:0x253237, ivory:0xffefd1, accent:0x89b9ac, plate:0x4e7074,
-    brass:0xffbc35, flex:0xf39a24, body:0x29494b, glass:0x557577, pcb:0x176255, theme:0xe66836};
+    brass:0xffbc35, flex:0xf39a24, first:0xf45235, unused:0xacb9af, body:0x29494b, glass:0x557577, pcb:0x176255, theme:0xe66836};
 const themes = [[0xe66836,0xf2ac78], [0x435995,0xa4b9e0], [0x477d66,0xaaca92]];
 const labels = ['Pantalla · nice!view','Touchpad · Ø23 mm','Extensión · 25 × 22 × 11 mm'];
 const details = [
@@ -87,7 +87,7 @@ controls.addEventListener('change',render);
 
 function resize(){
     const w = view.clientWidth, h = view.clientHeight;
-    const span = detail?Math.max(46,54*h/w):Math.max(state.steps ? 157 : 122, (state.choice===2?210:175)*h/w);
+    const span = anchor?Math.max(10,16*h/w):detail?Math.max(46,54*h/w):Math.max(state.steps ? 157 : 122, (state.choice===2?210:175)*h/w);
     Object.assign(camera,{left:-span*w/h/2,right:span*w/h/2,top:span/2,bottom:-span/2});
     camera.updateProjectionMatrix();
     const size=renderer.getSize(new T.Vector2());
@@ -99,7 +99,15 @@ function center(){
     const x = 80+side*(state.choice===2?22:-3);
     controls.target.set(x,state.steps?-37:-48,state.steps*1.7+6);
     camera.position.set(x+side*66,-206,222);
-    if(detail){
+    if(contacts){
+        const x=data.j3[state.side?'right':'left'];
+        controls.target.set(x,-25.6,data.boardTop);
+        camera.position.set(x,-25.61,120);
+    } else if(anchor){
+        const x=data.j3[state.side?'right':'left']-2.5;
+        controls.target.set(x,-25.1,11.9);
+        camera.position.set(x-94,48,64);
+    } else if(detail){
         const cx=data.contacts[state.side?'right':'left'][0][0]-2.75;
         controls.target.set(cx,-data.sensor_y,21);
         camera.position.set(cx-side*85,-145,66);
@@ -134,15 +142,23 @@ function select(reframe){
     const {side,choice,steps,theme} = state;
     const which = side?'right':'left';
     const pad=choice===1&&state.sensor===1;
-    if(!pad && detail){detail=false;reframe=true}
-    el('detail').setAttribute('aria-pressed',String(detail));
-    el('detail').textContent=detail?'Volver al teclado':'Ver flex y conector';
+    if(!pad && detail){detail=anchor=false;reframe=true}
+    if(!anchor)contacts=false;
+    el('contacts').hidden=!anchor;
+    el('contacts').setAttribute('aria-pressed',String(contacts));
+    el('contacts').textContent=contacts?'Mostrar apoyo y cinta':'Ver contactos sin cinta';
+    el('anchorView').setAttribute('aria-pressed',String(anchor));
+    el('anchorView').textContent=anchor?'Volver al teclado':'Ver apoyo de J3';
+    el('detail').setAttribute('aria-pressed',String(detail&&!anchor));
+    el('detail').textContent=detail&&!anchor?'Volver al teclado':'Ver flex y conector';
     const dims=data.flex[which];
-    el('routing').textContent='Flex de '+dims.length.toFixed(2)+' mm · Tres curvas. Se separa el sensor por arriba. La cinta queda en J3 y la guía sale con el marco. El conector requiere prueba física.';
+    el('routing').textContent=contacts?'De J3.1 a J3.5, '+data.signals.join(' · ')+'. Los otros cinco contactos quedan libres. Confirmar orientación y continuidad en frío.':anchor?'El pie se apoya en la U1. Dos capas de adhesivo en marfil unen el pie a la placa y al tramo recto de la cinta. Falta ensayar la fuerza de extracción.':'Flex de '+dims.length.toFixed(2)+' mm · Tres curvas. Se separa el sensor por arriba. La cinta queda en J3 y la guía sale con el marco. El sensor necesita centrado antes de insertar la cinta.';
     for(const {mesh,group,hand,initial} of items){
         mesh.visible=hand===which && (group!=='insert'||(choice!==0&&!pad)) && (!['flex','flexguide','cup'].includes(group)||pad) && (!['pad','pinnacle','ball','fill','screen'].includes(group) ||
             group===['fill',state.sensor?'pinnacle':'pad','ball'][choice] || (choice===0&&group==='screen'));
-        if(detail)mesh.visible=hand===which && (group==='flex'||group==='pinnacle');
+        if(detail)mesh.visible=hand===which && (group==='flex'||(group==='pinnacle'&&!anchor));
+        if(contacts&&group==='flex')mesh.visible=false;
+        if(group==='controller')mesh.visible=anchor && hand===which;
         mesh.position.copy(initial);
         if(steps>=1&&group==='key') mesh.position.y+=36;
         if(steps>=2&&['outer','pad','pinnacle','ball','fill','cup'].includes(group)) mesh.position.z+=37;
@@ -156,7 +172,7 @@ function select(reframe){
         Array.from(el(id).children).forEach((button,i)=>button.setAttribute('aria-pressed',String(state[id]===i)));
     }
     el('name').textContent=labels[choice];
-    el('note').textContent=pad?'El aro de dos pestañas retiene el borde en el modelo. Falta medir el conector, confirmar la cara de contacto y probar el cierre.':details[choice];
+    el('note').textContent=anchor?'Apoyo de tracción · J3.1 a J3.5. La cinta queda en la controladora cuando se retira el marco.':pad?'El aro de dos pestañas retiene el borde en el modelo. Falta medir el conector, confirmar la cara de contacto y probar el cierre.':details[choice];
     el('power').hidden=choice!==1;
     el('portrait').hidden=!pad||!side;
     if(pad&&side)portrait();
@@ -164,10 +180,11 @@ function select(reframe){
     if(choice===2)statusPanel(which);
     energy();
     const check=data.checks[which];
-    el('gap').textContent='Holgura nominal de carcasa '+check.trim_chassis.toFixed(2)+' mm · Guía del pasador '+check.pin_guide.toFixed(2)+' mm por lado.';
-    el('action').textContent=detail?'Vista separada. El flex naranja queda conectado a J3. El extremo reforzado entra desde abajo. Se ocultan la cuna y el aro.':pad&&steps===4?'El marco y la guía salen juntos. El flex se queda en J3.':order[steps];
-    el('hint').textContent=detail?'Flex en naranja · Conector en marfil':'Gira y acerca · Pasadores en amarillo';
+    el('gap').textContent=anchor?'Paso mínimo entre el apoyo y la guía al retirar el marco · '+dims.gaps.anchor_guide.toFixed(3)+' mm en CAD.':'Holgura nominal de carcasa '+check.trim_chassis.toFixed(2)+' mm · Guía del pasador '+check.pin_guide.toFixed(2)+' mm por lado.';
+    el('action').textContent=contacts?'La marca roja señala J3.1. La numeración se conserva en ambas mitades. El color es una ayuda del visor.':anchor?'La pieza azul sujeta el tramo recto del flex naranja. El puente deja sitio para los componentes de la U1.':detail?'Vista separada. El flex naranja queda conectado a J3. El extremo reforzado entra desde abajo. El juego de la cuna impide confiar en una inserción a ciegas. Se ocultan la cuna y el aro.':pad&&steps===4?'El marco y la guía salen juntos. El flex se queda en J3.':order[steps];
+    el('hint').textContent=contacts?'Rojo · J3.1     /     Dorado · J3.2 a J3.5':anchor?'U1 · Vista del apoyo y los adhesivos':detail?'Flex en naranja · Conector en marfil':'Gira y acerca · Pasadores en amarillo';
     if(reframe) center();
+    else if(detail) render();
     else {
         const shift = new T.Vector3(0, (steps?-37:-48)-controls.target.y, steps*1.7+6-controls.target.z);
         controls.target.add(shift);
@@ -201,6 +218,19 @@ async function load(){
             ball.position.set(center.x,center.y,center.z+size.z/2-4);
             mesh.add(frame,pcb,carrier,ball);
         }
+        if(name.endsWith('-u1.stl')){
+            // The STEP core omits the outer layers. Show the nominal J3 pad plane.
+            const x=data.j3[hand];
+            for(let i=0;i<10;i++){
+                const pad=new T.Mesh(new T.BoxGeometry(.6,1.2,.045),i===0?mats.first:i<5?mats.brass:mats.unused);
+                pad.position.set(x-4.5+i,-25.6,data.boardTop-.0225);
+                mesh.add(pad);
+            }
+            const [a,b,front,rear]=data.landing;
+            const mask=new T.Mesh(new T.BoxGeometry(b-a,rear-front,.045),mats.pcb);
+            mask.position.set(x+(a+b)/2,-(front+rear)/2,data.boardTop-.0225);
+            mesh.add(mask);
+        }
         if(name.endsWith('-ribbon.stl')){
             // Surface markers reuse the actual B.Cu finger spacing. No added stock.
             for(const [x,y,z,w,h] of data.contacts[hand]){
@@ -224,7 +254,7 @@ async function load(){
     }
     for(const id of Object.keys(state)){
         Array.from(el(id).children).forEach((button,i)=>button.onclick=()=>{
-            if(id==='steps'&&detail){detail=false; state[id]=i;select(true);return}
+            if(id==='steps'&&detail){detail=anchor=false; state[id]=i;select(true);return}
             state[id]=i;
             select(id==='choice'||id==='side');
         });
@@ -238,7 +268,9 @@ async function load(){
         statusPanel(state.side?'right':'left');
         render();
     });
-    el('detail').onclick=()=>{detail=!detail;select(true)};
+    el('detail').onclick=()=>{detail=anchor||!detail;anchor=false;select(true)};
+    el('contacts').onclick=()=>{contacts=!contacts;select(true)};
+    el('anchorView').onclick=()=>{detail=anchor=!anchor;select(true)};
     for(const id of ['minutes','sessions','radio'])el(id).oninput=energy;
     el('reset').onclick=center;
     new ResizeObserver(resize).observe(view);

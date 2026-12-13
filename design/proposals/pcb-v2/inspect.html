@@ -13,7 +13,7 @@ button[aria-pressed=true]{background:#193c3b;color:white}button:hover{box-shadow
 nav{border-radius:10px;background:#e6e8e0;gap:4px;padding:4px}
 #view{position:relative;background:radial-gradient(ellipse at 46% 40%,#fbfcf9,#dce3dc);min-height:360px;height:clamp(400px,53vh,680px);border-radius:16px;margin:16px 0;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none}#reset{position:absolute;right:12px;top:12px;background:#ffffffb8}
-#hint{position:absolute;bottom:14px;left:18px;font-size:12px;pointer-events:none}#loading{position:absolute;inset:40% 0 auto;text-align:center}
+#hint{position:absolute;background:#faf9f1e8;border-radius:5px;padding:3px 7px;bottom:14px;left:18px;font-size:12px;pointer-events:none}#loading{position:absolute;inset:40% 0 auto;text-align:center}
 section{display:grid;grid-template-columns:minmax(0,1.55fr) 1fr;gap:28px;align-items:start}
 .controls{margin-top:10px;gap:5px}#steps{display:flex;gap:4px;flex-wrap:wrap}#steps button{background:#e3e7df}#steps button[aria-pressed=true]{background:#c3582c}
 p{margin:6px 0 14px;max-width:62ch;font-size:14px}aside{border-left:1px solid #bac7be;padding-left:22px}
@@ -23,7 +23,7 @@ footer{margin-top:24px;color:#506660;font-size:12px}a{color:inherit}
 #estimate{font-size:14px;font-weight:650;margin-bottom:6px}#power p:last-child{font-size:12px}
 #lcd{width:min(320px,100%);image-rendering:pixelated;touch-action:auto;height:auto;border-radius:4px}
 #supply{width:fit-content;margin:8px 0}#dock p{font-size:12px}
-#detail{background:#ffd989;color:#3a2f1a;margin:2px 0 10px}#detail[aria-pressed=true]{background:#223e39;color:white}
+#detail,#anchorView{background:#ffd989;color:#3a2f1a;margin:2px 0 10px}#detail[aria-pressed=true],#anchorView[aria-pressed=true]{background:#223e39;color:white}
 #portrait{display:flex;align-items:center;gap:16px;margin-top:20px}#portrait p{max-width:32ch;font-size:13px}#mini{width:68px;height:160px;image-rendering:pixelated;border-radius:4px;flex-shrink:0;box-shadow:0 0 0 4px #223e39}
 #leftPower{width:fit-content}#leftPower button{font-size:12px;padding:6px 8px}
 #ua{text-transform:none}#flexInfo{margin-bottom:10px}#extra{font-weight:600}#power summary{cursor:pointer;font-size:14px;margin-bottom:10px}
@@ -40,7 +40,7 @@ footer{margin-top:24px;color:#506660;font-size:12px}a{color:inherit}
 <div id="portrait" hidden><canvas id="mini" width="68" height="160" aria-label="Estado vertical de la mitad izquierda"></canvas>
 <div><small>Pantalla izquierda · 64 KiB</small><p>Captura del firmware de prueba. Cambia la alimentación simulada de la izquierda sin afectar al sensor derecho.</p>
 <nav id="leftPower" aria-label="Energía de la izquierda"><button>Batería</button><button>USB</button><button>Sin datos</button></nav></div></div></div><aside><small id="name"></small><p id="note"></p><div id="power" hidden><nav id="sensor" aria-label="Sensor y soporte"><button>Gen6s</button><button>Pinnacle</button></nav>
-<div id="flexInfo"><button id="detail" aria-pressed="false">Ver flex y conector</button><p id="routing"></p></div>
+<div id="flexInfo"><button id="detail" aria-pressed="false">Ver flex y conector</button> <button id="anchorView" aria-pressed="false">Ver apoyo de J3</button><button hidden id="contacts" aria-pressed="false">Ver contactos sin cinta</button><p id="routing"></p></div>
 <label for="minutes">Uso activo <span id="use"></span></label><input id="minutes" type="range" min="0" max="30" value="10">
 <p id="estimate" aria-live="polite"></p>
 <details id="overhead"><summary>Incluir pausas, bus y radio</summary>

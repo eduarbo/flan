@@ -3,6 +3,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 """
 
 import json
+import math
 import tempfile
 import uuid
 from pathlib import Path
@@ -16,6 +17,32 @@ HERE = Path(__file__).resolve().parent
 
 def pt(x, s):
     return f"{x:.6f} {s+70:.6f}"
+
+
+def landing_gap(board, ref):
+    # Bound the adhesive patch against copper exposed on the component side.
+    x0, y0 = pcb.ToMM(ref)
+    left, right, front, rear = g.LAND
+
+    def clearance(obj):
+        box = obj.GetBoundingBox()
+        dx = max(
+            left + x0 - pcb.ToMM(box.GetRight()),
+            pcb.ToMM(box.GetLeft()) - x0 - right,
+            0,
+        )
+        dy = max(
+            front + y0 - pcb.ToMM(box.GetBottom()),
+            pcb.ToMM(box.GetTop()) - y0 - rear,
+            0,
+        )
+        return math.hypot(dx, dy)
+
+    pads = [p for f in board.GetFootprints() for p in f.Pads() if p.IsOnLayer(pcb.F_Cu)]
+    vias = [t for t in board.GetTracks() if isinstance(t, pcb.PCB_VIA)]
+    gap = min(min(map(clearance, pads)), min(map(clearance, vias)))
+    assert gap >= 0.20, gap
+    return gap
 
 
 def draw(dest, side):
@@ -126,6 +153,9 @@ def draw(dest, side):
     board = pcb.LoadBoard(str(path))
     # Read back actual routing against the U1 and the sensor connector table.
     j3 = pcb.LoadBoard(str(HERE / "u1-a0/Flan-U1-A0.kicad_pcb"))
+    ref = j3.FindFootprintByReference("J3").FindPadByNumber("1").GetPosition()
+    ref += pcb.VECTOR2I_MM(4.5, -25.60)
+    gap = landing_gap(j3, ref)
     pads = {
         (f.GetReference(), a.GetNumber()): a
         for f in board.GetFootprints()
@@ -149,7 +179,10 @@ def draw(dest, side):
         assert (
             foot.GetNetname() == tip.GetNetname() == u.GetNetname().lstrip("/") == name
         )
-        assert abs(pcb.ToMM(foot.GetPosition().x) - (x + a - 3)) < 0.00001
+        offset = pcb.VECTOR2I_MM(-x - 2.5, g.Y0 - 70)
+        assert tuple(foot.GetPosition() + offset) == tuple(u.GetPosition() - ref)
+        assert pcb.ToMM(foot.GetSize()) == (0.40, 0.82)
+        assert pcb.ToMM(u.GetSize()) == (0.60, 1.20)
         assert abs(pcb.ToMM(tip.GetPosition().x) - (c + 3.25 - 0.5 * b)) < 0.00001
     for r, n in [("R1", "AUX_SDA"), ("R2", "AUX_SCL")]:
         assert [pads[r, k].GetNetname() for k in ["1", "2"]] == ["V_AUX", n]
@@ -172,7 +205,7 @@ def draw(dest, side):
     print(
         side,
         len(list(board.GetTracks())),
-        "B.Cu segments, 21 contacts, five signals, no open nets",
+        f"B.Cu segments, 21 contacts, five signals, no open nets, anchor to pads/vias {gap:.3f} mm",
     )
 
 

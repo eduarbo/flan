@@ -163,6 +163,9 @@ def build(temp, workspace, side, horizontal, compact, touch):
             if panel
             else [
                 "flan_touch_begin",
+                "flan_touch_prepare",
+                "flan_aux_check",
+                "flan_aux_guard",
                 "pin_open",
                 "pin_data",
                 "pin_close",
@@ -180,6 +183,10 @@ def build(temp, workspace, side, horizontal, compact, touch):
         from test_compact import exercise
 
         exercise(z / "zmk.elf")
+        if horizontal and side == "left":
+            from touch.test_touch_arm import speed
+
+            speed(z / "zmk.elf")
     print(side, " + ".join(buses), "RAM", used, flush=True)
 
 
@@ -267,7 +274,13 @@ if(NOT CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 endif()
 """)
         if args.touch:
-            for name in ["pinnacle.h", "pinnacle.c", "touch_zmk.c"]:
+            for name in [
+                "pinnacle.h",
+                "pinnacle.c",
+                "touch_zmk.c",
+                "touch_power.c",
+                "touch_power.h",
+            ]:
                 shutil.copy(HERE / "touch" / name, module)
             shutil.copy(
                 HERE / "touch/touch.yaml", module / "dts/bindings/flan,pinnacle.yaml"
@@ -276,7 +289,9 @@ endif()
                 f.write("""
 zephyr_library_sources(touch_zmk.c)
 if(NOT CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-  zephyr_library_sources(pinnacle.c)
+  zephyr_library_compile_definitions(FLAN_U1_TOUCH_BENCH)
+  zephyr_library_sources(pinnacle.c touch_power.c)
+  zephyr_ld_options(-Wl,--undefined=flan_touch_prepare)
   zephyr_ld_options(-Wl,--undefined=flan_touch_begin)
 endif()
 """)
@@ -285,7 +300,7 @@ endif()
         if args.emulate_xy:
             from touch.test_touch_arm import exercise
 
-            exercise(temp / "fw")
+            exercise(temp / "fw", compact)
 
 
 if __name__ == "__main__":

@@ -1,14 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #pragma once
+#include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
 #include "assets.h"
 
 struct dock_state {
-    uint8_t tenths, layer, active, linked, paired, wpm[10];
+    uint8_t tenths, layer, active, linked, paired;
     bool usb, wired, connected;
     char label[10];
+    uint8_t wpm[10];
 };
 
 /* LS0xx is 160 x 68, packed LSB first. The original vertical mount already
@@ -71,13 +73,46 @@ static char *dock_num(char buf[4], uint8_t n) {
     } while (n);
     return buf + pos;
 }
+
+/* Preserve the last raster. A history shift can change a sample without
+ * changing even one pixel of its quantized bar. */
+static bool dock_speed(struct dock_view *screen, const uint8_t *wpm) {
+#ifdef DOCK_PORTRAIT
+    enum { BAR_X = 4, BAR_Y = 151, BAR_STEP = 6, BAR_W = 4, BAR_H = 28, BAR_NX = 44, BAR_NY = 110 };
+#else
+    enum { BAR_X = 117, BAR_Y = 60, BAR_STEP = 4, BAR_W = 3, BAR_H = 27, BAR_NX = 138, BAR_NY = 20 };
+#endif
+    uint8_t *old = screen->last.wpm;
+    bool changed = old[9] != wpm[9];
+    if (changed) {
+        char n[4];
+        dock_rect(screen->data, BAR_NX, BAR_NY, 17, 7, true);
+        dock_text(screen->data, BAR_NX, BAR_NY, 1, dock_num(n, wpm[9]), false);
+    }
+    for (int i = 0; i < 10; ++i) {
+        if (old[i] == wpm[i]) continue;
+        int a = (old[i] * BAR_H + 254) / 255;
+        int b = (wpm[i] * BAR_H + 254) / 255;
+        old[i] = wpm[i];
+        if (a == b) continue;
+        dock_rect(screen->data, BAR_X + i * BAR_STEP, BAR_Y - (a > b ? a : b), BAR_W,
+                  a > b ? a - b : b - a, a > b);
+        changed = true;
+    }
+    return changed;
+}
 #endif
 
 /* No periodic callbacks. Compare scalar fields before touching the raster.
  * All data comes from the display queue or from the last PMIC sample. */
-static bool dock_render(struct dock_view *screen, const struct dock_state *s) {
-    if (screen->valid && !memcmp(&screen->last, s, sizeof *s))
-        return false;
+static __attribute__((noinline)) bool dock_render(struct dock_view *screen, const struct dock_state *s) {
+    if (screen->valid) {
+        if (!memcmp(&screen->last, s, sizeof *s)) return false;
+#ifdef DOCK_LEFT
+        if (!memcmp(&screen->last, s, offsetof(struct dock_state, wpm)))
+            return dock_speed(screen, s->wpm);
+#endif
+    }
     screen->valid = true;
     screen->last = *s;
     uint8_t *bits = screen->data;

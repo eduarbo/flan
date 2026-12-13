@@ -7,7 +7,7 @@ import unittest
 from io import StringIO
 from pathlib import Path
 
-from pair_energy import STATES, accessory_costs, paired, seconds_available
+from pair_energy import STATES, accessory_costs, paired, pointer_cost, seconds_available
 
 
 class Paired(unittest.TestCase):
@@ -52,6 +52,34 @@ class Paired(unittest.TestCase):
         right -= 10 * (costs["per_minute"]["Pinnacle"] + bus) + 60 * pause
         self.assertEqual(round(right), 328)
         self.assertEqual(round(left - 1200 * 10 / 60), -27)
+
+    def test_session(self):
+        # Ten seconds per cycle, sixty times a day. Synthetic battery currents.
+        for side, active in (("left", 1500), ("right", 1600)):
+            self.write(f"control-{side}-session", 300, 10000000)
+            self.write(f"pointer-{side}-session", active, 10000000)
+        with contextlib.redirect_stdout(StringIO()):
+            extra = pointer_cost(self.folder, 10000000, 60)
+            self.assertAlmostEqual(extra["left"], 200)
+            self.assertAlmostEqual(extra["right"], 1300 / 6)
+            self.assertEqual(
+                paired(self.folder, 10000000, 95, 60), ["izquierda: carga diaria"]
+            )
+            self.write("pointer-left-session", 250, 10000000)
+            self.assertEqual(pointer_cost(self.folder, 10000000, 60)["left"], 0)
+            self.assertEqual(paired(self.folder, 10000000, 95, 60), [])
+            self.write("before-left-typing", 440)
+            self.assertEqual(
+                paired(self.folder, 10000000, 95, 60), ["izquierda: aumento diario"]
+            )
+            for count in [0, -1, 0.5, 1441]:
+                with self.assertRaises(ValueError):
+                    pointer_cost(self.folder, 10000000, count)
+            self.write("pointer-right-session", 2000, 9999999)
+            with self.assertRaises(ValueError):
+                pointer_cost(self.folder, 10000000, 60)
+            with self.assertRaises(ValueError):
+                pointer_cost(self.folder, 1000, 60)
 
     def test_gaps(self):
         for end in (199, 201):

@@ -76,6 +76,11 @@ def build():
                 ("socket", "pinnacle", "ivory"),
                 ("ribbon", "flex", "flex"),
                 ("guide", "flexguide", "plate"),
+                ("anchor", "flex", "plate"),
+                ("base-bond", "flex", "ivory"),
+                ("face-bond", "flex", "ivory"),
+                ("u1", "controller", "pcb"),
+                ("u1-parts", "controller", "dark"),
                 ("support", "flex", "glass"),
                 ("pull1", "flex", "dark"),
                 ("pull2", "flex", "dark"),
@@ -129,6 +134,10 @@ def build():
             "costs": accessory_costs(),
             "flex": json.loads((OUTPUT / "flex/fit.json").read_text()),
             "sensor_y": g.CY,
+            "boardTop": g.BOARD_TOP,
+            "landing": g.LAND,
+            "signals": [v for _, v in g.SIGNALS.values()],
+            "j3": {hand: g.locations(hand)[0] + 2.5 for hand in ("left", "right")},
             "contacts": {
                 hand: [
                     [g.locations(hand)[1] + dx, -g.Y5 - g.T / 2, g.TIP - 1.72, w, h]

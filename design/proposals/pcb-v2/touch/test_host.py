@@ -28,7 +28,15 @@ with tempfile.TemporaryDirectory(prefix="flan-pinnacle-") as root:
                 "-fno-sanitize-recover=all",
                 "pinnacle.c",
                 *(
-                    ["-Wno-unused-parameter", "-Wno-unused-variable", "-I", root]
+                    [
+                        "-Wno-unused-parameter",
+                        "-Wno-unused-variable",
+                        "-I",
+                        root,
+                        "-I",
+                        here.parent / "u1-a0/firmware",
+                        "touch_power.c",
+                    ]
                     if src == "test_service.c"
                     else []
                 ),

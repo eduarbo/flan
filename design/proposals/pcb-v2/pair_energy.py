@@ -86,7 +86,33 @@ def study():
         )
 
 
-def paired(folder, max_gap, capacity):
+def pointer_cost(folder, max_gap, sessions):
+    """Paired full-session traces on the candidate, including return to idle."""
+    if type(sessions) is not int or sessions < 1:
+        raise ValueError("Se necesita un número positivo de sesiones diarias")
+    spans, charges = set(), {}
+    for mode in ("control", "pointer"):
+        for side in ("left", "right"):
+            _, charge, peak, seconds = read_trace(
+                folder / f"{mode}-{side}-session.csv", max_gap
+            )
+            spans.add(seconds)
+            charges[mode, side] = charge
+            print(
+                f"{mode} {side} · {seconds:g} s · {charge:.6f} µAh · pico {peak:g} µA"
+            )
+    if len(spans) != 1:
+        raise ValueError("Las cuatro capturas de sesión deben durar lo mismo")
+    if sessions * seconds > HOURS[0] * 3600:
+        raise ValueError("Las sesiones exceden el tiempo de uso activo del perfil")
+    # Do not offset one cell's incremental cost with noise or savings in another.
+    return {
+        side: sessions * max(0.0, charges["pointer", side] - charges["control", side])
+        for side in ("left", "right")
+    }
+
+
+def paired(folder, max_gap, capacity, sessions=None):
     if max_gap <= 0:
         raise ValueError("El intervalo máximo debe ser positivo")
     daily = budget(MINIMUM_MAH, capacity)
@@ -106,17 +132,29 @@ def paired(folder, max_gap, capacity):
                 )
         if len(spans) != 1:
             raise ValueError(f"{state}: duraciones no comparables")
+    extra = (
+        pointer_cost(folder, max_gap, sessions)
+        if sessions is not None
+        else {"left": 0.0, "right": 0.0}
+    )
     errors = []
     pair = {run: [] for run in ("before", "after")}
     for side, label in [("left", "izquierda"), ("right", "derecha")]:
         before, after = (totals[run, side] for run in pair)
         old = sum(t * i for t, i in zip(HOURS, before))
-        new, margin, fail = evaluate(label, after, daily_uah=daily)
+        base, _, _ = evaluate(label, after, daily_uah=daily)
+        new, margin, fail = evaluate(label, after, extra[side], daily_uah=daily)
+        if sessions is not None:
+            print(
+                f"{label} · base {base:.2f} µAh/día · {sessions} sesiones +{extra[side]:.2f} µAh/día"
+            )
         pair["before"].append(old)
         pair["after"].append(new)
         print(f"{label}: {old:.2f} → {new:.2f} µAh/día · margen {margin:+.2f} µAh/día")
         errors.extend(f"{label}: {why}" for why in fail)
-        if new > old:
+        # Apply the regression check to equivalent workloads. The absolute daily
+        # budget above still includes the full additional pointer workload.
+        if base > old:
             errors.append(f"{label}: aumento diario")
     print(
         f"Mitad limitante · {max(pair['before']):.2f} → {max(pair['after']):.2f} µAh/día"
@@ -129,16 +167,26 @@ if __name__ == "__main__":
     parser.add_argument("--trazas", type=Path)
     parser.add_argument("--max-gap-us", type=int)
     parser.add_argument("--hasta-corte-mah", type=float)
+    parser.add_argument(
+        "--sesiones",
+        type=int,
+        help="Sesiones de puntero por día. Requiere cuatro CSV adicionales",
+    )
     args = parser.parse_args()
     if args.trazas is None:
-        if args.max_gap_us is not None or args.hasta_corte_mah is not None:
+        if any(
+            a is not None
+            for a in (args.max_gap_us, args.hasta_corte_mah, args.sesiones)
+        ):
             parser.error("Falta --trazas")
         study()
     else:
         if args.max_gap_us is None or args.hasta_corte_mah is None:
             parser.error("Indica --max-gap-us y --hasta-corte-mah")
         try:
-            errors = paired(args.trazas, args.max_gap_us, args.hasta_corte_mah)
+            errors = paired(
+                args.trazas, args.max_gap_us, args.hasta_corte_mah, args.sesiones
+            )
         except (ValueError, OSError, csv.Error, OverflowError) as exc:
             parser.error(str(exc))
         if errors:

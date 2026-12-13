@@ -121,6 +121,34 @@ int main(void) {
         dock_update(sample);
         check(disp, false);
     }
+#ifdef DOCK_LEFT
+    /* Compare each incremental update with a fresh raster and actual LVGL flush.
+     * Include equal-height bars, 1/2/3 digits, clear-to-zero and layer changes. */
+    unsigned skipped = 0;
+    memset(sample.wpm, 1, sizeof sample.wpm);
+    dock_update(sample);
+    lv_refr_now(disp);
+    for (unsigned i = 0; i < 520; ++i) {
+        if (i < 8)
+            sample.wpm[i] = 2;
+        else {
+            memmove(sample.wpm, sample.wpm + 1, sizeof sample.wpm - 1);
+            sample.wpm[9] = (i - 8) * 113;
+        }
+        struct dock_view reference = {0};
+        assert(dock_render(&reference, &sample));
+        bool change = memcmp(reference.data, view.data, DOCK_BYTES);
+        unsigned before = flushes;
+        dock_update(sample);
+        lv_refr_now(disp);
+        assert(change == (flushes != before));
+        skipped += !change;
+        assert(!memcmp(&view.last, &sample, sizeof sample));
+        assert(!memcmp(view.data, reference.data, DOCK_BYTES));
+        assert(panel.synced && !memcmp(panel.pixels, reference.data, DOCK_BYTES));
+    }
+    assert(skipped == 8);
+#endif
     panel.synced = false;
     lv_obj_invalidate(lv_scr_act());
     check(disp, false);

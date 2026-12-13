@@ -40,10 +40,12 @@ class Cortex:
                 s.name: s["st_value"]
                 for s in elf.get_section_by_name(".symtab").iter_symbols()
             }
+        self.steps = 0
         self.handlers = {}
         m.hook_add(uc.UC_HOOK_CODE, self.dispatch)
 
     def dispatch(self, m, addr, size, _):
+        self.steps += 1
         if addr in self.handlers:
             self.handlers[addr](*(m.reg_read(r) for r in ARGS))
             m.reg_write(UC_ARM_REG_R0, 0)
@@ -52,7 +54,8 @@ class Cortex:
     def hook(self, fn, cb):
         self.handlers[(self.sym[fn] if isinstance(fn, str) else fn) & ~1] = cb
 
-    def call(self, fn, *args):
+    def call(self, fn, *args, limit=5000):
+        self.steps = 0
         m = self.m
         for reg, val in zip(ARGS, args):
             m.reg_write(reg, val)
@@ -60,16 +63,88 @@ class Cortex:
             m.mem_write(STACK, struct.pack("<I", args[4]))
         m.reg_write(UC_ARM_REG_SP, STACK)
         m.reg_write(UC_ARM_REG_LR, END | 1)
-        m.emu_start(self.sym[fn] | 1, END, count=5000)
+        m.emu_start(self.sym[fn] | 1, END, count=limit)
         assert (
             m.reg_read(UC_ARM_REG_PC) == END and m.reg_read(UC_ARM_REG_SP) == STACK
         ), fn
         return m.reg_read(UC_ARM_REG_R0)
 
 
-def exercise(folder):
+def power(right):
+    reg = {0x304: 0, 0x804: 0, 0x806: 0, 0x809: 0}
+    steps = []
+
+    def read(addr, dest, *_):
+        steps.append(("read", addr))
+        right.m.mem_write(dest, bytes([reg[addr]]))
+
+    def write(addr, value, *_):
+        assert (addr, value) == (0x803, 1)
+        steps.append(("cut", addr))
+
+    right.hook("u1_rd", read)
+    right.hook("u1_wr", write)
+    right.hook("u1_wait_ms", lambda n, *_: steps.append(("wait", n)))
+    # Hold the returned status independent of every write, including stuck-on.
+    for status in range(32):
+        reg[0x804] = status
+        for cut in (0, 1):
+            steps.clear()
+            passed = not right.call("flan_aux_guard", cut)
+            assert passed == (status & 12 == 0 if cut else status & 28 == 20)
+            prefix = [("cut", 0x803), ("wait", 2)] if cut else []
+            assert steps[: len(prefix) + 1] == prefix + [("read", 0x804)]
+            assert all(action == "read" for action, _ in steps[len(prefix) :])
+    for addr, value in [(0x304, 1), (0x806, 1), (0x806, 8), (0x809, 1)]:
+        reg[addr] = value
+        for cut in (0, 1):
+            reg[0x804] = 0 if cut else 20
+            assert right.call("flan_aux_guard", cut)
+        reg[addr] = 0
+    print("ARM: 64 switch states and 8 policy denials, only LDSW2 clear written")
+
+
+def speed(elf):
+    # struct dock_state, struct dock_view. Validate both the ABI and the raster.
+    cpu = Cortex(elf)
+    frame = cpu.sym["view"]
+    state = bytes([38, 4, 2, 4, 5, 0, 0, 1]) + b"CFG".ljust(10, b"\0")
+    history = bytes([25, 32, 26, 27, 50, 64, 55, 42, 54, 61])
+    names = [k for k in cpu.sym if k.startswith("dock_render")]
+    assert len(names) == 1, names
+    fn = names[0]
+    args = (frame, BASE) if fn == "dock_render" else (BASE,)
+
+    def draw(fresh):
+        if fresh:
+            cpu.m.mem_write(frame, bytes(1389))
+        cpu.m.mem_write(BASE, state + history)
+        assert cpu.call(fn, *args, limit=400000) == 1
+        result = bytes(cpu.m.mem_read(frame, 1389))
+        assert result[1360:] == state + history + b"\1"
+        return result, cpu.steps
+
+    draw(True)
+    full = delta = 0
+    for wpm in [65, 70, 74, 62, 59, 53, 45, 20, 9, 0]:
+        history = history[1:] + bytes([wpm])
+        updated, cost = draw(False)
+        expected, original = draw(True)
+        assert updated == expected and cost < original, (cost, original)
+        full += original
+        delta += cost
+    print(
+        f"ARM: 10 WPM frames matched, {full} full vs {delta} incremental instructions"
+    )
+
+
+def exercise(folder, compact=False):
     left = Cortex(folder / "36-left-panel-rc/zephyr/zmk.elf")
     right = Cortex(folder / "36-right-bare-rc/zephyr/zmk.elf")
+    assert "flan_aux_guard" not in left.sym
+    power(right)
+    if compact:
+        speed(folder / "36-left-panel-rc/zephyr/zmk.elf")
     sample = bytearray(32)
     sample[0], sample[2] = 7, 8
     cursor = None

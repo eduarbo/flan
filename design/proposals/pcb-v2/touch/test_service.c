@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Execute the peripheral worker unchanged, replacing the RTOS and pins only.
+/* Execute the peripheral worker unchanged, with RTOS, PMIC and sensor I/O doubles.
  * No scheduler, thread interleavings or physical power behaviour are inferred. */
 #include "pinnacle.h"
 #include <assert.h>
@@ -118,10 +118,52 @@ static int input_report(void *dev, int type, int code, int32_t value, bool sync,
     report = (uint32_t)value;
     return 0;
 }
+#include "power.h"
 #include "touch_zmk.c"
 
+/* Drive only the hardware boundary. Power beyond the switch can be stuck
+ * high or absent independently of the returned switch status. */
+static bool stuck, write_failed, no_power, backfeed, unreadable;
+static unsigned requests, reads;
+static uint16_t fault_at;
+static uint8_t status, charge, gpio, ldo;
+int u1_wr(uint16_t reg, uint8_t value) {
+    assert(locked && !armed && !on && !input && !irq_enabled);
+    assert(reg == 0x803 && value == 1);
+    requests++;
+    if (write_failed) return -EIO;
+    if (!stuck) status = 0;
+    return 0;
+}
+void u1_wait_ms(unsigned ms) { assert(ms == 2 && locked); }
+int u1_rd(uint16_t reg, uint8_t *value) {
+    assert(locked && !on && !input && !irq_enabled);
+    reads++;
+    if (reg == fault_at) return -EIO;
+    switch (reg) {
+    case 0x804: *value = status; break;
+    case 0x304: *value = charge; break;
+    case 0x806: *value = gpio; break;
+    case 0x809: *value = ldo; break;
+    default: assert(false);
+    }
+    return 0;
+}
+int flan_aux_check(bool cut) { return flan_aux_guard(cut); }
+static int read_supply(void) {
+    return unreadable ? -EIO : (int)(backfeed || ((status & 4) && !no_power));
+}
+static int start_trial(void) {
+    int rc = flan_touch_prepare();
+    if (rc) return rc;
+    if (read_supply() != 0) return -EBUSY;
+    status = 20; /* external fixture */
+    if (read_supply() != 1) return -EIO;
+    return flan_touch_begin();
+}
+
 static void quiet(int reason) {
-    assert(!armed && !session.active && !on && !irq_enabled && !input && !locked);
+    assert(!prepared && !armed && !session.active && !on && !irq_enabled && !input && !locked);
     assert(last_error == reason && delay == -1);
     unsigned n = transfers;
     changed(NULL, NULL, 1 << 15);
@@ -135,7 +177,7 @@ static void start(void) {
     registers[0] = 7;
     registers[2] = 8;
     dr_value = 1;
-    assert(!flan_touch_begin() && input && on && irq_enabled && !delay);
+    assert(!start_trial() && input && on && irq_enabled && !delay);
     assert(flan_touch_begin() == -EALREADY);
     service(NULL);
     assert(armed && session.active && delay == PIN_TIMEOUT_MS && !locked);
@@ -150,63 +192,89 @@ static void move(uint8_t x) {
     assert(!delay && n == transfers); /* IRQ never does I2C. */
     service(NULL);
 }
-/* Bench model only. The supply readback is separate from the controller
- * request and the I2C peripheral. No PMIC driver or real rail action here. */
-static bool supply, stuck, no_power, unreadable;
-static unsigned requests;
-static int read_supply(void) { return unreadable ? -EIO : (int)supply; }
-static void request_supply(bool enable) {
-    requests++;
-    if (!stuck) supply = enable && !no_power;
-}
-static int cut_supply(void) {
-    if (armed || on || irq_enabled || input)
-        return -EBUSY;
-    request_supply(false);
-    int state = read_supply();
-    return state < 0 ? state : state ? -EBUSY : 0;
-}
-static int start_trial(void) {
-    if (armed || on || irq_enabled || input || !linked || !running)
-        return -EBUSY;
-    int before = read_supply();
-    if (before != 0)
-        return before < 0 ? before : -EBUSY;
-    request_supply(true);
-    int rc = read_supply() == 1 ? flan_touch_begin() : -EIO;
-    if (rc) {
-        int cut = cut_supply();
-        if (cut) return cut;
-    }
-    return rc;
+static void expire_window(void) {
+    assert(prepared && !armed && !on);
+    tick += PIN_TIMEOUT_MS;
+    service(NULL);
+    quiet(-ETIMEDOUT);
 }
 static void test_rail(void) {
     unsigned n = transfers, out = messages;
     linked = running = ready = true;
     inject = deny = false;
     dr_value = 0;
+    assert(flan_touch_begin() == -EACCES);
     unreadable = true;
-    assert(start_trial() == -EIO && !requests);
+    assert(start_trial() == -EBUSY);
+    expire_window();
     unreadable = false;
+    backfeed = true;
+    assert(start_trial() == -EBUSY && !status);
+    expire_window();
+    backfeed = false;
     no_power = true;
-    assert(start_trial() == -EIO && !supply && !on && !armed);
+    assert(start_trial() == -EIO && status && !armed);
+    expire_window();
     no_power = false;
-    assert(!start_trial() && supply && !session.active);
-    assert(cut_supply() == -EBUSY && supply);
+    assert(!status && !last_cut_error);
+    assert(!flan_touch_prepare());
+    assert(flan_touch_prepare() == -EALREADY);
+    assert(flan_touch_begin() == -EIO);
+    quiet(-EIO);
+    assert(!flan_touch_prepare());
+    status = 20;
+    tick += PIN_TIMEOUT_MS;
+    assert(flan_touch_begin() == -ETIMEDOUT && !status);
+    quiet(-ETIMEDOUT);
+    assert(!flan_touch_prepare());
+    status = 20;
+    changed(NULL, NULL, 1 << 15);
+    tick++;
+    service(NULL);
+    assert(delay == PIN_TIMEOUT_MS - 1);
+    linked = false;
+    halt(NULL);
+    quiet(-ECANCELED);
+    linked = true;
+    assert(!status);
+    unsigned count = reads;
+    write_failed = true;
+    assert(flan_touch_prepare() == -EIO && reads == count + 1 && !prepared);
+    write_failed = false;
+    for (unsigned i = 0; i < 4; i++) {
+        uint16_t reg = (uint16_t[]){0x804, 0x304, 0x806, 0x809}[i];
+        fault_at = reg;
+        assert(flan_touch_prepare() == -EIO && !prepared);
+        fault_at = 0;
+        assert(!flan_touch_prepare());
+        status = 20;
+        fault_at = reg;
+        assert(flan_touch_begin() == -EIO && !status && last_cut_error == -EIO);
+        quiet(-EIO);
+        fault_at = 0;
+    }
+    for (unsigned i = 0; i < 3; i++) {
+        uint8_t *setting = (uint8_t *[]){&charge, &gpio, &ldo}[i];
+        *setting = 1;
+        assert(flan_touch_prepare() == -EPERM && !prepared);
+        *setting = 0;
+        assert(!flan_touch_prepare());
+        status = 20;
+        *setting = 1;
+        assert(flan_touch_begin() == -EPERM && !status);
+        quiet(-EPERM);
+        *setting = 0;
+    }
+    assert(!start_trial() && !session.active);
+    assert(flan_touch_prepare() == -EALREADY && status);
+    stuck = true;
     tick += PIN_TIMEOUT_MS;
     service(NULL);
     quiet(-ETIMEDOUT);
-    assert(supply && transfers == n);
-    stuck = true;
-    assert(cut_supply() == -EBUSY && supply);
-    unsigned prior = requests;
-    assert(start_trial() == -EBUSY && requests == prior && !armed);
+    assert(last_cut_error == -EBUSY && status && transfers == n);
+    assert(flan_touch_begin() == -EACCES);
+    assert(start_trial() == -EBUSY && !armed);
     stuck = false;
-    unreadable = true;
-    assert(cut_supply() == -EIO);
-    assert(start_trial() == -EIO && transfers == n);
-    unreadable = false;
-    assert(!cut_supply() && !supply);
     /* A powered bus with stale movement flags is not a fresh POR. */
     registers[0] = 7;
     registers[2] = 4;
@@ -214,27 +282,29 @@ static void test_rail(void) {
     assert(!start_trial());
     service(NULL);
     quiet(-EAGAIN);
-    assert(messages == out && !cut_supply());
+    assert(messages == out && !status && !last_cut_error);
     registers[2] = 8;
     assert(!start_trial());
     service(NULL);
     assert(session.active && messages == out);
+    unsigned writes = requests;
+    count = reads;
     move(23);
-    assert(messages == out + 1 && report == 23);
+    assert(messages == out + 1 && report == 23 && reads == count && requests == writes);
     tick += PIN_TIMEOUT_MS;
     service(NULL);
     quiet(0);
-    assert(!cut_supply() && !supply);
-    puts("Bench supply: failed start, stuck on, unknown readback, stale data, fresh POR and cut OK");
+    assert(!status && !last_cut_error && requests == writes + 1);
+    puts("Power: off, timeout, independent supply, backfeed, stuck, read/write errors, policy, POR OK");
 }
 int main(void) {
     assert(attach(NULL) == -ENODEV);
     ready = true;
     assert(!attach(NULL) && !on && !irq_enabled && !input);
     running = true;
-    assert(flan_touch_begin() == -ENOTCONN && !transfers);
+    assert(flan_touch_prepare() == -ENOTCONN && !transfers);
     linked = true;
-    assert(!flan_touch_begin());
+    assert(!start_trial());
     service(NULL);
     assert(!transfers && delay == 1500);
     tick += 1500;
@@ -247,19 +317,19 @@ int main(void) {
     service(NULL);
     assert(!armed && !on && !transfers && !messages && last_error == -ETIMEDOUT);
     dr_value = 0;
-    assert(!flan_touch_begin() && last_error == 0);
+    assert(!start_trial() && last_error == 0);
     linked = false;
     halt(NULL);
     quiet(-ECANCELED);
     linked = true;
-    assert(!flan_touch_begin());
+    assert(!start_trial());
     running = false;
     service(NULL);
     quiet(-ECANCELED);
     running = true;
     /* A new valid startup just inside the deadline can deliver its first motion. */
     tick = UINT32_MAX - 150 - (PIN_TIMEOUT_MS - 1);
-    assert(!flan_touch_begin() && last_error == 0);
+    assert(!start_trial() && last_error == 0);
     service(NULL);
     tick += PIN_TIMEOUT_MS - 1;
     registers[0] = 7;

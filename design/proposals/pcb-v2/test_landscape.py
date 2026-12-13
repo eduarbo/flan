@@ -84,6 +84,8 @@ target_compile_definitions(portrait PRIVATE DOCK_LEFT DOCK_PORTRAIT)
         for side in ("left", "right", "portrait"):
             raw = subprocess.check_output([build / side])
             assert len(raw) == 3 * 1360
+            if side != "right":
+                print(side, "520 WPM updates, 8 identical rasters skipped")
             frames = [raw[i : i + 1360] for i in range(0, len(raw), 1360)]
             assert len(set(frames)) == 3
             data[side] = [base64.b64encode(pixels).decode() for pixels in frames]

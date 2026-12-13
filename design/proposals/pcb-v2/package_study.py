@@ -68,6 +68,9 @@ def build():
         "touchpad",
         "flex",
         "flex-movil",
+        "anclaje",
+        "contactos",
+        "anclaje-movil",
     ):
         entries["vistas/" + name + ".png"] = OUT / (name + ".png")
     entries["pruebas/landscape.json"] = OUT / "landscape.json"
@@ -106,6 +109,9 @@ def build():
             "cup",
             "bezel",
             "guide",
+            "anchor",
+            "base-bond",
+            "face-bond",
             "support",
             "ribbon",
             "pull1",
@@ -113,8 +119,15 @@ def build():
             "sensor",
             "socket",
         ):
-            kind = "modulos" if part in ("cup", "guide", "bezel") else "referencias"
+            kind = (
+                "modulos"
+                if part in ("cup", "guide", "bezel", "anchor")
+                else "referencias"
+            )
             add_pair("flex", side + "-" + part, kind + "/Pinnacle")
+        entries[f"referencias/Pinnacle/{side}-U1.step"] = (
+            OUT / "flex" / f"{side}-U1.step"
+        )
         for suffix in (".json", ".kicad_pcb", ".kicad_pro"):
             key = f"routing/FPC-{side}{suffix}"
             entries[key] = OUT / key
@@ -164,13 +177,18 @@ def build():
         "pinnacle.c",
         "touch.yaml",
         "touch_zmk.c",
+        "touch_power.c",
+        "touch_power.h",
         "test_pinnacle.c",
         "test_service.c",
         "test_host.py",
         "test_touch_arm.py",
     ):
         entries["fuentes/touch/" + filename] = HERE / "touch" / filename
-    entries["fuentes/u1-a0/firmware/verify.py"] = HERE / "u1-a0/firmware/verify.py"
+    entries["fuentes/u1-a0/Flan-U1-A0.kicad_pcb"] = HERE / "u1-a0/Flan-U1-A0.kicad_pcb"
+    entries["fuentes/u1-a0/energy.py"] = HERE / "u1-a0/energy.py"
+    for name in ("verify.py", "sensor.c", "power.h", "rows.h"):
+        entries["fuentes/u1-a0/firmware/" + name] = HERE / "u1-a0/firmware" / name
     assert all(path.is_file() and path.stat().st_size for path in entries.values())
     assert all(
         ".." not in Path(name).parts and not Path(name).is_absolute()

@@ -18,6 +18,7 @@ static void flan_xy_event(struct input_event *event) {
 }
 INPUT_CALLBACK_DEFINE(DEVICE_DT_GET(DT_NODELABEL(flan_split_xy)), flan_xy_event);
 #else
+#include "touch_power.h"
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/pm/device.h>
@@ -35,8 +36,8 @@ static struct gpio_callback edge;
 static K_MUTEX_DEFINE(lock);
 static void service(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(pending, service);
-static volatile int last_error;
-static bool armed;
+static volatile int last_error, last_cut_error;
+static bool prepared, armed;
 static int send(const uint8_t *p, unsigned n) { return i2c_write_dt(&pad, p, n); }
 static int receive(uint8_t *p, unsigned n) { return i2c_read_dt(&pad, p, n); }
 static void settle(void) { k_busy_wait(50); }
@@ -52,12 +53,13 @@ static bool connected(void) {
            zmk_split_bt_peripheral_is_connected();
 }
 static void stop(int reason) {
-    armed = false;
+    prepared = armed = false;
     int irq = gpio_pin_interrupt_configure_dt(&dr, GPIO_INT_DISABLE);
     int close = pin_close(&session);
     int pin = gpio_pin_configure_dt(&dr, GPIO_DISCONNECTED);
     int sleep = bus_power(PM_DEVICE_ACTION_SUSPEND);
-    last_error = reason ? reason : irq ? irq : close ? close : pin ? pin : sleep;
+    last_cut_error = flan_aux_check(true);
+    last_error = reason ? reason : irq ? irq : close ? close : pin ? pin : sleep ? sleep : last_cut_error;
     k_work_cancel_delayable(&pending);
 }
 /* A missing power-on indication is not an idle, initialized sensor. */
@@ -69,9 +71,16 @@ static void changed(const struct device *dev, struct gpio_callback *cb, uint32_t
  * arming so an edge racing the timeout cannot strand an unread packet. */
 static void service(struct k_work *work) {
     k_mutex_lock(&lock, K_FOREVER);
+    uint32_t now = k_uptime_get_32();
+    if (prepared) {
+        uint32_t age = now - session.last_ms;
+        if (!connected() || age >= PIN_TIMEOUT_MS)
+            stop(!connected() ? -ECANCELED : -ETIMEDOUT);
+        else
+            k_work_reschedule(&pending, K_MSEC(PIN_TIMEOUT_MS - age));
+    }
     if (!armed)
         goto done;
-    uint32_t now = k_uptime_get_32();
     if (!connected()) {
         stop(session.active ? 0 : -ECANCELED);
         goto done;
@@ -109,17 +118,45 @@ static void service(struct k_work *work) {
 done:
     k_mutex_unlock(&lock);
 }
-/* Bench entry point only after independent evidence of a fresh, powered sensor.
- * No caller or power-on path in A0. Discard the image after link verification. */
+/* Both entry points are bench-only, with no caller in the firmware. A bounded
+ * preparation window must start off. It never requests power or polls. */
+int flan_touch_prepare(void) {
+    k_mutex_lock(&lock, K_FOREVER);
+    int rc;
+    if (prepared || armed)
+        rc = -EALREADY;
+    else if (!device_is_ready(DEVICE_DT_GET(PAD)) || !connected())
+        rc = -ENOTCONN;
+    else {
+        last_cut_error = rc = flan_aux_check(true);
+        if (!rc) {
+            prepared = true;
+            session.last_ms = k_uptime_get_32();
+            k_work_reschedule(&pending, K_MSEC(PIN_TIMEOUT_MS));
+        }
+    }
+    k_mutex_unlock(&lock);
+    return rc;
+}
+
+/* The bench must independently establish a fresh supply cycle at J3. */
 int flan_touch_begin(void) {
     k_mutex_lock(&lock, K_FOREVER);
     int rc = 0;
     if (armed)
         rc = -EALREADY;
-    else if (!device_is_ready(DEVICE_DT_GET(PAD)) || !connected())
-        rc = -ENOTCONN;
+    else if (!prepared)
+        rc = -EACCES;
     else {
-        rc = bus_power(PM_DEVICE_ACTION_RESUME);
+        prepared = false;
+        if (!device_is_ready(DEVICE_DT_GET(PAD)) || !connected())
+            rc = -ENOTCONN;
+        else if (pin_expired(&session, k_uptime_get_32()))
+            rc = -ETIMEDOUT;
+        else
+            rc = flan_aux_check(false);
+        if (!rc)
+            rc = bus_power(PM_DEVICE_ACTION_RESUME);
         if (!rc)
             rc = gpio_pin_configure_dt(&dr, GPIO_INPUT);
         if (!rc)
@@ -139,7 +176,7 @@ int flan_touch_begin(void) {
 static int halt(const zmk_event_t *event) {
     if (!connected()) {
         k_mutex_lock(&lock, K_FOREVER);
-        if (armed)
+        if (armed || prepared)
             stop(session.active ? 0 : -ECANCELED);
         k_mutex_unlock(&lock);
     }
