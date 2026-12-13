@@ -25,6 +25,40 @@ typedef int atomic_t;
 static int atomic_set(int *p, int n) { int old = *p; *p = n; return old; }
 static int atomic_inc(int *p) { return (*p)++; }
 static int64_t now;
+#define CONFIG_ZMK_IDLE_TIMEOUT 30000
+#define ZMK_KEYMAP_LEN 54
+#define ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL UINT8_MAX
+struct zmk_position_state_changed {
+    uint8_t source;
+    uint32_t position;
+    bool state;
+    int64_t timestamp;
+};
+static unsigned forwarded;
+static struct zmk_position_state_changed last_edge;
+int __real_raise_zmk_position_state_changed(struct zmk_position_state_changed ev) {
+    ++forwarded;
+    last_edge = ev;
+    return 42;
+}
+struct k_spinlock { bool held; };
+typedef int k_spinlock_key_t;
+static k_spinlock_key_t k_spin_lock(struct k_spinlock *l) {
+    assert(!l->held);
+    l->held = true;
+    return 0;
+}
+static void k_spin_unlock(struct k_spinlock *l, k_spinlock_key_t key) {
+    assert(l->held && !key);
+    l->held = false;
+}
+static bool atomic_cas(int *p, int old, int n) {
+    if (*p != old) return false;
+    *p = n;
+    return true;
+}
+static int atomic_get(int *p) { return *p; }
+static uint32_t k_uptime_get_32(void) { return (uint32_t)now; }
 static int64_t k_uptime_get(void) { return now; }
 static void k_mutex_lock(bool *lock, int timeout) { assert(!*lock); *lock = true; }
 static void k_mutex_unlock(bool *lock) { assert(*lock); *lock = false; }
@@ -47,6 +81,7 @@ struct bt_conn_info { int type, role, state; struct { uint16_t interval, latency
 struct bt_conn { struct bt_conn_info info; };
 struct callbacks {
     void (*connected)(struct bt_conn *, uint8_t);
+    void (*disconnected)(struct bt_conn *, uint8_t);
     void (*le_param_updated)(struct bt_conn *, uint16_t, uint16_t, uint16_t);
 };
 static struct bt_conn right = {{BT_CONN_TYPE_LE, BT_CONN_ROLE_CENTRAL, BT_CONN_STATE_CONNECTED,
@@ -100,6 +135,7 @@ static void advance(int ms) {
     for (int count = 0; ; count++) {
         struct job *j = &link_work;
         if (j->due < 0 || (scan_work.due >= 0 && scan_work.due < j->due)) j = &scan_work;
+        if (j->due < 0 || (pause_work.due >= 0 && pause_work.due < j->due)) j = &pause_work;
         if (j->due < 0 || j->due > end) break;
         assert(count < 32 && j->due >= now);
         now = j->due;
@@ -119,6 +155,14 @@ static void accept(void) {
     u1_peer.le_param_updated(&right, pending.interval_min, pending.latency, pending.timeout);
     advance(0);
 }
+static void edge(uint8_t source, uint32_t position, bool state) {
+    unsigned count = forwarded;
+    struct zmk_position_state_changed ev = {source, position, state, now - 1};
+    assert(__wrap_raise_zmk_position_state_changed(ev) == 42);
+    assert(forwarded == count + 1 && last_edge.source == source && last_edge.position == position &&
+           last_edge.state == state && last_edge.timestamp == now - 1);
+    advance(0);
+}
 int main(void) {
     u1_peer.connected(&host, 0);
     u1_peer.le_param_updated(&host, 12, 0, 400);
@@ -133,7 +177,12 @@ int main(void) {
     accept(); /* The idle confirmation arrived after the keypress. */
     assert(requests == 2 && pending.interval_min == 6 && pending.latency == 30);
     accept();
-    advance(60000);
+    for (int i = 0; i < 60; ++i) {
+        edge(UINT8_MAX, 3, true);
+        advance(50);
+        edge(UINT8_MAX, 3, false);
+        advance(950);
+    }
     assert(requests == 2 && u1_radio_probe.interval == 6);
     transport = -EBUSY;
     change(ZMK_ACTIVITY_IDLE);
@@ -148,6 +197,7 @@ int main(void) {
     advance(2000);
     assert(requests == 8);
     right.info.state = 0;
+    u1_peer.disconnected(&right, 0);
     change(ZMK_ACTIVITY_ACTIVE);
     assert(!__wrap_bt_le_scan_start(&fast, discover));
     assert(__wrap_bt_le_scan_start(&fast, discover) == -EALREADY);
@@ -192,5 +242,96 @@ int main(void) {
     change(ZMK_ACTIVITY_ACTIVE);
     accept();
     assert(u1_radio_probe.interval == 6 && requests == 10 && !scanning);
-    puts("BLE OK: host untouched, late replies, retries, scan rollback, stop and wake");
+    /* A late, conflicting confirmation after all three attempts must not
+     * leave the right stuck at its idle rate while typing. */
+    change(ZMK_ACTIVITY_IDLE);
+    accept();
+    unsigned base = requests;
+    transport = -EBUSY;
+    change(ZMK_ACTIVITY_ACTIVE);
+    advance(1200);
+    assert(requests == base + 3 && link_work.due < 0);
+    transport = 0;
+    right.info.le.interval = 12;
+    right.info.le.latency = 15;
+    u1_peer.le_param_updated(&right, 12, 15, 400);
+    advance(0);
+    assert(requests == base + 4 && pending.interval_min == 6);
+    for (int i = 0; i < 8; ++i) {
+        u1_peer.le_param_updated(&right, 12, 15, 400);
+        advance(2000);
+    }
+    assert(requests == base + 4 && link_work.due < 0);
+    accept();
+    /* Short pauses are separate from ZMK IDLE. Neither a remote nor a
+     * local held key may request 15 ms. Cross the uptime wrap too. */
+    assert(pause_work.due < 0 && !online);
+    now = UINT32_MAX - 4500LL;
+    u1_peer.connected(&right, 0);
+    base = requests;
+    advance(7999);
+    assert(requests == base && !paused);
+    edge(UINT8_MAX, 0, true);
+    edge(0, 53, true);
+    advance(1);
+    assert(requests == base && !paused && pause_work.due < 0);
+    edge(UINT8_MAX, 0, false);
+    advance(9000);
+    assert(requests == base && !paused && pause_work.due < 0);
+    edge(0, 53, false);
+    advance(7000);
+    edge(UINT8_MAX, 4, true);
+    advance(500);
+    edge(UINT8_MAX, 4, false);
+    advance(7999);
+    assert(!paused && requests == base);
+    advance(1);
+    assert(paused && requests == base + 1 && pending.interval_min == 12 && pending.latency == 15);
+    assert(activity == ZMK_ACTIVITY_ACTIVE && pause_work.due < 0);
+    accept();
+    advance(4000);
+    assert(requests == base + 1 && u1_radio_probe.interval == 12);
+    edge(0, 53, true);
+    assert(requests == base + 2 && !paused && pending.interval_min == 6);
+    accept();
+    edge(0, 53, false);
+    advance(8000);
+    assert(requests == base + 3 && pending.interval_min == 12);
+    edge(UINT8_MAX, 2, true);
+    accept(); /* The 15 ms confirmation trailed a local key. */
+    assert(requests == base + 4 && pending.interval_min == 6);
+    accept();
+    edge(UINT8_MAX, 2, false);
+    advance(8000);
+    accept();
+    assert(u1_radio_probe.interval == 12);
+    advance(22000);
+    change(ZMK_ACTIVITY_IDLE);
+    assert(pending.interval_min == 24 && pending.latency == 7 && !paused && pause_work.due < 0);
+    accept();
+    advance(60000);
+    assert(requests == base + 6);
+    edge(0, 8, true);
+    change(ZMK_ACTIVITY_ACTIVE);
+    assert(pending.interval_min == 6);
+    accept();
+    edge(0, 8, false);
+    u1_peer.disconnected(&host, 0);
+    assert(online && pause_work.due > now);
+    advance(7999);
+    u1_peer.disconnected(&right, 0);
+    right.info.state = 0;
+    assert(!online && !paused && pause_work.due < 0);
+    advance(9000);
+    assert(requests == base + 7);
+    right.info.state = BT_CONN_STATE_CONNECTED;
+    u1_peer.connected(&right, 0);
+    advance(8000);
+    assert(requests == base + 8 && pending.interval_min == 12);
+    accept();
+    change(ZMK_ACTIVITY_SLEEP);
+    advance(60000);
+    assert(requests == base + 8 && !paused && pause_work.due < 0);
+    printf("BLE OK: %u unchanged edges, chords, 7.5/15/30 ms, late replies, bounded retries, scan and wake\n",
+           forwarded);
 }

@@ -17,7 +17,8 @@ if(CONFIG_BOARD_FLAN_U1)
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/host.c"
       TARGET_DIRECTORY app PROPERTIES INCLUDE_DIRECTORIES "${APPLICATION_SOURCE_DIR}/src")
     zephyr_library_sources(radio.c ram.c)
-    zephyr_ld_options(-Wl,--wrap=bt_le_scan_start -Wl,--wrap=bt_le_scan_stop)
+    zephyr_ld_options(-Wl,--wrap=bt_le_scan_start -Wl,--wrap=bt_le_scan_stop
+                      -Wl,--wrap=raise_zmk_position_state_changed)
   endif()
   if(CONFIG_ZMK_DISPLAY)
     zephyr_library_sources(panel.c refresh.c)

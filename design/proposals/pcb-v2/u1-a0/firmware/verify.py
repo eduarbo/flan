@@ -25,6 +25,11 @@ def check_calls(elf, central, panel):
             ("split_central_eir_found", "__wrap_bt_le_scan_stop"),
             ("split_central_bt_set_enabled", "__wrap_bt_le_scan_stop"),
             ("reconcile", "bt_conn_le_param_update"),
+            ("zmk_physical_layouts_kscan_process_msgq", "__wrap_raise_zmk_position_state_changed"),
+            ("zmk_split_transport_central_peripheral_event_handler",
+             "__wrap_raise_zmk_position_state_changed"),
+            ("__wrap_raise_zmk_position_state_changed", "raise_zmk_position_state_changed"),
+            ("short_pause", "restart_link_check"),
             ("update_advertising", "u1_host_start"),
             ("u1_host_start", "bt_le_adv_start"),
             ("u1_host_review", "bt_le_adv_stop"),
@@ -122,7 +127,8 @@ def check(n, side, profile, clock):
     assert "debounce-scan-period-ms" not in tree
     for name_in_elf in ("u1_radio_probe", "bt_conn_cb_u1_peer", "__wrap_bt_le_scan_start",
                         "__wrap_bt_le_scan_stop", "u1_radio_activity", "u1_host_probe",
-                        "u1_host_event", "u1_host_review",
+                        "u1_host_event", "u1_host_review", "short_pause", "pause_work",
+                        "__wrap_raise_zmk_position_state_changed",
                         "zmk_event_sub_u1_hostzmk_activity_state_changed",
                         "zmk_event_sub_u1_hostzmk_ble_active_profile_changed"):
         assert (" " + name_in_elf + "\n" in symbols) == central, (name, name_in_elf)

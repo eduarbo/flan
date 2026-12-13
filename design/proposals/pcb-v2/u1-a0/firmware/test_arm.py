@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check RAM and advertising arguments and compare two U1 matrix routines on Cortex-M4.
+"""Check U1 RAM, BLE and key delivery and compare matrices on Cortex-M4.
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 from pathlib import Path
@@ -216,6 +216,111 @@ class Matrix:
         m.mem_unmap(0x40000000, 4096)
         return len(cases)
 
+    def split(self):
+        # Exercise the linked peer callbacks and the key path. Stop at the
+        # Zephyr scheduler and connection API, before controller negotiation.
+        m, syms = self.cpu, self.symbols
+        services = {syms[n] & ~1: n for n in (
+            "bt_conn_get_info", "bt_conn_le_param_update", "k_uptime_get",
+            "raise_zmk_position_state_changed", "k_work_schedule", "k_work_reschedule",
+            "k_work_cancel_delayable")}
+        callbacks = syms["bt_conn_cb_u1_peer"]
+        connected, disconnected, _, updated = struct.unpack("<4I", m.mem_read(callbacks, 16))
+        assert updated == syms["updated"] | 1
+        regs = (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)
+        right, computer = 1, 2
+        now, interval, latency = 0, 6, 30
+        requests, jobs, keys = [], [], []
+
+        def intercept(machine, pc, size, _):
+            if pc not in services:
+                return
+            fn = services[pc]
+            a, b, c, d = [machine.reg_read(r) for r in regs]
+            rc = 0
+            if fn == "k_uptime_get":
+                rc = now
+                machine.reg_write(UC_ARM_REG_R1, 0)
+            elif fn == "bt_conn_get_info":
+                # Zephyr dacab487: LE type, role, connection parameters, state.
+                assert a in (right, computer)
+                info = bytearray(36)
+                struct.pack_into("<BB", info, 0, 1, a == computer)
+                struct.pack_into("<HHH", info, 20, interval, latency, 400)
+                info[32] = 2
+                machine.mem_write(b, bytes(info))
+            elif fn == "bt_conn_le_param_update":
+                assert a == right
+                requests.append(struct.unpack("<4H", machine.mem_read(b, 8)))
+            elif fn == "raise_zmk_position_state_changed":
+                ts, = struct.unpack("<Q", machine.mem_read(machine.reg_read(UC_ARM_REG_SP), 8))
+                keys.append((a & 255, b, c & 255, ts))
+                rc = 42
+            else:
+                assert a in (syms["link_work"], syms["pause_work"], syms["scan_work"])
+                jobs.append((a, None if fn == "k_work_cancel_delayable" else c))
+                rc = 1
+            machine.reg_write(UC_ARM_REG_R0, rc)
+            machine.reg_write(UC_ARM_REG_PC, machine.reg_read(UC_ARM_REG_LR))
+
+        def run(fn, *args):
+            for reg, arg in zip(regs, args):
+                m.reg_write(reg, arg)
+            m.reg_write(UC_ARM_REG_LR, END | 1)
+            m.emu_start((syms[fn] if isinstance(fn, str) else fn) | 1, END, count=5000)
+            assert m.reg_read(UC_ARM_REG_PC) == END and m.reg_read(UC_ARM_REG_SP) == STACK
+            return m.reg_read(UC_ARM_REG_R0)
+
+        def edge(source, pos, state):
+            stamp = (1 << 34) + now
+            m.mem_write(STACK, struct.pack("<Q", stamp))
+            n = len(keys)
+            assert run("__wrap_raise_zmk_position_state_changed", source, pos, state, 0) == 42
+            assert keys[n:] == [(source, pos, state, stamp)]
+
+        def negotiate(new, skip):
+            nonlocal interval, latency
+            start = len(requests)
+            run("reconcile", computer, 0)
+            run("reconcile", right, 0)
+            assert requests[start:] == [(new, new, skip, 400)], requests
+            interval, latency = new, skip
+            run(updated, right, new, skip, 400)
+            run("reconcile", right, 0)
+            assert len(requests) == start + 1
+
+        handle = m.hook_add(uc.UC_HOOK_CODE, intercept)
+        run(connected, computer, 0)
+        assert not jobs
+        run(connected, right, 0)
+        assert (syms["pause_work"], 8 * 32768) in jobs
+        edge(255, 0, 1)
+        edge(0, 33, 1)
+        now = 8000
+        run("short_pause", 0)
+        run("reconcile", right, 0)
+        assert not requests
+        edge(255, 0, 0)
+        edge(0, 33, 0)
+        now += 8000
+        run("short_pause", 0)
+        assert jobs[-1] == (syms["link_work"], 0)
+        negotiate(12, 15)
+        edge(0, 33, 1)
+        assert jobs[-1] == (syms["link_work"], 0)
+        negotiate(6, 30)
+        edge(0, 33, 0)
+        now += 8000
+        run("short_pause", 0)
+        negotiate(12, 15)
+        for state, new, skip in ((1, 24, 7), (0, 6, 30)):
+            m.mem_write(syms["activity_state"], bytes([state]))
+            run("u1_radio_activity", 0)
+            negotiate(new, skip)
+        run(disconnected, right, 0)
+        assert jobs[-1] == (syms["pause_work"], None)
+        m.hook_del(handle)
+
     def advertising(self):
         # Drive the actual work handler, stubbing scheduler, BLE and profile
         # queries at their ABI boundaries. Inspect the parameter block at BLE
@@ -286,6 +391,7 @@ def compare(before, after):
     pins = [(r, c) for r in range(len(a.rows)) for c in range(len(a.cols))]
     cases = b.ram()
     b.advertising()
+    b.split()
     a.attach()
     b.attach()
     traces = []
@@ -314,7 +420,9 @@ def compare(before, after):
     b.check_wake()
     assert sum(holds[1]) < sum(holds[0])
     assert len(a.delays) == len(b.delays) == len(traces) * len(a.cols)
-    print(f"RAM {cases} OK, PORT {len(b.rows)} OK, ADV 160–240 -> 874 -> 160–240 OK, {len(pins)} positions, {len(traces)} scans, {totals[0]} -> {totals[1]} instructions "
+    print(f"split 6/12/6/12/24/6 OK, RAM {cases} OK, PORT {len(b.rows)} OK, "
+          f"ADV 160–240 -> 874 -> 160–240 OK, {len(pins)} positions, "
+          f"{len(traces)} scans, {totals[0]} -> {totals[1]} instructions "
           f"({100*(totals[1]/totals[0]-1):+.1f}%), held {statistics.mean(holds[0]):.1f}"
           f" -> {statistics.mean(holds[1]):.1f}, GPIO gap {min(a.delays)} -> {min(b.delays)}")
     assert totals[1] < totals[0]

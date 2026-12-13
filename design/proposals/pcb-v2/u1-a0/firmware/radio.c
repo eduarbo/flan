@@ -5,6 +5,8 @@
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zmk/events/activity_state_changed.h>
+#include <zmk/events/position_state_changed.h>
+#include <zmk/matrix.h>
 
 BUILD_ASSERT(CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS == 1);
 BUILD_ASSERT(CONFIG_ZMK_SPLIT_BLE_PREF_INT == 6);
@@ -23,11 +25,88 @@ volatile struct {
 
 static void check_link(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(link_work, check_link);
-static atomic_t attempts;
+static atomic_t attempts, correction;
 
 static void restart_link_check(unsigned delay_ms) {
     atomic_set(&attempts, 0);
+    atomic_set(&correction, 1);
     k_work_reschedule(&link_work, K_MSEC(delay_ms));
+}
+
+/* During a short pause keep ZMK active, including the display and USB.
+ * Only the split connection changes. One deadline follows the last release.
+ * In particular, no polling and no HCI in the key delivery path. */
+enum { PAUSE_MS = 8000, PAUSE_INTERVAL = 12, PAUSE_SKIP = 15 };
+BUILD_ASSERT(PAUSE_MS < CONFIG_ZMK_IDLE_TIMEOUT);
+BUILD_ASSERT(PAUSE_INTERVAL * (1 + PAUSE_SKIP) == IDLE_INTERVAL * (1 + IDLE_SKIP));
+BUILD_ASSERT(ZMK_KEYMAP_LEN <= 64);
+static struct k_spinlock pace_lock;
+static bool online, armed;
+static uint32_t last_input;
+static uint64_t held[2];
+static atomic_t paused;
+static void short_pause(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(pause_work, short_pause);
+
+static bool keys_down(void) { return held[0] || held[1]; }
+
+/* Call with pace_lock held. A stale deadline rechecks the elapsed time. */
+static void arm_pause(void) {
+    last_input = k_uptime_get_32();
+    if (!armed && online && !keys_down() && zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE) {
+        armed = true;
+        k_work_schedule(&pause_work, K_MSEC(PAUSE_MS));
+    }
+}
+
+static void short_pause(struct k_work *work) {
+    k_spinlock_key_t key = k_spin_lock(&pace_lock);
+    armed = false;
+    bool ready = online && !keys_down() && zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;
+    uint32_t elapsed = k_uptime_get_32() - last_input;
+    if (ready && elapsed < PAUSE_MS) {
+        armed = true;
+        k_work_schedule(&pause_work, K_MSEC(PAUSE_MS - elapsed));
+    } else if (ready) {
+        atomic_set(&paused, 1);
+    }
+    k_spin_unlock(&pace_lock, key);
+    if (ready && elapsed >= PAUSE_MS) restart_link_check(0);
+}
+
+int __real_raise_zmk_position_state_changed(struct zmk_position_state_changed ev);
+int __wrap_raise_zmk_position_state_changed(struct zmk_position_state_changed ev) {
+    /* Observe both halves before a hold-tap or the keymap consumes the event. */
+    if (ev.position < ZMK_KEYMAP_LEN) {
+        k_spinlock_key_t key = k_spin_lock(&pace_lock);
+        unsigned remote = ev.source != ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL;
+        uint64_t bit = UINT64_C(1) << ev.position;
+        if (ev.state) held[remote] |= bit;
+        else held[remote] &= ~bit;
+        bool resume = atomic_get(&paused);
+        if (resume) atomic_set(&paused, 0);
+        if (!keys_down() && online) arm_pause();
+        k_spin_unlock(&pace_lock, key);
+        if (resume) restart_link_check(0);
+    }
+    return __real_raise_zmk_position_state_changed(ev);
+}
+
+enum peer_event { ACTIVITY_ONLY, PEER_UP, PEER_DOWN };
+static void reset_pace(enum peer_event peer) {
+    k_spinlock_key_t key = k_spin_lock(&pace_lock);
+    if (peer != ACTIVITY_ONLY) {
+        online = peer == PEER_UP;
+        if (!online) held[1] = 0;
+    }
+    atomic_set(&paused, 0);
+    if (!online || zmk_activity_get_state() != ZMK_ACTIVITY_ACTIVE) {
+        if (armed) k_work_cancel_delayable(&pause_work);
+        armed = false;
+    } else {
+        arm_pause();
+    }
+    k_spin_unlock(&pace_lock, key);
 }
 
 static void reconcile(struct bt_conn *conn, void *data) {
@@ -37,17 +116,20 @@ static void reconcile(struct bt_conn *conn, void *data) {
     enum zmk_activity_state state = zmk_activity_get_state();
     if (state == ZMK_ACTIVITY_SLEEP) return;
     bool idle = state == ZMK_ACTIVITY_IDLE;
+    bool pause = !idle && atomic_get(&paused);
+    uint16_t interval = idle ? IDLE_INTERVAL : pause ? PAUSE_INTERVAL : CONFIG_ZMK_SPLIT_BLE_PREF_INT;
     struct bt_le_conn_param target = {
-        .interval_min = idle ? IDLE_INTERVAL : CONFIG_ZMK_SPLIT_BLE_PREF_INT,
-        .interval_max = idle ? IDLE_INTERVAL : CONFIG_ZMK_SPLIT_BLE_PREF_INT,
-        .latency = idle ? IDLE_SKIP : CONFIG_ZMK_SPLIT_BLE_PREF_LATENCY,
+        .interval_min = interval,
+        .interval_max = interval,
+        .latency = idle ? IDLE_SKIP : pause ? PAUSE_SKIP : CONFIG_ZMK_SPLIT_BLE_PREF_LATENCY,
         .timeout = CONFIG_ZMK_SPLIT_BLE_PREF_TIMEOUT,
     };
     u1_radio_probe.interval = info.le.interval;
     u1_radio_probe.latency = info.le.latency;
     if (info.le.interval == target.interval_min && info.le.latency == target.latency &&
         info.le.timeout == target.timeout) return;
-    if (atomic_inc(&attempts) >= MAX_REQUESTS) return;
+    if (atomic_get(&attempts) >= MAX_REQUESTS) return;
+    atomic_inc(&attempts);
     ++u1_radio_probe.requests;
     int rc = bt_conn_le_param_update(conn, &target);
     u1_radio_probe.request_result = rc;
@@ -67,17 +149,30 @@ static bool split_peer(struct bt_conn *conn) {
 }
 
 static void connected(struct bt_conn *conn, uint8_t error) {
-    if (!error && split_peer(conn)) restart_link_check(2000);
+    if (!error && split_peer(conn)) {
+        reset_pace(PEER_UP);
+        restart_link_check(2000);
+    }
+}
+
+static void disconnected(struct bt_conn *conn, uint8_t reason) {
+    if (split_peer(conn)) reset_pace(PEER_DOWN);
 }
 
 static void updated(struct bt_conn *conn, uint16_t interval, uint16_t latency, uint16_t timeout) {
     if (!split_peer(conn)) return;
     ++u1_radio_probe.confirmations;
-    /* A late idle update can land after typing resumed. Read current policy. */
+    /* Permit one last correction if a conflicting confirmation arrived
+     * after the retry budget ran out. Never rearm on every callback. */
+    if (atomic_get(&attempts) == MAX_REQUESTS && atomic_cas(&correction, 1, 0)) {
+        atomic_cas(&attempts, MAX_REQUESTS, MAX_REQUESTS - 1);
+    }
     k_work_reschedule(&link_work, K_NO_WAIT);
 }
 
-BT_CONN_CB_DEFINE(u1_peer) = { .connected = connected, .le_param_updated = updated };
+BT_CONN_CB_DEFINE(u1_peer) = {
+    .connected = connected, .disconnected = disconnected, .le_param_updated = updated,
+};
 
 /* ZMK edf5c081 has one explicit scanner. Keep its callback, duplicate
  * filtering, slot reservation, pairing and connection initiation intact. */
@@ -178,6 +273,7 @@ done:
 
 static int u1_radio_activity(const zmk_event_t *event) {
     enum zmk_activity_state state = zmk_activity_get_state();
+    reset_pace(ACTIVITY_ONLY);
     if (state != ZMK_ACTIVITY_SLEEP) restart_link_check(0);
     if (state == ZMK_ACTIVITY_ACTIVE) {
         /* Keystrokes never wait for an HCI command. */

@@ -49,6 +49,7 @@ La central mantiene dos enlaces distintos. [radio.c](radio.c) comprueba el rol y
 | Estado | Revisión anterior | Solicitud de A0 | Qué verificar |
 |---|---|---|---|
 | Escritura | 7.5 ms | 7.5 ms, latencia periférica 30 | Conservar la cadencia y detectar teclas perdidas o duplicadas. |
+| Pausa breve desde los 8 s | 7.5 ms | 15 ms, latencia periférica 15 | Conservar 7.5 ms durante la escritura y si queda una tecla sostenida antes de IDLE. |
 | Pausa desde los 30 s | 7.5 ms | 30 ms, latencia periférica 7 | Baja de unas 133 a 33 oportunidades de enlace por segundo si se acepta. El espaciado puede añadir 22.5 ms a la espera del primer evento. Medir también el regreso a 7.5 ms. |
 | Derecha ausente | Ventana de 30 ms cada 60 ms | Igual durante 3 s. Después 7.5 ms cada 600 ms | La ventana pasa del 50 % al 1.25 %. La búsqueda sigue abierta. La reconexión puede tardar más, sobre todo con anuncios espaciados. |
 
@@ -59,6 +60,27 @@ La primera tecla que sale de pausa reactiva la búsqueda rápida durante 3 s si 
 **Escenario calculado.** En 900 s sin derecha, sin nuevas teclas y sin reconectar, se solicitan 12.7125 s de escucha en vez de 450 s. A los [4.6 mA típicos del receptor a 1 Mbps, 3 V y DC/DC](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/radio.html), las ventanas equivalen a 16.24 frente a 575 µAh en ese riel si se usaran por completo. Se excluyen arranques de radio, colisiones, CPU, enlaces simultáneos y conversión. Esta estimación no entra en el presupuesto de batería. Los intervalos de conexión tampoco equivalen a transmisiones efectivas.
 
 **Matriz.** Conservar interrupciones, escaneo de 1 ms al pulsar y antirrebote de 5 ms. Con el [integrador de ZMK](https://github.com/zmkfirmware/zmk/blob/edf5c0814fd3ea202e43aad2d68fd32e882a518c/app/module/lib/zmk_debounce/debounce.c) y una entrada alta durante los primeros 6 ms, el paso de 1 ms registra la pulsación a los 5 ms. El paso de 2 ms pierde esa pulsación en la prueba. Se descartó ese cambio.
+
+### Pausas cortas con las dos mitades conectadas
+
+A los **8 s** sin teclas presionadas, [radio.c](radio.c) pide 15 ms solo para el enlace con la derecha. Usa una tarea aplazada, sin sondeo por tecla. La pantalla, USB y el temporizador de actividad de ZMK siguen activos. El ajuste completo de pausa sigue el evento IDLE de ZMK hacia los 30 s. Los intervalos se expresan en [unidades BLE de 1.25 ms](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-61/out/en/low-energy-controller/link-layer-specification.html). En la pausa breve la latencia periférica es 15. En la pausa larga es 7. Ambas permiten espaciar hasta 240 ms los eventos atendidos por la derecha sin datos.
+
+La primera pulsación de cualquiera de las mitades solicita volver a 7.5 ms. El evento conserva origen, posición, estado y tiempo, incluso si una combinación lo consume. Hasta confirmar el cambio, el intervalo de 15 ms puede añadir hasta 7.5 ms por oportunidad frente al de escritura. Esa diferencia no acota la latencia completa. Verificar también las teclas siguientes y los acordes rápidos entre mitades.
+
+**Confirmación tardía.** Con tres rechazos seguidos, una confirmación tardía de un intervalo distinto podía dejar a la derecha en el modo incorrecto. Se reprodujo el fallo con la lógica de `7a91e54`. Ahora queda una corrección adicional al recibir la notificación. Se vuelve a leer el enlace antes de solicitarla. Ocho notificaciones conflictivas consecutivas no generaron un ciclo de solicitudes. Si tampoco se acepta la corrección, comprobar el intervalo observado en `u1_radio_probe`.
+
+**Comparación virtual con `7a91e54`.** Se ejecutó la lógica de radio de ambas revisiones con el reloj de [test_radio.c](test_radio.c), un enlace inicial de 7.5 ms y confirmaciones simuladas a 0, 300 y 1500 ms. Se cuentan oportunidades nominales durante el hueco, antes de la tecla de regreso. Para un hueco de `t` ms y una demora `d` ms, la reducción ideal es `max(0, t − 8000 − d) / 15`. El escenario de 30 s termina antes de IDLE.
+
+| Hueco | Antes | Con cambio inmediato | Con demora de 300 ms | Con demora de 1500 ms |
+|---|---:|---:|---:|---:|
+| 4 s | 533 | 533 | 533 | 533 |
+| 7.999 s | 1067 | 1067 | 1067 | 1067 |
+| 8.1 s | 1080 | 1073 | 1080 | 1080 |
+| 10 s | 1333 | 1200 | 1220 | 1300 |
+| 20 s | 2667 | 1867 | 1887 | 1967 |
+| 30 s | 4000 | 2533 | 2553 | 2633 |
+
+**Límite de la estimación.** Un regreso a los 8.1 s puede provocar dos solicitudes sin reducir oportunidades dentro de la pausa. El seguimiento de teclas y la negociación tienen coste. No se descuentan µAh del presupuesto. En banco incluir en las dos trazas el regreso a la escritura y la confirmación de modo rápido. Comparar contra `7a91e54` con los mismos relojes y paneles. Medir el gasto total de la izquierda y comprobar la derecha con escritura continua, pausas cercanas a 8 s y huecos de 20 y 30 s. Usar [la comparación de corriente](../README.md#reproducir-desde-la-raíz-en-macos) y comprobar la entrega de las teclas antes de elegir el umbral definitivo.
 
 ### Matriz y anuncios al equipo
 
