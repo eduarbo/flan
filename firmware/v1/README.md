@@ -1,4 +1,4 @@
-# Flan V1.1 · prueba local para PCB revI
+# Flan V1.2 · prueba local para PCB revI
 
 Para Flan36, Flan42, Flan46 y Flan54 con **nice!nano v2** y bootloader UF2 estándar. Conserva las cuatro capas de Flan clásico. El ZIP general usa el mapa clásico. El perfil Eduardo se compila por separado. Pendiente de probar en placas físicas.
 
@@ -18,9 +18,9 @@ Antes de actualizar, conserva los dos UF2 que te funcionan. Para volver, instala
 
 ## Qué cambia
 
-- La izquierda evita trabajo de rebote en teclas estables y pide al enlace entre mitades intervalos de 7,5 ms al escribir, 15 ms tras 8 s sin teclas pulsadas y 30 ms en reposo. Vuelve a pedir 7,5 ms con la actividad. El equipo conserva su conexión HID habitual.
+- La izquierda evita trabajo de rebote en teclas estables y pide al enlace entre mitades intervalos de 7,5 ms al escribir, 15 ms tras 8 s sin teclas pulsadas y 30 ms tras 30 s sin pulsaciones o al entrar en reposo, lo que ocurra antes. Vuelve a pedir 7,5 ms con la actividad. El equipo conserva su conexión HID habitual.
 - Si falta la derecha, la izquierda reduce la búsqueda tras 3 s. Si falta el equipo ya emparejado, espacia los anuncios tras 30 s. Puede tardar más en reconectar. El emparejamiento inicial conserva su velocidad.
-- Ambas mitades dejan de comprobar la inactividad cada segundo durante el reposo. Conservan los umbrales de 30 s y 15 min de ZMK, sus reglas de USB y el despertar por tecla.
+- Ambas mitades omiten comprobaciones de actividad hasta acercarse al próximo plazo. El perfil clásico conserva los umbrales de 30 s y 15 min de ZMK, sus reglas de USB y el despertar por tecla.
 - La imagen sigue visible en reposo. El firmware espera al siguiente trabajo de LVGL y compara filas completas antes de enviarlas. En `status` gira el dibujo en memoria. En `companions` conserva el repintado al volver a la actividad y cada 5 s de uso.
 - Se comparten las rutinas de radio, matriz, reposo y pantalla con U1. La V1 mantiene sus 256 KiB de RAM, su lectura de batería por VDDH y su circuito de carga. El indicador USB no confirma que la batería esté cargando.
 
@@ -42,6 +42,23 @@ Las 119 107 capturas de 160 × 68 píxeles fueron idénticas al comparar los dos
 
 En emulación Cortex-M4 se conservaron los eventos de entrada en 4 812 barridos con las 12 imágenes izquierdas de Flan clásico y en otros 362 con el perfil Eduardo de Flan36. La rutina de matriz ejecutó un 23,2–23,3 % menos de instrucciones. La separación entre activar una columna y la primera lectura pasó de 37 a 34 instrucciones. Falta comprobar el margen eléctrico en el PCB.
 
+La derecha conservó la secuencia de señales, los resultados de antirrebote, los eventos, los plazos y el número de instrucciones de la matriz en los mismos 5 174 barridos. Se comprobaron los registros solicitados por el controlador de interrupciones GPIO en las dos mitades. La activación eléctrica de esos pines y el enlace físico siguen pendientes.
+
+### Cambios desde V1.1
+
+La radio de la izquierda ya puede pasar a 30 ms sin esperar a que una pantalla con reposo largo cambie de estado. Con ambas mitades conectadas, el perfil de cinco minutos y sin pulsaciones, entre los segundos 30 y 300 se pasa de 18 000 a 9 000 oportunidades nominales si la negociación es inmediata. La primera tecla de la derecha en ese tramo puede esperar hasta 15 ms adicionales por intervalo frente a V1.1. No se midió el tiempo hasta el equipo.
+
+El temporizador de actividad ahora usa la hora del último evento de ZMK para saltarse comprobaciones prematuras. En emulación ARM con el teclado intacto desde el arranque hasta la suspensión, el perfil de 30 s pasó de 32 a 4 vencimientos de ese temporizador y el de 300 s de 302 a 4. ZMK ejecutó 3 comprobaciones en ambos. No cuentan otras fuentes de actividad. Se conservaron los instantes de reposo y suspensión, incluida la recuperación ante un fallo de suspensión simulado.
+
+El ZIP del perfil Eduardo incluye la opción `Pausa` para Ramiel. En batería mantiene el dibujo fijo durante el reposo. Las actualizaciones de estado se siguen dibujando. La animación se reanuda al teclear o conectar USB. Los demás diseños mantienen su comportamiento. El par `V1.2` mantiene también la animación de Ramiel en reposo.
+
+| Escena compartida en batería durante 589 s sin eventos | Cuadros V1.2 → Pausa | Bytes SPI simulados V1.2 → Pausa |
+|---|---:|---:|
+| Izquierda | 4 418 → 0 | 4 799 416 → 0 |
+| Derecha | 4 527 → 0 | 5 608 998 → 0 |
+
+En esa ventana se midieron solo escrituras de imagen en el simulador. La pantalla permanece alimentada. El ensayo comprobó también el redibujo al cambiar la batería, la animación con USB y una actualización en los primeros 100 ms tras una tecla derecha. Se comparó cada imagen activa antes del reposo y a partir de esos 100 ms. No se compararon los píxeles del tramo intencionalmente estático.
+
 ## Prueba física pendiente
 
 Usar dos mitades funcionales. Comparar con los UF2 anteriores sobre las mismas placas, pantallas, mapas, carga de batería y equipo. Registrar corriente media y carga acumulada **por mitad** mientras se escribe, después de 8 y 30 s, a los 15 min y con cada enlace ausente. Probar arranque, suspensión, USB, reconexión, teclas mantenidas y alternancia rápida entre manos.
@@ -50,7 +67,7 @@ Confirmar el intervalo aceptado por la radio y medir la primera tecla derecha. E
 
 ## Reproducir desde el repositorio
 
-Usa el entorno fijado en `docs/firmware.md` y `firmware/west-frozen.yml`, con `FLAN36_ZMK_WORKSPACE`, `CROSS_COMPILE`, west, CMake y Ninja. Para las pruebas ARM se usaron pyelftools 0.33 y Unicorn 2.1.4. Si faltan los ELF de referencia, en una copia limpia ejecuta `FLAN36_DISPLAY_PROFILE=stock sh tools/build_firmware.sh left flan42-left flan46-left flan54-left`.
+Usa el entorno fijado en `docs/firmware.md` y `firmware/west-frozen.yml`, con `FLAN36_ZMK_WORKSPACE`, `CROSS_COMPILE`, west, CMake y Ninja. Para las pruebas ARM se usaron pyelftools 0.33 y Unicorn 2.1.4. Si faltan los ELF de referencia, en una copia limpia ejecuta `FLAN36_DISPLAY_PROFILE=stock sh tools/build_firmware.sh left right flan42-left flan42-right flan46-left flan46-right flan54-left flan54-right`.
 
 ```sh
 set -eu
@@ -70,7 +87,7 @@ python3 -B "$v/test_input.py"
 python3 -B "$v/verify.py"
 ```
 
-El verificador compara pines, capas y configuración de referencia, inspecciona las llamadas ARM y coteja cada bloque UF2 con el ELF y la partición de aplicación. Genera `build/flan-v1/Flan-V1.1-local.zip` y verifica su contenido. Los archivos de compilación quedan en `build/flan-v1/fw/`. Los UF2 de referencia permanecen en `firmware/uf2/`.
+El verificador compara pines, capas y configuración de referencia, inspecciona las llamadas ARM y coteja cada bloque UF2 con el ELF y la partición de aplicación. Genera `build/flan-v1.2/Flan-V1.2-local.zip` y verifica su contenido. Los archivos de compilación quedan en `build/flan-v1.2/fw/`. Los UF2 de referencia permanecen en `firmware/uf2/`.
 
 ### Perfil Eduardo con dos nice!view
 
@@ -79,9 +96,15 @@ Usa una exportación local verificada del configurador con esquema `flan-firmwar
 ```sh
 sh firmware/v1/build.sh 36 left configured
 sh firmware/v1/build.sh 36 right configured
+sh firmware/v1/build.sh 36 left still
+sh firmware/v1/build.sh 36 right still
 python3 -B firmware/v1/configured.py check
 ```
 
-El proceso lee la referencia de `build/firmware-configurations/` y deja los dos UF2 de prueba y los dos anteriores en un ZIP separado bajo `build/flan-v1/configured/<id>/`. Exige que la configuración y el árbol de dispositivos de cada lado coincidan byte por byte con la compilación verificada. Se comprueban además el origen del mapa de teclas y los archivos de regreso. Se preservan los tiempos elegidos en el configurador, incluso si difieren de los 30 s y 15 min del perfil clásico.
+El proceso lee la referencia de `build/firmware-configurations/` y deja los cuatro UF2 de prueba y los dos anteriores en un ZIP separado bajo `build/flan-v1.2/configured/<id>/`. Exige que la configuración y el árbol de dispositivos de cada lado coincidan byte por byte con la compilación verificada. Se comprueban además el origen del mapa de teclas y los archivos de regreso. Se preservan los tiempos elegidos en el configurador, incluso si difieren de los 30 s y 15 min del perfil clásico.
+
+### Comparación con V1.1
+
+Las referencias de V1.1 se generan con `11eb8cf` y la misma configuración local. Conserva sus directorios de compilación en `build/flan-v1/`. Para repetir la prueba de tiempos en un par de imágenes usa `python3 -B "$a/test_deadlines.py" build/flan-v1/fw/36-left-status build/flan-v1.2/fw/36-left-status`. El ensayo requiere que ambas imágenes tengan la misma configuración y cubre reposo de 30 o 300 s y suspensión de 15 min. Para `still` compara con el directorio `configured` de la misma mitad.
 
 Fuentes de Flan bajo GPL-3.0-or-later. El paquete incluye las licencias de las dependencias y los créditos de los diseños.

@@ -18,7 +18,8 @@ assert len(PINS) == 18
 
 def check_calls(elf, central, panel):
     """Check the calls in the ARM image, including GNU ld interposition."""
-    targets = set()
+    targets = {("activity_expiry_function", "z_impl_k_timer_start"),
+               ("activity_expiry_function", "k_work_submit")}
     if central:
         targets.update({
             ("start_scanning", "__wrap_bt_le_scan_start"),
@@ -46,8 +47,6 @@ def check_calls(elf, central, panel):
     if panel and central:
         targets.update((name, "__wrap_rotate_canvas") for name in
                        ("draw_top", "widget_layer_status_work_cb", "widget_output_status_work_cb"))
-    if not targets:
-        return
     code = subprocess.check_output([os.environ["CROSS_COMPILE"] + "objdump", "-d", str(elf)],
                                    text=True)
     caller = None

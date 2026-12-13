@@ -25,7 +25,9 @@ typedef int atomic_t;
 static int atomic_set(int *p, int n) { int old = *p; *p = n; return old; }
 static int atomic_inc(int *p) { return (*p)++; }
 static int64_t now;
+#ifndef CONFIG_ZMK_IDLE_TIMEOUT
 #define CONFIG_ZMK_IDLE_TIMEOUT 30000
+#endif
 #define ZMK_KEYMAP_LEN 54
 #define ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL UINT8_MAX
 struct zmk_position_state_changed {
@@ -287,7 +289,12 @@ int main(void) {
     assert(!paused && requests == base);
     advance(1);
     assert(paused && requests == base + 1 && pending.interval_min == 12 && pending.latency == 15);
-    assert(activity == ZMK_ACTIVITY_ACTIVE && pause_work.due < 0);
+    assert(activity == ZMK_ACTIVITY_ACTIVE);
+#if CONFIG_ZMK_IDLE_TIMEOUT > QUIET_MS
+    assert(pause_work.due == now + 22000);
+#else
+    assert(pause_work.due < 0);
+#endif
     accept();
     advance(4000);
     assert(requests == base + 1 && u1_radio_probe.interval == 12);
@@ -305,7 +312,18 @@ int main(void) {
     advance(8000);
     accept();
     assert(u1_radio_probe.interval == 12);
+#if CONFIG_ZMK_IDLE_TIMEOUT > QUIET_MS
+    advance(21999);
+    assert(requests == base + 5 && activity == ZMK_ACTIVITY_ACTIVE);
+    advance(1);
+    assert(pending.interval_min == 24 && pending.latency == 7 && requests == base + 6);
+    accept();
+    assert(activity == ZMK_ACTIVITY_ACTIVE && paused == 2 && pause_work.due < 0);
+    advance(CONFIG_ZMK_IDLE_TIMEOUT - QUIET_MS);
+    assert(requests == base + 6);
+#else
     advance(22000);
+#endif
     change(ZMK_ACTIVITY_IDLE);
     assert(pending.interval_min == 24 && pending.latency == 7 && !paused && pause_work.due < 0);
     accept();
@@ -332,6 +350,32 @@ int main(void) {
     change(ZMK_ACTIVITY_SLEEP);
     advance(60000);
     assert(requests == base + 8 && !paused && pause_work.due < 0);
+#if CONFIG_ZMK_IDLE_TIMEOUT > QUIET_MS
+    change(ZMK_ACTIVITY_ACTIVE);
+    accept();
+    base = requests;
+    advance(PAUSE_MS);
+    accept();
+    advance(QUIET_MS - PAUSE_MS);
+    assert(paused == 2);
+    struct bt_le_conn_param late = pending;
+    edge(0, 8, true);
+    assert(pending.interval_min == 6);
+    pending = late;
+    accept(); /* A late 30 ms confirmation follows the remote press. */
+    assert(!paused && pending.interval_min == 6);
+    accept();
+    advance(31000);
+    assert(requests == base + 4 && !armed && activity == ZMK_ACTIVITY_ACTIVE);
+    edge(0, 8, false);
+    advance(8000);
+    accept();
+    advance(21999);
+    u1_peer.disconnected(&right, 0);
+    right.info.state = 0;
+    advance(300000);
+    assert(!online && !paused && !armed && requests == base + 5);
+#endif
     printf("BLE OK: %u unchanged edges, chords, 7.5/15/30 ms, late replies, bounded retries, scan and wake\n",
            forwarded);
 }

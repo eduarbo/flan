@@ -44,6 +44,20 @@ Para repetir las comparaciones entre revisiones, ejecutar `sh "$a/firmware/test.
 
 LSOUT2 permanece apagada. Los GPIO de J3 y la interrupción de U2 en P1.10 están reservados. Este ensayo utiliza el panel de estado de nice!view con el indicador de batería adaptado. Los dibujos animados de Flan y los controladores de puntero quedan fuera de esta medición de referencia. Comparar su coste por separado antes de activarlos.
 
+### Plazos de actividad
+
+[deadline.c](deadline.c) usa la última actividad registrada por ZMK. Si falta más de un segundo para el reposo, salta hasta la última comprobación que aún puede ser anterior al umbral. Mantiene la fase del reloj y delega en ZMK la transición de estado. No cambia el envío de teclas, la política USB, la decisión de suspender ni los reintentos de suspensión. Las imágenes A0 mantienen el intervalo de radio de 30 ms al entrar en IDLE.
+
+El ensayo [test_deadlines.py](test_deadlines.py) ejecuta los manejadores ARM de las dos imágenes. Simula reloj, cola de trabajos, USB, entrega de eventos al observador de actividad y suspensión de dispositivos. En el caso sin entradas desde el arranque, el temporizador de actividad pasa de 32 vencimientos en `11eb8cf` a 4 y los envíos a la cola de 32 a 3. Se conserva el cambio de estado en los segundos 31 y 901, por la comparación estricta de ZMK al superar cada umbral. La segunda secuencia incluye entradas cerca del límite, el desbordamiento del contador de milisegundos, la salida de IDLE, USB cuando corresponde y el reintento tras una suspensión fallida.
+
+```sh
+a=design/proposals/pcb-v2/u1-a0
+p=36-left-panel-rc
+python3 -B "$a/firmware/test_deadlines.py" "build/flan-u1-a0-11eb8cf/fw/$p" "build/flan-u1-a0/fw/$p"
+```
+
+La prueba cubre los plazos con y sin panel para los dos relojes y las cuatro tallas. En el banco, comparar ambas mitades con la referencia `11eb8cf` sin cambiar el tráfico BLE y comprobar el primer evento después de una suspensión real. El recuento de este temporizador no representa todos los despertares de la CPU.
+
 ## Consumo de la izquierda
 
 La central mantiene dos enlaces distintos. [radio.c](radio.c) comprueba el rol y actúa solo donde la U1 es central BLE. La conexión HID con el equipo queda bajo la política de ZMK. La U1 admite una sola mitad remota. Revisar la selección de destino si se añaden otros dispositivos BLE.

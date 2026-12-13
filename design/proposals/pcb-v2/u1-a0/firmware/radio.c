@@ -44,6 +44,9 @@ static struct k_spinlock pace_lock;
 static bool online, armed;
 static uint32_t last_input;
 static uint64_t held[2];
+/* On a custom profile the display may stay active for five minutes.
+ * Limit the split's short-pause interval independently of that preference. */
+#define QUIET_MS 30000
 static atomic_t paused;
 static void short_pause(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(pause_work, short_pause);
@@ -68,7 +71,17 @@ static void short_pause(struct k_work *work) {
         armed = true;
         k_work_schedule(&pause_work, K_MSEC(PAUSE_MS - elapsed));
     } else if (ready) {
+#if CONFIG_ZMK_IDLE_TIMEOUT > QUIET_MS
+        if (elapsed >= QUIET_MS) {
+            atomic_set(&paused, 2);
+        } else {
+            atomic_set(&paused, 1);
+            armed = true;
+            k_work_schedule(&pause_work, K_MSEC(QUIET_MS - elapsed));
+        }
+#else
         atomic_set(&paused, 1);
+#endif
     }
     k_spin_unlock(&pace_lock, key);
     if (ready && elapsed >= PAUSE_MS) restart_link_check(0);
@@ -84,7 +97,15 @@ int __wrap_raise_zmk_position_state_changed(struct zmk_position_state_changed ev
         if (ev.state) held[remote] |= bit;
         else held[remote] &= ~bit;
         bool resume = atomic_get(&paused);
-        if (resume) atomic_set(&paused, 0);
+        if (resume) {
+            atomic_set(&paused, 0);
+#if CONFIG_ZMK_IDLE_TIMEOUT > QUIET_MS
+            /* The next release needs a fresh 8 s window, even if a later
+             * quiet deadline was already queued. */
+            if (armed) k_work_cancel_delayable(&pause_work);
+            armed = false;
+#endif
+        }
         if (!keys_down() && online) arm_pause();
         k_spin_unlock(&pace_lock, key);
         if (resume) restart_link_check(0);
@@ -116,7 +137,13 @@ static void reconcile(struct bt_conn *conn, void *data) {
     enum zmk_activity_state state = zmk_activity_get_state();
     if (state == ZMK_ACTIVITY_SLEEP) return;
     bool idle = state == ZMK_ACTIVITY_IDLE;
+#if CONFIG_ZMK_IDLE_TIMEOUT > QUIET_MS
+    int stage = atomic_get(&paused);
+    idle |= stage == 2;
+    bool pause = !idle && stage == 1;
+#else
     bool pause = !idle && atomic_get(&paused);
+#endif
     uint16_t interval = idle ? IDLE_INTERVAL : pause ? PAUSE_INTERVAL : CONFIG_ZMK_SPLIT_BLE_PREF_INT;
     struct bt_le_conn_param target = {
         .interval_min = interval,

@@ -52,3 +52,9 @@ for hz in 1000 32768; do
         echo "$scene $hz Hz: identical snapshots"
     done
 done
+for scene in rest-left rest-right; do
+    "$tmp/out/bench" eco "$scene" 32768 > "$tmp/eco.bin"
+    "$tmp/out/bench" still "$scene" 32768 > "$tmp/still.bin"
+    cmp "$tmp/eco.bin" "$tmp/still.bin"
+    echo "$scene: identical active snapshots"
+done

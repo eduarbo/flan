@@ -14,36 +14,38 @@ test "$(git -C modules/lib/gui/lvgl rev-parse HEAD)" = 8a6a2d1d29d17d1e4bdc94c24
 for dep in app zephyr modules/lib/gui/lvgl; do test -z "$(git -C "$dep" status --porcelain)"; done
 size=${1:?36, 42, 46 or 54}
 side=${2:?left or right}
-mode=${3:?status, bare, companions or configured}
+mode=${3:?status, bare, companions, configured or still}
 case "$size" in 36|42|46|54) ;; *) exit 2;; esac
 case "$side" in left|right) ;; *) exit 2;; esac
 shield="flan${size}_$side"
 keymap="$root/firmware/config/flan$size.keymap"
-output="$root/build/flan-v1/fw"
+output="$root/build/flan-v1.2/fw"
 modules=$here
 extra=
 overlay=
 case "$mode" in
   status) shield="$shield nice_view" ;;
   bare) extra="$root/firmware/config/no-display.conf" ;;
-  companions|configured)
+  companions|configured|still)
     shield="$shield nice_view"
     modules="$modules;$root/firmware/display"
     extra="$root/firmware/display/companions.conf"
     overlay="$root/firmware/display/sync.overlay"
-    if [ "$mode" = configured ]; then
+    if [ "$mode" != companions ]; then
       inputs=$(python3 -B "$here/configured.py" inputs "flan$size")
       modules="$modules;$root/firmware/keymaps/eduarbo"
       keymap="$inputs/custom.keymap"
       extra="$extra;$inputs/$side.conf"
       if [ -f "$inputs/$side.overlay" ]; then overlay="$overlay;$inputs/$side.overlay"; fi
-      output="$root/build/flan-v1/configured/${inputs##*/}/fw"
+      output="$root/build/flan-v1.2/configured/${inputs##*/}/fw"
     fi
     ;;
   *) exit 2;;
 esac
 build="$output/$size-$side-$mode"
+still=OFF
+if [ "$mode" = still ]; then still=ON; fi
 "${FLAN36_WEST:-west}" build -s "$workspace/app" -d "$build" -b nice_nano_v2 -- \
   "-DSHIELD=$shield" "-DZMK_CONFIG=$root/firmware/config" \
-  "-DZMK_EXTRA_MODULES=$modules" "-DEXTRA_CONF_FILE=$extra" \
+  "-DFLAN_V1_STILL=$still" "-DZMK_EXTRA_MODULES=$modules" "-DEXTRA_CONF_FILE=$extra" \
   "-DEXTRA_DTC_OVERLAY_FILE=$overlay" "-DKEYMAP_FILE=$keymap"

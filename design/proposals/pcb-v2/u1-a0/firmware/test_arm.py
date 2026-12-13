@@ -263,7 +263,7 @@ class Matrix:
         m.mem_unmap(0x40000000, 4096)
         return len(cases)
 
-    def split(self):
+    def split(self, long_active=False):
         # Exercise the linked peer callbacks and the key path. Stop at the
         # Zephyr scheduler and connection API, before controller negotiation.
         m, syms = self.cpu, self.symbols
@@ -353,6 +353,15 @@ class Matrix:
         run("short_pause", 0)
         assert jobs[-1] == (syms["link_work"], 0)
         negotiate(12, 15)
+        if long_active:
+            assert (syms["pause_work"], 22 * 32768) in jobs
+            now += 21999
+            run("reconcile", right, 0)
+            assert len(requests) == 1
+            now += 1
+            run("short_pause", 0)
+            assert m.mem_read(syms["activity_state"], 1) == bytes([0])
+            negotiate(24, 7)
         edge(0, 33, 1)
         assert jobs[-1] == (syms["link_work"], 0)
         negotiate(6, 30)
@@ -367,6 +376,7 @@ class Matrix:
         run(disconnected, right, 0)
         assert jobs[-1] == (syms["pause_work"], None)
         m.hook_del(handle)
+        return "/".join(str(p[0]) for p in requests)
 
     def advertising(self):
         # Drive the actual work handler, stubbing scheduler, BLE and profile
@@ -439,12 +449,17 @@ def compare(before, after):
     compare_input(a, b)
 
 
-def compare_input(a, b):
+def compare_input(a, b, long_active=False):
     """Exercise the matrix and radio shared by U1 and nice!nano v2."""
+    b.advertising()
+    intervals = b.split(long_active)
+    print(f"split 6/{intervals} OK, ADV 160–240 -> 874 -> 160–240 OK, ", end="")
+    compare_matrix(a, b, optimized=True)
+
+
+def compare_matrix(a, b, *, optimized):
     assert a.rows == b.rows and a.cols == b.cols
     pins = [(r, c) for r in range(len(a.rows)) for c in range(len(a.cols))]
-    b.advertising()
-    b.split()
     a.attach()
     b.attach()
     traces = []
@@ -471,14 +486,16 @@ def compare_input(a, b):
                 holds[i].append(routine.insns)
     assert ref[3] == len(a.rows)
     b.check_wake()
-    assert sum(holds[1]) < sum(holds[0])
+    if optimized:
+        assert sum(holds[1]) < sum(holds[0]) and totals[1] < totals[0]
+    else:
+        assert holds[1] == holds[0] and totals[1] == totals[0] and a.delays == b.delays
     assert len(a.delays) == len(b.delays) == len(traces) * len(a.cols)
-    print(f"split 6/12/6/12/24/6 OK, PORT {len(b.rows)} OK, "
-          f"ADV 160–240 -> 874 -> 160–240 OK, {len(pins)} positions, "
+    print(f"PORT {len(b.rows)} OK, {len(pins)} positions, "
           f"{len(traces)} scans, {totals[0]} -> {totals[1]} instructions "
           f"({100*(totals[1]/totals[0]-1):+.1f}%), held {statistics.mean(holds[0]):.1f}"
           f" -> {statistics.mean(holds[1]):.1f}, GPIO gap {min(a.delays)} -> {min(b.delays)}")
-    assert totals[1] < totals[0]
+
 
 
 if __name__ == "__main__":

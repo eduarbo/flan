@@ -26,6 +26,9 @@ touch "$tmp/zmk/events/position_state_changed.h" "$tmp/zmk/matrix.h"
 touch "$tmp/zephyr/bluetooth/bluetooth.h" "$tmp/zephyr/bluetooth/conn.h"
 cc -I"$tmp" -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter test_radio.c -o "$tmp/test_radio"
 "$tmp/test_radio"
+cc -I"$tmp" -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter \
+    -DCONFIG_ZMK_IDLE_TIMEOUT=300000 test_radio.c -o "$tmp/test_radio"
+"$tmp/test_radio"
 if [ "${1:-}" = --host-only ]; then exit 0; fi
 sh test_host.sh
 sh test_refresh.sh

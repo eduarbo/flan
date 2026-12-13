@@ -6,6 +6,9 @@
 #include <string.h>
 #include <lvgl.h>
 #include "view.h"
+#define __real_flan_view_update flan_view_update
+#include "still.c"
+#undef __real_flan_view_update
 
 #define CONFIG_ZMK_DISPLAY_TICK_PERIOD_MS 10
 static unsigned rate = 1000;
@@ -123,11 +126,12 @@ static struct flan_input input = {
     .active = 1, .dark = 1, .battery = 76, .battery_known = 1, .link = 1, .connected = 1,
 };
 static lv_timer_t *animation;
-static bool paired;
+static bool paired, rest_test, still;
+static unsigned rest_ticks, rest_bytes, rest_frames, usb_frames, battery_frames, resume_frames;
 static int full_ms;
 static bool awake;
 static void animate(lv_timer_t *timer) {
-    uint16_t next = flan_view_update(&input, now);
+    uint16_t next = still ? __wrap_flan_view_update(&input, now) : flan_view_update(&input, now);
     if (paired) {
         if (input.active && (!awake || now - full_ms >= 5000)) {
             full_ms = now;
@@ -153,11 +157,17 @@ static void pair_event(void) {
         input.show_percent = 1;
     } else if (now == 305001) {
         input.active = 0;
-    } else if (now == 315013 || (now <= 5000 && now % 125 == 0)) {
+        if (rest_test) input.sync.life |= FLAN_LIFE_REST;
+    } else if (rest_test && (now == 895000 || now == 897101 || now == 898000)) {
+        input.usb = now == 895000;
+        input.battery_known = !input.usb;
+        if (now == 898000) input.battery = 61;
+    } else if (now == (rest_test ? 899013 : 315013) || (now <= 5000 && now % 125 == 0)) {
+        if (rest_test) input.sync.life &= ~FLAN_LIFE_REST;
         input.active = 1;
-        ++input.sync.hand[now == 315013 || (now / 125) % 2];
+        ++input.sync.hand[now > 5000 || (now / 125) % 2];
         ++input.keys;
-    } else if (now % 1000 != 0) return;
+    } else if (rest_test ? (!input.active || now % 4000) : now % 1000) return;
     input.sync.ms = now;
     animate(animation);
 }
@@ -188,9 +198,11 @@ static void scene_event(void) {
 int main(int argc, char **argv) {
     assert(argc == 4);
     if (!strcmp(argv[3], "32768")) rate = 32768;
-    eco = !strcmp(argv[1], "eco");
+    still = !strcmp(argv[1], "still");
+    eco = still || !strcmp(argv[1], "eco");
     bool scenes = strcmp(argv[2], "status");
-    paired = !strncmp(argv[2], "pair-", 5);
+    rest_test = !strncmp(argv[2], "rest-", 5);
+    paired = rest_test || !strncmp(argv[2], "pair-", 5);
     input.side = !strcmp(argv[2] + (paired ? 5 : 0), "right");
     lv_init();
     static lv_color_t draw[W * H];
@@ -216,10 +228,11 @@ int main(int argc, char **argv) {
         draw_bottom(widget.obj, widget.cbuf3, &status);
     }
     k_timer_start(&display_timer, FRAME_TICKS, FRAME_TICKS);
-    int duration = paired ? 320000 : scenes ? FLAN_DESIGN_COUNT * 3000 : 90000;
+    int duration = rest_test ? 905000 : paired ? 320000 : scenes ? FLAN_DESIGN_COUNT * 3000 : 90000;
     unsigned snapshots = 0;
     for (clock_tick = 1; clock_tick <= k_ms_to_ticks_floor64(duration); ++clock_tick) {
         int ms = clock_tick * 1000 / rate;
+        unsigned last_frames = frames, last_bytes = octets;
         if (ms != now) {
             now = ms;
             lv_tick_inc(1);
@@ -230,14 +243,32 @@ int main(int argc, char **argv) {
         if (clock_tick == display_timer.due || queued) {
             queued = false;
             ++ticks;
+            if (now >= 306000 && now < 895000) ++rest_ticks;
             if (now > 100 && now <= 10000) ++quiet;
             if (display_timer.due == clock_tick) display_timer.due += FRAME_TICKS;
             lv_timer_handler();
         }
         if (clock_tick % FRAME_TICKS == 0) {
-            assert(fwrite(pixels, sizeof pixels, 1, stdout) == 1);
+            // The idle frames deliberately differ. Compare the full active
+            // session, and again after the first wake refresh has had 100 ms.
+            if (!rest_test || now < 305001 || now >= 899113)
+                assert(fwrite(pixels, sizeof pixels, 1, stdout) == 1);
             ++snapshots;
         }
+        if (now >= 306000 && now < 895000) {
+            rest_frames += frames - last_frames;
+            rest_bytes += octets - last_bytes;
+        }
+        if (now >= 895100 && now < 897000) usb_frames += frames - last_frames;
+        if (now >= 898000 && now < 898100) battery_frames += frames - last_frames;
+        if (now >= 899013 && now < 899113) resume_frames += frames - last_frames;
+    }
+    if (rest_test) {
+        fprintf(stderr, "idle %s %s: %u ticks, %u frames, %u bytes, usb %u, battery %u, wake %u\n",
+                argv[1], argv[2], rest_ticks, rest_frames, rest_bytes, usb_frames, battery_frames, resume_frames);
+        if (still) assert(!rest_ticks && !rest_frames && !rest_bytes);
+        else assert(rest_ticks > 1000 && rest_frames > 1000 && rest_bytes > 0);
+        assert(usb_frames > 5 && battery_frames && resume_frames);
     }
     assert(snapshots == k_ms_to_ticks_floor64(duration) / FRAME_TICKS);
     assert(frames >= 17 && rows >= 2 * H);

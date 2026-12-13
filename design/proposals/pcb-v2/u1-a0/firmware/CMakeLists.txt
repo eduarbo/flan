@@ -3,6 +3,7 @@ if(CONFIG_BOARD_FLAN_U1)
   zephyr_library()
   zephyr_library_include_directories(${APPLICATION_SOURCE_DIR}/include)
   zephyr_library_sources(power.c sensor.c idle.c)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/deadline.cmake")
   if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     # Compile only the central matrix with the original helpers in scope.
     set_source_files_properties(

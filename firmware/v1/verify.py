@@ -17,7 +17,7 @@ import zipfile
 if not __debug__:
     raise SystemExit("Enable assertions to check firmware.")
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "build/flan-v1"
+OUT = ROOT / "build/flan-v1.2"
 ZEPHYR = Path(os.environ["FLAN36_ZMK_WORKSPACE"]) / "zephyr"
 sys.path.insert(0, str(ZEPHYR / "scripts/dts/python-devicetree/src"))
 sys.path.insert(0, str(ROOT / "tools"))
@@ -57,7 +57,7 @@ def controls(dt, keyboard, side, layer_count=4):
     return [(label, layer.props["bindings"].value) for label, layer in layers.items()]
 
 
-def check_calls(prefix, elf, left, mode):
+def check_calls(prefix, elf, left, mode, still):
     # A linked wrapper need not be called by the intended driver.
     required = set()
     if left:
@@ -73,19 +73,22 @@ def check_calls(prefix, elf, left, mode):
             required.add(("draw_top", "rotate_canvas"))
         else:
             required.update({("refresh", "flan_view_invalidate"), ("refresh", "lv_timer_resume")})
-    if not required:
-        return
+    if still:
+        required.add(("refresh", "flan_view_update"))
+    required = {(caller, "__wrap_" + target) for caller, target in required}
+    required.update({("activity_expiry_function", "z_impl_k_timer_start"),
+                     ("activity_expiry_function", "k_work_submit")})
     listing = subprocess.check_output([prefix+"objdump", "-d", elf], text=True)
     caller = None
     for line in listing.splitlines():
         if line.endswith(">:"):
             caller = line.split("<")[-1].split(">")[0].split(".")[0]
-        elif "<__wrap_" in line and re.search(r"\s(bl|b\.w)\s", line):
-            required.discard((caller, line.split("<__wrap_")[-1].split(">")[0]))
+        elif "<" in line and re.search(r"\s(bl|b\.w)\s", line):
+            required.discard((caller, line.split("<")[-1].split(">")[0]))
     assert not required, (elf, required)
 
 
-def check_binary(folder, dt, left, mode):
+def check_binary(folder, dt, left, mode, still):
     elf = folder / "zmk.elf"
     binary = (folder / "zmk.bin").read_bytes()
     start, length = dt.label2node["code_partition"].props["reg"].to_nums()
@@ -112,7 +115,8 @@ def check_binary(folder, dt, left, mode):
     assert ("__wrap_rotate_canvas" in names) == (mode == "status")
     for fn in ("flan_display_step", "__wrap_flan_view_invalidate", "flan_cell_millivolts", "watch_work"):
         assert (fn in names) == (mode == "companions"), fn
-    check_calls(prefix, elf, left, mode)
+    assert ("__wrap_flan_view_update" in names) == still
+    check_calls(prefix, elf, left, mode, still)
     data = (folder / "zmk.uf2").read_bytes()
     assert len(data) == ((len(binary) + 255) // 256) * 512
     for i in range(len(data)//512):
@@ -126,7 +130,7 @@ def check_binary(folder, dt, left, mode):
     return data
 
 
-def validate_board(folder, keyboard, side, mode, idle_ms=30000, sleep_ms=900000, layer_count=4):
+def validate_board(folder, keyboard, side, mode, idle_ms=30000, sleep_ms=900000, layer_count=4, still=False):
     dt = dtlib.DT(str(folder / "zephyr.dts"))
     cfg = dict(re.findall(r"^CONFIG_(\w+)=(.*)$", (folder / ".config").read_text(), re.M))
     left = side == "left"
@@ -150,7 +154,7 @@ def validate_board(folder, keyboard, side, mode, idle_ms=30000, sleep_ms=900000,
         assert cells(spi["cs-gpios"]) == [dt.label2node["pro_micro"].props["phandle"].to_num(), 14, 0]
         for pinstate in ("slim_spi_default", "slim_spi_sleep"):
             assert dt.label2node[pinstate].nodes["group1"].props["psels"].to_nums() == [0x40008, 0x50006]
-    return controls(dt, keyboard, side, layer_count), check_binary(folder, dt, left, mode)
+    return controls(dt, keyboard, side, layer_count), check_binary(folder, dt, left, mode, still)
 
 
 def check(size, side, mode):
@@ -177,7 +181,7 @@ def main():
         name = f"Flan{size}/{mode}/flan{size}-{side}-{mode}.uf2"
         files[name] = uf2
         print(name, len(uf2), "OK")
-    package(OUT / "Flan-V1.1-local.zip", files, Path(__file__).with_name("README.md").read_bytes())
+    package(OUT / "Flan-V1.2-local.zip", files, Path(__file__).with_name("README.md").read_bytes())
 
 
 def package(target, files, instructions):
