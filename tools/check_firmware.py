@@ -192,6 +192,9 @@ def verify(zephyr, publish=False, keyboard=None, profile="stock", report_path=No
                 # Each half watches its own cell: a charge that stopped, and an empty cell that turns it off.
                 assert conf.get('CONFIG_ZMK_PM') == 'y' and conf.get('CONFIG_POWEROFF') == 'y' and any(directory.parent.rglob('cell_zmk.c.obj'))
                 if configuration:
+                    lock_ms = configuration['settings'].get('layerLockMs', 3000) if part == 'left' and configuration['schema'] == 'flan-firmware-5' else 0
+                    assert int(conf.get('CONFIG_FLAN_LAYER_LOCK_MS', 0)) == lock_ms
+                    assert any(directory.parent.rglob('layer_lock.c.obj')) == bool(lock_ms)
                     assert conf.get('CONFIG_FLAN_DISPLAY_DESIGN') == str(design_of(configuration, part))
                     assert (conf.get('CONFIG_FLAN_DISPLAY_DARK') == 'y') == (theme_of(configuration, part) == 'dark')
                     from firmware_customization import theme_toggle, power_off, design_key, toss_key, game_keys, pointing, boot_hold, profile_for, BOOT_HOLD_MS, boot_treatment
@@ -203,7 +206,7 @@ def verify(zephyr, publish=False, keyboard=None, profile="stock", report_path=No
                         assert conf.get('CONFIG_FLAN_DISPLAY_LAYER_NAMES') == json.dumps(','.join(l['short'] for l in layers_of(configuration)))
                     # The left half is told the design the right was built with.
                     if central: assert conf.get('CONFIG_FLAN_DISPLAY_PEER_DESIGN') == str(design_of(configuration, 'right'))
-                    # The stick is thrown from the left half, which tells the right.
+                    # The surprise is launched from the left half, which tells the right.
                     assert (conf.get('CONFIG_FLAN_DISPLAY_TOSS_KEY') == 'y') == (central and toss_key(configuration))
                     assert ('toss' in dt.label2node) == toss_key(configuration)
                     assert ('gctl' in dt.label2node) == game_keys(configuration)

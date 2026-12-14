@@ -27,7 +27,7 @@ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
    worker.onerror=e=>{for(const p of pending.values())p.reject(Error(e.message));pending.clear();};
    const request=(kind,payload)=>new Promise((resolve,reject)=>{pending.set(++id,{resolve,reject});worker.postMessage({id,kind,payload});});
    const frame=v=>btoa(String.fromCharCode(...v));let frames=0;
-   const review=id=>id<19?id:({19:19,20:20,21:21,22:22,23:36,24:55,25:57,26:58,27:59,28:60,29:61,30:62})[id];
+   const review=id=>id<19?id:({19:19,20:20,21:21,22:22,23:36,24:55,25:57,26:58,27:59,28:60,29:61,30:62,31:63,32:64})[id];
    const state=row=>({...row,design:review(row.design)});
    try{
     for(const test of fixtures.ported){
@@ -45,14 +45,14 @@ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
      const data=await request('stock',{left:test.state,right:test.state});
      for(const side of ['left','right']){if(frame(data[side].frame)!==test.expected[side])throw Error(`Original widget mismatch ${side}/${frames}`);frames++;}
     }
-    const s={...fixtures.ported[0].states[0],wpm:60},designs=[...Array.from({length:19},(_,i)=>i).filter(i=>![9,17,18].includes(i)),19,20,21,22,36,55,57,58,59,60,61,62],times=[];
+    const s={...fixtures.ported[0].states[0],wpm:60},designs=[...Array.from({length:19},(_,i)=>i).filter(i=>![9,17,18].includes(i)),19,20,21,22,36,55,57,58,59,60,61,62,63,64],times=[];
     await request('ported',{session:'all',designs,left:s,right:s});
     let last;
     for(let i=1;i<=50;i++){
      s.now=i*250;s.keys=i;s.paw=i%2;const start=performance.now();last=await request('ported',{session:'all',designs,left:s,right:s});times.push(performance.now()-start);
     }
     const full=await request('stats',{});
-    if(full.instances!==56||full.linearMemoryBytes!==56*262144)throw Error('Unbounded comparison memory');
+    if(full.instances!==60||full.linearMemoryBytes!==60*262144)throw Error('Unbounded comparison memory');
     await request('ported',{session:'all',designs:[10],left:s,right:s});const one=await request('stats',{});
     if(one.instances!==2||one.linearMemoryBytes!==2*262144)throw Error('Deselected instances retained');
     await request('ported',{session:'all',release:true});const released=await request('stats',{});
@@ -60,7 +60,7 @@ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
     return {frames,full,one,released,batch30_ms:{mean:times.reduce((a,b)=>a+b)/times.length,max:Math.max(...times)},samples:times.length};
    }finally{worker.terminate();}
   },fixtures);
-  assert.equal(parity.frames,fixtures.ported.reduce((n,t)=>n+t.states.length*2,0)+fixtures.stock.length*2);assert.ok(parity.batch30_ms.mean<125,'56-panel rendering fits the battery frame interval on this host');
+  assert.equal(parity.frames,fixtures.ported.reduce((n,t)=>n+t.states.length*2,0)+fixtures.stock.length*2);assert.ok(parity.batch30_ms.mean<125,'60-panel rendering fits the battery frame interval on this host');
   console.log('Pixel parity and memory bounds passed');
   await page.goto(base+'/configure/demo.html?mode=compare&perPage=6');
   await page.waitForFunction(()=>Object.keys(window.flanPorted?.inspect().frames?.designs||{}).length===6);

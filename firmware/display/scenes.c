@@ -5,6 +5,7 @@
 #include "solid.h"
 #include "assets.h"
 #include "drawing.h"
+#include "surprise.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -28,14 +29,14 @@ static void wpm_readout(uint8_t *p,const struct flan_input *s,int y,int sy,int f
 bool flan_design_owns_layer(const struct flan_input *s){
     return !right_panel(s)&&(s->design==FLAN_MAGI||s->design==FLAN_TOPO);
 }
-int flan_content_bottom(const struct flan_input *s){return flan_design_owns_layer(s)?160:FLAN_CONTENT_END;}
+int flan_content_bottom(const struct flan_input *s){(void)s;return FLAN_CONTENT_END;}
 /* Not the base layer: a design shows it filled, as the band's ticket does. */
 static bool layer_held(const struct flan_input *s){return s->layer!=s->layer_base;}
 static bool layer_locked(const struct flan_input *s){return s->layer_mark==FLAN_LAYER_LOCKED;}
 static void slashes(uint8_t *p,int x,int y,int w,int h,int fg){for(int j=y;j<y+h;++j)for(int i=x;i<x+w;++i)if((i+j)%5<2)fd_pixel(p,i,j,fg);}
 bool flan_design_is_pet(unsigned id){return id==FLAN_LUNA||id==FLAN_BUNNY||id==FLAN_FROG;}
 bool flan_design_rests(unsigned id){return id==FLAN_BONGO||id==FLAN_SEESAW||id==FLAN_HEAT;}
-bool flan_design_spans(unsigned id){return flan_design_is_game(id)||flan_design_is_habitat(id)||flan_design_is_pet(id)||id==FLAN_AQUARIUM||flan_design_is_otter(id)||id==FLAN_LIFE||id==FLAN_FIELD||id==FLAN_SOLID;}
+bool flan_design_spans(unsigned id){return id==FLAN_FRACTALS||flan_design_is_game(id)||flan_design_is_habitat(id)||flan_design_is_pet(id)||id==FLAN_AQUARIUM||flan_design_is_otter(id)||id==FLAN_LIFE||id==FLAN_FIELD||id==FLAN_SOLID;}
 /* Eight-pixel landscape tiles, in ink on the panel's paper. The little landmarks sit
  * in world coordinates so a running pet crosses one continuous trail. */
 static const uint8_t landmarks[][8] = {
@@ -64,7 +65,12 @@ static void terrain(uint8_t *p, unsigned id, unsigned side, int ink, int camera,
         if (id != 2 || seam > 1) fd_pixel(p,x,TRAIL_Y,ink);
         if (id == 2 ? seam > 3 : seam < 3) fd_pixel(p,x,TRAIL_Y+2+(seam&1),ink);
         if (id == 2 && (wx+4)%19<7) fd_pixel(p,x,TRAIL_Y+5,ink);
-        if ((wx*13)%19<3) fd_pixel(p,x,140+(wx/9)%3,ink);
+        for(int row=0;row<4;++row)if(((wx+row*8)*13)%19<3){
+            int y=140+row*5+(wx/9+row)%3;
+            fd_pixel(p,x,y,ink);
+            if(id==2)fd_rect(p,x-1,y,4,1,ink);
+            else if(id==1)fd_pixel(p,x+1,y-1,ink);
+        }
     }
     /* One moon/cloud/flock in the world, with slower parallax than the ground. */
     int sky_x=51-(span?flan_world_x(side):0)-camera/4;
@@ -80,11 +86,14 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
     unsigned id=s->design==FLAN_LUNA?0:s->design==FLAN_BUNNY?1:2;
     const struct flan_pet *art=&flan_pets[id];
     bool awake=s->usb||s->battery>=10,moving=awake&&s->active&&key_age<1200,jumping=moving&&action_age<1200;
-    /* One pet for both displays: it walks to the half in less use and fetches a thrown stick. */
-    bool span=duo&&s->shared==2;struct flan_pet_place place={0};
+    /* One pet for both displays: it walks to the half in less use and fetches a surprise. */
+    struct flan_pet_place place={0};
+    if(duo&&duo->tossed&&awake)place=flan_duo_pet(duo,now);
+    bool span=duo&&(s->shared==2||place.stick);
     if(span){
         place=flan_duo_pet(duo,now);
-        /* Finish the current crossing before resting; entering idle is not a teleport. */
+        if(!awake||(!s->active&&!place.pose&&!place.stick))
+            place=(struct flan_pet_place){.x=flan_world_center(duo->home),.left=duo->home};
         if(s->usb||s->battery>=10)awake=awake||place.pose||place.stick;
         jumping=false;moving=awake&&place.pose;
     }
@@ -107,7 +116,7 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
     /* The last opaque contact row in the authored sheets. Shorter running poses
      * already contain their own lift. Anchor the launch and landing to that same trail. */
     int sole = id == 0 ? 21 : id == 1 ? (jumping ? 36 : 42) : (jumping ? 23+(int)index/2*2 : 29);
-    int ox = (68-width)/2, oy = TRAIL_Y - (sole+1)*art->scale - jump;
+    int ox = (68-width)/2, oy = TRAIL_Y - (sole+1)*art->scale - jump - place.lift;
     /* A paired pet walks through a fixed world and rests centred on either panel.
      * Alone, the camera follows it, so the trail moves under its planted feet. */
     int camera = span ? 0 : (int)((travel >> 8) % 50000) * (id == 1 ? -1 : 1);
@@ -116,7 +125,7 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
     bool flip = span && (place.left != (id == 1));
     if(span){
         ox=place.x-flan_world_x(right_panel(s))-camera-width/2;
-        if(place.carrying && id==0){place.stick_x=place.x+(place.left?-30:30);place.stick_y=20;}
+        if(place.carrying && id==0){place.stick_x=place.x+(place.left?-30:30);place.stick_y=20+place.lift;}
         if(place.carrying && id==1){
             static const uint8_t mouth[]={22,21,21,22,24,24,22,21,21,22,24,24};
             place.stick_x=place.x+(place.left?-24:24);
@@ -127,8 +136,6 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
             place.stick_x=place.x+(place.left?-1:1)*(2*hand[index][0]-26);
             place.stick_y=TRAIL_Y-2-(oy+2*hand[index][1]+1);
         }
-        if(place.stick){int sx=place.stick_x-flan_world_x(right_panel(s))-camera,sy=TRAIL_Y-2-place.stick_y;
-            for(int i=-7;i<=7;++i)fd_rect(p,sx+i,sy-i/3,1,2,s->dark);}
         /* Away on the other display: an arrow the way it went. */
         if(ox+width<=0||ox>=68){
             fd_rect(p,22,74,24,1,s->dark);
@@ -147,6 +154,7 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
         }
         if(covered||edge)fd_pixel(p,ox+x,oy+y,edge||fd_bit(plane,n));
     }
+    if(span&&place.stick)prize_draw(p,duo,s->side,s->dark,place,now);
     flan_metric_line(p,s,false);
 }
 static unsigned isqrt(unsigned n){
@@ -197,6 +205,11 @@ static void eyes(uint8_t *p,const struct flan_input *s,const struct flan_duo *du
     int blink = !awake ? 8 : beat < 128 ? (int)beat / 16 : beat < 256 ? 8 : beat < 384 ? (384 - (int)beat) / 16 : 0;
     if (awake && s->battery < 10 && !s->usb) blink = 0;
     int squint=flan_modifiers_merged(s->modifiers)?3:0,focus=s->wpm>=80?4:s->wpm>=50?2:0;
+    if(awake&&flan_surprise_active(duo,now)){
+        int a=(int)(now-duo->toss_ms)/(duo->prize&1?6:10);
+        dx=fd_sin(a)*11/256;dy=fd_sin(a+64)*7/256;
+        blink=duo->prize%3==1&&s->side&&a%160<36?8:0;
+    }
     if(pair)eye(p,s,34,86,27,40,dx,dy,blink,squint,focus);
     else{eye(p,s,17,86,14,30,dx*5/11,dy/2,blink,squint,focus);eye(p,s,51,86,14,30,dx*5/11,dy/2,blink,squint,focus);}
     if(!awake)fd_center(p,"ZZZ",pair?120:122,2,fg);
@@ -387,16 +400,41 @@ static bool life_cell(const struct flan_world *world,unsigned side,int x,int y){
     if(y>=40)return false;
     return world?fd_bit(world->cells,y*44+side*22+x):fd_bit(flan_life_seeds[side?4:0],y*22+x);
 }
+/* Julia set in Q12. A shared camera, bounded escape time and no pixel
+ * history. Limit multiplication to the disk of radius two. */
+static void julia(uint8_t *p,const struct flan_input *s,uint32_t time,uint32_t drive,bool pair){
+    unsigned q=time/70+drive/13;
+    int cr=-1638+fd_sin(q)/2,ci=2458+fd_sin(q*3/2)/2;
+    int sn=fd_sin(q/2),cs=fd_sin(q/2+64),scale=73+fd_sin(q/3)/20;
+    int ox=pair?flan_world_x(s->side)-68:-34;
+    static const uint8_t dither[4]={0,2,3,1};
+    for(int y=28;y<160;++y){
+        int u=(ox*cs-(y-94)*sn)*scale,v=(ox*sn+(y-94)*cs)*scale;
+        for(int x=0;x<68;++x,u+=cs*scale,v+=sn*scale){
+            int a=u/256,b=v/256,n=0;
+            while(n<32){
+                int aa=a*a,bb=b*b;
+                if(aa+bb>=4*4096*4096)break;
+                b=a*b/2048+ci; a=(aa-bb)/4096+cr; ++n;
+            }
+            if(n==32||(n>=3&&(n%6==0||dither[(x&1)+2*(y&1)]<(n%6)/2)))
+                fd_pixel(p,x,y,s->dark);
+        }
+    }
+}
 void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint32_t age,uint32_t action,const struct flan_world *world,
                        const struct flan_duo *duo,uint32_t now,struct flan_scene_state *scene){
     const struct flan_motion *motion = &scene->motion;
     uint32_t t=phase;int fg=s->dark,bg=!fg;char label[16];
     if(flan_design_is_pet(s->design)){pet(p,s,t,age,action,duo,now,scene->art.sprite,motion->travel_q8);return;}
+    if(s->design==FLAN_FRACTALS){bool pair=duo&&s->shared==2;
+        uint32_t pulse=duo?duo->dial*4160u:0;
+        julia(p,s,pair?flan_duo_phase(duo,now):phase,pulse+(pair?flan_duo_drive(duo,now):motion->drive_ms),pair);return;}
     if(s->design==FLAN_EYES){eyes(p,s,duo,now,motion);return;}
     if(s->design==FLAN_SEESAW){seesaw(p,s,duo,motion,&scene->art.sand,now);return;}
     if(s->design==FLAN_HEAT){heat(p,s,age);return;}
     if(s->design==FLAN_CITY){flan_city_render(p,s,t,age,duo,motion,flan_content_bottom(s));return;}
-    if(s->design==FLAN_SOLID){flan_solid_render(p,s,phase,duo && s->shared == 2 ? flan_duo_drive(duo,now) : motion->drive_ms,flan_content_bottom(s),&scene->art.mesh);return;}
+    if(s->design==FLAN_SOLID){flan_solid_render(p,s,phase,duo && s->shared == 2 ? flan_duo_drive(duo,now) : motion->drive_ms,flan_content_bottom(s),&scene->art.mesh,duo?duo->dial:0);return;}
     if(s->design==FLAN_FIELD){flan_ramiel_render(p,s,phase,duo && s->shared == 2 ? flan_duo_drive(duo,now) : motion->drive_ms,flan_content_bottom(s),&scene->art.mesh);return;}
     if(s->design==FLAN_MAGI){if(right_panel(s))magi_right(p,s);else magi_left(p,s,motion,motion->event_age);
     }else if(flan_design_is_otter(s->design)){
@@ -450,11 +488,12 @@ void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint
     }else if(s->design==FLAN_LIFE){
         /* This display's land of the world: 22 of its 44 columns. Before there is a world, its first. */
         for(int y=0;y<40;++y)for(int x=0;x<22;++x)if(life_cell(world,right_panel(s),x,y)){
-            int py=29+y*101/40;
-            int height=(29+(y+1)*101/40-py==2 && life_cell(world,right_panel(s),x,y+1))?1:2;
+            int py=29+y*130/40;
+            int height=(29+(y+1)*130/40-py==4 && life_cell(world,right_panel(s),x,y+1))?3:2;
             fd_rect(p,(right_panel(s)?0:2)+x*3,py,2,height,fg);
         }
         fd_rect(p,3,132,62,1,fg);
+        fd_rect(p,1,133,66,12,bg);
         /* A pair shows the world's age and population; a single right panel counts its own land. */
         uint32_t lived=world?world->generation:0;
         if(right_panel(s))snprintf(label,sizeof(label),"POP %u",world?flan_world_count(world,s->shared==2?2:1):0);

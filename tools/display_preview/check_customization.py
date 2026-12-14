@@ -12,6 +12,21 @@ from firmware_customization import defaults, profile_for, keymap_source, binding
 
 
 class Configuration(unittest.TestCase):
+    def test_layer_lock(self):
+        from firmware_customization import default_layers
+        for base in (self.k, self.d):
+            c = dict(base, schema='flan-firmware-5', layers=default_layers(base['keymap']))
+            validate(c)
+            self.assertIn('CONFIG_FLAN_LAYER_LOCK_MS=3000\n',overlay(c, 'left'))
+            for ms in (0,1000,5000,10000):
+                c['settings']['layerLockMs']=ms
+                validate(c)
+                self.assertIn(f'CONFIG_FLAN_LAYER_LOCK_MS={ms}\n',overlay(c, 'left'))
+                self.assertNotIn('LAYER_LOCK',overlay(c, 'right'))
+            for ms in (-1,True,None,1.5,999,2500,11000,'3000'):
+                c['settings']['layerLockMs']=ms
+                with self.assertRaises(ValueError):validate(c)
+
     def test_game_controls(self):
         self.assertIn("gctl: gamectl {",GAME_NODE)
         for control, bit in GAME_CONTROLS.items():
@@ -98,8 +113,8 @@ class Configuration(unittest.TestCase):
         self.assertIn('CONFIG_FLAN_DISPLAY_CYCLE_MASK=0x20000000\n',right)
         for side in ('left','right'): del c[side]['favorites']
         validate(c)
-        self.assertIn('CONFIG_FLAN_DISPLAY_CYCLE_MASK=0x7ff9fdff\n',overlay(c,'left'))
-        for reserved in (31,32):
+        self.assertIn('CONFIG_FLAN_DISPLAY_CYCLE_MASK=0x1fff9fdff\n',overlay(c,'left'))
+        for reserved in (33,34):
             bad=copy.deepcopy(c);bad['left']['design']=reserved
             with self.assertRaises(ValueError): validate(bad)
             bad=copy.deepcopy(c);bad['left']['favorites']=[29,reserved]

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The next design without reflashing: one keymap behavior, run on both halves by the split. */
+/* A synced split sends the resulting design, never a second relative step. */
 #define DT_DRV_COMPAT flan_display_design
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
@@ -7,15 +7,16 @@
 #include <drivers/behavior.h>
 #include <zmk/behavior.h>
 #include "theme.h"
+#include "sync.h"
 
 #define COMPILED CONFIG_FLAN_DISPLAY_DESIGN
 #define CENTRAL IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-#define LOCAL_MASK (CONFIG_FLAN_DISPLAY_CYCLE_MASK | (1u << COMPILED))
-#define PEER_MASK (CONFIG_FLAN_DISPLAY_PEER_CYCLE_MASK | (1u << PEER))
+#define LOCAL_MASK (CONFIG_FLAN_DISPLAY_CYCLE_MASK | (1ULL << COMPILED))
+#define PEER_MASK (CONFIG_FLAN_DISPLAY_PEER_CYCLE_MASK | (1ULL << PEER))
 static uint8_t design = COMPILED;
 uint8_t flan_design_current(void) { return design; }
 #if CENTRAL
-/* Nothing comes back from the right half: the left keeps count of the design keys it passed on. */
+/* Authoritative selection for the right half, including while disconnected. */
 #define PEER CONFIG_FLAN_DISPLAY_PEER_DESIGN
 static uint8_t peer = PEER;
 uint8_t flan_design_peer(void) { return peer; }
@@ -33,11 +34,11 @@ static void save(struct k_work *work) {
 static K_WORK_DELAYABLE_DEFINE(save_work, save);
 /* Its own settings subtree: Zephyr gives a subtree to one handler, and the theme has "flan". */
 /* Two bytes now; one, as firmware of fifteen designs stored it. */
-static bool restore(size_t len, settings_read_cb read, void *arg, uint8_t compiled, uint32_t mask, uint8_t *into) {
+static bool restore(size_t len, settings_read_cb read, void *arg, uint8_t compiled, uint64_t mask, uint8_t *into) {
     uint16_t stored = 0; uint8_t old, restored;
     bool valid = len == sizeof(stored) ? read(arg, &stored, sizeof(stored)) == sizeof(stored) && flan_design_unpack(stored, compiled, &restored) :
         len == sizeof(old) && read(arg, &old, sizeof(old)) == sizeof(old) && flan_design_unpack_old(old, compiled, &restored);
-    if (!valid || !(mask & (1u << restored))) return false;
+    if (!valid || !(mask & (1ULL << restored))) return false;
     *into = restored;
     return true;
 }
@@ -56,27 +57,34 @@ static void changed(void) {
     k_work_reschedule(&save_work, K_MSEC(CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE));
 }
 #if !CENTRAL
-/* Called where the split runs behaviors, as the design key is: the two keep their order. */
+/* Repeated snapshots are idempotent and do not cause extra flash writes. */
 void flan_design_adopt(uint8_t wanted, uint8_t built) {
-    if (built != COMPILED || wanted >= FLAN_DESIGNS || !(LOCAL_MASK & (1u << wanted)) || wanted == design) return;
+    if (built != COMPILED || wanted >= FLAN_DESIGNS || !(LOCAL_MASK & (1ULL << wanted)) || wanted == design) return;
     design = wanted;
     changed();
 }
 #endif
 static int pressed(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
     (void)event;
-    bool moved = false;
-    if (flan_theme_applies(binding->param1 & 3u, !CENTRAL)) { design = flan_design_cycle(design, CONFIG_FLAN_DISPLAY_CYCLE_MASK | (1u << COMPILED), binding->param1 & 4u); moved = true; }
 #if CENTRAL
-    if (flan_theme_applies(binding->param1 & 3u, true)) { peer = flan_design_cycle(peer, CONFIG_FLAN_DISPLAY_PEER_CYCLE_MASK | (1u << PEER), binding->param1 & 4u); moved = true; }
+    uint8_t before = design, other = peer;
+    flan_design_step(&design, &peer, binding->param1, LOCAL_MASK, PEER_MASK,
+                     IS_ENABLED(CONFIG_FLAN_DISPLAY_SYNC) && COMPILED == PEER);
+    if (before != design || other != peer) {
+        flan_sync_touch();
+        changed();
+    }
+#else
+    if (flan_theme_applies(binding->param1 & 3u, true))
+        flan_design_adopt(flan_design_cycle(design, LOCAL_MASK, binding->param1 & 4u), COMPILED);
 #endif
-    if (moved) changed();
     return ZMK_BEHAVIOR_OPAQUE;
 }
 static int released(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
     (void)binding; (void)event;
     return ZMK_BEHAVIOR_OPAQUE;
 }
-static const struct behavior_driver_api api = {.locality = BEHAVIOR_LOCALITY_GLOBAL,
+static const struct behavior_driver_api api = {
+    .locality = IS_ENABLED(CONFIG_FLAN_DISPLAY_SYNC) ? BEHAVIOR_LOCALITY_CENTRAL : BEHAVIOR_LOCALITY_GLOBAL,
     .binding_pressed = pressed, .binding_released = released};
 BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &api);

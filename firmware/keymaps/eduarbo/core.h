@@ -5,6 +5,7 @@
 
 void ek_init(void);
 void ek_cancel(void);
+void ek_lock_layer(uint8_t layer);
 void ek_select_layer(uint8_t layer);
 void ek_event(uint16_t code, bool pressed, bool tap, uint32_t now);
 void ek_advance(uint32_t now);

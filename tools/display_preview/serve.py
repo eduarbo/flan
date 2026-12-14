@@ -89,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
         files.update({'/wasm/keymap-eduarbo.' + ext: BUILD / 'wasm' / ('keymap-eduarbo.' + ext) for ext in ('mjs', 'wasm')})
         files.update({'/assets/fonts/' + font: ROOT / 'docs/assets/fonts' / font for font in ('Fraunces-latin.woff2', 'Inter-latin.woff2', 'JetBrainsMono-latin.woff2')})
         files.update({f'/previews/{design}-{side}-{theme}.png': BUILD / f'ported-{design}-{side}-{theme}.png'
-                      for design in range(19) for side in ('left', 'right') for theme in ('light', 'dark')})
+                      for design in range(33) if design not in (9,17,18) for side in ('left', 'right') for theme in ('light', 'dark')})
         assets = json.loads((BUILD / 'live/assets.json').read_text())
         files.update({'/assets/' + name: ROOT / 'docs/assets' / name for name in assets.values()})
         companions = json.loads((BUILD / 'live/companion-assets.json').read_text())

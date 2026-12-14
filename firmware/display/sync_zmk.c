@@ -119,6 +119,8 @@ void flan_sync_scene_poll(uint32_t now) {
 static struct flan_sync current, sent;
 static struct flan_link told;
 static bool begun, linked;
+static bool repeat_design;
+#define DESIGN_REPEAT_MS 250u
 /* The way to the computer, the modifiers held, the GUI icon and the rest of the keys in effect go on
  * their own message when they change and when the link comes back. */
 static uint32_t status_sent, keys_sent;
@@ -157,8 +159,7 @@ void flan_sync_publish_feed(struct flan_feed food) {
     irq_unlock(key);
     if (changed) flan_sync_touch();
 }
-/* On the system queue, where the keymap runs: a design key and the message that tells of it keep
- * their order on the way to the right half. */
+/* The keymap and the snapshot sender run on the system queue. */
 static void send(struct k_work *work) {
     (void)work;
     uint32_t now = k_uptime_get_32();
@@ -173,13 +174,17 @@ static void send(struct k_work *work) {
         copying = COPY_HOLDING; copy_seen = world->copies; hold_ms = now;
     }
     current.life = flan_life_flags(&tell, copying != COPY_NONE, resting);
-    bool news = !begun || link != linked || memcmp(&tell, &told, sizeof(tell)) != 0;
+    bool selection = !begun || link != linked || memcmp(&tell, &told, sizeof(tell)) != 0;
+    /* A lost change must not leave a sleeping panel behind. Repeat once,
+     * coalescing with ordinary snapshots and superseding any older selection. */
+    bool news = selection || (repeat_design && now - sent.ms >= DESIGN_REPEAT_MS);
     uint32_t wait = news ? 0 : flan_sync_wait(&sent, &current, now);
     /* At rest the last message stands: nothing is repeated until something changes. */
     bool said = !news && resting && current.hand[0] == sent.hand[0] && current.hand[1] == sent.hand[1] &&
                 current.toss == sent.toss && current.life == sent.life;
     if (said) wait = FLAN_SYNC_QUIET_MS;
     if (!wait && !said) {
+        repeat_design = IS_ENABLED(CONFIG_FLAN_DISPLAY_DESIGN_KEY) && link && selection;
         unsigned key = irq_lock();
         sent = current; sent.ms = now; told = tell; linked = link; begun = true;
         irq_unlock(key);
@@ -253,6 +258,7 @@ static void send(struct k_work *work) {
     /* At rest only a visible portion is repeated; while active, check the link each second. */
     /* Once more after a copy, so the sowing goes on. */
     if (busy) k_work_reschedule(&send_work, K_MSEC(100));
+    else if (repeat_design) k_work_reschedule(&send_work, K_MSEC(MIN(wait, DESIGN_REPEAT_MS - (now - sent.ms))));
     else if(solo_game&&(game_held||game_release_copies))k_work_reschedule(&send_work,K_MSEC(250));
     else if (active) k_work_reschedule(&send_work, K_MSEC(MIN(wait, 1000)));
     else if (feeding) k_work_reschedule(&send_work, K_MSEC(flan_feed_wait(food,now,food_ms)));
@@ -269,7 +275,7 @@ uint8_t flan_sync_state(struct flan_sync *message, uint32_t *clock, bool *awake)
     return !shown ? 0 : same ? 2 : 1;
 }
 #if IS_ENABLED(CONFIG_FLAN_DISPLAY_TOSS_KEY)
-/* A stick for the pet that both displays share. */
+/* Shared launch serial. Both panels draw the same prize. */
 static int toss(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
     (void)binding; (void)event;
     current.toss = (current.toss + 1) & 7;
@@ -335,8 +341,7 @@ static void take(struct k_work *work) {
     flan_display_changed();
 }
 static K_WORK_DEFINE(take_work, take);
-/* Runs where the split delivers behaviors, as a design key does: the design is taken here, in the
- * order the left half sent both. The rest waits for the system queue. */
+/* Apply the absolute selection before the display queue reads the rest. */
 static int pressed(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
     struct flan_wire wire = {.param1 = binding->param1, .param2 = binding->param2, .position = (uint8_t)event.position};
     struct flan_sync message; struct flan_link tell;

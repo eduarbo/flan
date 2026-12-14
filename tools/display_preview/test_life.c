@@ -138,6 +138,13 @@ int main(void) {
         assert(back.ms == m.ms && back.hand[0] == m.hand[0] && back.hand[1] == m.hand[1] && back.toss == m.toss && back.life == m.life);
         assert(link.design == l.design && link.right == l.right && link.built == l.built);
     }
+    for(unsigned a=0;a<33;++a)for(unsigned b=0;b<33;++b)for(unsigned c=0;c<33;++c)for(unsigned h=0;h<4;++h){
+        struct flan_link l={a,b,c}, out;
+        struct flan_sync m={UINT32_MAX,{1023,1015},7,flan_life_flags(&l,h&1,h&2)}, back;
+        flan_sync_unpack(flan_sync_pack(&m,&l),&back,&out);
+        assert(!memcmp(&l,&out,sizeof l)&&back.life==m.life&&back.ms==m.ms&&back.toss==7);
+        assert(back.hand[0]==1023&&back.hand[1]==1015);
+    }
     /* Idle is slower life, not frozen life. Input seeds still change its evolution. */
     struct flan_world idle={0},fed={0};
     flan_world_alone(&idle,0,0,0,true);flan_world_alone(&fed,0,0,0,true);

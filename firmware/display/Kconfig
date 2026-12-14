@@ -6,6 +6,12 @@ config FLAN_DISPLAY
     # The lock lights the right display shows: only the computer knows them.
     select ZMK_HID_INDICATORS if ZMK_SPLIT_ROLE_CENTRAL
 
+config FLAN_LAYER_LOCK_MS
+    int "Lock a momentary layer after a solo hold (ms, 0 disables)"
+    depends on FLAN_DISPLAY && ZMK_SPLIT_ROLE_CENTRAL
+    range 0 10000
+    default 0
+
 config FLAN_DISPLAY_DARK
     bool "Character-aware dark display theme"
     depends on FLAN_DISPLAY
@@ -56,14 +62,14 @@ config FLAN_DISPLAY_DESIGN_KEY
 
 config FLAN_DISPLAY_CYCLE_MASK
     hex "Designs selected for this half's previous/next shortcut"
-    default 0x7ff9fdff
-    range 0x1 0x7fffffff
+    default 0x1fff9fdff
+    range 0x1 0x1ffffffff
     depends on FLAN_DISPLAY
 
 config FLAN_DISPLAY_PEER_CYCLE_MASK
     hex "Designs selected for the other half's shortcut"
-    default 0x7ff9fdff
-    range 0x1 0x7fffffff
+    default 0x1fff9fdff
+    range 0x1 0x1ffffffff
     depends on FLAN_DISPLAY
 
 config FLAN_DISPLAY_SYNC
@@ -94,23 +100,23 @@ config FLAN_DISPLAY_PET_KEPT
       Power-off time is unknown without a persistent clock and is not added.
 
 config FLAN_DISPLAY_TOSS_KEY
-    bool "Keymap behavior that throws a stick for the shared pet"
+    bool "Keymap behavior that throws a surprise for the shared pet"
     default y
     depends on FLAN_DISPLAY_SYNC && ZMK_SPLIT_ROLE_CENTRAL && DT_HAS_FLAN_DISPLAY_TOSS_ENABLED
     help
       Compiled only when the keymap defines a flan,display-toss node.
 
 config FLAN_DISPLAY_DESIGN
-    int "Display design (catalog index 0-30)"
+    int "Display design (catalog index 0-32)"
     depends on FLAN_DISPLAY
-    range 0 30
+    range 0 32
     default 0 if ZMK_SPLIT_ROLE_CENTRAL
     default 10
     help
       0 Bongo Cat, 1 Ramiel, 2 Luna, 3 MAGI, 4 Bunny, 5 Automaton,
       6 Ninja Frog, 7 Sonar, 8 Topography, 9 Otter, 10 Aquarium, 11 Plasma,
       12 Eyes, 13 Balance, 14 Heat map, 15 City, 16 3D, 17 Otter portrait, 18 Otter with pup.
-      19 Orbit, 20 Forest, 21 Express, 22 Abyss, 23 Nutria, 24 Canals, 25 Paradise, 26 Snake, 27 Rebound, 28 Pong, 29 Alley, 30 Bike ride.
+      19 Orbit, 20 Forest, 21 Express, 22 Abyss, 23 Nutria, 24 Canals, 25 Paradise, 26 Snake, 27 Rebound, 28 Pong, 29 Alley, 30 Bike ride, 31 Mexican alley, 32 Fractals.
       The local simulator selects the same compiled scenes at runtime.
 
 config FLAN_DISPLAY_LAYER_NAMES
@@ -124,7 +130,7 @@ config FLAN_DISPLAY_LAYER_NAMES
 config FLAN_DISPLAY_PEER_DESIGN
     int "Design of the other half's display, as built"
     depends on FLAN_DISPLAY
-    range 0 30
+    range 0 32
     default 10 if ZMK_SPLIT_ROLE_CENTRAL
     default 0
     help

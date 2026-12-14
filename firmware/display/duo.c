@@ -4,7 +4,7 @@
 
 #define WALK 24         /* pixels per second */
 #define RUN 60
-#define FLY_MS 700      /* a thrown stick in the air */
+#define FLY_MS 700      /* a thrown prize in the air */
 #define PICK_MS 250
 
 static int walked(int from, int to, uint32_t elapsed, int speed) {
@@ -13,7 +13,7 @@ static int walked(int from, int to, uint32_t elapsed, int speed) {
     return travelled >= distance ? to : from + travelled;
 }
 static uint32_t trip_ms(int from, int to, int speed) { return (uint32_t)((to > from ? to - from : from - to) * 1000 / speed); }
-/* Where the pet is when no stick is in play. */
+/* Where the pet is when no prize is in play. */
 static int resting(const struct flan_duo *d, uint32_t now) { return walked(d->walk_from, d->walk_to, flan_since(now, d->walk_ms), WALK); }
 static bool fetching(const struct flan_duo *d, uint32_t now) {
     if (!d->tossed) return false;
@@ -59,8 +59,15 @@ void flan_duo_apply(struct flan_duo *d, const struct flan_sync *m) {
         d->typed = hand; d->typed_ms = m->ms;
         if (flan_since(m->ms, d->fed_ms) >= FLAN_FEED_MS) { d->fed = d->typed; d->fed_ms = m->ms; d->feed_mask = d->marine_mask; }
     }
-    if (m->toss != d->last.toss && !fetching(d, m->ms)) {
-        d->toss_from = (int16_t)resting(d, m->ms); d->toss_ms = m->ms; d->tossed = true;
+    if (m->toss != d->last.toss) {
+        /* Deterministic draw from the central's event, never local frame time.
+         * Six tiers of eight. Another press launches from the current position. */
+        uint32_t x=m->ms ^ ((uint32_t)m->hand[1]<<20) ^ ((uint32_t)m->hand[0]<<10) ^ m->toss;
+        x^=x>>16; x*=0x7feb352du; x^=x>>15; x*=0x846ca68bu; x^=x>>16;
+        d->toss_from = (int16_t)flan_duo_pet(d,m->ms).x;
+        d->prize = flan_prize_draw(x);
+        d->dial = (d->dial + 1 + d->prize%3) & 3;
+        d->toss_ms = m->ms; d->tossed = true;
         /* Resume an interrupted walk where the pet returns, not where time alone put it. */
         if (d->toss_from != d->walk_to) {
             int stick = flan_world_center(d->toss_from < FLAN_WORLD / 2);
@@ -87,7 +94,7 @@ struct flan_pet_place flan_duo_pet(const struct flan_duo *d, uint32_t now) {
     place.pose = place.x != d->walk_to;
     place.left = place.pose ? d->walk_to < d->walk_from : d->home;
     if (!fetching(d, now)) return place;
-    /* A stick thrown to the other display: wait for it to land, run for it, bring it back. */
+    /* A surprise thrown to the other display: wait for it to land, run for it, bring it back. */
     int stick = flan_world_center(d->toss_from < FLAN_WORLD / 2);
     uint32_t t = flan_since(now, d->toss_ms), trip = trip_ms(d->toss_from, stick, RUN);
     place.stick = true; place.stick_y = 0;
@@ -104,6 +111,29 @@ struct flan_pet_place flan_duo_pet(const struct flan_duo *d, uint32_t now) {
     } else {
         place.x = walked(stick, d->toss_from, t - FLY_MS - trip - PICK_MS, RUN); place.pose = 2; place.left = d->toss_from < stick;
         place.carrying = true; place.stick_x = place.x + (place.left ? -9 : 9); place.stick_y = 6;
+    }
+    /* Bounce, pounce, hover, double jump, hiccup, flight, dance, orbit.
+     * Elapsed time keeps the takeoff and landing continuous between panels. */
+    unsigned kind=d->prize&7;
+    if(t<FLY_MS){
+        if(kind==1||kind==4)place.stick_y/=2;
+        if(kind==2||kind==7)place.stick_y+=place.stick_y/2;
+    }else if(!place.carrying){
+        unsigned u=t-FLY_MS,cycle=(kind==0?360:kind==5?640:460);
+        int q=(u%cycle)*64/cycle;
+        int hop=q*(64-q)/64;
+        if(kind==0||kind==4)place.stick_y=hop;
+        if(kind==2||kind==6)place.stick_y=12+hop/2;
+        if(kind==7)place.stick_x+=q<=32?q/2-8:24-q/2;
+        if(kind==1||kind==3||kind==6)place.lift=hop/(kind==1?2:1);
+    }else{
+        unsigned u=t-FLY_MS-trip-PICK_MS;
+        int q=(u*64/trip),lift=q*(64-q)/64;
+        if(kind==5||kind==2||kind==7)place.lift=lift*(kind==5?2:1);
+        else if(kind==0||kind==3||kind==4){
+            int f=(q*(kind==3?2:kind==4?4:3))%64;
+            place.lift=f*(64-f)/(kind==4?160:90);
+        }
     }
     return place;
 }

@@ -128,7 +128,13 @@ function snapshot(s){
   if(event?.type==='pmode')chooseMode(mode==='eco'?'normal':'eco',true);
   if(event?.type==='bootloader'){booting=event.half;status();}
   if(event?.type==='theme'){sides.forEach((side,i)=>{if(event.target===2||event.target===i)toggled[side]=!toggled[side];});displays();}
-  if(event?.type==='design'){sides.forEach((side,i)=>{if(event.target===2||event.target===i)advanced[side]+=event.direction||1;});displays();}
+  if(event?.type==='design'){
+    sides.forEach((side,i)=>{if(event.target===2||event.target===i)advanced[side]+=event.direction||1;});
+    // Same rule as flan_design_step: one joint target unless the playlists differ.
+    if(event.target===2&&store.state.left.design===store.state.right.design&&
+       cycle('left').join(',')===cycle('right').join(','))advanced.right=advanced.left;
+    displays();
+  }
   if(event?.type==='game')studyControls?.binding(event.control,event.down);
   if(event?.type==='toss')ported?.toss();
   if(event?.type==='power'){off[event.half]=true;displays();}
@@ -280,10 +286,10 @@ function centerChosen(){
 }
 
 // Settings are saved as they are edited; an invalid value says why and is not saved.
-const units={idleMs:1000,sleepMs:60000},settingFields=['name','tappingTerm','quickTap','idleMs','sleepMs'];
+const units={idleMs:1000,sleepMs:60000,layerLockMs:1000},settingFields=['name','tappingTerm','quickTap','layerLockMs','idleMs','sleepMs'];
 function settings(){
   const s=store.config().settings,fixed=store.config().keymap==='eduarbo';
-  for(const field of settingFields)$('setting-'+field).value=field==='name'?s.name:s[field]/(units[field]||1);
+  for(const field of settingFields)$('setting-'+field).value=field==='name'?s.name:(s[field]??3000)/(units[field]||1);
   $('quick-tap-note').textContent=fixed?tr('Fijo en 0: los gestos de este layout lo necesitan.','Fixed at 0: this layout’s gestures need it.'):tr('Un segundo toque dentro de este tiempo repite la tecla en vez de mantenerla; 0 lo desactiva. Hasta 300 ms.','A second tap within this time repeats the key instead of holding it; 0 turns it off. Up to 300 ms.');
   // The keyboard cannot tell which system the computer runs; eduarbo's layers say it.
   $('gui-note').textContent=tr('Cómo se ve GUI en la pantalla derecha, con las teclas en efecto.','How GUI looks on the right display, with the keys in effect.');
@@ -306,6 +312,7 @@ for(const stepper of document.querySelectorAll('.stepper'))stepper.addEventListe
 });
 async function saveSettings({gui=store.config().settings.gui,boot=store.config().settings.boot}={}){
   const next=Object.fromEntries(settingFields.map(f=>[f,f==='name'?$('setting-name').value.trim():Math.round(Number($('setting-'+f).value)*(units[f]||1))]));
+  if(next.layerLockMs===3000)delete next.layerLockMs;
   if(gui==='windows')next.gui='windows';
   if(boot)next.boot=boot;
   try{store.setLayout({settings:next});$('settings-status').textContent=tr('Guardado.','Saved.');$('settings-status').classList.remove('error');await keys.reload();}

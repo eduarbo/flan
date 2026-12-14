@@ -29,7 +29,7 @@ static int alley_lit(const struct alley *a,int y,int b){
  return b<8?0:y>=a->yia&&y<a->yib?b:y>=a->ya&&y<a->yb&&b>8?8:0;
 }
 static void alley_span(struct alley *a,int x,int y0,int y1,int b,int emit){
- if(y0<28)y0=28;if(y1>145)y1=145;
+ if(y0<28)y0=28;if(y1>a->ctx->art_bottom)y1=a->ctx->art_bottom;
  for(;y0<y1;++y0)alley_px(a,x,y0,emit?b:alley_lit(a,y0,b));
 }
 static int alley_black(const struct alley *a){return a->night?0:16;}
@@ -273,17 +273,20 @@ static void alley_wires(struct alley *a){
   }
  }
 }
-static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair){
+#include "barrio.h"
+static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexico,uint32_t wall,unsigned speed){
  int width=pair?136:68;if(!pair)ctx->ox=0;
  struct alley a={.ctx=ctx,.night=ctx->ink,.f=pair?85:61,.dist=t/55u,.sub=(int)(t%55u)*16/55};
  /* The horizon sits low so shopfronts and sky fill two thirds of a tall display.
   * One step every 14 units; the bob follows distance, so slowing down settles it. */
  a.cx=width/2+fd_sin((int)(t%1540u)*256/1540)/200;a.cy=99+fd_sin((int)(t%770u)*256/770)/171;
  int x0=ctx->ox,x1=ctx->ox+68;uint32_t c0=a.dist/ACELL;
- if(a.night)for(int i=0;i<9;++i)for(int dir=-1;dir<=1;dir+=2)alley_lights(&a,c0+(unsigned)i,dir);
+ if(speed>950){a.cx=width/2;a.cy=99+wave((int)(wall/2),1);}
+ if(mexico){a.tree=0;}
+ else if(a.night)for(int i=0;i<9;++i)for(int dir=-1;dir<=1;dir+=2)alley_lights(&a,c0+(unsigned)i,dir);
  else for(int i=0;i<7;++i)for(int dir=-1;dir<=1;dir+=2)if(alley_cell(c0+(unsigned)i,dir).type==5)a.tree=1;
  /* Day sky, or the glow of the city under a few stars; paving below the horizon. */
- for(int y=28;y<145;++y)for(int x=x0;x<x1;++x){int b=16;
+ for(int y=28;y<ctx->art_bottom;++y)for(int x=x0;x<x1;++x){int b=16;
   if(a.night){int up=a.cy-y;b=up<0?0:up<5?8:up<18?4:noise((unsigned)(x-a.cx+300)*131u+(unsigned)y*7919u)%331?0:16;}
   alley_px(&a,x,y,b);
  }
@@ -296,7 +299,7 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair){
  }
  /* Paving by scanline: shade or light pools first, then world-bound joints. */
  uint32_t last=0;int resolved=3*32*a.f;
- for(int dy=1;a.cy+dy<145;++dy){int y=a.cy+dy,z16=32*a.f*16/dy,z=z16>>4,half=AW*dy/32;
+ for(int dy=1;a.cy+dy<ctx->art_bottom;++dy){int y=a.cy+dy,z16=32*a.f*16/dy,z=z16>>4,half=AW*dy/32;
   int left=a.cx-half,right=a.cx+half;
   for(int ring=0;ring<2;++ring)for(int i=0;i<a.lights;++i){const struct alley_light *l=&a.light[i];
    int r=ring?l->r*3/4:l->r,gap=z-l->z;if(gap<0)gap=-gap;if(gap>=r)continue;
@@ -321,8 +324,17 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair){
   }
   last=course;
  }
- for(int dir=-1;dir<=1;dir+=2)for(int d=1;d<=width/2+2;++d){int x=a.cx+dir*d;if(x>=x0&&x<x1)alley_column(&a,dir,d);}
+ for(int dir=-1;dir<=1;dir+=2)for(int d=1;d<=width/2+2;++d){int x=a.cx+dir*d;if(x>=x0&&x<x1){if(mexico)mx_wall(&a,dir,d);else alley_column(&a,dir,d);}}
  alley_wires(&a);
+ if(speed>1150){
+  int reach=fd_clamp((int)(speed-1050)/140,1,16);
+  for(int k=0;k<6;++k){
+   int side=(k&1)?1:-1,dx=width/2-1-(int)((t/80+13*k)%11);
+   int y=46+(k*43)%106;
+   line(ctx,a.cx+side*dx,y,a.cx+side*(dx-reach),y+(a.cy-y)*reach/dx,ctx->ink);
+  }
+ }
+ if(mexico){mx_street(&a,c0,wall);return;}
  /* Projecting things from far to near: they cover the street behind them. */
  for(int i=9;i>=0;--i)for(int dir=-1;dir<=1;dir+=2)alley_props(&a,c0+(unsigned)i,dir,t);
  /* Petals only drift where a cherry is near. */

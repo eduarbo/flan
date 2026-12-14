@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 
-static const unsigned designs[]={19,20,21,22,23,24,25,29,30};
+static const unsigned designs[]={19,20,21,22,23,24,25,29,30,31};
 
 struct observed {unsigned imports,events;bool reject_import;unsigned reject_event;struct flan_habitat_snapshot s;struct flan_habitat_event e[128];};
 static bool imported(void *v,const struct flan_habitat_snapshot *s){struct observed *o=v;if(o->reject_import)return false;++o->imports;o->s=*s;return true;}
@@ -67,12 +67,13 @@ static void epochs_wrap_and_limits(void){
 }
 static void alley_events(void){
     struct flan_habitat_event e;
-    for(unsigned design=26;design<=31;++design){
-        bool valid=design==29||design==30;
+    for(unsigned design=26;design<=32;++design){
+        bool valid=design==29||design==30||design==31;
         assert(flan_habitat_event_make(&e,501,design,72,0,true,0)==valid);
-        assert(flan_habitat_event_valid(design)==valid);
+        assert(flan_habitat_event_valid(flan_habitat_tag(design))==valid);
+        if(valid)assert(flan_habitat_event_design(e.word)==design&&!flan_habitat_command(e.word));
         assert(flan_habitat_size(design)==(valid?44u:0u));
-        assert(flan_habitat_payload_study(design)==(design==30?43u:valid?42u:255u));
+        assert(flan_habitat_payload_study(design)==(design==31?44u:design==30?43u:valid?42u:255u));
     }
     struct flan_habitat_rx r;struct observed o;boot(&r,&o,29,3,10,500);
     assert(event(&r,3,11,501,29,0,&o)==FLAN_HABITAT_EVENT&&o.events==1);
@@ -125,7 +126,7 @@ static void command_events(void){
     assert(send_tx(&r,&t,&o)==FLAN_HABITAT_RESYNC&&r.count==1&&!o.events);
     r.fifo[r.head].word|=1u<<15;
     assert(copy(&r,3,sample(23,10,500),&o)==FLAN_HABITAT_RESYNC&&o.imports==1&&!o.events);
-    struct flan_habitat_snapshot s=sample(23,10,500);s.design=31;
+    struct flan_habitat_snapshot s=sample(23,10,500);s.design=32;
     assert(!flan_habitat_tx_snapshot(&t,3,&s));
 }
 static void padding_and_unrelated(void){

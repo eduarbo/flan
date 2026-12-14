@@ -127,7 +127,7 @@ En Flan36, toca **Ajustes + Z** para alternar el modo. La capa suele llamarse
 **CFG** y puede estar renombrada. La izquierda indica **ECO** o **NORM** durante
 1,5 s y guarda la elección. Instala ambas mitades de la misma generación.
 
-Los 31 diseños admiten ambos modos, incluso con diseños distintos en cada mitad.
+Los 30 diseños activos admiten ambos modos, incluso con diseños distintos en cada mitad.
 
 - **Eco** viene seleccionado de inicio. Al entrar en reposo, ambas pantallas se
   pausan si alguna mitad usa batería. Con los dos USB se mantiene el ritmo habitual.
@@ -185,16 +185,16 @@ Arriba de cada pantalla va la misma cabecera, con cualquier diseño (68 × 28 px
     (en eduarbo, según la capa macOS o Winux). Los bloqueos los manda el equipo:
     macOS no tiene Bloq Núm ni Bloq Despl. La derecha lo sabe por la izquierda;
     sin enlace no muestra ninguna.
-- **El diseño** dispone de 68 × 117 píxeles entre la cabecera y la franja.
-  MAGI y Topografía aprovechan también la franja izquierda y
-  dibujan la capa dentro de la escena. En la derecha, las filas 145–159
-  siempre quedan disponibles para las teclas en efecto.
+- **El diseño** ocupa 68 × 132 píxeles debajo de la cabecera. En las filas 145–159
+  el fondo sigue visible detrás de la capa y de las teclas activas. Solo cada
+  indicador tiene fondo opaco. En MAGI y Topografía la capa forma parte de la escena.
+  Los controles y los efectos de los juegos quedan fuera del área jugable.
 
 **Estado** permite probar uso, reposo, USB, carga, batería baja, pila agotada,
 carga detenida, desconexión, mitades separadas y otra capa. No cambia el firmware guardado.
 
 El catálogo está siempre visible, con previews estáticos del C nativo: busca,
-las 23 opciones aparecen juntas, sin paginación. Pulsa una tarjeta para animarla en el par principal. **Ambas**, **Izquierda** y **Derecha** eligen qué
+las 30 opciones aparecen juntas, sin paginación. Pulsa una tarjeta para animarla en el par principal. **Ambas**, **Izquierda** y **Derecha** eligen qué
 configuras. Claro/oscuro se aplica a esa pantalla o combo, nunca a la página.
 
 **Comparar diseños** abre una cuadrícula plana, con búsqueda y paginación de 1 a
@@ -274,13 +274,35 @@ pantallas; la página lo muestra igual en el par en vivo:
 - **Topografía:** curvas cerradas alrededor de una cumbre por ventana.
 - **Luna, Conejito y Ninja Frog:** con la misma mascota en las dos pantallas
   hay una sola. Descansa en la mitad que menos usas y cruza a la otra cuando
-  cambias de mano. La acción **Pantalla: lanzar el palo** le lanza un palo a
-  la otra pantalla: va por él y lo trae.
+  cambias de mano. Con **Lanzar sorpresa** sale a buscar un objeto al azar.
 - **Acuario:** en las dos pantallas es un solo acuario: los animales
   cruzan de una a otra y se alimenta el lado de la mano que teclea.
 - **Vida:** en las dos pantallas, sus dos mundos son uno.
 
 Con diseños distintos, cada pantalla compone su propia escena. El mapa de calor aprovecha ese espacio para mostrar las dos manos.
+
+### Lanzar sorpresa
+
+En el perfil Eduardo pulsa **CFG + Retroceso**. Puedes asignar la acción a otra tecla en el editor. Si ya habías asignado `toss`, se conserva. Cada pantalla interpreta la misma tirada según su vista. No se cambia tu lista de favoritos.
+
+| Rareza | Peso sobre 256 | Objetos de las mascotas |
+|---|---:|---|
+| Común | 128 | Pelota, hueso, globo, zanahoria, pan, avión, nota, ovillo |
+| Poco común | 64 | Limón, taco, pez, dogo, chile, patín, maraca, dona |
+| Rara | 36 | Cascabel, fósil, corazón, hongo, café, cohete, cinta, luna |
+| Épica | 18 | Bola disco, llave, medusa, dado, flan, platillo, corona, vinilo |
+| Legendaria | 8 | Estrella, diente de dragón, ajolote, fantasma, volcán, satélite, máscara, portal |
+| Cósmica | 2 | Sol negro, huevo cósmico, kraken, cubo, cometa, singularidad, ojo, infinito |
+
+Los destellos sobre la mascota indican el nivel, de uno a seis. Otro toque vuelve a lanzar desde su posición actual. Un taco atrae perros y en las tiradas épicas puede cruzar una serpiente. En las cósmicas aparece el kraken con una órbita de objetos.
+
+- En **3D** salta a otra figura rotulada. En **Fractales** cambia la fase de la espiral de Julia. En **Ojos** la mirada sigue un giro.
+- En **Callejón**, **Callejón mexicano**, **Viaje en bici** y **Expreso** cambia el ritmo temporalmente. El callejón mexicano alterna tacos, dogos y el baile del Dr. Simi. El movimiento acelera con tu tecleo.
+- En **Bosque** cruza una estela de luces. El zorro trota sobre la curva del puente. **Abismo** desciende sin fondo y cada criatura conserva su trayectoria aunque comience otro encuentro.
+- En **Snake**, **Rebote** y **Pong** se anima el borde inferior sin tocar al jugador, la pelota ni el marcador.
+
+Si los dos lados tienen el mismo inicio y los mismos favoritos, **CFG + O** y **CFG + U** vuelven a alinearlos al avanzar o retroceder. Los inicios o favoritos distintos conservan recorridos independientes. Instala las dos mitades de la misma versión.
+
 
 MAGI muestra la capa bajo su consola y Topografía en una placa junto al WPM. Ciudad usa la franja inferior compartida. El candado indica una capa fija.
 
@@ -288,7 +310,7 @@ MAGI muestra la capa bajo su consola y Topografía en una placa junto al WPM. Ci
 |---|---|
 | Bongo Cat | Gato con acentos del golpe, historial de WPM y sucesos ocasionales. Pinball en la derecha: paletas por mano, rebotes, puntuación acotada y demostración lenta en reposo. |
 | Ramiel | Diez formas geométricas se abren, defienden, cargan y atacan; en pareja hay un solo ángel, a la derecha. Las baterías de Tokio-3 ocupan la izquierda y el disparo cruza la separación física. A solas conserva al ángel y su ciudad. |
-| Luna, Conejito y Ninja Frog | Luna corre junto a pinos anclados al relieve, con luna de noche y sol de día. Conejito da saltos breves sobre la hierba y recupera el ciclo de carrera. Ninja Frog gira sobre piedras y juncos. El palo cae sobre el sendero. A solas, el suelo avanza con la distancia recorrida y se queda quieto al descansar. En pareja, la cámara es fija: la mascota cruza y descansa entera en una mitad, también en reposo o con batería baja. |
+| Luna, Conejito y Ninja Frog | Luna corre junto a pinos anclados al relieve, con luna de noche y sol de día. Conejito da saltos breves sobre la hierba y recupera el ciclo de carrera. Ninja Frog gira sobre piedras y juncos. Cada objeto puede rebotar, flotar o hacer saltar a la mascota. A solas, el suelo avanza con la distancia recorrida y se queda quieto al descansar. En pareja, la cámara es fija: la mascota cruza y descansa entera en una mitad, también en reposo o con batería baja. |
 | MAGI | Consola de actividad y capa; pulsos al teclear y lectura de velocidad. La inspiración es visual, sin nombres de personajes. |
 | Sonar | La izquierda dibuja la onda del WPM y la derecha barre el radar. Los contactos aparecen al alcanzarlos el barrido y se apagan gradualmente. Cada eco nace en la posición de una tecla local y completa su expansión, incluso durante una ráfaga. |
 | Topografía y Plasma | Las teclas guían la colina o la gota por la cuadrícula de esa mitad. El relieve crece mientras tecleas y se disipa al parar. En eco las curvas y el plasma siguen moviéndose despacio. |
@@ -324,6 +346,16 @@ y suspensión, cada uno con lo que hace y su rango. Los tiempos se cambian con �
 y + o escribiendo el valor. Se guardan al cambiarlos; un valor fuera de rango
 explica por qué, queda marcado y no se guarda. eduarbo conserva la repetición
 de toque en 0 para sus gestos.
+
+**Bloqueo de capa** mantiene activa una capa al soltar su tecla. Mantenla sola
+durante 3 s. Pulsa la misma tecla o Esc para salir de inmediato. El teclado
+consume esa pulsación. Si usas otra tecla antes del plazo, la capa funciona
+solo mientras la mantienes. Puedes elegir de 1 a 10 s o 0 para desactivar el
+gesto. El cambio de tiempo se aplica al generar e instalar el firmware.
+
+En el mapa eduarbo, mantén **Tab** para fijar Símbolos. Los acordes de Ajustes
+y Funciones conservan su comportamiento. Para fijar otra capa, asigna a una
+tecla **Mantener capa** o una tecla de toque con capa al mantener.
 
 **Tecla GUI** elige cómo se ve GUI en la pantalla derecha: **⌘ Command**
 o **⊞ Windows**. El teclado no puede saber qué sistema usa el equipo, así que

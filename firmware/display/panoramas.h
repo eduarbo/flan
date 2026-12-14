@@ -7,7 +7,7 @@ struct flan_input;
 /* Phase is Q8 scene milliseconds at the last input, never at the last frame. */
 struct flan_panorama_clock { uint64_t phase; uint32_t at; uint16_t from,target; bool started; };
 struct flan_panorama {
-    struct flan_panorama_clock clocks[8];
+    struct flan_panorama_clock clocks[9];
     uint8_t *pixels;
     int ox, ink, origin, art_bottom, hunt_x, hunt_y, hunt_a;
 };

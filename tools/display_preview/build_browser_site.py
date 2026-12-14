@@ -63,7 +63,7 @@ def main():
     (out / 'previews').mkdir(exist_ok=True)
     for old in (out / 'previews').glob('*.png'):
         if old.name.split('-')[0] in ('9','17','18'):old.unlink()
-    for design in [i for i in range(31) if i not in (9,17,18)]:
+    for design in [i for i in range(33) if i not in (9,17,18)]:
         for side in ('left', 'right'):
             for theme in ('light', 'dark'):
                 name = f'{design}-{side}-{theme}.png'

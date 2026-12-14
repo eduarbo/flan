@@ -202,10 +202,9 @@ is the left half's message to the right ([both displays](#both-displays-as-one-s
 The existing dedicated display queue and baseline LVGL tick stay intact.
 This stops additional animation work, not every timer in ZMK.
 
-Both displays end in a band of 68 × 15 px, rows 145-159, with what the two halves
-share, shown once (`flan_layer_draw()` and `flan_keys_draw()` in `header.c`):
+Both displays render through row 159. Only occupied chips cover the scene in rows 145–159. Shared indicators appear once (`flan_layer_draw()` and `flan_keys_draw()` in `header.c`):
 
-- **Left, the layer:** its short name in a 66 × 13 px ticket, outlined on the
+- **Left, the layer:** its short name in a 13 px tall ticket fitted to the text, outlined on the
   base layer (eduarbo: macOS or Winux, ZMK's layer 0 or 1; the others: layer 0)
   and filled on any other; a padlock when it stays on with every key up (a
   toggled layer), a dot while it waits for its one use. No layout makes a
@@ -268,7 +267,7 @@ the console footer, Topografía on a plate with the WPM, Ciudad on a plate in th
 | Nutria | Fixed overhead view of a tidal pool. The otter floats on its back inside broken rings. To forage its body sinks until only the head stands out of the water; it looks, ducks, and swims below as an outline. Rings open where it surfaces head first, it looks both ways and lies back to open the shell on its chest stone. In a pair one otter crosses between adjacent viewports. A hunt finishes before another can start. |
 | Nutria · Retrato | A close overhead camera follows the face and forepaws on the surface and pulls back on the dive. |
 | Nutria · Madre y cría | A smaller pale-faced pup floats at its mother's shoulder, stays behind on the surface during the hunt and rejoins her on her return. Each animal occupies one position in the shared pool. |
-| Acuario | Jelly bell and filaments deform out of phase, fins and octopus arms articulate. A small hunter retreats from the puffer. A frontal shark fills the tank at the bite, clears the glass and leaves the tank to repopulate. |
+| Acuario | Jelly bell and filaments deform out of phase, fins and octopus arms articulate. A small hunter retreats from the puffer. A shark approaches from the front as the fish flee, bites and swims below the window. |
 | Ojos | The pupils ease toward a typing hand or follow a slow idle path. The lids blink on a shared beat. The left keeps a WPM trace. |
 | Balanza | Hand shares move the plank gradually. Suspended pans carry the weights, clear of the narrow support even at 100/0. A single display shows the whole plank and, when both hands are known, the split. Without split data it reports observed key presses. |
 | Mapa de calor | A paired map gives each hand 18 large keys. A single map stacks both hands and their finger loads. The right receives two packed words from the central at most four times a second while heat changes. Old 43-field preview input lines still work. Optional fields 43 and 44 each hold nine three-bit levels. |
@@ -334,7 +333,7 @@ run again (about four minutes on this Mac).
 # Use the pinned toolchain/environment from docs/firmware.md.
 sh tools/build_firmware.sh
 python3 tools/check_firmware.py --zephyr "$FLAN36_ZMK_WORKSPACE/zephyr" \
-  --report build/display-preview/stock-firmware-check.json
+  --report build/display-preview/stock-firmware-check-20261213.json
 FLAN36_DISPLAY_PROFILE=companions sh tools/build_firmware.sh
 python3 tools/check_firmware.py --zephyr "$FLAN36_ZMK_WORKSPACE/zephyr" --profile companions
 python3 tools/display_preview/build.py
@@ -350,22 +349,22 @@ to the binaries. Do not promote candidates or push main without owner approval:
 publishing changes the site's firmware downloads.
 
 ```sh
-clang -std=c11 -O1 -g -fsanitize=address,undefined -Wall -Wextra -Werror \
-  -Ifirmware/display tools/display_preview/test_ported.c \
-  firmware/display/{render,drawing,header,scenes,assets,duo,life,city,aquarium,solid}.c -o build/display-preview/test-ported
-build/display-preview/test-ported
-clang -std=c11 -O1 -g -fsanitize=address,undefined -Wall -Wextra -Werror -Wno-misleading-indentation \
-  -Ifirmware/display tools/display_preview/test_life.c \
-  firmware/display/{render,drawing,header,scenes,assets,duo,life,city,aquarium,solid}.c -o build/display-preview/test-life
-build/display-preview/test-life
-clang -std=c11 -O1 -g -fsanitize=address,undefined -Ifirmware/display \
-  tools/display_preview/test_seam.c \
-  firmware/display/{render,drawing,header,scenes,assets,duo,life,city,aquarium,solid}.c -o build/display-preview/test-seam
-build/display-preview/test-seam
-clang -std=c11 -O1 -g -fsanitize=address,undefined -Ifirmware/display \
-  tools/display_preview/test_food.c \
-  firmware/display/{render,drawing,header,scenes,assets,duo,life,city,solid}.c -o build/display-preview/test-food
-build/display-preview/test-food
+# From the repository root, in zsh or bash. Output stays in a temporary directory.
+(
+  set -e
+  work=$(mktemp -d)
+  trap 'python3 -c "import shutil,sys;shutil.rmtree(sys.argv[1])" "$work"' EXIT
+  root=$PWD
+  cd "$work"
+  flags=(-std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -I"$root/firmware/display")
+  clang "${flags[@]}" -c "$root"/firmware/display/{render,drawing,header,scenes,assets,duo,life,city,aquarium,solid,panoramas,otter_native,game_sync,game_runtime}.c
+  for test in surprise life seam timeline habitat_link habitat_runtime game_display ported; do
+    clang "${flags[@]}" "$root/tools/display_preview/test_$test.c" ./*.o -o "$test"
+    "./$test"
+  done
+  clang "${flags[@]}" "$root/tools/display_preview/test_food.c" $(printf '%s\n' ./*.o | grep -v '/aquarium.o$') -o food
+  ./food
+)
 python3 tools/display_preview/check_ported.py "${CROSS_COMPILE}nm"
 FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_ported.cjs
 FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_input.cjs
@@ -470,12 +469,19 @@ is bound to it), that ZMK's split runs on the right half. `duo.h` defines it:
 |---|---|
 | `param1` | the left half's clock, in ms |
 | `param2` 0–9, 10–19 | presses of the left and of the right hand, wrapping at 1024 |
-| `param2` 20–22, 23 | layer; hold (keys sow nothing in the automaton) |
-| `param2` 24–26 | sticks thrown, wrapping at 8 |
-| `param2` 27–30, 31 | the left display's design; rest (the keyboard is not in use) |
-| position | the right display's design as the left takes it, and as it was built |
+| `param2` 20–24, 25 | left design, Life hold |
+| `param2` 26–28, 29 | surprise serial modulo eight, rest |
+| `param2` 30–31 | high bits of the right default |
+| position | right design and the three low bits of the right default |
 
-It goes at once for a layer, a stick, a design or rest; at most every 200 ms
+Only right-hand Life can request HOLD. HOLD with right IDs 17–23 or 25–31
+encodes the presence of slot 32, the other two IDs and the actual HOLD bit.
+This preserves nine bytes on the wire. Separately, habitat INPUT 18 carries
+Callejón mexicano because INPUT 31 already encodes Nutria commands.
+Snapshots and saved settings use the actual IDs. Update both halves together.
+
+Changes of design, surprise or rest go immediately. A selection repeats once
+after 250 ms. Other activity goes at most every 200 ms
 while the hands type; every 4 s otherwise, so the right keeps the clock; and not
 at all at rest. Both halves act on the same messages with the same code
 (`flan_duo_apply`), each by the message's own clock, so neither needs to know
@@ -492,8 +498,11 @@ message took to arrive: the quickest message sets it (`flan_clock_offset`).
   become one scene across both displays (`flan_duo_pet`, world coordinates with
   adjacent 68-pixel viewports in a 136-pixel world). The right display also reacts to
   the left hand's typing, and stays awake while the left half reports use.
-- **The stick.** `flan,display-toss` (node `dtoss`, binding `&toss`), compiled
-  only when a key is bound to it, on the left half.
+- **Surprise.** `flan,display-toss` (node `dtoss`, binding `&toss`), compiled
+  only when a key is bound to it, on the left half. The shared timestamp,
+  hand counters and serial select from 48 sprites in six tiers. Each design
+  responds locally. Games draw the extra effect only below the playing area.
+  No new periodic timer or persistent setting is used.
 
 **Vida** (`life.h`) is a world that lasts: Conway's rule for a whole row at
 once on 64-bit words, 44 × 40 cells in 220 bytes, a land of 22 × 40 per display.
@@ -1127,7 +1136,7 @@ keyboard: powering off and waking by key, with USB and on battery, is untested.
 The Eduardo profile binds `&pmode` instead of Boot at the former settings
 position. Only explicit edits can add Boot to this profile. The generated
 pair uses the revI module and one shared choice, persisted on the left.
-All 31 designs use the same policy, including different designs on the two halves.
+All 30 active designs use the same policy, including different designs on the two halves.
 Eco pauses both linked displays at idle when either half runs on battery.
 Each half falls back to its own supply when disconnected. Normal preserves
 each design's native cadence. Both modes respect low charge. Each status header uses its local supply.
@@ -1332,9 +1341,13 @@ Both halves must run this revision together; the radio packet format is unchange
 `test_seam.c` compares every covered original sprite pixel in both themes and
 directions, one pixel at a time across the join, including forced standby and low-cell
 parking. Quiet sync packets cannot start a new walk. Rest always places the
-complete sprite in its destination window. `test_food.c` also verifies that
-the shark hides every old scene pixel at the bite. These are digital checks,
-not tests of radio delivery or the physical displays.
+complete sprite in its destination window. These are digital checks. Radio
+delivery and physical displays require a keyboard.
+
+`test_food.c` has two outstanding failures also reproduced on `99dbbe7`.
+The fish move up to 6 vertical pixels per 125 ms where the test expects at
+most 4. The bite silhouette leaves some background visible where the test
+expects full occlusion. These assertions remain in place.
 
 Original code studies remain outside the firmware catalog, pending art choice.
 The earlier procedural otters were rejected; they are not approved alternatives.
@@ -1411,13 +1424,13 @@ with the same `FLAN36_PLAYWRIGHT_MODULE` setting. The simulator still renders
 inside the browser; this change only affects local static-file delivery.
 
 
-### Current local catalog and release review (2026-12-02)
+### Current local catalog and release review (2026-12-13)
 
-The local firmware contains all 28 active designs, including Órbita, Bosque,
-Expreso, Abismo, Nutria, Canales, Paraíso, Snake, Rebote, Pong, Callejón and
-Viaje en bici. Three retired slots remain reserved for compatibility. Browser
+The local firmware contains all 30 active designs, including Órbita, Bosque,
+Expreso, Abismo, Nutria, Canales, Paraíso, Snake, Rebote, Pong, Callejón,
+Viaje en bici, Callejón mexicano and Fractales. Three retired slots remain reserved for compatibility. Browser
 URLs keep their historical IDs; `review-catalog.js` maps them to native IDs
-0–30 for saved configurations.
+0–32 for saved configurations.
 Historical study modules remain only for local regression checks; the offline
 cache and release candidate exclude their duplicate binaries and thumbnails.
 `FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node tools/display_preview/check_native_catalog.cjs`
@@ -1431,7 +1444,7 @@ exercises the actual editor, saved JSON and local compiler with Nutria/Pong and 
 Vértigo, Entre mareas, Relojería, previous Bongo companions and older otters remain
 retired. Bongo Cat's second screen is Pinball.
 
-Pantallas displays all 26 static pairs without pagination. Selecting a design
+Pantallas displays all 30 static pairs without pagination. Selecting a design
 animates only that pair. Animated comparison is a separate mode, with search and
 1–12 items per page. Themes belong to each display/combo. Homepage cards link to
 the same configurator; preview URLs do not overwrite saved firmware settings.

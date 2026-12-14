@@ -331,9 +331,9 @@ static __attribute__((noinline)) void gallery_view(uint8_t *p,const struct flan_
     if(flan||shape==TORUS){solid(p,c,shape,s->dark,false);if(flan)shine(p,c);}
     else lattice(p,c,shape,s->dark);
 }
-void flan_solid_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,struct flan_mesh *mesh) {
+void flan_solid_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,struct flan_mesh *mesh,unsigned offset) {
     /* A coordinated gallery, not a split object: each panel always owns a complete sculpture. */
-    int id=(int)((t/16000u+(s->side?2u:0u))%GALLERY_SIZE);
+    int id=(int)((t/16000u+offset+(s->side?2u:0u))%GALLERY_SIZE);
     gallery_view(p,s,t,drive,bottom,id,mesh);
     unsigned elapsed=t%16000u;
     if(elapsed>14000) {
@@ -346,7 +346,12 @@ void flan_solid_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t
             int bit=x*160+159-y;fd_set(p,bit,fd_bit(next,bit));
         }
     }
-    if(!s->side)flan_sparkline(p,s,6,bottom-12,56,10,s->dark);
+    /* Switch captions once at mid-wipe so the lettering never tears. */
+    static const char *const names[GALLERY_SIZE]={"FLAN","TESSERACT","TOROIDE","MOBIUS"};
+    int label=(id+(elapsed>=15000))%GALLERY_SIZE;
+    fd_center(p,names[label],32,1,s->dark);
+    if(label==MOBIUS){fd_pixel(p,23,30,s->dark);fd_pixel(p,25,30,s->dark);}
+    if(!s->side)flan_sparkline(p,s,6,FLAN_BAND_Y-12,56,10,s->dark);
 }
 
 /* The battle uses the existing mesh scratch; no additional scene state. */
@@ -365,14 +370,14 @@ static void battle_beam(uint8_t *p,int x0,int y0,int x1,int y1,int age,int durat
 void flan_ramiel_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,struct flan_mesh *mesh){
     uint32_t clock=t+drive/4u;
     struct ramiel_battle battle=ramiel_encounter(clock);const struct ramiel_battle *b=&battle;
-    int cycle=b->phase,ink=s->dark,readout=s->side?0:26;
+    int cycle=b->phase,ink=s->dark,readout=s->side?0:bottom-FLAN_BAND_Y+26;
     bool pair=s->shared==2;int width=pair?136:68,off=pair?flan_world_x(s->side):0;
     int cam=ramiel_camera(clock),hit=ramiel_hit_age(b);
     int shock=hit<650?(650-hit)*SIN(hit*256/280)/650:0;
     struct flan_stage *c=&mesh->stage;
     *c=(struct flan_stage){.mesh=mesh,.top=FLAN_HEADER_ROWS,.bottom=bottom-readout,
         .ambient=40,.diffuse=200,.gloss=230,.scale=256,
-        .cx=ramiel_centre(clock,width)-off,.cy=FLAN_HEADER_ROWS+(bottom-26-FLAN_HEADER_ROWS)*50/100,
+        .cx=ramiel_centre(clock,width)-off,.cy=FLAN_HEADER_ROWS+(FLAN_BAND_Y-26-FLAN_HEADER_ROWS)*50/100,
         .focal=102,.dist=300,.pitch=-7,.floor=-126};
     c->yaw=(int)(clock%12000u*256u/12000u)+shock/18;
     c->tilt=(6*SIN(clock%9000u*256u/9000u)>>8)+shock/32;

@@ -20,6 +20,10 @@ struct gs_context {
 };
 enum gs_result { GS_OK, GS_DUPLICATE, GS_STALE, GS_INVALID, GS_GAP, GS_FULL };
 struct gs_packet { uint32_t p1,p2; };
+struct gs_checkpoint {
+ uint32_t tick;
+ uint8_t bytes[GS_SNAPSHOT_MAX],length,applied;
+};
 enum gs_type { GS_BEGIN=0, GS_INPUT=1, GS_HEART=2, GS_SNAP_BEGIN=3,
  GS_SNAP_DATA=4, GS_SNAP_END=5, GS_STOP=6 };
 struct gs_tx {
@@ -52,6 +56,7 @@ bool gs_restore(struct gs_context *c,const uint8_t *data,size_t length,
 
 struct gs_packet gs_input_packet(struct gs_event e,uint16_t epoch);
 enum gs_result gs_receive_input(struct gs_context *c,struct gs_packet p);
+enum gs_result gs_replay_input(struct gs_context *c,struct gs_packet p,const struct gs_checkpoint *base);
 bool gs_tx_begin(struct gs_tx *tx,const struct gs_context *c,uint8_t id);
 bool gs_tx_next(struct gs_tx *tx,struct gs_packet *p);
 /* Returns OK only after an entire valid snapshot is adopted; DUPLICATE means

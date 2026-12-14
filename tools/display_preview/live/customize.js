@@ -99,7 +99,8 @@ export function normalizeConfig(data){
  const kept=current?data.layers:defaultLayers(keymap);checkLayers(kept,keymap);const layers=kept.length;
  // `gui: 'windows'`: GUI's icon among the keys in effect; left out, Command. eduarbo's layers give it.
  // `boot`: what the displays show while a half starts; left out, nothing.
- if(!s||fields(Object.fromEntries(Object.entries(s).filter(([k])=>k!=='gui'&&k!=='boot')))!=='idleMs,name,quickTap,sleepMs,tappingTerm'||typeof s.name!=='string'||!/^[A-Za-z0-9][A-Za-z0-9 _-]{0,15}$/.test(s.name))throw Error(tr('Usa un nombre de 1 a 16 letras sin acentos, números, espacios, - o _','Use a name of 1 to 16 letters without accents, numbers, spaces, - or _'));
+ if(!s||fields(Object.fromEntries(Object.entries(s).filter(([k])=>k!=='gui'&&k!=='boot'&&k!=='layerLockMs')))!=='idleMs,name,quickTap,sleepMs,tappingTerm'||typeof s.name!=='string'||!/^[A-Za-z0-9][A-Za-z0-9 _-]{0,15}$/.test(s.name))throw Error(tr('Usa un nombre de 1 a 16 letras sin acentos, números, espacios, - o _','Use a name of 1 to 16 letters without accents, numbers, spaces, - or _'));
+ if('layerLockMs' in s&&(!current||!Number.isInteger(s.layerLockMs)||s.layerLockMs%1000||s.layerLockMs<0||s.layerLockMs>10000))throw Error(tr('Bloqueo de capa de 0 a 10 segundos enteros','Layer lock requires 0–10 whole seconds'));
  if('gui' in s&&(s.gui!=='windows'||keymap==='eduarbo'))throw Error(tr('Configuración no compatible','Unsupported configuration'));
  if('boot' in s&&!bootTreatments.includes(s.boot))throw Error(tr('Configuración no compatible','Unsupported configuration'));
  for(const [field,low,high]of [['tappingTerm',120,400],['quickTap',0,300],['idleMs',10000,300000],['sleepMs',60000,3600000]])if(!Number.isInteger(s[field])||s[field]<low||s[field]>high)throw Error(tr('Fuera de rango: ','Out of range: ')+{tappingTerm:tr('Mantener (120–400 ms)','Hold (120–400 ms)'),quickTap:tr('Repetir toque (0–300 ms)','Quick tap (0–300 ms)'),idleMs:tr('Reposo de pantallas (10–300 s)','Display idle (10–300 s)'),sleepMs:tr('Suspensión (1–60 min)','Sleep (1–60 min)')}[field]);
@@ -133,7 +134,7 @@ export function normalizeConfig(data){
  }
  // One field order, whatever the source: two equal configurations must compare equal as text.
  return structuredClone({schema:SCHEMA,keyboard,keymap,layers:kept.map(l=>({source:l.source,name:l.name,short:l.short})),left:displays.left,right:displays.right,
-  settings:{name:s.name,tappingTerm:s.tappingTerm,quickTap:s.quickTap,idleMs:s.idleMs,sleepMs:s.sleepMs,...(s.gui==='windows'?{gui:'windows'}:{}),...(s.boot?{boot:s.boot}:{})},
+  settings:{name:s.name,tappingTerm:s.tappingTerm,quickTap:s.quickTap,idleMs:s.idleMs,sleepMs:s.sleepMs,...('layerLockMs' in s?{layerLockMs:s.layerLockMs}:{}),...(s.gui==='windows'?{gui:'windows'}:{}),...(s.boot?{boot:s.boot}:{})},
   bindings:[...bindings].sort((a,b)=>a.layer-b.layer||a.position-b.position).map(e=>({layer:e.layer,position:e.position,action:Object.fromEntries(Object.keys(e.action).sort().map(k=>[k,e.action[k]]))}))});
 }
 export function customBinding(a,profile){
@@ -190,7 +191,7 @@ export function customizeProfile(base,config){
  let p=structuredClone(base);if(!config)return p;
  p=withLayers(p,config.layers||defaultLayers(p.id));
  for(const e of config.bindings)p.layers[e.layer].bindings[e.position]=customBinding(e.action,p.id);
- p.tappingTerm=config.settings.tappingTerm;p.quickTap=config.settings.quickTap;return p;
+ p.tappingTerm=config.settings.tappingTerm;p.quickTap=config.settings.quickTap;p.layerLockMs=config.settings.layerLockMs??3000;return p;
 }
 export function customLegend(a){
  if(a.type==='none')return {tap:'',hold:''};if(a.type==='trans')return {tap:'↓',hold:''};
@@ -208,7 +209,7 @@ export function customLegend(a){
  if(a.type==='sticky')return {tap:{LCTRL:'Ctrl',LSHFT:'Shift',LALT:'Alt',LGUI:'⌘'}[a.mod],hold:tr('1 tecla','1 key')};
  if(a.type==='repeat')return {tap:tr('Repetir','Repeat'),hold:''};
  if(['design','designprev'].includes(a.type))return {tap:a.type==='designprev'?tr('‹ Diseño','‹ Design'):tr('Diseño ›','Design ›'),hold:{left:tr('Izq','Left'),right:tr('Der','Right'),both:tr('Ambas','Both')}[a.target]};
- if(a.type==='toss')return {tap:tr('Palo','Stick'),hold:''};
+ if(a.type==='toss')return {tap:tr('Azar','Toss'),hold:''};
  if(a.type==='game')return {tap:gameLabels[a.control],hold:tr('Juego','Game')};
  if(a.type==='click')return {tap:{left:tr('Clic','Click'),right:tr('Clic der.','Right click'),middle:tr('Clic central','Middle click')}[a.button],hold:''};
  if(a.type==='pointer')return {tap:tr('Puntero ','Pointer ')+{up:'↑',down:'↓',left:'←',right:'→'}[a.dir],hold:''};

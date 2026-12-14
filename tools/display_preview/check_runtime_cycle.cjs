@@ -11,6 +11,28 @@ const h=require('./firmware_page.cjs');
  await press(1);await p.waitForFunction(()=>flanFirmware.displays().shown.left===16&&flanFirmware.displays().shown.right===16);
  assert.deepEqual(await h.current(p),config);assert.deepEqual(await p.evaluate(()=>flanFirmware.displays().themes),{left:'light',right:'dark'});
  await p.locator('[data-jump=settings]').click();
+ const lock=p.locator('#setting-layerLockMs');
+ assert.equal(await lock.inputValue(),'3');
+ const setLock=async s=>{
+  await lock.fill(String(s));await lock.dispatchEvent('change');
+  await p.waitForFunction(s=>(flanFirmware.config().settings.layerLockMs??3000)===s*1000,s);
+ };
+ await setLock(1);await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='true');
+ assert.equal(await lock.inputValue(),'1');
+ await p.locator('[data-jump=keys]').click();await h.mode(p,'test');
+ const thumb=p.locator('#keymap-board [data-position="34"]');
+ const thumbDown=async()=>thumb.dispatchEvent('pointerdown',{pointerId:1,pointerType:'mouse',button:0});
+ const thumbUp=async()=>thumb.dispatchEvent('pointerup',{pointerId:1,pointerType:'mouse',button:0});
+ for(const exit of [34,30]){
+  await thumbDown();await p.waitForTimeout(1100);await thumbUp();
+  assert.equal((await h.keys(p)).layer,4);
+  await press(16);assert.equal((await h.keys(p)).layer,4);
+  await press(exit);assert.equal((await h.keys(p)).layer,0);
+ }
+ await thumbDown();await press(16);await p.waitForTimeout(1100);await thumbUp();
+ assert.equal((await h.keys(p)).layer,0);
+ await p.locator('[data-jump=settings]').click();await setLock(0);await setLock(3);
+ assert.deepEqual(await h.current(p),config);
  // The boot treatment is a saved setting: choosing one stores it and plays it; none stores nothing.
  assert.ok(await p.locator('#boot-replay').isDisabled());
  await p.evaluate(()=>{window.replays=0;document.getElementById('boot-replay').addEventListener('click',()=>window.replays++);});
@@ -28,5 +50,41 @@ const h=require('./firmware_page.cjs');
  assert.deepEqual(await h.current(p),{...config,settings:{...config.settings,boot:'meet'}});
  await p.locator('#setting-boot [data-boot=""]').click();await p.waitForFunction(()=>!('boot' in flanFirmware.config().settings));
  assert.ok(await p.locator('#boot-replay').isDisabled());assert.deepEqual(await h.current(p),config);
- assert.deepEqual(errors,[]);console.log('PASS: saved favorites, previous/next wrap through real keymap, independent themes and the boot treatment as a saved setting, played only once saved');
+ // Native IDs 25–27 have historical preview IDs 57–59.
+ const sample=h.config('eduarbo',[25,'light'],[25,'dark'],{bindings:[
+   ...config.bindings,{layer:0,position:2,action:{type:'design',target:'right'}},
+   {layer:0,position:3,action:{type:'designprev',target:'left'}}]});
+ sample.left.favorites=sample.right.favorites=[25,26,27];
+ const loadPair=async pair=>{
+   assert.equal(await h.load(p,pair),'Configuración importada.');
+   await p.locator('[data-jump=keys]').click();await h.mode(p,'test');
+ };
+ const expectPair=async(left,right)=>assert.deepEqual(await p.evaluate(()=>flanFirmware.displays().shown),{left,right});
+ await loadPair(sample);
+ await press(2);await expectPair(57,58);
+ await press(1);await expectPair(58,58);
+ await press(3);await expectPair(57,58);
+ await press(0);await expectPair(59,59);
+ assert.deepEqual(await h.current(p),sample);
+ await loadPair({...sample,right:{...sample.right,design:26}});
+ await press(1);await expectPair(58,59);
+ await loadPair({...sample,right:{...sample.right,favorites:[25,27]}});
+ await press(1);await expectPair(58,59);
+ const extra=h.config('eduarbo',[31,'light'],[31,'dark'],{bindings:[
+   ...config.bindings,{layer:0,position:4,action:{type:'toss'}}]});
+ extra.left.favorites=extra.right.favorites=[0,31,32];
+ await loadPair(extra);await expectPair(63,63);
+ await press(1);await expectPair(64,64);await press(1);await expectPair(0,0);
+ await press(0);await expectPair(64,64);
+ await p.waitForFunction(()=>flanPorted.inspect().sync!==null);
+ const before=await p.evaluate(()=>flanPorted.inspect().sync.toss);
+ await press(4);await p.waitForFunction(old=>flanPorted.inspect().sync.toss!==old,before,{timeout:5000});
+ assert.deepEqual(await h.current(p),extra);
+ for(const id of [63,64]){
+   await p.goto(h.base+'/configure/?left='+id+'&right='+id+'#displays');
+   await p.waitForFunction(()=>document.body.dataset.ready==='true'&&flanFirmware.displays().frames?.left?.frame);
+   await expectPair(id,id);
+   assert.deepEqual(await h.current(p),extra);
+ }
+ assert.deepEqual(errors,[]);console.log('PASS: extended cycle, surprise and deep links, favorites, one-sided Snake recovery, mixed presets, independent themes and boot treatment');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

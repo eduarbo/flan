@@ -199,15 +199,15 @@ def main():
         h.update(band=2, name=name, base=base, mark=mark, dark=dark)
         return draw(exe, [tuple(h.values())], 160)[0]
     plain, held, kept, once = layer('MAC'), layer('FN', base=0), layer('GAME', base=0, mark=1), layer('SYM', base=0, mark=2)
-    assert region(plain, 1, band + 1, 66, 13)[0] == '.' + '#' * 64 + '.' and region(plain, 1, band + 1, 66, 13)[6][:2] == '#.'
-    assert region(held, 1, band + 1, 66, 13)[6][:2] == '##' and region(held, 0, band, 68, 1) == ['.' * 68]
-    for frame, inked in ((plain, 0), (held, 1)):
-        columns = [x for x in range(2, 66) for y in range(band + 3, band + 12) if frame[y][x] == inked]
+    assert region(plain, 20, band + 1, 28, 13)[0] == '.' + '#' * 26 + '.' and region(plain, 20, band + 1, 28, 13)[6][:2] == '#.'
+    assert region(held, 23, band + 1, 22, 13)[6][:2] == '##' and region(held, 0, band, 68, 1) == ['.' * 68]
+    for frame, inked, edge in ((plain, 0, 20), (held, 1, 23)):
+        columns = [x for x in range(edge+1, 67-edge) for y in range(band + 3, band + 12) if frame[y][x] == inked]
         assert abs((min(columns) - 1) - (66 - max(columns))) <= 1, 'the name centred'
     # GAME and its padlock, 3 px apart, centred together: the padlock in paper on the filled ticket.
     padlock = ['.###.', '#...#', '#...#', '#####', '##.##', '##.##', '#####']
     assert region(kept, 1 + (66 - 31) // 2 + 26, band + 4, 5, 7) == [r.replace('#', '_').replace('.', '#').replace('_', '.') for r in padlock]
-    assert region(once, 64, band, 3, 3) == ['.##', '.##', '...'], 'the dot over its corner'
+    assert region(once, 45, band, 3, 3) == ['.##', '.##', '...'], 'the dot over its corner'
     assert layer('MAC', dark=1)[band:] == [[1 - v for v in r] for r in plain[band:]], 'dark: inverted'
     assert layer('mac') == plain, 'the font has capitals only'
     # 11. The pages read the way to the computer as the firmware does (live/header.js).

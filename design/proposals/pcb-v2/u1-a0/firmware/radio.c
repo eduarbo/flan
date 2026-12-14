@@ -148,6 +148,11 @@ int __wrap_raise_zmk_position_state_changed(struct zmk_position_state_changed ev
         k_spin_unlock(&pace_lock, key);
         if (resume) restart_link_check(0);
     }
+#if CONFIG_FLAN_LAYER_LOCK_MS > 0
+    /* Even a consumed unlock must count as physical activity on this link. */
+    extern bool flan_lock_consume(const struct zmk_position_state_changed *event);
+    if (flan_lock_consume(&ev)) return 0;
+#endif
     return __real_raise_zmk_position_state_changed(ev);
 }
 

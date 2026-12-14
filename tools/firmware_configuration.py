@@ -15,7 +15,7 @@ CUSTOM = ('flan-firmware-3', 'flan-firmware-4', 'flan-firmware-5')
 # Schemas with a design and a theme for each display.
 PER_DISPLAY = ('flan-firmware-4', 'flan-firmware-5')
 # The catalog of firmware/display (enum flan_design).
-DESIGNS = 31
+DESIGNS = 33
 SIDES = ('left', 'right')
 
 
@@ -125,6 +125,7 @@ def overlay(config, side):
     from firmware_customization import power_off
     if power_off(config): extra += 'CONFIG_ZMK_PM_SOFT_OFF=y\n'
     if config['schema']=='flan-firmware-5':
+        if side == 'left': extra += f'CONFIG_FLAN_LAYER_LOCK_MS={config["settings"].get("layerLockMs", 3000)}\n'
         for target,key in [(side,'CYCLE_MASK'),('right' if side=='left' else 'left','PEER_CYCLE_MASK')]:
             chosen=config[target].get('favorites',[i for i in range(DESIGNS) if i not in (9,17,18)])
             mask=sum(1<<i for i in set(chosen+[design_of(config,target)]))

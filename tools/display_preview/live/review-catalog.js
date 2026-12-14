@@ -4,7 +4,7 @@ import {catalog as firmware,designName,spans} from './catalog.js';
 import {tr} from './i18n.js';
 import studies from '../../../design/proposals/panoramas-20261130/catalog.json';
 export const firmwareCount=19; // Historical boundary for study URLs, never the native count.
-const ported={0:19,1:20,2:21,3:22,17:23,36:24,38:25,39:26,40:27,41:28,42:29,43:30};
+const ported={0:19,1:20,2:21,3:22,17:23,36:24,38:25,39:26,40:27,41:28,42:29,43:30,44:31,45:32};
 export const nativeId=id=>id<firmwareCount?id:ported[id-firmwareCount]??null;
 export const reviewId=id=>id<firmwareCount?id:Number(Object.keys(ported).find(k=>ported[k]===id))+firmwareCount;
 // `name` and `description` are shown in the page's language; `names` holds both languages for search.

@@ -39,7 +39,7 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
  for(int x=58;x<101;++x){int dx=x-79,deck=99+dx*dx/67;rect(ctx,x,deck,1,4,ctx->ink);dot(ctx,x,deck-5,ctx->ink);if(x%5==0)line(ctx,x,deck-5,x,deck,ctx->ink);}
  rect(ctx,58,104,4,20,ctx->ink);rect(ctx,97,104,4,20,ctx->ink);
  /* Foreground quay: rails, a mooring bollard, lamp and a passing cyclist. */
- P(ctx->ink?15:5,0,138,136,138,136,145,0,145);line(ctx,0,137,135,137,ctx->ink);
+ P(ctx->ink?15:5,0,138,136,138,136,ctx->art_bottom,0,ctx->art_bottom);line(ctx,0,137,135,137,ctx->ink);
  for(int x=3;x<136;x+=27){line(ctx,x,130,x,138,ctx->ink);dot(ctx,x-1,130,ctx->ink);dot(ctx,x+1,130,ctx->ink);}line(ctx,3,132,135,132,ctx->ink);
  line(ctx,10,115,10,137,ctx->ink);P(0,6,113,14,113,12,120,8,120);line(ctx,8,111,12,111,ctx->ink);line(ctx,10,109,10,111,ctx->ink);
  if(ctx->ink&&age<1500){for(int a=0;a<128;a+=16)dot(ctx,10+wave(a,8),117+wave(a+64,4),ctx->ink);}

@@ -21,12 +21,12 @@
 enum flan_design { FLAN_BONGO, FLAN_FIELD, FLAN_LUNA, FLAN_MAGI, FLAN_BUNNY,
     FLAN_LIFE, FLAN_FROG, FLAN_SONAR, FLAN_TOPO, FLAN_OTTER, FLAN_AQUARIUM, FLAN_PLASMA,
     FLAN_EYES, FLAN_SEESAW, FLAN_HEAT, FLAN_CITY, FLAN_SOLID, FLAN_OTTER_PORTRAIT, FLAN_OTTER_FAMILY,
-    FLAN_ORBIT, FLAN_FOREST, FLAN_EXPRESS, FLAN_ABYSS, FLAN_NUTRIA, FLAN_CANALS, FLAN_PARADISE, FLAN_SNAKE, FLAN_ARKANOID, FLAN_PONG, FLAN_ALLEY, FLAN_RIDE, FLAN_DESIGN_COUNT };
+    FLAN_ORBIT, FLAN_FOREST, FLAN_EXPRESS, FLAN_ABYSS, FLAN_NUTRIA, FLAN_CANALS, FLAN_PARADISE, FLAN_SNAKE, FLAN_ARKANOID, FLAN_PONG, FLAN_ALLEY, FLAN_RIDE, FLAN_ALLEY_MX, FLAN_FRACTALS, FLAN_DESIGN_COUNT };
 static inline bool flan_design_is_game(unsigned id) { return id >= FLAN_SNAKE && id <= FLAN_PONG; }
-static inline bool flan_design_is_habitat(unsigned id) { return (id >= FLAN_ORBIT && id <= FLAN_PARADISE) || id == FLAN_ALLEY || id == FLAN_RIDE; }
+static inline bool flan_design_is_habitat(unsigned id) { return (id >= FLAN_ORBIT && id <= FLAN_PARADISE) || id == FLAN_ALLEY || id == FLAN_RIDE || id == FLAN_ALLEY_MX; }
 static inline unsigned flan_habitat_study(unsigned id) {
     static const uint8_t study[] = {0,1,2,3,17,36,38};
-    return id == FLAN_RIDE ? 43 : id == FLAN_ALLEY ? 42 : id >= FLAN_ORBIT && id <= FLAN_PARADISE ? study[id-FLAN_ORBIT] : 0;
+    return id == FLAN_ALLEY_MX ? 44 : id == FLAN_RIDE ? 43 : id == FLAN_ALLEY ? 42 : id >= FLAN_ORBIT && id <= FLAN_PARADISE ? study[id-FLAN_ORBIT] : 0;
 }
 static inline bool flan_design_is_otter(unsigned id) {
     return id == FLAN_OTTER || id == FLAN_OTTER_PORTRAIT || id == FLAN_OTTER_FAMILY;

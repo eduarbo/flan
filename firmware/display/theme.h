@@ -18,14 +18,26 @@ static inline bool flan_theme_unpack(uint8_t stored, bool compiled, bool *dark) 
 }
 /* The design key moves a half to the next design. Stored: the chosen design in the low byte, the
  * compiled one it was changed from in the high. Firmware built with another design starts from its
- * own again. Up to 32 designs: the message between the halves has five bits for one. */
-#define FLAN_DESIGNS 31
-#define FLAN_ACTIVE_DESIGNS 0x7ff9fdffu
-static inline uint8_t flan_design_cycle(uint8_t design,uint32_t mask,bool previous) {
-    for(unsigned i=0;i<FLAN_DESIGNS;++i){design=(design+(previous?FLAN_DESIGNS-1:1))%FLAN_DESIGNS;if(mask&(1u<<design))return design;}
+ * own again. Slot 32 uses the extended split encoding in duo.h. */
+#define FLAN_DESIGNS 33
+#define FLAN_ACTIVE_DESIGNS 0x1fff9fdffULL
+static inline uint8_t flan_design_cycle(uint8_t design,uint64_t mask,bool previous) {
+    for(unsigned i=0;i<FLAN_DESIGNS;++i){design=(design+(previous?FLAN_DESIGNS-1:1))%FLAN_DESIGNS;if(mask&(1ULL<<design))return design;}
     return design;
 }
 static inline uint8_t flan_design_next(uint8_t design) { return flan_design_cycle(design,FLAN_ACTIVE_DESIGNS,false); }
+/* With matching playlists a joint shortcut selects one destination, even
+ * after a one-sided step. Deliberately different presets keep their offset. */
+static inline void flan_design_step(uint8_t *left, uint8_t *right, uint32_t key,
+                                   uint64_t left_mask, uint64_t right_mask, bool same_start) {
+    unsigned target = key & 3u;
+    bool previous = key & 4u;
+    if (flan_theme_applies(target, false))
+        *left = flan_design_cycle(*left, left_mask, previous);
+    if (flan_theme_applies(target, true))
+        *right = target == FLAN_THEME_BOTH && same_start && left_mask == right_mask
+                   ? *left : flan_design_cycle(*right, right_mask, previous);
+}
 static inline uint16_t flan_design_pack(uint8_t design, uint8_t compiled) { return (uint16_t)(design | compiled << 8); }
 static inline bool flan_design_unpack(uint16_t stored, uint8_t compiled, uint8_t *design) {
     if ((stored & 255) >= FLAN_DESIGNS || (stored >> 8) != compiled) return false;

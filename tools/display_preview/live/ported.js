@@ -19,7 +19,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
   const lastActivity={left:0,right:0},frozen={left:null,right:null},reserve={left:false,right:false};
   const keys={left:0,right:0};
   // What the left half would tell the right (firmware/display/duo.h): each hand's presses, the layer
-  // and the sticks thrown, a few times a second while they change. Both displays get the same message.
+  // and the surprises thrown, a few times a second while they change. Both displays get the same message.
   const hands=[0,0],heat={left:Array(18).fill(0),right:Array(18).fill(0)},lastKey={left:255,right:255};
   // Sample typing leans on one hand for half a minute, then on the other: three keys in four. So the
   // balance tips, the eyes turn and the pet the displays share crosses over, as they would in use.
@@ -91,7 +91,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
         if(!game)gamePause[side]=0;
         else s.clock=(-gamePause[side])>>>0;
         if(!pause)continue;
-        const habitat=(id>=19&&id<=25)||id===29||id===30;
+        const habitat=(id>=19&&id<=25)||id===29||id===30||id===31;
         const hold=frozen[side]??={at:now,design:s.design,paired,
           clock:paired&&!game&&!habitat?(told.message.ms-now)>>>0:s.clock};
         s.now=hold.at;s.clock=hold.clock;
@@ -141,7 +141,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
       }
       draw();
     },
-    // The stick for the pet both displays share: the left half tells the right.
+    // A surprise for both displays: the left half tells the right.
     toss(){if(enabled){tosses++;draw();}},
     inspect(){return {parked:{left:frozen.left!==null,right:frozen.right!==null},enabled,generation,time,frames:inspectFrames(frames),rendered,engine,keys:{...keys},scheduled:Number.isFinite(due),
       sync:sent&&{...sent,hand:[...sent.hand]},heat:{left:[...heat.left],right:[...heat.right]}};}

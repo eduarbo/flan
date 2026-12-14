@@ -12,9 +12,9 @@ static void line(struct flan_panorama *ctx,int x,int y,int a,int b,int c){int dx
 static void rect(struct flan_panorama *ctx,int x,int y,int w,int h,int c){for(int yy=y;yy<y+h;++yy)for(int xx=x;xx<x+w;++xx)dot(ctx,xx,yy,c);}
 static void shade(struct flan_panorama *ctx,int x,int y,int level){dot(ctx,x,y,bayer[y&3][(x-ctx->origin)&3]<level?ctx->ink:!ctx->ink);}
 static void poly_edges(struct flan_panorama *ctx,const int *p,int n,int level,unsigned edges){
- int top=145,bot=28,left=200,right=-60;
+ int top=ctx->art_bottom,bot=28,left=200,right=-60;
  for(int i=0;i<n;++i){if(p[i*2]<left)left=p[i*2];if(p[i*2]>right)right=p[i*2];if(p[i*2+1]<top)top=p[i*2+1];if(p[i*2+1]>bot)bot=p[i*2+1];}
- top=fd_clamp(top,28,144);bot=fd_clamp(bot,28,144);left=fd_clamp(left,ctx->ox+ctx->origin,ctx->ox+ctx->origin+67);right=fd_clamp(right,ctx->ox+ctx->origin,ctx->ox+ctx->origin+67);
+ top=fd_clamp(top,28,ctx->art_bottom-1);bot=fd_clamp(bot,28,ctx->art_bottom-1);left=fd_clamp(left,ctx->ox+ctx->origin,ctx->ox+ctx->origin+67);right=fd_clamp(right,ctx->ox+ctx->origin,ctx->ox+ctx->origin+67);
  for(int y=top;y<=bot;++y)for(int x=left;x<=right;++x){int in=0;for(int i=0,j=n-1;i<n;j=i++){
   int ax=p[2*i],ay=p[2*i+1],bx=p[2*j],by=p[2*j+1];if(ay>by){int swap=ax;ax=bx;bx=swap;swap=ay;ay=by;by=swap;}
   if(ay<=y&&y<by&&(x-ax)*(by-ay)<(bx-ax)*(y-ay))in=!in;
@@ -30,38 +30,42 @@ static void pine(struct flan_panorama *ctx,int x,int base,int h,int tone){
  rect(ctx,x-1,base-h,3,h,ctx->ink);
  for(int k=0;k<5;++k){int y=base-h+k*h/7,w=3+k*h/14;P(tone,x,y-7,x-w,y+12,x-2,y+9,x-w-3,y+19,x+w+3,y+19,x+2,y+9,x+w,y+12);}
 }
-static void ridge(struct flan_panorama *ctx,int y,int depth,int cam,int tone){for(int x=ctx->ox;x<ctx->ox+68;++x){int wx=x+cam,yy=y+wave(wx*2,depth)+wave(wx*5,depth/3);for(int j=yy;j<145;++j)shade(ctx,x,j,tone);dot(ctx,x,yy,ctx->ink);}}
+static void ridge(struct flan_panorama *ctx,int y,int depth,int cam,int tone){for(int x=ctx->ox;x<ctx->ox+68;++x){int wx=x+cam,yy=y+wave(wx*2,depth)+wave(wx*5,depth/3);for(int j=yy;j<ctx->art_bottom;++j)shade(ctx,x,j,tone);dot(ctx,x,yy,ctx->ink);}}
 
 /* These authored sources and atlases remain canonical while their art is being revised. */
 #include "../../design/proposals/panoramas-20261130/retained.inc"
 #include "../../design/proposals/panoramas-20261130/city-views.inc"
 #include "../../design/proposals/panoramas-20261130/alley.h"
 #include "../../design/proposals/panoramas-20261130/ride.h"
-/* A 2.8 s ease-out velocity ramp has an exact integer integral. Repeated draws
+/* The ease-out velocity ramp has an exact integer integral. Repeated draws
  * neither quantize its acceleration again nor assign a new target to the past. */
-#define PANORAMA_RAMP_MS 2800u
+#define PANORAMA_MAX 3584u
+static unsigned ramp_ms(const struct flan_panorama_clock *c){return c->target>c->from?720u:2200u;}
 static int panorama_slot(unsigned id){
- return id<4?(int)id:id==36?4:id==42?5:id==38?6:id==43?7:-1;
+ return id<4?(int)id:id==36?4:id==42?5:id==38?6:id==43?7:id==44?8:-1;
 }
 static unsigned panorama_target(unsigned id,unsigned wpm,bool active){
  if(wpm>255)wpm=255;
- return id==43?(active?(unsigned)fd_clamp(RIDE_ROUSED+(int)wpm*6,RIDE_ROUSED,RIDE_PEAK):RIDE_CALM):
-        id==42?(active?(unsigned)fd_clamp(180+(int)wpm*5,180,850):72):
-        id==2?(active?(unsigned)fd_clamp(256+(int)wpm*8,256,1440):0):
-        id==3?(active?256+(wpm*4>256?256:wpm*4):192):active?180+(wpm>120?120:wpm):100;
+ /* Distance changes, not the panel's frame rate. Keep slow typing readable. */
+ unsigned burst=wpm*wpm;
+ return id==1?(active?224+(wpm>112?112:wpm)*2:180):
+        id==43?(active?(unsigned)fd_clamp(RIDE_ROUSED+wpm*6+burst/14,RIDE_ROUSED,RIDE_PEAK):RIDE_CALM):
+        (id==42||id==44)?(active?(unsigned)fd_clamp(180+wpm*5+burst/7,180,PANORAMA_MAX):72):
+        id==2?(active?(unsigned)fd_clamp(256+wpm*8+burst/11,256,2560):0):
+        id==3?(active?256+(wpm*4>384?384:wpm*4):192):active?180+2*(wpm>150?150:wpm):100;
 }
 static uint32_t panorama_elapsed(const struct flan_panorama_clock *c,uint32_t now){
  return (int32_t)(now-c->at)<0?0:now-c->at;
 }
 static unsigned panorama_speed(const struct flan_panorama_clock *c,uint32_t now){
- uint32_t u=panorama_elapsed(c,now);if(u>=PANORAMA_RAMP_MS)return c->target;
+ uint32_t u=panorama_elapsed(c,now),r=ramp_ms(c);if(u>=r)return c->target;
  int64_t d=(int)c->target-(int)c->from;
- return (unsigned)((int)c->from+d*u*(2*PANORAMA_RAMP_MS-u)/(PANORAMA_RAMP_MS*PANORAMA_RAMP_MS));
+ return (unsigned)((int)c->from+d*u*(2*r-u)/(r*r));
 }
 static uint64_t panorama_phase(const struct flan_panorama_clock *c,uint32_t now){
- uint32_t dt=panorama_elapsed(c,now),u=dt<PANORAMA_RAMP_MS?dt:PANORAMA_RAMP_MS;
+ uint32_t dt=panorama_elapsed(c,now),r=ramp_ms(c),u=dt<r?dt:r;
  int64_t d=(int)c->target-(int)c->from;
- int64_t ramp=(int64_t)c->from*u+d*u*u*(3*PANORAMA_RAMP_MS-u)/(3*PANORAMA_RAMP_MS*PANORAMA_RAMP_MS);
+ int64_t ramp=(int64_t)c->from*u+d*u*u*(3*r-u)/(3*r*r);
  return c->phase+(uint64_t)ramp+(uint64_t)c->target*(dt-u);
 }
 bool flan_panorama_input(struct flan_panorama *ctx,unsigned id,uint32_t at,unsigned wpm,bool active){
@@ -88,13 +92,13 @@ bool flan_panorama_checkpoint(const struct flan_panorama *ctx,unsigned id,uint8_
 bool flan_panorama_import(struct flan_panorama *ctx,unsigned id,const uint8_t *p,size_t n){
  int slot=panorama_slot(id);if(slot<0||n!=FLAN_PANORAMA_CHECKPOINT_BYTES||p[0]!=1||p[1]!=id||p[2]||p[3])return false;
  struct flan_panorama_clock c={.at=(uint32_t)panorama_read(p+4,4),.phase=panorama_read(p+8,8),.from=(uint16_t)panorama_read(p+16,2),.target=(uint16_t)panorama_read(p+18,2),.started=true};
- if(c.from>1440||c.target>1440||c.phase>UINT64_MAX-(uint64_t)INT32_MAX*1440)return false;
+ if(c.from>PANORAMA_MAX||c.target>PANORAMA_MAX||c.phase>UINT64_MAX-(uint64_t)INT32_MAX*PANORAMA_MAX)return false;
  ctx->clocks[slot]=c;return true;
 }
 
 void flan_panorama_draw(struct flan_panorama *ctx,uint8_t *frame,const struct flan_input *s,
                         unsigned id,uint32_t t,uint32_t age){
- ctx->pixels=frame;ctx->ink=s->dark;ctx->origin=0;ctx->ox=flan_world_x(s->side);ctx->art_bottom=145;
+ ctx->pixels=frame;ctx->ink=s->dark;ctx->origin=0;ctx->ox=flan_world_x(s->side);ctx->art_bottom=FLAN_CONTENT_END;
  switch(id){
   case 0:orbital_selected(ctx,flan_panorama_time(ctx,id,t));break;
   case 1:forest_selected(ctx,flan_panorama_time(ctx,id,t));break;
@@ -102,7 +106,8 @@ void flan_panorama_draw(struct flan_panorama *ctx,uint8_t *frame,const struct fl
   case 3:abyss_selected(ctx,flan_panorama_time(ctx,id,t));break;
   case 36:canal_city(ctx,flan_panorama_time(ctx,id,t),age);break;
   case 38:paradise(ctx,flan_panorama_time(ctx,id,t),age);break;
-  case 42:alley_walk(ctx,flan_panorama_time(ctx,id,t),s->shared==2);break;
+  case 42:case 44:alley_walk(ctx,flan_panorama_time(ctx,id,t),s->shared==2,id==44,t,
+                            panorama_speed(&ctx->clocks[panorama_slot(id)],t));break;
   /* How far the ride has come is its clock; how strange it looks is its speed. */
   case 43:ride_home(ctx,flan_panorama_time(ctx,id,t),t,(int)panorama_speed(&ctx->clocks[7],t),s->shared==2);break;
  }

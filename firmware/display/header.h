@@ -3,9 +3,7 @@
  * design/proposals/header-tickets). Its top row is this half: L or R, its battery and whether it is
  * known to charge. Under it, two tickets: the way to the computer by USB and by Bluetooth, the one
  * keys take filled; on the right half they also say whether the left still talks to it. At the
- * bottom, a band of 68 × 15 px: the layer on the left display, the keys in effect on the right, so
- * each shows once. Both halves keep the same band, and the design draws in the same 68 × 117 px on
- * each, rows 28-144: a scene that spans both displays lines up, and any two designs go together. */
+ * bottom, the layer and key indicators overlay the scene on rows 145–159. */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -51,10 +49,10 @@ static inline unsigned flan_header_segments(unsigned percent) {
 struct flan_header flan_header_checked(struct flan_header);
 /* Rows 0-27 of a frame, in its polarity: ink is white on a dark display. */
 void flan_header_draw(uint8_t *frame, const struct flan_header *, int dark);
-/* The bottom band, rows 145-159, and the rows the designs have above it. */
+/* Only occupied chips occlude the bottom of the scene. */
 #define FLAN_BAND_ROWS 15
 #define FLAN_BAND_Y (160 - FLAN_BAND_ROWS)
-#define FLAN_CONTENT_END FLAN_BAND_Y
+#define FLAN_CONTENT_END 160
 /* The host's lock lights, as HID numbers them. */
 enum flan_lock { FLAN_LOCK_NUM = 1, FLAN_LOCK_CAPS = 2, FLAN_LOCK_SCROLL = 4 };
 /* Ctrl, Shift, Alt and GUI of either hand, one bit each, from the eight HID modifier bits. */

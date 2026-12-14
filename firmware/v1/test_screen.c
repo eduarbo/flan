@@ -264,7 +264,9 @@ static void scene_event(void) {
 
 /* Compare the 68 by 15 layer strip, after actual LVGL and display flush. */
 static void check_label(const char *label) {
-    uint8_t band[H][W / 8] = {0};
+    uint8_t band[H][W / 8];
+    /* Only the label is opaque. Uncovered pixels must match the live scene. */
+    memcpy(band, flan_view_metrics()->image + 8, sizeof band);
     struct flan_layer layer = flan_layer_of(&input);
     if (label) layer.name = label;
     flan_layer_draw(&band[0][0], &layer, input.dark);

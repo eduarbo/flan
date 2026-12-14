@@ -14,7 +14,7 @@ SDK = ROOT / 'build/display-preview/toolchain/emsdk'
 def main():
     assert subprocess.check_output(['git', '-C', str(SDK), 'rev-parse', 'HEAD'], text=True).strip() == 'b2436aafa7351ee1b581f15841f1b45ed716a279'
     out = ROOT / 'build/display-preview/wasm';out.mkdir(parents=True, exist_ok=True)
-    exports = ['init','cancel','select_layer','event','advance','binding','layer','modifiers','base','oneshot','caps_word','layers','action','action_mods','generation','next_ms']
+    exports = ['init','cancel','select_layer','lock_layer','event','advance','binding','layer','modifiers','base','oneshot','caps_word','layers','action','action_mods','generation','next_ms']
     # relative source paths: a module names no folder of this computer and builds the same from any checkout
     subprocess.run([str(SDK / 'upstream/emscripten/emcc'), '-std=gnu11', '-Oz', '-flto', '-I'+str(SOURCE),
         f'-ffile-prefix-map={ROOT}=.', f'-ffile-prefix-map={SDK}=emsdk',

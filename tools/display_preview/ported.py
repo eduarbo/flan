@@ -114,9 +114,9 @@ class Workers:
             return {}
         designs = data.get('designs')
         if designs is not None:
-            if type(designs) is not list or not 1 <= len(designs) <= 31:
-                raise ValueError('Expected 1–31 designs')
-            designs = [integer(i, 0, 30) for i in designs]
+            if type(designs) is not list or not 1 <= len(designs) <= 33:
+                raise ValueError('Expected 1–33 designs')
+            designs = [integer(i, 0, 32) for i in designs]
             if len(set(designs)) != len(designs):
                 raise ValueError('Repeated design')
         slots = designs if designs is not None else ['pair']
@@ -128,7 +128,7 @@ class Workers:
                 ('bonded', 0, 31), ('connected', 0, 31), ('layer', 0, 5), ('link', 0, 1),
                 ('wpm', 0, 255), ('dark', 0, 1), ('active', 0, 1), ('keys', 0, 0xffffffff),
                 ('paw', 0, 1), ('now', 0, 0xffffffff))]
-            values.append(integer(state.get('design', 0 if side == 'left' else 10), 0, 30))
+            values.append(integer(state.get('design', 0 if side == 'left' else 10), 0, 32))
             values.append(integer(state.get('modifiers', 0), 0, 255))
             values.append(integer(state.get('keymap', 0), 0, 1))
             values.append(integer(state.get('millivolts', 0), 0, 6000))
@@ -185,7 +185,7 @@ class Workers:
                     for side in ('left', 'right'):
                         result[slot][side] = self.exchange(pair[side], ' '.join(map(str, prepared[side])), deadline, frame=True)
                     native_pair = (prepared['left'][14] == prepared['right'][14] and
-                                   19 <= prepared['left'][14] <= 30 and
+                                   19 <= prepared['left'][14] <= 31 and
                                    prepared['left'][18] == prepared['right'][18] == 2)
                     if native_pair:
                         self.pump(pair, prepared, deadline)

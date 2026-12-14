@@ -2,6 +2,7 @@
 #include "render.h"
 #include "assets.h"
 #include "drawing.h"
+#include "surprise.h"
 #include "scenes.h"
 #include "aquarium.h"
 #include <stddef.h>
@@ -134,9 +135,54 @@ void flan_cell_notice(uint8_t *p, const struct flan_input *s) {
     fd_center(p, stalled ? "NO CHARGE" : "CELL EMPTY", 74, 1, !ink);
     fd_center(p, stalled ? "REPLUG USB" : "TURNING OFF", 90, 1, !ink);
 }
+/* Extend fixed artwork behind the badges. Playable cells, meters and
+ * the sprites' ground contact keep their original coordinates. */
+static void foreground(uint8_t *p,const struct flan_input *s,uint32_t phase,const struct flan_scene_state *scene){
+    int ink=s->dark,id=s->design;
+    if(flan_design_is_game(id)||(id==FLAN_BONGO&&s->side)){
+        unsigned t=id==FLAN_BONGO?phase:gr_clock(&scene->art.game);
+        fd_stroke(p,0,148,67,148,ink);
+        for(int i=0;i<8;++i){
+            int x=4+8*i;
+            fd_stroke(p,x-2,158,x+2,152,ink);
+            if(i==(int)(t/150%8))fd_stroke(p,x,158,x+4,152,ink);
+        }
+    }else if(id==FLAN_BONGO||id==FLAN_MAGI||id==FLAN_HEAT){
+        for(int i=0;i<16;++i){
+            int level=id==FLAN_HEAT?(int)flan_peer_level(&s->peer_heat,i):
+                i<s->history_len?s->history[s->history_len-i-1]:s->wpm;
+            int h=fd_clamp(level/(id==FLAN_HEAT?2:18),0,5);
+            for(int j=0;j<=h;++j)fd_rect(p,63-i*4,158-j*2,3,1,ink);
+        }
+    }else if(id==FLAN_SONAR||id==FLAN_EYES){
+        for(int x=0;x<68;++x){
+            int y=152+fd_sin(x*6+(int)(phase/22))*5/256;
+            if(id==FLAN_EYES)y=158-(x-34)*(x-34)/100;
+            if(id!=FLAN_EYES||x%3==1)fd_pixel(p,x,y,ink);
+            if(x%8==0)fd_rect(p,x,157,1,3,ink);
+        }
+    }else if(id==FLAN_FIELD&&!s->side){
+        for(int i=0;i<68;i+=6)fd_stroke(p,i,159,i+6,149,ink);
+    }else if(id==FLAN_SOLID||id==FLAN_SEESAW){
+        for(int x=0;x<68;++x){
+            int depth=159-(x-34)*(x-34)/103;
+            if(id==FLAN_SOLID)fd_pixel(p,x,depth,ink);
+            else if(x%4==0)fd_stroke(p,x,159,x+3,153,ink);
+        }
+    }else if(id==FLAN_NUTRIA||id==FLAN_PARADISE){
+        for(int i=0;i<3;++i)for(int x=0;x<68;++x){
+            int wx=x+flan_world_x(s->side);
+            if((wx+i*29+phase/160)%31u<7u)
+                fd_pixel(p,x,147+5*i+fd_sin(wx*5+(int)(phase/29)+i*83)/160,ink);
+        }
+    }
+}
 void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t age, uint32_t feed, const struct flan_world *world, uint8_t marine_mask,
                          const struct flan_duo *duo, uint32_t now, struct flan_scene_state *scene) {
     render_scene(p, s, phase, age, feed, world, marine_mask, duo, now, scene);
+    foreground(p,s,phase,scene);
+    if(flan_surprise_active(duo,now)&&!flan_design_is_pet(s->design)&&
+       (s->usb||s->battery>=10))scene_surprise(p,s,duo,now);
     flan_cell_notice(p, s);
     struct flan_header header = flan_header_of(s);
     flan_header_draw(p, &header, s->dark);
@@ -181,7 +227,9 @@ static bool habitat_apply(void *opaque, struct flan_habitat_event e) {
         flan_habitat_wpm(e.word),flan_habitat_active(e.word));
     if (!ok) return false;
     if (flan_habitat_stimulus(e.word) != flan_habitat_stimulus(h->accepted_word)) h->activity_world = e.world_ms;
-    h->accepted_word = e.word & 0x1ffffu; h->latest_world = e.world_ms; h->dirty = true;
+    h->accepted_word = e.word & 0x1ffffu; h->latest_world = e.world_ms;
+    /* Solo typing is sampled on the next panel frame, even in a key burst. */
+    if (h->combo) h->dirty = true;
     return true;
 }
 static bool habitat_import(void *opaque, const struct flan_habitat_snapshot *s) {
@@ -200,7 +248,7 @@ static bool habitat_import(void *opaque, const struct flan_habitat_snapshot *s) 
     } else {
         if (s->payload_len != 28) return false;
         uint32_t word = flan_habitat_u32(s->payload+24);
-        if ((word & ~0x1ffffu) || flan_habitat_design(word) != h->design) return false;
+        if ((word & ~0x1ffffu) || flan_habitat_design(word) != flan_habitat_tag(h->design)) return false;
         ok = flan_panorama_import(&d->scene.art.panorama,flan_habitat_study(h->design),s->payload,20);
         if (ok) { h->activity_world = flan_habitat_u32(s->payload+20); h->accepted_word = word; }
     }
@@ -358,7 +406,14 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
     h->desired_keys=s->keys; h->desired_command=powered?s->pet_command:0;
     h->desired_command_serial=s->pet_command_serial;
     if(!powered)h->command_serial=s->pet_command_serial;
-    h->desired_word=s->design|(uint32_t)s->wpm<<5|(uint32_t)(s->pet_stage&3u)<<13|
+    /* Change the motion target, leaving WPM, idle policy and frame cadence alone.
+     * The same accepted input timeline drives both panels, including recovery. */
+    unsigned speed=s->wpm;
+    if(s->design!=FLAN_NUTRIA&&s->shared&&flan_surprise_active(&d->duo,wall)){
+        unsigned boost=130+d->duo.prize%6*20;
+        speed=(d->duo.prize&1)&&speed>20?0:boost;
+    }
+    h->desired_word=flan_habitat_tag(s->design)|(uint32_t)speed<<5|(uint32_t)(s->pet_stage&3u)<<13|
         (uint32_t)(s->active&&powered)<<15|(h->accepted_word&(1u<<16));
     if (pair&&authority) {
         if (s->active&&wall-h->last_copy_wall>=HABITAT_COPY_MS) h->need_snapshot=true;
@@ -604,6 +659,8 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         d->running = powered && (waiting || gr_work(&d->scene.art.game));
         if (!waiting) period = 50;
     }
+    /* A temporary effect may outlast a still scene, never sleep or low cell. */
+    if(allowed&&flan_surprise_active(duo,shared))d->running=true;
     /* Status changes render immediately. Key bursts coalesce at the animation cap. */
     bool status = d->game_dirty || d->habitat.dirty || food || switched || mode != d->mode || memcmp(s, view, offsetof(struct flan_input, paw)) != 0;
     if (s->design == FLAN_HEAT && s->shared != 2 && memcmp(&s->peer_heat,&view->peer_heat,sizeof(s->peer_heat))) status = true;

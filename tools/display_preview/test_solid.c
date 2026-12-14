@@ -15,7 +15,7 @@ int main(void){
         for(int side=0;side<2;++side){
             struct flan_input s={.side=side,.shared=2,.dark=dark};
             memset(pixels[side],dark?0:255,sizeof pixels[side]);
-            flan_solid_render(pixels[side],&s,t,1234,145,&mesh[side]);
+            flan_solid_render(pixels[side],&s,t,1234,160,&mesh[side],0);
         }
         assert(mesh[0].stage.cx==34&&mesh[1].stage.cx==34);
         assert(mesh[0].stage.yaw==mesh[1].stage.yaw);

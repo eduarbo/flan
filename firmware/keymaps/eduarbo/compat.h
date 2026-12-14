@@ -19,7 +19,9 @@
 #define KC_COLN S(KC_SCLN)
 #define _______ KC_TRNS
 #define XXXXXXX KC_NO
-#define IS_LAYER_ON(n) ((layer_state & (1u << (n))) != 0)
+// A latched Symbols layer still gives Space and Enter their shifted actions.
+// Chord ownership (Adjust and F-keys) remains tied to physical holds.
+#define IS_LAYER_ON(n) (((layer_state | ((n) == _SYMBOLS ? lock_mask : 0)) & (1u << (n))) != 0)
 typedef struct { struct { bool pressed; } event; struct { uint8_t count; } tap; } keyrecord_t;
 extern uint32_t default_layer_state, layer_state;
 uint8_t get_highest_layer(uint32_t state);

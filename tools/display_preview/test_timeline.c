@@ -27,9 +27,9 @@ static void same(struct flan_panorama *a,struct flan_panorama *b,unsigned id,str
 }
 static void alley_clock(void){
  struct flan_panorama p={0},restored={0};uint8_t before[20],after[20];
- CHECK(FLAN_ALLEY==29&&FLAN_DESIGN_COUNT==31&&flan_habitat_study(FLAN_ALLEY)==42);
+ CHECK(FLAN_ALLEY==29&&FLAN_DESIGN_COUNT==33&&flan_habitat_study(FLAN_ALLEY)==42);
  CHECK(flan_design_is_habitat(FLAN_ALLEY)&&!flan_design_is_game(FLAN_ALLEY));
- CHECK(sizeof p.clocks/sizeof p.clocks[0]==8);
+ CHECK(sizeof p.clocks/sizeof p.clocks[0]==9);
  CHECK(flan_panorama_input(&p,36,0,20,true));CHECK(flan_panorama_input(&p,38,0,80,true));
  struct flan_panorama_clock canal=p.clocks[4],paradise=p.clocks[6];
  CHECK(flan_panorama_input(&p,42,0,50,true));CHECK(p.clocks[5].started);
@@ -54,7 +54,7 @@ static void ride_clock(void){
  CHECK(flan_design_is_habitat(FLAN_RIDE)&&!flan_design_is_game(FLAN_RIDE));
  CHECK(flan_panorama_input(&p,42,0,50,true));struct flan_panorama_clock alley=p.clocks[5];
  CHECK(flan_panorama_input(&p,43,0,0,false));CHECK(p.clocks[7].started&&p.clocks[7].target==96);
- CHECK(flan_panorama_input(&p,43,1000,255,true));CHECK(p.clocks[7].target==1008&&p.clocks[7].from==96);
+ CHECK(flan_panorama_input(&p,43,1000,255,true));CHECK(p.clocks[7].target==2048&&p.clocks[7].from==96);
  CHECK(!memcmp(&alley,&p.clocks[5],sizeof alley));
  CHECK(flan_panorama_checkpoint(&p,43,before)&&before[1]==43);
  CHECK(!flan_panorama_import(&restored,42,before,sizeof before));
@@ -64,7 +64,7 @@ static void ride_clock(void){
 }
 int main(void){
  alley_clock();ride_clock();
- static const unsigned studies[]={0,1,2,3,36,38,42,43},cadences[]={50,125,250};
+ static const unsigned studies[]={0,1,2,3,36,38,42,43,44},cadences[]={50,125,250};
  for(unsigned i=0;i<sizeof studies/sizeof *studies;++i)for(unsigned c=0;c<3;++c){
   struct flan_panorama a={0},b={0};struct flan_otter x={0},y={0};
   unsigned id=studies[i],serial=0;inputs(&a,id,&x,0,serial);inputs(&b,id,&y,0,serial);
@@ -125,5 +125,15 @@ int main(void){
  uint32_t origin=UINT32_MAX-6000;inputs(&a,3,&x,origin,0);inputs(&b,3,&y,origin,0);
  for(unsigned dt=125;dt<14000;dt+=125){uint32_t t=origin+dt;if(dt%2125==0){inputs(&a,3,&x,t,dt/2125);inputs(&b,3,&y,t,dt/2125);}if(dt%250==0)CHECK(flan_otter_draw(&x,frame,1,t));CHECK(flan_otter_draw(&y,frame,1,t));}
  same(&a,&b,3,&x,&y,origin+14000);
+ for(unsigned id=42;id<=44;++id){
+  unsigned last=0;
+  for(unsigned rate=0;rate<=160;rate+=20){
+   struct flan_panorama p={0};CHECK(flan_panorama_input(&p,id,0,rate,true));
+   unsigned travel=flan_panorama_time(&p,id,2000)-flan_panorama_time(&p,id,1000);
+   CHECK(travel>=last);last=travel;
+   if(rate==120&&id!=43)CHECK(travel>=11000);
+  }
+  CHECK(last==(id==43?8000:14000));
+ }
  printf("PASS %u timeline checks; panorama=%zu otter=%zu mesh=%zu; snapshots20/48 B\n",checks,sizeof a,sizeof x,sizeof(struct flan_mesh));
 }

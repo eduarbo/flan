@@ -56,7 +56,7 @@ El temporizador de actividad ahora usa la hora del último evento de ZMK para sa
 
 En el configurador, el perfil Eduardo lleva **Eco / Normal** en Ajustes + Z para Flan36. El nombre de la capa puede cambiar. Un toque alterna el modo para las dos mitades. El mapa usa doble reset físico para actualizar cada lado. Las asignaciones explícitas del usuario prevalecen al importar una configuración.
 
-**Eco** es el valor inicial. Con las mitades enlazadas, la pausa se decide en conjunto para los 31 diseños. Puedes elegir un diseño distinto en cada lado. Los indicadores de alimentación y carga corresponden a cada placa.
+**Eco** es el valor inicial. Con las mitades enlazadas, la pausa se decide en conjunto para los 30 diseños activos. Puedes elegir un diseño distinto en cada lado. Los indicadores de alimentación y carga corresponden a cada placa.
 
 | Alimentación al entrar en reposo | Eco | Normal |
 |---|---|---|
@@ -112,6 +112,12 @@ El verificador compara pines, capas y configuración de referencia, inspecciona 
 
 Usa el configurador local para cargar el JSON, elegir las pantallas y generar ambos UF2. En **Pantallas → En reposo** se simulan las cuatro combinaciones de alimentación. Después de instalar el par se puede cambiar de modo sin volver a compilar.
 
+En **Ajustes → Bloqueo de capa** elige de 1 a 10 segundos, o 0 para desactivarlo.
+El valor predeterminado es 3. La izquierda compara las marcas de tiempo de los
+eventos de las dos mitades. Al soltar Tab después del plazo, Símbolos sigue
+activa. Pulsa Tab o Esc para salir. Una combinación antes del plazo cancela
+el bloqueo durante esa pulsación. El gesto no programa despertares.
+
 Para repetir la comparación de migración y generar el ZIP con respaldo, define `FLAN36_CONFIGURATION` con el JSON de la carpeta verificada anterior a la migración (`build/firmware-configurations/<id anterior>/configuration.json`, esquema 5, con sus ELF y recibos). El configurador y los comandos siguientes usan el mismo compilador. Se necesitan las referencias stock y companions y el simulador local de la guía de firmware. Si cambió el código compartido de pantalla, actualizar primero la referencia local. El verificador compara los hashes de los fuentes además de los píxeles.
 
 ```sh
@@ -121,21 +127,39 @@ python3 -B tools/display_preview/build.py --profile companions --workspace "$FLA
 ```
 
 ```sh
+# JSON_PREVIO_A_MODO apunta al JSON verificado con Boot.
+# ID_ECO_ANTERIOR identifica el par instalado antes de ampliar el catálogo.
+# En esta migración, las dos listas de favoritos incluían todos los diseños disponibles.
 export FLAN36_DISPLAY_PROFILE=configured
+export FLAN36_CONFIGURATION=$(PYTHONPATH=tools python3 -B - "$ID_ECO_ANTERIOR" <<'PY'
+from pathlib import Path
+import sys
+from firmware_configuration import read, prepare
+config = read(Path('build/firmware-configurations') / sys.argv[1] / 'configuration.json')
+for side in ('left', 'right'):
+    assert config[side]['favorites'] == [i for i in range(31) if i not in (9,17,18)]
+    config[side]['favorites'].extend([31,32])
+print(prepare(config) / 'configuration.json')
+PY
+)
 sh tools/build_firmware.sh left right
 python3 -B tools/check_firmware.py --profile configured --zephyr "$FLAN36_ZMK_WORKSPACE/zephyr"
 python3 -B tools/display_preview/build.py --profile configured --workspace "$FLAN36_ZMK_WORKSPACE"
 python3 -B tools/display_preview/verify_configuration.py --configuration "$FLAN36_CONFIGURATION" --nm "${CROSS_COMPILE}nm"
 # Para incluir el par previo con Eco y Normal, usar el ID de su exportación local verificada.
-FLAN36_ROLLBACK_ID="$ID_ECO_ANTERIOR" python3 -B firmware/v1/configured.py check
+FLAN36_CONFIGURATION="$JSON_PREVIO_A_MODO" FLAN36_EXTEND_CATALOG=1 \
+  FLAN36_ROLLBACK_ID="$ID_ECO_ANTERIOR" python3 -B firmware/v1/configured.py check
 job=$(PYTHONPATH=tools python3 -B -c 'from firmware_configuration import directory; print(directory())')
 python3 -B firmware/v1/test_paint.py "$job"/firmware/*/zephyr/zmk.elf
+python3 -B firmware/v1/test_design.py "$job"
+python3 -B firmware/v1/test_layer_lock.py "$job"
+python3 -B tools/display_preview/prepare_install.py "${job##*/}"
 node tools/display_preview/check_power_mode.cjs --download
 ```
 
-La prueba de navegador usa el sitio local activo en el puerto 8770 con Playwright. El verificador rechaza diferencias de pines, capas o asignaciones ajenas al cambio de Boot al selector. Compara el par con la descarga verificada y deja `build/flan-v1.2/configured/<id>/Flan36-Eduardo-V1.2-todos-los-disenos.zip`. Verifica los archivos extraídos con `shasum -a 256 -c SHA256SUMS`. La prueba ARM ejecuta los dos ELF con radio, almacenamiento y dibujo simulados. Comprueba los plazos de las 961 parejas ordenadas con cuatro alimentaciones y dos modos. LVGL prueba los 31 diseños en cada lado y conserva el reloj de las partidas tras una pausa de 60 s. La prueba del navegador usa los dos lienzos de cada configuración. La aceptación física sigue pendiente.
+La prueba de navegador usa el sitio local activo en el puerto 8770 con Playwright. El verificador rechaza diferencias de pines, capas o asignaciones ajenas al cambio de Boot al selector. Compara el par con la descarga verificada y deja `build/flan-v1.2/configured/<id>/Flan36-Eduardo-V1.2-todos-los-disenos.zip`. Verifica los archivos extraídos con `shasum -a 256 -c SHA256SUMS`. La prueba ARM ejecuta los dos ELF con radio, almacenamiento y dibujo simulados. Comprueba los plazos de las 1 089 parejas ordenadas con cuatro alimentaciones y dos modos. LVGL prueba los 33 diseños, incluidos los tres archivados, en cada lado y conserva el reloj de las partidas tras una pausa de 60 s. La prueba del navegador usa los dos lienzos de cada configuración. La aceptación física sigue pendiente.
 
-Si se omite `FLAN36_ROLLBACK_ID`, el respaldo será el par original con Boot que se usó para comprobar la migración. El ZIP local de esta revisión usa el par de Eco y Normal anterior a la optimización de pantalla, con el mismo mapa, las mismas opciones y los mismos pines. La nueva compilación y su respaldo entran al bootloader con doble reset.
+Si se omite `FLAN36_ROLLBACK_ID`, el respaldo será el par original con Boot que se usó para comprobar la migración. El ZIP local de esta revisión incluye el par anterior de Eco y Normal, con los mismos pines y las mismas asignaciones, sin los diseños nuevos ni el bloqueo de capa. La nueva compilación y su respaldo entran al bootloader con doble reset.
 
 ### Comparación con V1.1
 

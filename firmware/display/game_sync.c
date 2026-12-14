@@ -18,7 +18,7 @@ bool gs_init(struct gs_context *c,unsigned mode,bool pair,uint16_t epoch,uint32_
  memset(c,0,sizeof(*c));c->epoch=epoch;c->now=at;
  flan_game_init(&c->game,mode,pair,at);return true;
 }
-enum gs_result gs_enqueue(struct gs_context *c,struct gs_event e,uint16_t epoch){
+static enum gs_result enqueue(struct gs_context *c,struct gs_event e,uint16_t epoch,uint32_t oldest){
  if(epoch!=c->epoch)return GS_STALE;
  if((e.at&7)||(e.held&~GS_INPUT_MASK))return GS_INVALID;
  const struct gs_event *old=event(c,e.seq);
@@ -29,7 +29,7 @@ enum gs_result gs_enqueue(struct gs_context *c,struct gs_event e,uint16_t epoch)
  unsigned d=distance(e.seq,c->applied);
  if(!d||d>=128)return GS_STALE;
  if(d>GS_CAP)return gap(c,GS_FULL);
- if(!c->awaiting&&elapsed(e.at,c->now)<0)return gap(c,GS_GAP);
+ if(!c->awaiting&&elapsed(e.at,oldest)<0)return gap(c,GS_GAP);
  unsigned i=e.seq%GS_CAP;
  if(c->valid&(UINT64_C(1)<<i)){
   unsigned prior=distance(c->journal[i].seq,c->applied);
@@ -37,6 +37,9 @@ enum gs_result gs_enqueue(struct gs_context *c,struct gs_event e,uint16_t epoch)
  }
  e.reserved=0;c->journal[i]=e;c->valid|=UINT64_C(1)<<i;
  return GS_OK;
+}
+enum gs_result gs_enqueue(struct gs_context *c,struct gs_event e,uint16_t epoch){
+ return enqueue(c,e,epoch,c->now);
 }
 enum gs_result gs_advance(struct gs_context *c,uint32_t target){
  target&=~7u;
@@ -207,10 +210,19 @@ bool gs_restore(struct gs_context *c,const uint8_t *data,size_t length,
 struct gs_packet gs_input_packet(struct gs_event e,uint16_t epoch){
  return (struct gs_packet){e.at,(uint32_t)GS_INPUT<<29|(uint32_t)epoch<<19|(uint32_t)e.seq<<11|e.held};
 }
-enum gs_result gs_receive_input(struct gs_context *c,struct gs_packet p){
+enum gs_result gs_replay_input(struct gs_context *c,struct gs_packet p,const struct gs_checkpoint *base){
  if(type(p)!=GS_INPUT)return GS_INVALID;
  struct gs_event e={.at=p.p1,.held=p.p2&GS_INPUT_MASK,.seq=(p.p2>>11)&255};
- return gs_enqueue(c,e,(p.p2>>19)&1023);
+ uint16_t epoch=(p.p2>>19)&1023;
+ if(!base||!base->length||c->awaiting||elapsed(e.at,c->now)>=0)return gs_enqueue(c,e,epoch);
+ /* Admit a delayed transition only when the saved state predates it. Restore
+  * validates the chain and replays every transition up to the current tick. */
+ enum gs_result result=enqueue(c,e,epoch,base->tick);
+ if(result!=GS_OK)return result;
+ return gs_restore(c,base->bytes,base->length,epoch,base->applied,base->tick)?GS_OK:gap(c,GS_GAP);
+}
+enum gs_result gs_receive_input(struct gs_context *c,struct gs_packet p){
+ return gs_replay_input(c,p,NULL);
 }
 bool gs_tx_begin(struct gs_tx *tx,const struct gs_context *c,uint8_t id){
  if(c->desynced||c->awaiting)return false;

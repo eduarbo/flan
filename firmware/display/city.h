@@ -7,5 +7,5 @@
 #include "render.h"
 
 /* `t` this half's animation clock, `age` ms since the last key, `duo` the shared state or NULL, `motion`
- * holds the origin and age of the current launch, `bottom` the first row not to draw (145). */
+ * holds the origin and age of the current launch, `bottom` the first row not to draw (160). */
 void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32_t age, const struct flan_duo *duo, const struct flan_motion *motion, int bottom);

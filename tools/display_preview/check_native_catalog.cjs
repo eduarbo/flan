@@ -5,13 +5,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'../..'),origin=(process.env.FLAN36_PREVIEW_URL||'http://127.0.0.1:8770');
 const workerURL=process.env.FLAN_WORKER_URL||'/configure/wasm-worker.js';
 const out=path.resolve(process.env.FLAN36_NATIVE_REVIEW_OUT||path.join(root,'build/display-preview/native-catalog'));
-const mapped={0:19,1:20,2:21,3:22,17:23,36:24,38:25,39:26,40:27,41:28,42:29,43:30};
+const mapped={0:19,1:20,2:21,3:22,17:23,36:24,38:25,39:26,40:27,41:28,42:29,43:30,44:31,45:32};
 const studies=JSON.parse(fs.readFileSync(path.join(root,'design/proposals/panoramas-20261130/catalog.json')));
 const catalog=fs.readFileSync(path.join(root,'tools/display_preview/live/catalog.js'),'utf8');
 const labels=JSON.parse(catalog.match(/export const catalog=(\[[^\n]+\]);/)[1].replaceAll("'",'"'));
 const entries=[...labels.slice(0,19).flatMap((name,id)=>[9,17,18].includes(id)?[]:[{id,native:id,name}]),
  ...studies.filter(s=>mapped[s.id]!==undefined).map(s=>({id:s.id+19,native:mapped[s.id],name:s.name}))];
-assert.equal(entries.length,28);assert.equal(new Set(entries.map(e=>e.native)).size,28);
+assert.equal(entries.length,30);assert.equal(new Set(entries.map(e=>e.native)).size,30);
 const sourceMap=fs.readFileSync(path.join(root,'tools/display_preview/live/review-catalog.js'),'utf8').match(/const ported=\{([^}]+)\}/)[1];
 assert.deepEqual(Object.fromEntries(sourceMap.split(',').map(p=>p.split(':').map(Number))),mapped);
 fs.mkdirSync(out,{recursive:true});
@@ -39,12 +39,12 @@ async function gallery(){
   last=await frames(payload);if(now===1500)earlier=last;
  }
  const stats=await call('stats',{});
- check(stats.instances===56,'28 active designs use56 independent C instances',stats);
+ check(stats.instances===60,'30 active designs use 60 independent C instances',stats);
  check(stats.compiledModules===2,'Only left/right native companion modules compiled',stats);
  for(const entry of entries){
   const pair=last.designs[entry.id];
   for(const side of ['left','right'])check(pair[side].bytes===1360&&pair[side].scenePixels>8,`${entry.name}/${side}: nonempty native1360B frame`);
-  if((entry.native>=19&&entry.native<=25)||entry.native>=29)check(['left','right'].some(side=>pair[side].sceneHash!==earlier.designs[entry.id][side].sceneHash),`${entry.name}: habitat scene moves`);
+  if((entry.native>=19&&entry.native<=25)||(entry.native>=29&&entry.native<=31))check(['left','right'].some(side=>pair[side].sceneHash!==earlier.designs[entry.id][side].sceneHash),`${entry.name}: habitat scene moves`);
   if(entry.native>=26&&entry.native<=28)for(const side of ['left','right'])check(Number.isInteger(pair[side].metrics.gameState),`${entry.name}/${side}: native gameState exposed`);
  }
  const lightPayload=state(session,3500,0,0,{designs:ids,together:true});

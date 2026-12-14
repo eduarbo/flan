@@ -11,7 +11,7 @@ static struct pixels map[160][68];
 static void mapping(void){uint8_t p[1360];for(int y=0;y<160;++y)for(int x=0;x<68;++x){
  memset(p,0,sizeof p);fd_pixel(p,x,y,1);for(unsigned b=0;b<sizeof p;++b)if(p[b]){map[y][x]=(struct pixels){b,p[b]};break;}}}
 static bool pixel(const uint8_t *p,int x,int y){struct pixels v=map[y][x];return !!(p[v.byte]&v.mask);}
-struct lab {struct flan_display d[2];struct flan_input s[2];uint32_t wall,sent;};
+struct lab {struct flan_display d[2];struct flan_input s[2];uint32_t wall,sent;bool drop;};
 static void init(struct lab *l,unsigned id){memset(l,0,sizeof(*l));l->wall=8000;
  for(unsigned i=0;i<2;++i)l->s[i]=(struct flan_input){.side=i,.battery=76,.battery_known=1,.show_percent=1,
   .active=1,.design=id,.shared=2,.link=1,.game_pair=2,.clock=i?1000:0};}
@@ -19,6 +19,7 @@ static void draw(struct lab *l){for(unsigned i=0;i<2;++i)flan_display_step(&l->d
 static void pump(struct lab *l){draw(l);struct gr_runtime *a=&l->d[0].scene.art.game,*b=&l->d[1].scene.art.game;
  const struct flan_wire *p=gr_peek(a);if(p){struct flan_wire copy=*p;
   CHECK(gr_commit(a,true));++l->sent;l->d[0].game_dirty=true;
+  if(l->drop&&copy.param2>>29==GS_SNAP_DATA){l->drop=false;return;}
   enum gs_result result=gr_receive(b,copy,l->wall);(void)result;l->d[1].game_dirty=true;}
  draw(l);}
 static void until(struct lab *l,uint32_t to){while(l->wall<to){pump(l);l->wall+=8;}pump(l);}
@@ -74,6 +75,24 @@ static void loss_sleep_cell(void){struct lab l;init(&l,28);until(&l,8512);pulse(
  until(&l,l.wall+800);
  CHECK(!l.d[0].scene.art.game.allowed&&!l.d[1].scene.art.game.allowed);
 }
+static void moving_seam(void){
+ struct lab l;init(&l,26);draw(&l);
+ struct gr_runtime *r=&l.d[0].scene.art.game;struct flan_game *g=&r->context.game;
+ g->running=g->played=1;g->ms=g->cell_ms=r->context.now;r->frozen=0;
+ g->state.snake.head=0;g->state.snake.length=6;g->state.snake.dir=g->state.snake.next=1;
+ for(unsigned k=0;k<6;++k)g->state.snake.cell[k]=(uint16_t)(8*22+8-k);
+ g->state.snake.food=351;r->snapshot=1;until(&l,8384);CHECK(same(&l));
+ CHECK(g->state.snake.cell[g->state.snake.head]%22==10);
+ l.drop=true;r->snapshot=1;
+ for(unsigned x=11;x<=16;++x){
+  until(&l,8000+(x-8)*180+96);CHECK(same(&l));
+  CHECK(g->state.snake.cell[g->state.snake.head]%22==x);
+  /* Inspect the right panel's actual body and eye without forcing redraws. */
+  int u=(int)x*6-66;
+  CHECK(!pixel(l.d[1].image+8,u+2,97));CHECK(pixel(l.d[1].image+8,u+3,96));
+ }
+ CHECK(!l.drop);
+}
 static void seam(void){
  for(unsigned id=26;id<=28;++id){struct lab l;init(&l,id);draw(&l);struct gr_runtime *r=&l.d[0].scene.art.game;struct flan_game *g=&r->context.game;
   if(id==26){g->running=g->played=1;g->state.snake.head=0;g->state.snake.length=12;g->state.snake.dir=g->state.snake.next=1;
@@ -120,6 +139,6 @@ static void solo_right(void){struct flan_display d={0};struct flan_input s={.des
  CHECK(d.scene.art.game.context.game.state.ball.paddle[0]>34*256&&!gr_peek(&d.scene.art.game));
 }
 int main(void){mapping();CHECK(sizeof(struct gr_runtime)<=1944);CHECK(sizeof(((struct flan_scene_state*)0)->art)<=1944);
- path_and_idle();loss_sleep_cell();seam();demonstration();solo_right();
+ path_and_idle();loss_sleep_cell();moving_seam();seam();demonstration();solo_right();
  printf("%s %u checks, %u failures; game%zuB union%zuB display%zuB. Actual flan_display mainpath + two independent models/wires.\n",
  failures?"FAIL":"PASS",checks,failures,sizeof(struct gr_runtime),sizeof(((struct flan_scene_state*)0)->art),sizeof(struct flan_display));return !!failures;}

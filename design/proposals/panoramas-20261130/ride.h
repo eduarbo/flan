@@ -7,7 +7,7 @@
  * position and time; there is no atlas and no state beyond the clock. */
 #define RIDE_CALM 96u
 #define RIDE_ROUSED 240u
-#define RIDE_PEAK 1008u
+#define RIDE_PEAK 2048u
 struct ride{struct flan_panorama *ctx;int q,scroll,sun_x,sun_y;uint32_t wall;};
 /* The road rolls under the wheels; its swell grows with the ride. */
 static int ride_road(const struct ride *r,int x){
@@ -113,7 +113,7 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
   /* By day the town is ink with paper windows; at night it is dusk-grey with lit ones. */
   if(kind)dot(ctx,x,ground-h,kind==2||(ink&&bayer[(ground-h)&3][x&3]<6));
  }
- rect(ctx,x0,ground,68,145-ground,!ink);
+ rect(ctx,x0,ground,68,ctx->art_bottom-ground,!ink);
  /* Furrows of the field between town and road. */
  for(int k=0;k<6;++k)for(int x=x0;x<x1;++x){int wx=x+r.scroll/2;
   if(mod(wx+k*5,9)>1)dot(ctx,x,ground+3+k*5+wave(wx*4+(int)(wall/10u)+k*37,q*(k+1)/220),ink);
@@ -124,6 +124,7 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
   if(mod(wx,14)<7)dot(ctx,x,y+1,ink);
   if(mod(wx,11)==0){dot(ctx,x,y+11,ink);dot(ctx,x-1,y+10,ink);dot(ctx,x+1,y+10,ink);}
   if(mod(wx,23)==5)dot(ctx,x,y+14,ink);
+  for(int k=0;k<3;++k)if(mod(wx*3+k*5,19)<5)dot(ctx,x,y+18+k*5+mod(wx/7+k,3),ink);
  }
  /* Afterimages trail the rider once things are strange enough. */
  int at=pair?38:14;

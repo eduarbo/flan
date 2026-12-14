@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-static const unsigned designs[]={19,20,21,22,23,24,25,FLAN_ALLEY,FLAN_RIDE};
+static const unsigned designs[]={19,20,21,22,23,24,25,FLAN_ALLEY,FLAN_RIDE,FLAN_ALLEY_MX};
 static struct flan_display left,right;
 static unsigned checks,packets,pixels;
 static uint8_t image_a[FLAN_FRAME_BYTES],image_b[FLAN_FRAME_BYTES];

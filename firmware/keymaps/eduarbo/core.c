@@ -6,6 +6,7 @@
 #include <string.h>
 
 uint32_t default_layer_state = 1, layer_state;
+static uint32_t lock_mask;
 static uint32_t clock_ms, oneshot_ms, caps_ms;
 static uint8_t real_mods, weak_mods, oneshot_mods;
 static uint8_t mod_owners[8];
@@ -39,9 +40,13 @@ static const uint16_t bindings[6][36] = {
 };
 uint16_t ek_binding(uint8_t layer, uint8_t position) { return layer < 6 && position < 36 ? bindings[layer][position] : KC_NO; }
 uint8_t get_highest_layer(uint32_t state) { uint8_t n = 0; while (state >>= 1) ++n; return n; }
-uint8_t ek_layer(void) { return get_highest_layer(default_layer_state | layer_state); }
+uint8_t ek_layer(void) { return get_highest_layer(ek_layers()); }
 uint8_t ek_base(void) { return get_highest_layer(default_layer_state); }
-uint32_t ek_layers(void) { return default_layer_state | layer_state; }
+uint32_t ek_layers(void) { return default_layer_state | layer_state | lock_mask; }
+void ek_lock_layer(uint8_t layer) {
+ lock_mask = layer && layer < 6 ? 1u << layer : 0;
+ ek_state_changed();
+}
 uint8_t ek_modifiers(void) { return real_mods | weak_mods | oneshot_mods; }
 uint8_t ek_oneshot(void) { return oneshot_mods; }
 uint8_t ek_caps_word(void) { return caps_word; }
@@ -149,7 +154,7 @@ void ek_event(uint16_t code, bool pressed, bool tap, uint32_t now) {
 void ek_init(void) {
  clock_ms = oneshot_ms = caps_ms = 0; real_mods = weak_mods = oneshot_mods = 0; oneshot_key = 0; caps_word = false;
  memset(mod_owners,0,sizeof(mod_owners));
- layer_state = 0; keyboard_post_init_user();
+ lock_mask = layer_state = 0; keyboard_post_init_user();
  super_key_held = symbols_key_held = space_key_held = right_fn_key_held = false;
  super_event_owned = symbols_event_owned = space_event_owned = right_fn_event_owned = false;
  gamepad_fkeys_active = escape_fkeys_active = gamepad_alt_fkeys_active = false;
@@ -161,4 +166,4 @@ void ek_cancel(void) {
  uint32_t base=default_layer_state,game=layer_state&(1u<<_GAMEPAD);
  ek_init();default_layer_state=base;layer_state=game;send_keyboard_report();ek_state_changed();
 }
-void ek_select_layer(uint8_t layer) { layer_state=layer>1 && layer<6 ? 1u<<layer : 0; if(layer<2)default_layer_state=1u<<layer;ek_state_changed(); }
+void ek_select_layer(uint8_t layer) { lock_mask=0; layer_state=layer>1 && layer<6 ? 1u<<layer : 0; if(layer<2)default_layer_state=1u<<layer;ek_state_changed(); }

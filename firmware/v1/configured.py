@@ -20,6 +20,30 @@ from firmware_jobs import verified_files
 from firmware_inputs import verify_attestation
 
 
+def expanded(config):
+    """Opt in only for the original list of every active V1 design."""
+    if os.environ.get("FLAN36_EXTEND_CATALOG") != "1":
+        return config
+    from copy import deepcopy
+    current = deepcopy(config)
+    for side in SIDES:
+        assert config[side]["favorites"] == [i for i in range(31) if i not in (9, 17, 18)]
+        current[side]["favorites"].extend([31, 32])
+    return current
+
+
+def updated_masks(text):
+    if "CONFIG_ZMK_SPLIT_ROLE_CENTRAL=y\n" in text and "CONFIG_FLAN_LAYER_LOCK_MS=" not in text:
+        assert text.count("CONFIG_FLAN_DISPLAY=y\n") == 1
+        text = text.replace("CONFIG_FLAN_DISPLAY=y\n", "CONFIG_FLAN_DISPLAY=y\nCONFIG_FLAN_LAYER_LOCK_MS=3000\n")
+    if os.environ.get("FLAN36_EXTEND_CATALOG") == "1":
+        for flag in ("CYCLE_MASK", "PEER_CYCLE_MASK"):
+            key = "CONFIG_FLAN_DISPLAY_" + flag + "="
+            assert text.count(key + "0x7ff9fdff\n") == 1
+            text = text.replace(key + "0x7ff9fdff\n", key + "0x1fff9fdff\n")
+    return text
+
+
 def source():
     config = read()
     if config["schema"] != "flan-firmware-5" or config["keymap"] != "eduarbo":
@@ -27,14 +51,16 @@ def source():
     previous = Path(os.environ["FLAN36_CONFIGURATION"]).resolve().parent
     original = json.loads((previous / "download-manifest.json").read_text())
     assert original["id"] == previous.name and original["configuration"] == config
+    config = expanded(config)
     folder = directory(config)
+    os.environ['FLAN36_CONFIGURATION'] = str(folder / 'configuration.json')
     assert original["id"] != folder.name and verified_files(folder.name)["configuration"] == config
     assert (folder / "custom.keymap").read_text() == keymap_source(config)
     for side in SIDES:
         build = previous / "firmware" / side
         baseline = json.loads((build / "build-attestation.json").read_text())
         assert baseline["profile"] == "configured" and baseline["variant"] == side
-        assert baseline["inputs_unchanged_after_build"] and baseline["inputs"]["configuration"] == config
+        assert baseline["inputs_unchanged_after_build"] and baseline["inputs"]["configuration"] == original["configuration"]
         assert set(baseline["outputs"]) == {"zmk.uf2", "zmk.elf", "zephyr.dts", ".config"}
         for name, digest in baseline["outputs"].items():
             assert hashlib.sha256((build / "zephyr" / name).read_bytes()).hexdigest() == digest
@@ -69,7 +95,7 @@ def mode_notes(config):
 def check_inputs(before, after):
     flag = "CONFIG_DT_HAS_FLAN_POWER_MODE_ENABLED=y\n"  # Devicetree-derived Kconfig flag.
     cfg = (after / ".config").read_text()
-    assert cfg.count(flag) == 1 and cfg.replace(flag, "") == (before / ".config").read_text()
+    assert cfg.count(flag) == 1 and cfg.replace(flag, "") == updated_masks((before / ".config").read_text())
 
     def tree(folder):
         # dtc renumbers phandles after removing &bootloader. The source tree
@@ -95,7 +121,7 @@ def rollback_pair(folder, config, job_id):
     if other == folder:
         raise ValueError("The rollback must come from a different build.")
     manifest = json.loads((other / "download-manifest.json").read_text())
-    assert manifest["id"] == job_id and manifest["configuration"] == config
+    assert manifest["id"] == job_id and expanded(manifest["configuration"]) == config
     report = json.loads((other / "export/verification.json").read_text())
     assert report.get("power_mode") is True and report["id"] == job_id
     assert (other / "custom.keymap").read_bytes() == (folder / "custom.keymap").read_bytes()
@@ -103,12 +129,13 @@ def rollback_pair(folder, config, job_id):
     for side in SIDES:
         root = other / "firmware" / side
         receipt = json.loads((root / "build-attestation.json").read_text())
-        assert receipt["inputs_unchanged_after_build"] and receipt["inputs"]["configuration"] == config
+        assert receipt["inputs_unchanged_after_build"] and receipt["inputs"]["configuration"] == manifest["configuration"]
         assert receipt["variant"] == side and receipt["profile"] == "configured"
         for name in (".config", "zephyr.dts"):
             old = (root / "zephyr" / name).read_bytes()
             assert hashlib.sha256(old).hexdigest() == receipt["outputs"][name]
-            assert old == (folder / "firmware" / side / "zephyr" / name).read_bytes()
+            expected = updated_masks(old.decode()).encode() if name == ".config" else old
+            assert expected == (folder / "firmware" / side / "zephyr" / name).read_bytes()
         filename = f"{config['keyboard']}-{side}.uf2"
         pair[side] = (other / "export" / filename).read_bytes()
         assert hashlib.sha256(pair[side]).hexdigest() == manifest["files"][filename] == receipt["outputs"]["zmk.uf2"]
@@ -154,6 +181,10 @@ def check(folder, config, previous):
              folder / "firmware/right/zephyr/zmk.elf", int(size), len(config["layers"]))
     text = f"""# Flan{size} · V1.2 · perfil Eduardo · dos nice!view
 
+## Pantallas
+
+Al cambiar ambas pantallas con listas e inicios iguales se recupera la alineación. Si las listas o los diseños iniciales difieren, cada lado avanza en su propio orden. Lanzar sorpresa elige entre 48 objetos de seis rarezas. Cada vista adapta la acción. En los juegos se dibuja debajo del tablero.
+
 ## Alternar Eco y Normal
 
 Instala una vez el par de `Instalar`. Pulsa y suelta el atajo para cambiar las dos pantallas.
@@ -162,7 +193,7 @@ Instala una vez el par de `Instalar`. Pulsa y suelta el atajo para cambiar las d
 
 La pantalla izquierda indica `ECO` o `NORM` durante 1,5 s. Empieza en Eco. La izquierda guarda el cambio tras 1,5 s sin otro toque y comunica el modo a la derecha al reconectar. Espera dos segundos antes de cortar la alimentación.
 
-Los 31 diseños admiten ambos modos. Con las mitades enlazadas, la pausa se aplica a ambas aunque tengan diseños distintos. Cada una indica su propio nivel de batería y alimentación. El cambio automático no modifica tu elección guardada.
+Todos los diseños admiten ambos modos. Con las mitades enlazadas, la pausa se aplica a ambas aunque tengan diseños distintos. Cada una indica su propio nivel de batería y alimentación. El cambio automático no modifica tu elección guardada.
 
 - **Eco** pausa la imagen en reposo si alguna mitad funciona con batería. Con ambos USB conectados se conserva la animación propia de cada diseño.
 - **Normal** mantiene el comportamiento habitual de cada diseño en reposo, incluso con batería.
@@ -170,15 +201,17 @@ Los 31 diseños admiten ambos modos. Con las mitades enlazadas, la pausa se apli
 - Sin enlace, cada mitad decide con su alimentación local. Los diseños estáticos, como el mapa de calor, solo cambian cuando hay datos nuevos.
 - Para regenerar, importa `configuration.json` en el configurador local actualizado. Usa el par de una misma generación.
 
+Para fijar una capa momentánea, mantén su tecla sola durante {settings.get('layerLockMs', 3000)//1000} s y suéltala. Pulsa esa misma tecla o Esc para salir al instante. En el configurador, **Ajustes → Bloqueo de capa** define el tiempo. El valor 0 desactiva el gesto.
+
 Ambos modos conservan las {len(config['layers'])} capas y las preferencias de pantalla. El reposo empieza tras {settings['idleMs']//1000} s y la suspensión está configurada a {settings['sleepMs']//1000} s. La radio entre mitades pide 7,5 ms al escribir, 15 ms tras 8 s sin teclas pulsadas y 30 ms tras 30 s o al entrar en reposo, lo que ocurra antes. La primera tecla derecha y la reconexión pueden tardar más.
 
 ## Instalación de prueba en nice!nano v2
 
 Descomprime el ZIP y conserva los dos UF2 que te funcionan. En macOS puedes verificar el paquete ejecutando `shasum -a 256 -c SHA256SUMS` en la carpeta extraída.
 
-1. Conecta solo la izquierda con un cable USB de datos. Pulsa el reset físico dos veces seguidas. Comprueba que aparece la unidad NICENANO.
-2. Copia a la raíz de NICENANO únicamente el UF2 con `left` de `Instalar`. Espera a que desaparezca la unidad y se reinicie la placa. Comprueba la escritura por USB desde la izquierda antes de continuar.
-3. Repite con la derecha y el archivo `right` de la misma carpeta. Con ambas mitades encendidas, prueba teclas de cada lado, combinaciones, pantallas, Bluetooth y despertar desde reposo y suspensión.
+1. Conecta solo la derecha con un cable USB de datos. Pulsa el reset físico dos veces seguidas. Comprueba que aparece la unidad NICENANO.
+2. Copia a la raíz de NICENANO únicamente el UF2 con `right` de `Instalar`. Espera a que desaparezca la unidad y se reinicie la placa.
+3. Repite con la izquierda y el archivo `left` de la misma carpeta. Con ambas mitades encendidas, prueba teclas de cada lado, combinaciones, pantallas, Bluetooth y despertar desde reposo y suspensión.
 4. Prueba el atajo con ambas en batería, solo la izquierda por USB, solo la derecha y ambas por USB. Verifica el rótulo, la pausa en Eco y el comportamiento habitual en Normal tras el reposo, tanto con el mismo diseño como con diseños distintos. Reinicia las dos mitades y confirma el último modo. Prueba también el cambio con la derecha apagada y su posterior reconexión.
 
 Este par ya no tiene tecla Boot. Se conserva el bootloader para entrar por doble reset.

@@ -236,7 +236,19 @@ static void balance_contact_checks(void) {
     }
 }
 
+static void overlay_checks(void){
+    for(unsigned dark=0;dark<2;++dark){
+        uint8_t a[1360],b[1360],saved[1360];
+        memset(a,0xa5,sizeof a);memcpy(saved,a,sizeof a);memset(b,0x5a,sizeof b);
+        struct flan_keys keys={0};
+        flan_keys_draw(a,&keys,dark);assert(!memcmp(a,saved,sizeof a));
+        keys.modifiers=1;flan_keys_draw(a,&keys,dark);flan_keys_draw(b,&keys,dark);
+        for(int x=0;x<68;++x)for(int y=0;y<160;++y)
+            assert(white(a,x,y)==white(x<17&&y>=145?b:saved,x,y));
+    }
+}
 int main(void) {
+    overlay_checks();
     motion_checks();
     aquarium_bite();
     overhead_otter(FLAN_OTTER);
@@ -286,6 +298,7 @@ int main(void) {
         if(design==FLAN_HEAT)assert(d.renders==count);
         if(ambient)assert(d.renders>count);
         memset(&scene.art,0,sizeof scene.art);
+        if(flan_design_is_game(design))assert(gr_prepare(&scene.art.game,!side,design,false,0));
         uint8_t frame[FLAN_FRAME_BYTES];
         for (unsigned t = 0; t < 32000; t += 31) flan_display_render(frame, &s, t, t % 300, t % 4000, &d.world, 63, NULL, t, &scene);
         memset(&d, 0, sizeof(d)); s.active = 1;
@@ -354,8 +367,8 @@ int main(void) {
     /* The design key: the designs in a ring, and a stored choice that only applies to the
      * compiled design it was changed from. */
     for (unsigned design = 0; design < FLAN_DESIGNS; ++design) {
-        assert(FLAN_ACTIVE_DESIGNS & (1u << flan_design_next(design)));
-        if(FLAN_ACTIVE_DESIGNS & (1u << design))assert(flan_design_cycle(flan_design_next(design),FLAN_ACTIVE_DESIGNS,true)==design);
+        assert(FLAN_ACTIVE_DESIGNS & (1ULL << flan_design_next(design)));
+        if(FLAN_ACTIVE_DESIGNS & (1ULL << design))assert(flan_design_cycle(flan_design_next(design),FLAN_ACTIVE_DESIGNS,true)==design);
         for (unsigned compiled = 0; compiled < FLAN_DESIGNS; ++compiled) {
             uint8_t restored = compiled, other = (compiled + 1) % FLAN_DESIGNS, kept = other;
             assert(flan_design_unpack(flan_design_pack(design, compiled), compiled, &restored) && restored == design);
@@ -379,16 +392,17 @@ int main(void) {
     supply.millivolts = 4183; flan_usb_label(&supply, label); assert(!strcmp(label, "4.18V"));
     supply.millivolts = 3705; flan_usb_label(&supply, label); assert(!strcmp(label, "3.70V"));
     supply.usb = 0; flan_usb_label(&supply, label); assert(!strcmp(label, ""));
-    /* Every design leaves the header's 28 rows and the band's 15 to them: the same over all of them. */
+    /* Header pixels are invariant. Bottom badges decorate an unmodified background. */
     for (unsigned design = 0; design < FLAN_DESIGN_COUNT; ++design) for (unsigned dark = 0; dark < 2; ++dark) for (unsigned side = 0; side < 2; ++side) {
         struct flan_input s = {.design = design, .dark = dark, .side = side, .battery = 76, .battery_known = 1, .show_percent = 1, .active = 1, .link = 1,
             .route = {.usb = FLAN_USB_READY, .bt = FLAN_BT_READY, .active = FLAN_ROUTE_BT}};
         memset(&scene.art,0,sizeof scene.art);
+        if(flan_design_is_game(design))assert(gr_prepare(&scene.art.game,!side,design,false,0));
         static uint8_t first[2][2][FLAN_FRAME_BYTES];
         uint8_t frame[FLAN_FRAME_BYTES];
         flan_display_render(frame, &s, 0, 2000, 4000, NULL, 63, NULL, 0, &scene);
         if (!design) memcpy(first[dark][side], frame, sizeof(frame));
-        for (int x = 0; x < 68; ++x) for (int y = 0; y < 160; ++y) if (y < FLAN_HEADER_ROWS || (y >= FLAN_BAND_Y && !flan_design_owns_layer(&s)))
+        for (int x = 0; x < 68; ++x) for (int y = 0; y < 160; ++y) if (y < FLAN_HEADER_ROWS || (y >= FLAN_BAND_Y && !side && x>=16 && x<52 && !flan_design_owns_layer(&s)))
             assert(white(frame, x, y) == white(first[dark][side], x, y));
     }
     /* Layer names: the configuration's short names, and the layout's own when there are none. */
@@ -428,6 +442,7 @@ int main(void) {
     for (unsigned design = 0; design < FLAN_DESIGN_COUNT; ++design) for (unsigned dark = 0; dark < 2; ++dark) for (unsigned side = 0; side < 2; ++side) {
         struct flan_input s = {.design = design, .dark = dark, .side = side, .battery = 0, .usb = 1, .active = 1, .link = 1, .millivolts = 3390};
         memset(&scene.art,0,sizeof scene.art);
+        if(flan_design_is_game(design))assert(gr_prepare(&scene.art.game,!side,design,false,0));
         uint8_t plain[FLAN_FRAME_BYTES], told[FLAN_FRAME_BYTES];
         flan_display_render(plain, &s, 0, 2000, 4000, NULL, 63, NULL, 0, &scene);
         for (uint8_t state = 1; state <= 2; ++state) {

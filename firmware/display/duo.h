@@ -16,7 +16,7 @@ static inline int flan_world_center(unsigned side) { return flan_world_x(side) +
 struct flan_sync {
     uint32_t ms;        /* the left half's clock when it wrote this: the clock both share */
     uint16_t hand[2];   /* key presses of the left and the right hand so far, wrapping at 1024 */
-    uint8_t toss;       /* sticks thrown so far, wrapping at 8 */
+    uint8_t toss;       /* surprises thrown so far, wrapping at 8 */
     uint8_t life;       /* FLAN_LIFE_*: what the automaton is to do (life.h) */
 };
 #define FLAN_LIFE_LEFT 1    /* the left display shows the automaton: its land lives */
@@ -35,7 +35,7 @@ struct flan_duo {
     uint8_t fed, feed_mask; uint32_t fed_ms; /* fed half and fish present when this portion fell */
     uint8_t home;                     /* the half the pet rests on: the one in less use */
     int16_t walk_from, walk_to; uint32_t walk_ms;
-    int16_t toss_from; uint32_t toss_ms; bool tossed;
+    int16_t toss_from; uint32_t toss_ms; bool tossed; uint8_t prize, dial;
 };
 /* A complete food event survives skipped/coalesced activity messages. */
 struct flan_feed { uint32_t ms,word; };
@@ -55,11 +55,20 @@ static inline void flan_feed_restore(struct flan_duo *d, struct flan_feed f) {
     if (!(f.word & FLAN_FEED_VALID)) return;
     d->fed_ms=f.ms; d->fed=f.word & 1u; d->feed_mask=(uint8_t)(f.word >> 1 & 255u);
 }
+#define FLAN_SURPRISE_MS 3200u
+static inline bool flan_surprise_active(const struct flan_duo *d,uint32_t now){
+    return d&&d->tossed&&now-d->toss_ms<FLAN_SURPRISE_MS;
+}
+/* Weights per 256 draws: 128, 64, 36, 18, 8, 2. */
+static inline uint8_t flan_prize_draw(uint32_t x) {
+    unsigned r=x&255u;
+    return (uint8_t)((r<128?0:r<192?8:r<228?16:r<246?24:r<254?32:40)+((x>>8)&7));
+}
 struct flan_pet_place {
     int x;              /* centre of the pet, in world pixels */
     uint8_t pose;       /* 0 rests, 1 walks, 2 runs */
     bool left;          /* faces the left display */
-    bool stick, carrying; int stick_x, stick_y;
+    bool stick, carrying; int stick_x, stick_y, lift;
 };
 /* What the left half tells of the displays themselves. Nothing comes back from the right, so the
  * left takes it to show the design it was built with, moved on by each design key it passed on. */
@@ -71,28 +80,48 @@ struct flan_link {
 /* What the automaton is to do, from the designs of the two displays. */
 static inline uint8_t flan_life_flags(const struct flan_link *l, bool hold, bool rest) {
     return (uint8_t)((l->design == FLAN_LIFE_DESIGN ? FLAN_LIFE_LEFT : 0) | (l->right == FLAN_LIFE_DESIGN ? FLAN_LIFE_RIGHT : 0) |
-                     (hold ? FLAN_LIFE_HOLD : 0) | (rest ? FLAN_LIFE_REST : 0));
+                     (hold && l->right == FLAN_LIFE_DESIGN ? FLAN_LIFE_HOLD : 0) | (rest ? FLAN_LIFE_REST : 0));
 }
 /* On the radio a message is the two parameters and the position of a behavior that the split runs
  * on the right half; ZMK's split carries the position in a byte. Pressed, it is this: 32 bits of
- * clock; then the hands, the left's design (five bits), hold, sticks, rest and the high bits of the
+ * clock; then the hands, the left's design (five bits), hold, toss serial, rest and the high bits of the
  * design the right was built with; in the position, the right's design and the low bits of that.
  * Released, it is a part of the automaton's world (life.h) or the route and keys (sync_zmk.c). */
 struct flan_wire { uint32_t param1, param2; uint8_t position; };
 static inline struct flan_wire flan_sync_pack(const struct flan_sync *m, const struct flan_link *l) {
+    /* HOLD is only emitted when the right displays Life (5). HOLD + right
+     * 17..23/25..31 is an escape for slot 32. Three presence bits leave
+     * at most two ordinary IDs to store, so no clock or input bits are lost. */
+    struct flan_link ext;
+    bool hold = m->life & FLAN_LIFE_HOLD;
+    unsigned mask = (l->design >> 5) | (l->right >> 5) << 1 | (l->built >> 5) << 2;
+    if (mask) {
+        ext.design = (mask & 1 ? l->right : l->design) & 31;
+        ext.built = (mask & 3 ? l->built : l->right) & 31;
+        ext.right = 16 | mask | (hold ? 8 : 0);
+        l = &ext; hold = true;
+    }
     return (struct flan_wire){.param1 = m->ms,
         .param2 = (m->hand[0] & 1023u) | (m->hand[1] & 1023u) << 10 | (l->design & 31u) << 20 |
-                  (m->life & FLAN_LIFE_HOLD ? 1u << 25 : 0) | (m->toss & 7u) << 26 |
+                  (hold ? 1u << 25 : 0) | (m->toss & 7u) << 26 |
                   (m->life & FLAN_LIFE_REST ? 1u << 29 : 0) | (uint32_t)(l->built >> 3 & 3u) << 30,
         .position = (uint8_t)((l->right & 31) | (l->built & 7) << 5)};
 }
 static inline void flan_sync_unpack(struct flan_wire w, struct flan_sync *m, struct flan_link *l) {
     *l = (struct flan_link){.design = (uint8_t)(w.param2 >> 20 & 31), .right = (uint8_t)(w.position & 31),
         .built = (uint8_t)(w.position >> 5 | (w.param2 >> 30) << 3)};
+    bool hold = w.param2 >> 25 & 1;
+    if (hold && l->right >= 16 && (l->right & 7)) {
+        unsigned mask = l->right & 7;
+        hold = l->right & 8;
+        l->right = mask & 2 ? 32 : mask & 1 ? l->design : l->built;
+        if (mask & 1) l->design = 32;
+        if (mask & 4) l->built = 32;
+    }
     *m = (struct flan_sync){.ms = w.param1, .hand = {(uint16_t)(w.param2 & 1023), (uint16_t)(w.param2 >> 10 & 1023)},
-        .toss = (uint8_t)(w.param2 >> 26 & 7), .life = flan_life_flags(l, w.param2 >> 25 & 1, w.param2 >> 29 & 1)};
+        .toss = (uint8_t)(w.param2 >> 26 & 7), .life = flan_life_flags(l, hold, w.param2 >> 29 & 1)};
 }
-/* When the next message is due: at once for a stick, a few times a second while the
+/* When the next message is due: at once for a toss, a few times a second while the
  * hands type, and every few seconds otherwise so the right half keeps the clock. */
 #define FLAN_SYNC_TYPING_MS 200
 #define FLAN_SYNC_QUIET_MS 4000

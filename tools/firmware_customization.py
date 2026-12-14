@@ -38,7 +38,7 @@ OUTPUTS = {'usb': 'OUT_USB', 'ble': 'OUT_BLE', 'toggle': 'OUT_TOG'}
 # The next display design at runtime: firmware/display's flan,display-design behavior (theme.h),
 # with the same parameter as the theme shortcut.
 DESIGN_NODE = '/ { behaviors { dds: ddesign { compatible = "flan,display-design"; #binding-cells = <1>; }; }; };\n'
-# A stick for the pet that both displays share: firmware/display's flan,display-toss behavior. It
+# A surprise for the pet that both displays share: firmware/display's flan,display-toss behavior. It
 # acts on the left half, which tells the right.
 TOSS_NODE = '/ { behaviors { toss: dtoss { compatible = "flan,display-toss"; #binding-cells = <0>; }; }; };\n'
 GAME_CONTROLS = {name: 1 << i for i, name in enumerate(('up','right','down','left','p1up','p1down','p1left','p1right','start','reset','pause'))}
@@ -142,8 +142,12 @@ def validate_custom(config):
     settings = config['settings']
     # `gui`: GUI's icon among the keys in effect, "windows" or left out for Command. The eduarbo layout takes
     # it from its macOS and Winux layers.
-    if type(settings) is not dict or set(settings) - {'gui', 'boot'} != set(defaults(config['keymap'])):
+    if type(settings) is not dict or set(settings) - {'gui', 'boot', 'layerLockMs'} != set(defaults(config['keymap'])):
         raise ValueError('Invalid firmware settings')
+    if 'layerLockMs' in settings:
+        ms = settings['layerLockMs']
+        if config['schema'] != 'flan-firmware-5' or type(ms) is not int or ms not in range(0, 10001, 1000):
+            raise ValueError('Layer lock requires 0–10 whole seconds')
     if 'boot' in settings and settings['boot'] not in BOOT_TREATMENTS:
         raise ValueError('The boot treatment is "seal", "flash" or "meet", or left out')
     if 'gui' in settings and (settings['gui'] != 'windows' or config['keymap'] == 'eduarbo'):
@@ -323,6 +327,7 @@ def profile_for(config):
         result['layers'][edit['layer']]['bindings'][edit['position']] = binding(edit['action'],profile)
     settings = config.get('settings', defaults(profile))
     result.update(tappingTerm=settings['tappingTerm'],quickTap=settings['quickTap'])
+    if 'layerLockMs' in settings: result['layerLockMs'] = settings['layerLockMs']
     return result
 
 
@@ -347,7 +352,7 @@ def design_key(config):
 
 
 def toss_key(config):
-    """Whether a key throws the stick; only then is the behavior compiled."""
+    """Whether a key launches a surprise; only then is the behavior compiled."""
     return uses(config, 'toss')
 
 

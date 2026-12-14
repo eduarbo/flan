@@ -26,6 +26,38 @@ for(let l=0;l<6;l++)for(let p=0;p<36;p++){
 }
 assert.equal(profiles.eduarbo.layers[3].bindings[20].behavior,'pmode');
 const checks=[];
+for(const profile of ['eduarbo','classic','colemak-dh']){
+ const edu=profile==='eduarbo',pos=edu?34:31,target=edu?4:1;
+ for(const ms of [3000,1000,10000,0]){
+  const c=config(profile,[]);if(ms!==3000)c.settings.layerLockMs=ms;
+  const p=selectKeymap(profile,c),s=edu?new EduardoSimulation(module,p):new KeySimulation();
+  let now=100;
+  const press=(i,duration)=>{s.down(i,now);s.advance(now+duration);s.up(i,now+duration);now+=duration+500;};
+  if(!ms){press(pos,15000);assert.equal(s.layer,0);continue;}
+  press(pos,ms-1);assert.equal(s.layer,0);
+  for(const exit of [pos,30]){
+   press(pos,ms);assert.equal(s.layer,target);
+   press(16,60);assert.equal(s.layer,target);
+   const gen=module._ek_generation(),releases=s.releases;
+   s.down(exit,now);assert.equal(s.layer,0);s.up(exit,now+30);now+=500;
+   assert.equal(s.layer,0);assert.equal(module._ek_generation(),gen);
+   assert.equal(s.releases,releases);assert.equal(s.mods.size,0);
+  }
+  s.down(pos,now);s.advance(now+500);s.down(16,now+ms-1);s.up(16,now+ms+1);
+  s.up(pos,now+ms+500);assert.equal(s.layer,0);
+  s.down(pos,now+ms+1000);s.advance(now+ms+1500);s.down(16,now+2*ms+1000);
+  s.up(pos,now+2*ms+1100);s.up(16,now+2*ms+1200);assert.equal(s.layer,target);
+  s.releaseAll(now+2*ms+1250);assert.equal(s.layer,0);
+  checks.push(profile+'/layer-lock-'+ms);
+ }
+ // A custom trigger stays the exit even if that slot has a different action on the locked layer.
+ const c=config(profile,[{layer:0,position:0,action:{type:'layertap',layer:target,key:'A'}},
+  {layer:target,position:0,action:{type:'key',key:'B',mods:0}}]);
+ const p=selectKeymap(profile,c),s=edu?new EduardoSimulation(module,p):new KeySimulation();
+ s.down(0,0);s.advance(3000);s.up(0,3000);assert.equal(s.layer,target);
+ s.down(0,3001);assert.equal(s.layer,0);s.up(0,3002);assert.equal(s.layer,0);
+ checks.push(profile+'/edited-layer-lock');
+}
 for(const profile of ['classic','colemak-dh','eduarbo']){
  selectKeymap(profile);
  const sim=profile==='eduarbo'?new EduardoSimulation(module,profiles.eduarbo):new KeySimulation();

@@ -147,6 +147,9 @@ static const uint8_t padlock[7] = {0x0e, 0x11, 0x11, 0x1f, 0x1b, 0x1b, 0x1f}; /*
 /* A chip or the layer's ticket: 13 rows from `top`, its corners cut by a pixel; filled while in
  * effect. */
 static void chip(uint8_t *p, int left, int top, int w, bool filled, int ink) {
+    /* A one-pixel outline only where a badge is present. The inside of
+     * pending/outlined badges must stay legible over either polarity. */
+    fd_rect(p, left - 1, top - 1, w + 2, CHIP_H + 2, !ink);
     for (int r = 0; r < CHIP_H; ++r) {
         int inset = r == 0 || r == CHIP_H - 1;
         if (filled || inset) fd_rect(p, left + inset, top + r, w - 2 * inset, 1, ink);
@@ -167,7 +170,6 @@ static void key_chip(uint8_t *p, unsigned slot, unsigned glyph, bool filled, boo
 }
 void flan_keys_draw(uint8_t *p, const struct flan_keys *k, int dark) {
     int ink = dark;
-    fd_rect(p, 0, FLAN_BAND_Y, 68, FLAN_BAND_ROWS, !ink);
     unsigned shown[8], from_left = 0, n = 0;
     for (unsigned i = 0; i < 4; ++i) if ((k->modifiers | k->pending) >> i & 1) shown[n++] = i, ++from_left;
     if (k->caps_word) shown[n++] = CAPS_WORD;
@@ -189,13 +191,12 @@ void flan_keys_draw(uint8_t *p, const struct flan_keys *k, int dark) {
 void flan_padlock_draw(uint8_t *p, int x, int y, int ink) { bits(p, padlock, 0, 5, 7, x, y, ink); }
 void flan_layer_draw(uint8_t *p, const struct flan_layer *l, int dark) {
     int ink = dark, top = FLAN_BAND_Y + 1, fill = l->base ? ink : !ink;
-    fd_rect(p, 0, FLAN_BAND_Y, 68, FLAN_BAND_ROWS, !ink);
-    chip(p, 1, top, 66, !l->base, ink);
     /* The layer font has capitals only. */
     char name[6] = {0};
     for (int i = 0; i < 5 && l->name && l->name[i]; ++i) name[i] = l->name[i] >= 'a' && l->name[i] <= 'z' ? (char)(l->name[i] - 32) : l->name[i];
     int width = 6 * (int)strlen(name) - 1 + (l->mark == FLAN_LAYER_LOCKED ? 8 : 0), x = 1 + (66 - width) / 2;
+    chip(p, x - 5, top, width + 11, !l->base, ink);
     fd_text(p, name, x, top + 3, 1, fill);
     if (l->mark == FLAN_LAYER_LOCKED) bits(p, padlock, 0, 5, 7, x + width - 5, top + 3, fill);
-    if (l->mark == FLAN_LAYER_ONCE) pending(p, 1, top, 66, ink);
+    if (l->mark == FLAN_LAYER_ONCE) pending(p, x - 5, top, width + 11, ink);
 }

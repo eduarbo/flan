@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Scripted visual behavior, driven by the attested keymap. No host HID actions.
+import {LayerLock} from './layer-lock.js';
 import {customizeProfile,actions,powerHoldMs,bootHoldMs} from './customize.js';
 import {eduarboScenarios} from './eduarbo.js';
 import {tr} from './i18n.js';
@@ -41,7 +42,7 @@ export function findKey(layer,behavior,...args){
 }
 export class KeySimulation{
   constructor(onChange=()=>{}){this.onChange=onChange;this.reset();}
-  reset(){this.held=new Map();this.toggled=new Set();this.manualLayer=0;this.directMods=new Set();this.implicitShift=false;this.lastTap=new Map();this.volume=50;this.action=tr('Lista para empezar','Ready to start');this.releases=0;this.wpmTicks=0;this.wpm=0;this.sticky=new Set();this.capsWord=false;this.last=null;this.changed();}
+  reset(){this.lock=new LayerLock(layer=>{if(this.latched)this.toggled.delete(this.latched);this.latched=layer;if(layer)this.toggled.add(layer);});this.latched=0;this.held=new Map();this.toggled=new Set();this.manualLayer=0;this.directMods=new Set();this.implicitShift=false;this.lastTap=new Map();this.volume=50;this.action=tr('Lista para empezar','Ready to start');this.releases=0;this.wpmTicks=0;this.wpm=0;this.sticky=new Set();this.capsWord=false;this.last=null;this.changed();}
   get activeLayers(){return [...new Set([0,this.manualLayer,...this.toggled,...[...this.held.values()].filter(h=>h.binding.behavior==='mo'||h.binding.behavior==='lt'&&h.mode==='hold').map(h=>Number(h.binding.args[0]))])].sort((a,b)=>b-a);}
   get layer(){return this.activeLayers[0];}
   resolve(i){for(const l of this.activeLayers){const b=keymap.layers[l].bindings[i];if(b.behavior!=='trans')return b;}return {behavior:'none',args:[]};}
@@ -54,7 +55,7 @@ export class KeySimulation{
     }
     return [...keys];
   }
-  directModifier(mod,down){if(down)this.directMods.add(mod);else this.directMods.delete(mod);this.action=down?mod:tr(`Soltar ${mod}`,`Release ${mod}`);this.changed();}
+  directModifier(mod,down){this.lock.cancel();if(down)this.directMods.add(mod);else this.directMods.delete(mod);this.action=down?mod:tr(`Soltar ${mod}`,`Release ${mod}`);this.changed();}
   changed(event=null){this.onChange({layer:this.layer,pressed:this.pressed,modifiers:[...this.mods],modifierMask:[...this.mods].reduce((mask,mod)=>mask|modifierBits[mod],0),action:this.action,volume:this.volume,event,
     // for the displays: the sticky modifiers still to be used, Caps Word, the layers toggled on
     pending:[...this.sticky].reduce((mask,mod)=>mask|modifierBits[mod],0),capsWord:this.capsWord,toggled:[...this.toggled]});}
@@ -62,7 +63,10 @@ export class KeySimulation{
   down(i,time){
     if(this.held.has(i))return;
     for(const h of this.held.values())if(h.mode==='pending'&&!h.quick)this.hold(h);
-    const binding=this.resolve(i),h={binding,time,mode:['mt','lt'].includes(binding.behavior)?'pending':binding.behavior==='pwr'?'power':binding.behavior==='bth'?'boot':'key',quick:time-(this.lastTap.get(i)??-Infinity)<keymap.quickTap};
+    this.lock.edge(this,time);
+    const binding=this.resolve(i);
+    if(this.lock.press(this,keymap,i,binding,time))return;
+    const h={binding,time,mode:['mt','lt'].includes(binding.behavior)?'pending':binding.behavior==='pwr'?'power':binding.behavior==='bth'?'boot':'key',quick:time-(this.lastTap.get(i)??-Infinity)<keymap.quickTap};
     this.held.set(i,h);const [a,b]=binding.args;
     this.action=binding.behavior==='mt'?tr(`Tocar ${b} / mantener ${a}`,`Tap ${b} / hold ${a}`):binding.behavior==='lt'?tr(`Tocar ${b} / mantener capa ${a}`,`Tap ${b} / hold layer ${a}`):binding.behavior==='mo'?tr(`Mantener capa ${a}`,`Hold layer ${a}`):a||binding.behavior;
     if(binding.behavior==='kp')this.code(binding.custom?.type==='key'?binding.custom.key:a);
@@ -78,7 +82,7 @@ export class KeySimulation{
     else if(binding.behavior==='dth'){this.action=tr('Pantalla: claro/oscuro','Display: light/dark');this.changed({type:'theme',target:Number(a)});}
     else if(binding.behavior==='dds'){this.action=Number(a)&4?tr('Pantalla: diseño anterior','Display: previous design'):tr('Pantalla: siguiente diseño','Display: next design');this.changed({type:'design',target:Number(a)&3,direction:Number(a)&4?-1:1});}
     else if(binding.behavior==='gctl'){this.action=tr('Juego de pantalla','Display game');this.changed({type:'game',control:Number(a),down:true});}
-    else if(binding.behavior==='toss'){this.action=tr('Pantalla: lanzar el palo','Display: throw the stick');this.changed({type:'toss'});}
+    else if(binding.behavior==='toss'){this.action=tr('Pantalla: lanzar sorpresa','Display: toss a surprise');this.changed({type:'toss'});}
     else if(['mkp','mmv','msc'].includes(binding.behavior)){this.action={mkp:tr('Ratón: clic','Mouse: click'),mmv:tr('Ratón: puntero','Mouse: pointer'),msc:tr('Ratón: rueda','Mouse: scroll')}[binding.behavior]+' '+a;this.changed({type:'mouse',what:a});}
     else if(binding.behavior==='bt')this.changed({type:a,profile:Number(b)});
     else if(binding.behavior==='out')this.changed({type:a});
@@ -95,6 +99,9 @@ export class KeySimulation{
   }
   up(i,time){
     const h=this.held.get(i);if(!h)return;const b=h.binding;
+    if(h.mode==='unlock'){this.held.delete(i);this.changed();return;}
+    if(h.mode==='pending'&&!h.quick&&time-h.time>=keymap.tappingTerm)this.hold(h);
+    this.lock.edge(this,time);
     if(b.behavior==='mt'||b.behavior==='lt'){
       if(h.mode==='pending'){this.code(b.args[1]);this.lastTap.set(i,time);}
       this.releases++;
@@ -103,7 +110,7 @@ export class KeySimulation{
     if(b.behavior==='kp'&&!modifiers.has(b.custom?.type==='key'?b.custom.key:b.args[0])||b.behavior==='mt'&&h.mode!=='hold'||h.repeated)this.sticky.clear();
     this.held.delete(i);if(b.behavior==='gctl')this.changed({type:'game',control:Number(b.args[0]),down:false});this.changed(h.off?{type:'power',half:'left'}:null);
   }
-  releaseAll(time){for(const i of [...this.held.keys()])this.up(i,time);this.directMods.clear();this.implicitShift=false;this.changed();}
+  releaseAll(time){this.lock.clear();for(const i of [...this.held.keys()])this.up(i,time);this.directMods.clear();this.implicitShift=false;this.changed();}
   code(code){
     this.last=code;
     // Capitals last while letters, digits, hyphens and corrections follow; anything else ends the word.

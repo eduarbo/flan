@@ -50,7 +50,7 @@ def main():
         workers.render({'session': 'gallery-b', 'release': True}, integer)
         assert 'gallery-b' not in workers.sessions
         before = sum(len(p) for p in workers.sessions.values())
-        for invalid in ([], list(range(32)), [31], [0, 0], [True], ['0']):
+        for invalid in ([], list(range(34)), [33], [0, 0], [True], ['0']):
             try:
                 workers.render(dict(session='invalid', designs=invalid, left=state(), right=state()), integer)
                 raise AssertionError('Accepted invalid selection')

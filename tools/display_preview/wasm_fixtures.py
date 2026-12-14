@@ -35,7 +35,7 @@ def main():
             assert sha(binary) == host[side]['binary_sha256']
     fixtures = {'ported': [], 'stock': [], 'binding': 'Wasm/native/ARM shared sources, compiled configuration and binary hashes verified'}
     names = ['battery', 'usb', 'ble', 'profile', 'bonded', 'connected', 'layer', 'link', 'wpm', 'dark', 'active', 'keys', 'paw', 'now', 'design', 'modifiers']
-    for design in range(31):
+    for design in range(33):
         for dark in (0, 1):
             states = [[76, 0, 1, 0, 7, 1, 0, 1, 0, dark, 1, 0, 0, 0, design]]
             for i in range(1, 41):
@@ -53,7 +53,7 @@ def main():
                                   for m, frame in packets(out / f'companions-{side}/preview', states)]
             fixtures['ported'].append({'design': design, 'dark': dark, 'states': [dict(zip(names, row)) for row in states], 'expected': expected})
     # The same with what the left half tells the right: both displays on one design, the hands typing
-    # in turn, a stick thrown. Rows are as the worker and the native workers leave them (ported.py).
+    # in turn, a surprise triggered. Rows are as the worker and the native workers leave them (ported.py).
     shared = names + ['keymap', 'millivolts', 'shared', 'syncMs', 'handLeft', 'handRight', 'syncLayer', 'toss', 'clock', 'heat0', 'heat1', 'heat2', 'lastKey', 'life']
     shared += ['cell', *(f'names{i}' for i in range(10)), 'header', 'band']
     for design in (2, 3, 5, 9, 10, 12, 13, 14, 17, 18):

@@ -10,7 +10,6 @@ import sys
 
 from ported import Workers
 from serve import integer
-from render import png, portrait
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -116,8 +115,10 @@ from firmware_inputs import verify_attestation
 #   subscription +12 (a reading 2 s after USB comes or goes, off at once when unplugged
 #   empty); flan_cell_millivolts +78; cell_now +44; zmk_battery_state_of_charge -12 (no longer
 #   linked), off -8, flan_display_events_refresh_state -8; +98 B outside the named symbols.
-# The ceiling follows the image: keep only 276 B of explicit headroom.
-DISPLAY_ALLOWANCE = 143_284
+# 2026-12-13. Split recovery, Mexican alley, Julia, treasure chases and
+# full-height scenes. Linked flash 463,256 / 415,924 (+9,992 / +10,376 B).
+# RAM unchanged at 65,864 / 49,004. Right delta 153,384 B plus 276 B.
+DISPLAY_ALLOWANCE = 153_660
 
 
 def resources(path, nm):
@@ -163,7 +164,7 @@ def main():
     perf = {side: [] for side in ('left', 'right')}
     snapshots = []
     try:
-        for design in range(31):
+        for design in range(33):
             for dark in (0, 1):
                 s = dict(design=design, battery=80, usb=0, ble=1, profile=0, bonded=1, connected=1, layer=0,
                          link=1, wpm=60, dark=dark, active=1, keys=0, paw=0, now=0)
@@ -175,7 +176,7 @@ def main():
                 for side, v in initial.items():
                     raw = base64.b64decode(v['frame'])
                     snapshots.append({'design': design, 'side': side, 'dark': dark, 'sha256': hashlib.sha256(raw).hexdigest()})
-                    png(out / f'ported-{design}-{side}-{"dark" if dark else "light"}.png', portrait(raw))
+                    # Only build_thumbnails.py may write the paired catalog PNGs.
                 s['active'] = 0
                 step(9000)
                 idle = step(10000)
@@ -228,7 +229,7 @@ def main():
         'checks': ['identical renderer/view/art sources and attested configuration in host and ARM builds',
                    'pixel parity through original LVGL/Zephyr callbacks', 'idle ambient clocks keep moving; Life evolves slowly, Pinball coasts/attracts, waiting games demonstrate themselves and sand drains; low battery stops redraw/transfer',
                    'animation cap 8 fps battery / <=15 fps USB; Life <=5 fps', 'no steady animation allocations',
-                   '31 native slots (28 active designs), both halves and themes, four layers, five profiles, 0/60/100/150/255 WPM', 'flash within documented feature allowance; no RAM regression'],
+                   '33 native slots (30 active designs), both halves and themes, four layers, five profiles, 0/60/100/150/255 WPM', 'flash within documented feature allowance; no RAM regression'],
         'limits': 'Host times are not MCU timings. No physical battery, input latency, LCD or radio measurements.'}
     (out / 'ported-check.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))

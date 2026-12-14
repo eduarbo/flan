@@ -9,7 +9,8 @@ struct laboratory {
  struct gr_runtime left,right;
  struct delivery queue[128];
  uint32_t elapsed,start,lag,reject_until;
- bool powered,linked,visible,drop_input,drop_end,peer_asleep;
+ bool powered,linked,visible,drop_input,drop_end,peer_asleep,drop_fragment;
+ uint8_t lose_seq;
  uint8_t drop_begin;
 };
 static uint32_t wall(const struct laboratory *l){return l->start+l->elapsed;}
@@ -28,8 +29,10 @@ static void pump(struct laboratory *l){
    CHECK(again&&again->param2==value.param2&&again->position==value.position&&(int32_t)(again->param1-value.param1)>=0);}
   else{
    CHECK(gr_commit(&l->left,true));unsigned type=value.param2>>29;
-   bool drop=(type==GS_INPUT&&l->drop_input)||(type==GS_SNAP_END&&l->drop_end)||(type==GS_BEGIN&&l->drop_begin);
-   if(drop){if(type==GS_INPUT)l->drop_input=false;else if(type==GS_BEGIN)--l->drop_begin;else l->drop_end=false;}
+   bool drop=(type==GS_INPUT&&(l->drop_input||(l->lose_seq&&((value.param2>>11)&255)==l->lose_seq)))||
+    (type==GS_SNAP_END&&l->drop_end)||(type==GS_BEGIN&&l->drop_begin)||(type==GS_SNAP_DATA&&l->drop_fragment);
+   if(drop){if(type==GS_INPUT)l->drop_input=false;else if(type==GS_BEGIN)--l->drop_begin;
+    else if(type==GS_SNAP_DATA)l->drop_fragment=false;else l->drop_end=false;}
    else{unsigned i;for(i=0;i<128&&l->queue[i].used;++i){}CHECK(i<128);
     l->queue[i]=(struct delivery){value,l->elapsed+l->lag,true};}
   }
@@ -73,14 +76,31 @@ static void enqueue_rejection(void){
 }
 static void loss_lag_and_last_packet(void){
  struct laboratory l;init(&l,28,0);start(&l);
- l.drop_input=true;press(&l,FG_W);until(&l,1032);press(&l,0);until(&l,1800);
+ l.lose_seq=l.left.issued+1;press(&l,FG_W);until(&l,1032);press(&l,0);until(&l,1800);
  CHECK(l.right.context.desynced);until(&l,6000);CHECK(same(&l));
  l.lag=320;press(&l,FG_S);until(&l,6032);press(&l,0);until(&l,7000);
- CHECK(l.right.faults&GR_LATE);until(&l,10504);CHECK(same(&l));
+ CHECK(same(&l));until(&l,10504);CHECK(same(&l));
  l.lag=32;press(&l,FG_PAUSE);until(&l,10536);press(&l,0);l.drop_end=true;until(&l,12000);
  CHECK(l.right.context.awaiting);uint32_t sent=l.left.sent;until(&l,18000);CHECK(l.left.sent==sent);
  /* Unidirectional channel: last paused copy loss repairs on next input. */
  press(&l,FG_ENTER);until(&l,18032);press(&l,0);until(&l,19000);CHECK(same(&l));
+}
+static void crossing(void){
+ for(unsigned id=26;id<=28;++id)for(unsigned fault=0;fault<3;++fault){
+  struct laboratory l;init(&l,id,UINT32_MAX-1100);start(&l);
+  if(fault==0){l.left.snapshot=1;l.drop_fragment=true;}
+  if(fault==1)l.lag=320;
+  if(fault==2)l.drop_input=true;
+  press(&l,id==26?FG_UP:FG_W|FG_RIGHT);until(&l,1032);press(&l,0);
+  until(&l,1440);
+  CHECK(!l.right.context.desynced&&!l.right.context.awaiting&&same(&l));
+  uint32_t previous=l.right.context.now;
+  until(&l,1696);CHECK(l.right.context.now>previous&&same(&l));
+  if(id==26){
+   const struct flan_game *g=gr_game(&l.right);
+   CHECK(g->running&&g->state.snake.cell[g->state.snake.head]%22>=11);
+  }
+ }
 }
 static void sleep_link_and_inhibit(void){
  for(unsigned reason=0;reason<3;++reason){struct laboratory l;init(&l,28,UINT32_MAX-1024);start(&l);
@@ -145,6 +165,7 @@ static void pending_rebase_and_clock_correction(void){
  CHECK(l.right.context.now==clock&&!l.right.context.desynced);
 }
 int main(void){
+ crossing();
  controls_and_pause();enqueue_rejection();loss_lag_and_last_packet();sleep_link_and_inhibit();rebase_and_wrap();solo_and_capture_bound();unilateral_wake_and_missing_begin();pending_rebase_and_clock_correction();
  printf("PASS %u runtime checks: full flan_wire, two clocks, reject/lag/loss, pause/wake/link, rebasing/wall-wrap, solo-right and bounded capture\n",checks);
  printf("runtime %zu B <=1944 (context%zu, union%zu, capture%zu, remaining%zu); no external capture allocation\n",

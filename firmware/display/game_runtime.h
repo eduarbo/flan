@@ -12,14 +12,16 @@ struct gr_capture {uint32_t wall;uint16_t held,reserved;};
 struct gr_runtime {
  struct gs_context context;
  union {struct gs_tx tx;struct gs_rx rx;} io;
- struct gr_capture capture[GR_CAPTURE_CAP];
+ /* A paired replica never captures local controls. Reuse that storage for
+  * replay rather than retaining another uncompressed game or framebuffer. */
+ union {struct gr_capture capture[GR_CAPTURE_CAP];struct gs_checkpoint past[2];};
  struct flan_wire wire;
  uint32_t origin,wall,last_fragment,last_snapshot,last_heart,last_rx,emit_wall,emit_at;
  uint32_t sent,rejected,recoveries,late;
  uint16_t physical,inhibited,effective;
  uint8_t central,design,pair,ready,powered,visible,linked,allowed,frozen;
  uint8_t begin,stop,snapshot,tx_busy,wire_valid,wire_kind,issued,head,count;
- uint8_t snapshot_id,resume_running,rebase_pending,rebase_begin,have_begin,faults;
+ uint8_t snapshot_id,resume_running,rebase_pending,rebase_begin,have_begin,faults,echoed;
 };
 _Static_assert(sizeof(struct gr_capture)==8,"capture record");
 _Static_assert(sizeof(struct gr_runtime)<=1944,"runtime must fit existing mesh union");

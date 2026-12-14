@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ZMK resolves hold/tap on the device. The browser drives that boundary in the
 // same C userspace with the profile's 250 ms / hold-on-other-press policy.
+import {LayerLock} from './layer-lock.js';
 import {scriptBase} from './base.js';
 import {powerHoldMs,bootHoldMs,layerLabel as layerWord} from './customize.js';
 import {tr} from './i18n.js';
@@ -30,9 +31,9 @@ export function qmkLegend(code,layer=0){
 }
 export class EduardoSimulation{
  constructor(module,profile,onChange=()=>{}){this.m=module;this.profile=profile;this.onChange=onChange;this.reset();}
- reset(){this.held=new Map();this.directMods=new Set();this.sticky=new Set();this.volume=50;this.action=tr('Lista para empezar','Ready to start');this.releases=0;this.wpmTicks=0;this.wpm=0;this._manualLayer=0;this.m._ek_init();this.lastGeneration=this.m._ek_generation();this.changed();}
+ reset(){this.lock=new LayerLock(layer=>this.m._ek_lock_layer(layer));this.held=new Map();this.directMods=new Set();this.sticky=new Set();this.volume=50;this.action=tr('Lista para empezar','Ready to start');this.releases=0;this.wpmTicks=0;this.wpm=0;this._manualLayer=0;this.m._ek_init();this.lastGeneration=this.m._ek_generation();this.changed();}
  get manualLayer(){return this._manualLayer;}
- set manualLayer(layer){this._manualLayer=layer;this.m._ek_select_layer(layer);}
+ set manualLayer(layer){this.lock.clear();this._manualLayer=layer;this.m._ek_select_layer(layer);}
  get layer(){return this.m._ek_layer();}
  get activeLayers(){const mask=this.m._ek_layers();return [5,4,3,2,1,0].filter(l=>mask&(1<<l));}
  resolve(position){for(const layer of this.activeLayers){const b=this.profile.layers[layer].bindings[position];if(b.behavior!=='trans')return b;}return {behavior:'none',args:[],qmk:0};}
@@ -50,7 +51,7 @@ export class EduardoSimulation{
   if(binding.behavior==='dth'){if(down&&!tap){this.action=tr('Pantalla: claro/oscuro','Display: light/dark');this.changed({type:'theme',target:Number(a)});}return;}
   if(binding.behavior==='dds'){if(down&&!tap){this.action=Number(a)&4?tr('Pantalla: diseño anterior','Display: previous design'):tr('Pantalla: siguiente diseño','Display: next design');this.changed({type:'design',target:Number(a)&3,direction:Number(a)&4?-1:1});}return;}
   if(binding.behavior==='gctl'){this.action=tr('Juego de pantalla','Display game');this.changed({type:'game',control:Number(a),down});return;}
-  if(binding.behavior==='toss'){if(down&&!tap){this.action=tr('Pantalla: lanzar el palo','Display: throw the stick');this.changed({type:'toss'});}return;}
+  if(binding.behavior==='toss'){if(down&&!tap){this.action=tr('Pantalla: lanzar sorpresa','Display: toss a surprise');this.changed({type:'toss'});}return;}
   if(['mkp','mmv','msc'].includes(binding.behavior)){if(down&&!tap){this.action={mkp:tr('Ratón: clic','Mouse: click'),mmv:tr('Ratón: puntero','Mouse: pointer'),msc:tr('Ratón: rueda','Mouse: scroll')}[binding.behavior]+' '+a;this.changed({type:'mouse',what:a});}return;}
   if(binding.behavior==='bt'||binding.behavior==='out'||['bootloader','sys_reset'].includes(binding.behavior)){
    if(down)this.changed({type:binding.behavior==='bt'||binding.behavior==='out'?a:binding.behavior,profile:Number(b)});return;
@@ -71,7 +72,10 @@ export class EduardoSimulation{
  down(position,time){
   if(this.held.has(position))return;
   for(const h of this.held.values())if(h.mode==='pending')this.hold(h,time);
-  const binding=this.resolve(position),h={binding,time,mode:binding.behavior==='et'?'pending':binding.behavior==='pwr'?'power':binding.behavior==='bth'?'boot':'key'};
+  this.lock.edge(this,time);
+  const binding=this.resolve(position);
+  if(this.lock.press(this,this.profile,position,binding,time))return;
+  const h={binding,time,mode:binding.behavior==='et'?'pending':binding.behavior==='pwr'?'power':binding.behavior==='bth'?'boot':'key'};
   this.held.set(position,h);
   if(h.mode==='key')this.event(binding,true,false,time);
   else if(h.mode==='power')this.action=tr('Apagar: mantén 2 s','Power off: hold 2 s');
@@ -80,6 +84,9 @@ export class EduardoSimulation{
   this.changed();
  }
  up(position,time){const h=this.held.get(position);if(!h)return;
+  if(h.mode==='unlock'){this.held.delete(position);this.changed();return;}
+  if(h.mode==='pending'&&time-h.time>=this.profile.tappingTerm)this.hold(h,time);
+  this.lock.edge(this,time);
   if(h.mode==='pending'){this.event(h.binding,true,true,time);this.event(h.binding,false,true,time);}
   else this.event(h.binding,false,false,time);
   // A sticky modifier is spent by the next key that is not another one.
@@ -93,11 +100,11 @@ export class EduardoSimulation{
    if(h.mode==='power'&&!h.off&&time-h.time>=powerHoldMs){h.off=true;this.action=tr('Apagar','Power off');this.changed({type:'power',half:'right'});}
    else if(h.mode==='boot'&&!h.done&&time-h.time>=bootHoldMs){h.done=true;this.action=tr('Modo de arranque','Bootloader');this.changed({type:'bootloader',half:this.profile.keys[position].side});}
  }
- directModifier(mod,down){const index=Object.keys(bits).indexOf(mod);if(index<0)return;
+ directModifier(mod,down){this.lock.cancel();const index=Object.keys(bits).indexOf(mod);if(index<0)return;
   if(down)this.directMods.add(mod);else this.directMods.delete(mod);
   this.m._ek_event(224+index,Number(down),0,Math.floor(performance.now())>>>0);this.action=mod;this.changed();
  }
- releaseAll(time){for(const p of [...this.held.keys()])this.up(p,time);for(const mod of [...this.directMods])this.directModifier(mod,false);this.m._ek_cancel();this.changed();}
+ releaseAll(time){this.lock.clear();for(const p of [...this.held.keys()])this.up(p,time);for(const mod of [...this.directMods])this.directModifier(mod,false);this.m._ek_cancel();this.changed();}
  tickWpm(){this.wpmTicks++;const value=Math.floor(this.releases*12/this.wpmTicks),changed=value!==this.wpm;this.wpm=value;if(this.wpmTicks===5){this.releases=0;this.wpmTicks=0;}return {value,changed};}
 }
 

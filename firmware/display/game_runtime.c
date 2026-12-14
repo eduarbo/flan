@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "game_runtime.h"
+#define GR_CHECKPOINT_MS 512u
+#define GR_ECHO 7u /* local acknowledgement only, still GS_INPUT on the wire */
 static int32_t delta(uint32_t a,uint32_t b){return (int32_t)(a-b);}
 static unsigned distance(uint8_t a,uint8_t b){return (uint8_t)(a-b);}
 static unsigned kind(struct flan_wire w){return w.param2>>29;}
@@ -7,12 +9,12 @@ static bool pending(const struct gr_runtime *r){return r->issued!=r->context.app
 static bool live(const struct gr_runtime *r){return r->context.game.running||r->count||pending(r);}
 static void clear_controls(struct gr_runtime *r){
  r->inhibited|=r->physical;r->effective=0;r->context.game.held=0;
- r->count=r->head=0;r->context.valid=0;r->issued=r->context.applied;
+ r->count=r->head=0;r->context.valid=0;r->echoed=r->issued=r->context.applied;
 }
 static void epoch(struct gr_runtime *r,uint32_t now,bool rebasing){
  struct gs_context *c=&r->context;
  c->epoch=(uint16_t)((c->epoch+1)&1023);c->applied=0;c->valid=0;c->desynced=c->awaiting=0;
- r->issued=0;r->origin=now-c->now;r->emit_wall=now;r->emit_at=c->now;
+ r->echoed=r->issued=0;r->origin=now-c->now;r->emit_wall=now;r->emit_at=c->now;
  r->begin=r->snapshot=r->pair;r->tx_busy=r->wire_valid=0;r->rebase_begin=rebasing;
  r->have_begin=1;r->last_heart=r->last_snapshot=now;++r->recoveries;
 }
@@ -70,6 +72,14 @@ static bool admit(struct gr_runtime *r,struct gs_event e){
  r->emit_wall=r->capture[r->head].wall;r->emit_at=e.at;r->issued=e.seq;
  r->head=(uint8_t)((r->head+1)%GR_CAPTURE_CAP);--r->count;return true;
 }
+static void checkpoint(struct gr_runtime *r){
+ struct gs_context *c=&r->context;
+ struct gs_checkpoint *a=&r->past[0],*b=&r->past[1];
+ if((a->length&&c->now-a->tick<GR_CHECKPOINT_MS)||(b->length&&c->now-b->tick<GR_CHECKPOINT_MS))return;
+ struct gs_checkpoint *slot=!a->length||(b->length&&a->tick<b->tick)?a:b;
+ slot->length=(uint8_t)gs_encode(&c->game,slot->bytes);
+ slot->tick=c->now;slot->applied=c->applied;
+}
 bool gr_step(struct gr_runtime *r,uint32_t now,bool powered,bool visible,bool linked){
  if(!r->ready)return false;
  bool allowed=powered&&visible&&(!r->pair||linked);
@@ -89,6 +99,7 @@ bool gr_step(struct gr_runtime *r,uint32_t now,bool powered,bool visible,bool li
   gs_disconnect(&r->context);r->frozen=1;r->faults|=GR_LATE;return true;
  }
  if(r->context.desynced||r->context.awaiting||!live(r))return false;
+ if(!r->central)checkpoint(r);
  uint32_t target=(now-r->origin)&~7u;
  /* The sender may acknowledge on another work queue. Keep its offered INPUT
   * immutable, and do not integrate beyond that undecided transition. */
@@ -121,6 +132,16 @@ const struct flan_wire *gr_peek(struct gr_runtime *r){
  if(r->begin)return announce(r);
  if(r->count&&!r->rebase_pending&&distance(r->issued,c->applied)<GS_CAP)
   return publish(r,gs_input_packet(capture_event(r),c->epoch));
+ /* One extra copy per paired input, using the existing journal. New input
+  * takes priority. Neither a held key nor an idle screen produces repeats. */
+ if(r->echoed!=r->issued){
+  uint8_t seq=(uint8_t)(r->echoed+1);
+  const struct gs_event *e=&c->journal[seq%GS_CAP];
+  if(e->seq!=seq||!(c->valid&(UINT64_C(1)<<(seq%GS_CAP))))r->echoed=r->issued;
+  else if(delta(e->at,c->now)<=(int32_t)GR_LEAD_MS-24){
+   publish(r,gs_input_packet(*e,c->epoch));r->wire_kind=GR_ECHO;return &r->wire;
+  }
+ }
  if(c->game.running&&r->wall-r->last_heart>=500)
   return publish(r,(struct gs_packet){c->now,(uint32_t)GS_HEART<<29|(uint32_t)c->epoch<<19|(uint32_t)c->applied<<11|c->game.held});
  if(r->tx_busy&&r->wall-r->last_snapshot>2500){r->tx_busy=0;r->snapshot=1;}
@@ -149,6 +170,7 @@ bool gr_commit(struct gr_runtime *r,bool accepted){
  struct flan_wire w=r->wire;r->wire_valid=0;++r->sent;
  switch(r->wire_kind){
  case GS_BEGIN:r->begin=0;break;
+ case GR_ECHO:r->echoed=(uint8_t)(w.param2>>11);break;
  case GS_INPUT:{struct gs_event e={w.param1,(uint16_t)(w.param2&GS_INPUT_MASK),(uint8_t)((w.param2>>11)&255),0};
   if(!admit(r,e))return false;break;}
  case GS_HEART:r->last_heart=r->wall;break;
@@ -184,11 +206,18 @@ enum gs_result gr_receive(struct gr_runtime *r,struct flan_wire w,uint32_t now){
   if(continuous)rebase(&r->context,new_tick);
   r->context.epoch=(uint16_t)ep;r->context.applied=0;r->context.valid=0;r->issued=0;
   r->context.awaiting=r->context.desynced=!continuous;r->origin=w.param1;r->have_begin=1;
-  r->last_rx=now;r->frozen=!continuous;memset(&r->io,0,sizeof(r->io));return GS_OK;
+  r->last_rx=now;r->frozen=!continuous;memset(&r->io,0,sizeof(r->io));
+  r->past[0].length=r->past[1].length=0;return GS_OK;
  }
  if(!r->have_begin)return GS_STALE;
  enum gs_result result=GS_INVALID;
- if(t==GS_INPUT){result=gs_receive_input(&r->context,p);
+ if(t==GS_INPUT){
+  const struct gs_checkpoint *base=NULL;
+  for(unsigned i=0;i<2;++i){
+   const struct gs_checkpoint *s=&r->past[i];
+   if(s->length&&s->tick<=p.p1&&(!base||s->tick>base->tick))base=s;
+  }
+  result=gs_replay_input(&r->context,p,base);
   if(result==GS_OK){uint8_t seq=(w.param2>>11)&255;if(distance(seq,r->issued)<128)r->issued=seq;r->frozen=0;}
  }else if(t==GS_HEART){
   result=gs_heartbeat(&r->context,w.param1,w.param2&GS_INPUT_MASK,(w.param2>>11)&255,(w.param2>>19)&1023);
@@ -199,7 +228,20 @@ enum gs_result gr_receive(struct gr_runtime *r,struct flan_wire w,uint32_t now){
   gs_disconnect(&r->context);r->issued=r->context.applied;r->frozen=1;
  }else if(t==GS_SNAP_BEGIN||t==GS_SNAP_DATA||t==GS_SNAP_END){
   result=gs_rx_packet(&r->io.rx,&r->context,p);
-  if(result==GS_OK){if(distance(r->context.applied,r->issued)<128)r->issued=r->context.applied;
+  /* Missing both BEGIN messages is different from losing a fragment. A
+   * newer session needs its clock mapping before play can continue. */
+  if(t==GS_SNAP_BEGIN&&result==GS_STALE&&((p.p2-r->context.epoch)&1023)<512&&
+     ((p.p2>>26)&3)==r->context.game.mode&&((p.p2>>28)&1)==r->pair){
+   gs_disconnect(&r->context);r->frozen=1;
+  }
+  /* A broken optional refresh is not evidence of a missing input. Discard
+   * the copy without disabling a healthy, independently running replica. */
+  if(result==GS_INVALID){r->faults|=GR_BAD_WIRE;return result;}
+  if(result==GS_OK){
+   struct gs_checkpoint *s=&r->past[0];r->past[1].length=0;
+   s->tick=r->io.rx.tick;s->length=r->io.rx.length;s->applied=(uint8_t)(w.param2>>18);
+   memcpy(s->bytes,r->io.rx.bytes,s->length);
+   if(distance(r->context.applied,r->issued)<128)r->issued=r->context.applied;
    r->frozen=!live(r);uint32_t target=(now-r->origin)&~7u;
    if(live(r)&&delta(target,r->context.now)>=0)result=gs_advance(&r->context,target);
   }
