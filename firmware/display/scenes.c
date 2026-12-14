@@ -192,7 +192,7 @@ static void eye(uint8_t *p,const struct flan_input *s,int cx,int cy,int rx,int r
         fd_rect(p,cx-rx-1,cy-ry-1,2*rx+3,h+1,bg);fd_rect(p,cx-half,edge,2*half+1,2,fg);
     }
 }
-/* The eyes look toward the hand that types, blink together on the clock they share, droop when the
+/* The eyes track the physical key, blink together on the clock they share, droop when the
  * cell is low and close when the keyboard rests. One eye on each display when both show them; both
  * eyes on one display otherwise. */
 static void eyes(uint8_t *p,const struct flan_input *s,const struct flan_duo *duo,uint32_t now,const struct flan_motion *motion){
@@ -211,7 +211,7 @@ static void eyes(uint8_t *p,const struct flan_input *s,const struct flan_duo *du
         blink=duo->prize%3==1&&s->side&&a%160<36?8:0;
     }
     if(pair)eye(p,s,34,86,27,40,dx,dy,blink,squint,focus);
-    else{eye(p,s,17,86,14,30,dx*5/11,dy/2,blink,squint,focus);eye(p,s,51,86,14,30,dx*5/11,dy/2,blink,squint,focus);}
+    else{eye(p,s,17,86,14,30,dx/2,dy/2,blink,squint,focus);eye(p,s,51,86,14,30,dx/2,dy/2,blink,squint,focus);}
     if(!awake)fd_center(p,"ZZZ",pair?120:122,2,fg);
     else if (!right_panel(s)) flan_sparkline(p,s,8,133,52,10,fg);
 }
@@ -400,26 +400,57 @@ static bool life_cell(const struct flan_world *world,unsigned side,int x,int y){
     if(y>=40)return false;
     return world?fd_bit(world->cells,y*44+side*22+x):fd_bit(flan_life_seeds[side?4:0],y*22+x);
 }
-/* Julia set in Q12. A shared camera, bounded escape time and no pixel
- * history. Limit multiplication to the disk of radius two. */
-static void julia(uint8_t *p,const struct flan_input *s,uint32_t time,uint32_t drive,bool pair){
-    unsigned q=time/70+drive/13;
-    int cr=-1638+fd_sin(q)/2,ci=2458+fd_sin(q*3/2)/2;
-    int sn=fd_sin(q/2),cs=fd_sin(q/2+64),scale=73+fd_sin(q/3)/20;
+/* Dive into a repelling fixed point p of z²+c. At each depth replace the
+ * first iteration with its local magnification L=2p, preserving the angle
+ * and escape bands. F(v)=p+v+v²/(L²-L) makes f(F(v/L)) agree with F(v)
+ * through second order. No shrinking pixel increments or frame history. */
+struct spiral { int16_t cr,ci,pr,pi,ar,ai,angle,end; };
+static int sin16(uint16_t a){
+    int n=a>>8;
+    return fd_sin(n)*256+(fd_sin(n+1)-fd_sin(n))*(a&255);
+}
+static void julia(uint8_t *p,const struct flan_input *s,uint32_t time,bool pair,unsigned dial){
+    /* c and p in Q14, quadratic term in Q10, arg L in turns/65536,
+     * final pixel pitch = round(.09 * 2^22 / (68 * |L|)). */
+    static const struct spiral paths[]={
+        {-13681,-3803,-8970,-1815,415,-131,-30686,4969},
+        {-12206,-6636,-8473,-3262,377,-237,-28935,5008},
+        {-15663,4506,-9916,2038,354,115,30653,4492},
+        {-14746,3277,-9444,1522,394,99,31101,4754},
+    };
+    const struct spiral *f=&paths[dial%4];
+    unsigned step=time/512, progress=time%512;
+    int pitch=5551-(5551-f->end)*(int)progress/512;
     int ox=pair?flan_world_x(s->side)-68:-34;
-    static const uint8_t dither[4]={0,2,3,1};
-    for(int y=28;y<160;++y){
-        int u=(ox*cs-(y-94)*sn)*scale,v=(ox*sn+(y-94)*cs)*scale;
-        for(int x=0;x<68;++x,u+=cs*scale,v+=sn*scale){
-            int a=u/256,b=v/256,n=0;
-            while(n<32){
+    /* Switch coordinates one row at a time. Both coordinate systems see
+     * the same magnification. This spreads the finite escape horizon over
+     * the dive instead of letting an entire contour appear on one frame. */
+    int cut=FLAN_HEADER_ROWS+progress*(FLAN_CONTENT_END-FLAN_HEADER_ROWS)/512;
+    for(int plane=0;plane<2;++plane){
+      unsigned depth=step+plane;
+      int scale=plane?(pitch*5551+f->end/2)/f->end:pitch;
+      uint16_t angle=(uint16_t)(depth*f->angle);
+      int dx=sin16(angle+16384)*scale/65536,dy=sin16(angle)*scale/65536;
+      int end=plane?cut:FLAN_CONTENT_END;
+      for(int y=plane?FLAN_HEADER_ROWS:cut;y<end;++y){
+        int u=ox*dx-(y-94)*dy,v=ox*dy+(y-94)*dx;
+        for(int x=0;x<68;++x,u+=dx,v+=dy){
+            int a=(u+128)>>8,b=(v+128)>>8;
+            int re=(a*a-b*b)>>10,im=(a*b)>>9;
+            a+=f->pr+((re*f->ar-im*f->ai+8192)>>14);
+            b+=f->pi+((re*f->ai+im*f->ar+8192)>>14);
+            unsigned n=0;
+            while(n<38 && (unsigned)(a+32768)<65536 && (unsigned)(b+32768)<65536){
                 int aa=a*a,bb=b*b;
-                if(aa+bb>=4*4096*4096)break;
-                b=a*b/2048+ci; a=(aa-bb)/4096+cr; ++n;
+                if((unsigned)aa+bb>=1u<<30)break;
+                b=((a*b+4096)>>13)+f->ci;
+                a=((aa-bb+8192)>>14)+f->cr;
+                ++n;
             }
-            if(n==32||(n>=3&&(n%6==0||dither[(x&1)+2*(y&1)]<(n%6)/2)))
-                fd_pixel(p,x,y,s->dark);
+            unsigned band=(n+depth)%5;
+            if(n==38 || !band || (band==1&&((x+y)&1)))fd_pixel(p,x,y,s->dark);
         }
+      }
     }
 }
 void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint32_t age,uint32_t action,const struct flan_world *world,
@@ -428,8 +459,9 @@ void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint
     uint32_t t=phase;int fg=s->dark,bg=!fg;char label[16];
     if(flan_design_is_pet(s->design)){pet(p,s,t,age,action,duo,now,scene->art.sprite,motion->travel_q8);return;}
     if(s->design==FLAN_FRACTALS){bool pair=duo&&s->shared==2;
-        uint32_t pulse=duo?duo->dial*4160u:0;
-        julia(p,s,pair?flan_duo_phase(duo,now):phase,pulse+(pair?flan_duo_drive(duo,now):motion->drive_ms),pair);return;}
+        uint32_t time=pair?flan_duo_phase(duo,now):phase;
+        uint32_t drive=pair?flan_duo_drive(duo,now):motion->drive_ms;
+        julia(p,s,time+drive*2,pair,duo?duo->dial:0);return;}
     if(s->design==FLAN_EYES){eyes(p,s,duo,now,motion);return;}
     if(s->design==FLAN_SEESAW){seesaw(p,s,duo,motion,&scene->art.sand,now);return;}
     if(s->design==FLAN_HEAT){heat(p,s,age);return;}

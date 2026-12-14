@@ -123,7 +123,7 @@ static bool repeat_design;
 #define DESIGN_REPEAT_MS 250u
 /* The way to the computer, the modifiers held, the GUI icon and the rest of the keys in effect go on
  * their own message when they change and when the link comes back. */
-static uint32_t status_sent, keys_sent;
+static uint32_t status_sent, keys_sent, gaze_ms;
 static bool status_told, heat_told;
 static struct flan_heat_map heat_sent;
 static uint32_t heat_ms,food_ms;
@@ -195,8 +195,15 @@ static void send(struct k_work *work) {
     uint32_t status = flan_status_local(), keys = flan_keys_local();
     if (!link) status_told = false;
     else if (!status_told || status != status_sent || keys != keys_sent) {
-        transmit((struct flan_wire){.param1 = status, .param2 = keys, .position = FLAN_ROUTE_POSITION}, false);
-        status_sent = status; keys_sent = keys; status_told = true;
+        /* Only gaze changed? Coalesce a burst to the panel cadence. Mode,
+         * modifiers and power always go through immediately. */
+        uint32_t gap = now-gaze_ms;
+        if(status_told && status==status_sent && !((keys^keys_sent)&~0xff00u) && gap<125){
+            wait=MIN(wait,125-gap);
+        }else if(transmit((struct flan_wire){.param1 = status, .param2 = keys, .position = FLAN_ROUTE_POSITION}, false)){
+            if((keys^keys_sent)&0xff00u)gaze_ms=now;
+            status_sent = status; keys_sent = keys; status_told = true;
+        }else if(active)wait=MIN(wait,125u);
     }
     /* Send one complete snapshot on entry/reconnection, then at most once every 250 ms.
      * Only the right display running the two-hand map consumes it. */

@@ -86,5 +86,29 @@ const h=require('./firmware_page.cjs');
    await expectPair(id,id);
    assert.deepEqual(await h.current(p),extra);
  }
+ // Check what the user sees. A blink must not count as a pupil.
+ for(const mixed of [false,true]){
+   const eyes=h.config('eduarbo',[mixed?10:12,'light'],[12,'light']);
+   assert.equal(await h.load(p,eyes),'Configuración importada.');
+   await h.mode(p,'test');
+   await p.waitForFunction(m=>flanFirmware.displays().shown.left===(m?10:12)&&flanFirmware.displays().shown.right===12,mixed);
+   for(const [pos,x,y] of [[0,-10,-4],[4,-2,-7],[9,10,-4],[24,-2,9]]){
+     await press(pos);
+     await p.waitForFunction(({mixed,x,y})=>(mixed?['right']:['left','right']).every(side=>{
+       const pixels=document.querySelector('#'+side+'-screen').getContext('2d').getImageData(0,0,68,160).data;
+       return (mixed?[17,51]:[34]).every(cx=>{
+         let n=0,dx=0,dy=0;
+         const a=mixed?12:25,b=mixed?28:38;
+         for(let j=1-b;j<b;j++)for(let i=1-a;i<a;i++){
+           if((i*i)/(a*a)+(j*j)/(b*b)>=.95||pixels[4*((86+j)*68+cx+i)]>127)continue;
+           n++;dx+=i;dy+=j;
+         }
+         const expected=v=>mixed?Math.trunc(v/2):v;
+         return n>(mixed?100:250)&&Math.abs(dx/n-expected(x))<1.25&&Math.abs(dy/n-expected(y))<1.25;
+       });
+     }),{mixed,x,y},{timeout:4000});
+   }
+ }
+ console.log('PASS: key positions in paired and mixed Eyes canvases');
  assert.deepEqual(errors,[]);console.log('PASS: extended cycle, surprise and deep links, favorites, one-sided Snake recovery, mixed presets, independent themes and boot treatment');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

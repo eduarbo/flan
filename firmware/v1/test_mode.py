@@ -102,7 +102,7 @@ class Half(Matrix):
         self.cpu.mem_write(BUF, bytes(state))
         return self.call("__wrap_flan_view_update", BUF, 30000)
 
-    def receive(self, word):
+    def receive(self, word, expected=KEYS):
         # Execute the peripheral's registered dsync release handler, then the
         # route reader, as the display listener does after the BLE callback.
         self.cpu.mem_write(BUF, b"dsync\0")
@@ -112,7 +112,7 @@ class Half(Matrix):
         self.cpu.mem_write(BUF + 16, struct.pack("<III", BUF, 0x00567, word))
         assert self.call(handler, BUF + 16, 0, 0, 0xf2) == 0
         self.call("__wrap_flan_sync_route", BUF + 32, BUF + 33, BUF + 36)
-        assert self.u32(BUF + 36) == (KEYS if self.connected else 0)
+        assert self.u32(BUF + 36) == (expected if self.connected else 0)
 
 
 def exercise(original, central, peripheral, size, layers):

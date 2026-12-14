@@ -98,11 +98,7 @@ static void alley_part(struct alley *a,const struct alley_part *p,int x,int d,in
   int y=alley_wy(a,d,h);alley_span(a,x,y,y+1,0,1);
  }
 }
-static void alley_column(struct alley *a,int dir,int d){
- int x=a->cx+dir*d,z16=AW*a->f*16/d,z=z16>>4;
- uint32_t w=a->dist*16u+(uint32_t)(a->sub+z16);
- uint32_t cell=w/(ACELL*16);int u=(int)(w%(ACELL*16)),du=z16/d+1;
- struct alley_cell k=alley_cell(cell,dir);
+static void alley_light_column(struct alley *a,int dir,int d,int z){
  /* Each lamp lights a disc of this wall; the column crosses it in one span. */
  a->ya=a->yia=200;a->yb=a->yib=0;
  if(a->night)for(int i=0;i<a->lights;++i){const struct alley_light *l=&a->light[i];
@@ -113,6 +109,13 @@ static void alley_column(struct alley *a,int dir,int d){
    else{if(y0<a->ya)a->ya=y0;if(y1>a->yb)a->yb=y1;}
   }
  }
+}
+static void alley_column(struct alley *a,int dir,int d){
+ int x=a->cx+dir*d,z16=AW*a->f*16/d,z=z16>>4;
+ uint32_t w=a->dist*16u+(uint32_t)(a->sub+z16);
+ uint32_t cell=w/(ACELL*16);int u=(int)(w%(ACELL*16)),du=z16/d+1;
+ struct alley_cell k=alley_cell(cell,dir);
+ alley_light_column(a,dir,d,z);
  int roof=alley_wy(a,d,k.top-5),base=alley_wy(a,d,0);
  if(k.type!=5){
   /* Above the eave: plaster or boards, a paper or glass window on a second
@@ -191,6 +194,20 @@ static void alley_machine(struct alley *a,int dir,int z0){
  }
  line(ctx,front,top,front,foot,0);
 }
+static void alley_pole_draw(struct alley *a,uint32_t cell,int dir,int z0){
+ struct flan_panorama *ctx=a->ctx;
+ if(alley_pole(cell,dir)){int z=z0+2*16;if(z>10*16){
+  /* A utility pole with its cross-arm, a can and a street lamp over the paving. */
+  int x=alley_x(a,dir*(AW-4),z),w=fd_clamp(3*a->f*16/z,1,7),top=alley_y(a,112,z);
+  int arm=alley_x(a,dir*(AW-4)-9,z),span=alley_x(a,dir*(AW-4)+9,z)-arm+1;
+  int lx=alley_x(a,dir*(AW-16),z),ly=alley_y(a,82,z),lw=fd_clamp(5*a->f*16/z,1,9);
+  rect(ctx,x-w/2,top,w,alley_y(a,0,z)-top,0);
+  rect(ctx,arm,alley_y(a,105,z),span,w/2+1,0);rect(ctx,x-w,alley_y(a,100,z),w*2,alley_y(a,90,z)-alley_y(a,100,z),0);
+  line(ctx,x,alley_y(a,88,z),lx,ly,0);
+  if(a->night&&lw>1)oval(ctx,lx,ly+lw/2,lw+2,lw+2,4);
+  rect(ctx,lx-lw/2,ly,lw,lw/2+1,a->night);
+ }}
+}
 static void alley_props(struct alley *a,uint32_t cell,int dir,uint32_t t){
  struct flan_panorama *ctx=a->ctx;struct alley_cell k=alley_cell(cell,dir);
  int z0=(int)(cell*ACELL-a->dist)*16-a->sub,z1=z0+ACELL*16,zn=z0<ANEAR?ANEAR:z0,black=alley_black(a);
@@ -246,17 +263,7 @@ static void alley_props(struct alley *a,uint32_t cell,int dir,uint32_t t){
   rect(ctx,x-s/2,foot-s,s+1,s,0);oval(ctx,x,foot-s*2-s/2,s+s/4,s+s/2,a->night?0:11);
   if(!a->night)ring(ctx,x,foot-s*2-s/2,s+s/4,s+s/2,0);
  }}
- if(alley_pole(cell,dir)){int z=z0+2*16;if(z>10*16){
-  /* A utility pole with its cross-arm, a can and a street lamp over the paving. */
-  int x=alley_x(a,dir*(AW-4),z),w=fd_clamp(3*a->f*16/z,1,7),top=alley_y(a,112,z);
-  int arm=alley_x(a,dir*(AW-4)-9,z),span=alley_x(a,dir*(AW-4)+9,z)-arm+1;
-  int lx=alley_x(a,dir*(AW-16),z),ly=alley_y(a,82,z),lw=fd_clamp(5*a->f*16/z,1,9);
-  rect(ctx,x-w/2,top,w,alley_y(a,0,z)-top,0);
-  rect(ctx,arm,alley_y(a,105,z),span,w/2+1,0);rect(ctx,x-w,alley_y(a,100,z),w*2,alley_y(a,90,z)-alley_y(a,100,z),0);
-  line(ctx,x,alley_y(a,88,z),lx,ly,0);
-  if(a->night&&lw>1)oval(ctx,lx,ly+lw/2,lw+2,lw+2,4);
-  rect(ctx,lx-lw/2,ly,lw,lw/2+1,a->night);
- }}
+ alley_pole_draw(a,cell,dir,z0);
 }
 /* Cables zigzag from pole to pole with their own weight; they are always dark. */
 static void alley_wires(struct alley *a){
@@ -282,7 +289,7 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
  a.cx=width/2+fd_sin((int)(t%1540u)*256/1540)/200;a.cy=99+fd_sin((int)(t%770u)*256/770)/171;
  int x0=ctx->ox,x1=ctx->ox+68;uint32_t c0=a.dist/ACELL;
  if(speed>950){a.cx=width/2;a.cy=99+wave((int)(wall/2),1);}
- if(mexico){a.tree=0;}
+ if(mexico){if(a.night)mx_lights(&a,c0);}
  else if(a.night)for(int i=0;i<9;++i)for(int dir=-1;dir<=1;dir+=2)alley_lights(&a,c0+(unsigned)i,dir);
  else for(int i=0;i<7;++i)for(int dir=-1;dir<=1;dir+=2)if(alley_cell(c0+(unsigned)i,dir).type==5)a.tree=1;
  /* Day sky, or the glow of the city under a few stars; paving below the horizon. */

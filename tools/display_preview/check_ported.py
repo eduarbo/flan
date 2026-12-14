@@ -118,7 +118,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-13. Split recovery, Mexican alley, Julia, treasure chases and
 # full-height scenes. Linked flash 463,256 / 415,924 (+9,992 / +10,376 B).
 # RAM unchanged at 65,864 / 49,004. Right delta 153,384 B plus 276 B.
-DISPLAY_ALLOWANCE = 153_660
+# 2026-12-13. Street blocks, continuous Julia dives, physical gaze and
+# aquarium fixes. Linked flash 470,000 / 422,572 (+6,744 / +6,648 B).
+# RAM 65,872 / 49,004. Right delta 160,032 B, keeping 276 B headroom.
+DISPLAY_ALLOWANCE = 160_308
 
 
 def resources(path, nm):

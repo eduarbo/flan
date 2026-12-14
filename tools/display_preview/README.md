@@ -268,7 +268,7 @@ the console footer, Topografía on a plate with the WPM, Ciudad on a plate in th
 | Nutria · Retrato | A close overhead camera follows the face and forepaws on the surface and pulls back on the dive. |
 | Nutria · Madre y cría | A smaller pale-faced pup floats at its mother's shoulder, stays behind on the surface during the hunt and rejoins her on her return. Each animal occupies one position in the shared pool. |
 | Acuario | Jelly bell and filaments deform out of phase, fins and octopus arms articulate. A small hunter retreats from the puffer. A shark approaches from the front as the fish flee, bites and swims below the window. |
-| Ojos | The pupils ease toward a typing hand or follow a slow idle path. The lids blink on a shared beat. The left keeps a WPM trace. |
+| Ojos | The pupils track the last physical key, including the stagger, extra rows and thumbs. After 2.2 seconds they resume a slow idle path. The lids blink on a shared beat. The left keeps a WPM trace. |
 | Balanza | Hand shares move the plank gradually. Suspended pans carry the weights, clear of the narrow support even at 100/0. A single display shows the whole plank and, when both hands are known, the split. Without split data it reports observed key presses. |
 | Mapa de calor | A paired map gives each hand 18 large keys. A single map stacks both hands and their finger loads. The right receives two packed words from the central at most four times a second while heat changes. Old 43-field preview input lines still work. Optional fields 43 and 44 each hold nine three-bit levels. |
 | Ciudad | A burst starts a firework or balloon from a fixed origin. A shared launch uses the same world origin and height on both panels. Its trajectory continues when the hands pause. |
@@ -494,7 +494,7 @@ message took to arrive: the quickest message sets it (`flan_clock_offset`).
   A right half built with that same design takes the design the message names,
   so a design key missed while the link was down is made up for. A scene spans
   both displays when both show the same design (`flan_input.shared == 2`).
-- **Designs.** Ojos and Balanza read the hands from the messages. Mapa de calor counts local keys and uses remote counts for its two-hand view. Luna, Conejito, Ninja Frog, Nutria and Acuario
+- **Designs.** Ojos reads a normalized physical slot (plus one, zero if absent) in bits 8–15 of the route word only when the right display needs it. Gaze-only updates coalesce at 125 ms. Balanza reads the hands from the messages. Mapa de calor counts local keys and uses remote counts for its two-hand view. Luna, Conejito, Ninja Frog, Nutria and Acuario
   become one scene across both displays (`flan_duo_pet`, world coordinates with
   adjacent 68-pixel viewports in a 136-pixel world). The right display also reacts to
   the left hand's typing, and stays awake while the left half reports use.
@@ -1344,10 +1344,18 @@ parking. Quiet sync packets cannot start a new walk. Rest always places the
 complete sprite in its destination window. These are digital checks. Radio
 delivery and physical displays require a keyboard.
 
-`test_food.c` has two outstanding failures also reproduced on `99dbbe7`.
-The fish move up to 6 vertical pixels per 125 ms where the test expects at
-most 4. The bite silhouette leaves some background visible where the test
-expects full occlusion. These assertions remain in place.
+The original `test_food.c` failures reproduced on `99dbbe7` came from
+timing the chase along the horizontal axis and underestimating the shark's
+silhouette. The pursuit now accounts for both axes and drift. The final rush
+fills the scene before residents leave. The 4-pixel/125 ms and full-occlusion
+checks run for both the original 145-row limit and the full 160 rows.
+
+Run `python3 -B tools/display_preview/motion_samples.py` with ImageMagick
+and the current native companions build. It checks frame counts and dimensions
+and saves `barrio.gif` (day and night), `fractales.gif`, `ojos.gif` and
+`acuario.gif` under `build/display-preview/`. These are simulated panel pixels.
+`test_ported.c` checks distinct gaze frames on all four layouts, 2× outward
+motion and the transitions between successive depths on all four Julia paths.
 
 Original code studies remain outside the firmware catalog, pending art choice.
 The earlier procedural otters were rejected; they are not approved alternatives.

@@ -323,8 +323,10 @@ static struct meal meal(unsigned i, uint32_t clock, uint32_t age, int feed_x, in
     /* Notice food ahead. A fish does not swim tail-first toward a portion behind it. */
     if (dx * m.facing < 3 || ax > 72 || x0 + widths[i] < 0 || x0 > (span ? FLAN_WORLD : 68)) return m;
     int dy = y0 + lip - (FLAN_HEADER_ROWS + 8); if (dy < 0) dy = -dy;
-    /* Notice, accelerate to a short sprint, then brake at the grain. */
-    m.bite = (uint16_t)(420 + (ax + dy) * 18);
+    /* Time the longer axis, including the lip offset and one pixel of drift.
+     * Smoothstep peaks at 1.5x. Leave room for integer rounding at 8 Hz. */
+    int reach = ax + 1 > dy + 5 ? ax + 1 : dy + 5;
+    m.bite = (uint16_t)(200 + reach * 54);
     int tx, ty; grain(feed_x, m.bite, (int)i, bottom, &tx, &ty);
     unsigned notice=180;
     int q = fd_smooth((int)(age <= notice ? 0 : age < m.bite ? (age-notice)*256/(m.bite-notice) : 256));
@@ -366,9 +368,13 @@ static void shark(const struct view *v, uint32_t age, bool pair) {
     /* A forward pass keeps momentum through the bite, then exits below the glass. */
     int pass=age<BITE_MS?0:(int)(age-BITE_MS)*256/1800;
     int q=age<BITE_MS?(int)age*256/BITE_MS:256,approach=q*q/256;
-    int zoom=approach+pass,radius=3+zoom*(pair?40:29)/256,unit=64/radius+1;
-    int cy=67+approach*19/256+pass*pass*150/65536;
-    int cx=(pair?43+approach*35/256:34)-v->ox;
+    /* Close the final distance through the glass. The full face occludes
+     * both windows during the handover, then passes below the viewer. */
+    int rush=fd_smooth(((int)age-2370)*256/880);
+    int radius=3+approach*(pair?49:35)/256+rush*(pair?158:154)/256+pass/6;
+    int unit=64/radius+1;
+    int cy=67+approach*19/256+rush*9/256+pass*pass*330/65536;
+    int cx=(pair?43+approach*25/256:34)-v->ox;
     int gape=age<1900?0:age<2900?fd_smooth((int)(age-1900)*256/1000):
         age<BITE_MS?256-fd_smooth((int)(age-2900)*256/350):0;
     static const uint8_t threshold[16]={0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};

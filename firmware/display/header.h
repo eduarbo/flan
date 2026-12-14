@@ -62,7 +62,8 @@ static inline uint8_t flan_modifiers_merged(uint8_t hid) { return (uint8_t)((hid
  * effect yet, with a lazy sticky key). `locks`: enum flan_lock. */
 struct flan_keys { uint8_t modifiers, pending, locks; bool caps_word, windows; };
 /* The keys' second word, as the left sends it and the simulator takes it: bits 0-3 pending, 4-6 the
- * locks, 7 Caps Word, 16-23 the WPM, which the right's designs show. The simulator adds the layer's
+ * locks, 7 Caps Word, 16-23 the WPM, which the right's designs show. With Eyes on the right, bits 8–15
+ * carry the physical slot plus one (zero if unknown). The simulator adds the layer's
  * mark in bits 8-9 and the base layer in 12-15. */
 static inline uint32_t flan_keys_word(uint8_t pending, uint8_t locks, bool caps_word, uint8_t wpm) {
     return (pending & 15u) | (locks & 7u) << 4 | (uint32_t)caps_word << 7 | (uint32_t)wpm << 16;

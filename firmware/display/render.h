@@ -70,7 +70,8 @@ struct flan_input {
     /* What this half's battery sensor last read, in millivolts; 0 when unknown. */
     uint16_t millivolts;
     uint32_t keys;
-    /* The heat map: presses of each of this half's 18 keys, 0-15, and the last one pressed (255: none). */
+    /* The heat map: presses of each of this half's 18 keys, 0-15, and the last one pressed (255: none).
+     * Eyes instead receives the last physical slot across both hands. */
     uint8_t heat[18], last_key;
     struct flan_heat_map peer_heat;
     /* The latest message, when shared, and the shared clock less this half's own. */
@@ -88,6 +89,28 @@ static inline void flan_input_usb_cell(struct flan_input *s) {
     s->battery = flan_cell_usb_level(s->millivolts);
     s->battery_known = 1;
     s->charging = flan_cell_usb_charging(s->millivolts, s->cell);
+}
+/* A common 4x12 physical grid plus six thumb positions. No keycodes.
+ * The shorter boards omit the outside columns and/or the number row. */
+static inline uint8_t flan_gaze_slot(unsigned pos, unsigned count) {
+    if (pos >= count) return 255;
+    if (pos >= count-6) return 54-count+pos;
+    unsigned width = count == 42 || count == 54 ? 12 : 10;
+    return (count <= 42 ? 12 : 0) + 12*(pos/width) + pos%width + (width==10);
+}
+/* Project the stagger from design/layout.json. A thumb is below the
+ * bottom row and the innermost thumb reaches farther towards the split. */
+static inline void flan_gaze_target(unsigned slot, int *x, int *y) {
+    if (slot >= 48) {
+        unsigned thumb = slot < 51 ? slot-48 : 53-slot;
+        *x = (slot<51?-1:1)*(6-2*(int)thumb);
+        *y = 16+2*(int)thumb;
+    } else {
+        unsigned col = slot%12, outer = col<6?col:11-col;
+        static const int8_t stagger[] = {3,4,0,-2,0,1};
+        *x = (col<6?-1:1)*(12-2*(int)outer);
+        *y = (int)(slot/12)*8-16+stagger[outer];
+    }
 }
 /* A key of a Flan of `keys` keys (36, 42, 46 or 54) as the position of the same key on Flan36, or 36 and up
  * for a key Flan36 does not have: the outer column and the number row (tools/keyboard_sizes.py). */

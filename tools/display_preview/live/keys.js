@@ -59,7 +59,7 @@ export function createKeys({store,onSnapshot=()=>{},onSelect=()=>{},onPress=()=>
   function sync(next){
     const before=new Set(snapshot?.pressed||[]),added=next.pressed.filter(i=>!before.has(i));
     snapshot=next;render();
-    if(added.length)onPress(added.map(i=>({...keymap.keys[i],position:i,core:toCore(i)})));
+    if(added.length)onPress(added.map(i=>({...keymap.keys[i],position:i,core:toCore(i),count:keymap.keys.length})));
     onSnapshot(next);
   }
   function release(){held.clear();sim?.releaseAll(performance.now());}

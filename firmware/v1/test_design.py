@@ -13,6 +13,7 @@ class Display(Half):
     def __init__(self, filename, central):
         super().__init__(filename, central)
         self.wires = []
+        self.routes = []
         self.ticks = 32768
         extra = ["z_impl_k_uptime_ticks", "k_work_submit"]
         if central:
@@ -27,6 +28,8 @@ class Display(Half):
             device = bytes(cpu.mem_read(self.u32(ptr), 12)).split(b"\0")[0]
             if self.u32(cpu.reg_read(UC_ARM_REG_SP) + 16):
                 self.wires.append((device, self.u32(ptr + 4), self.u32(ptr + 8), cpu.reg_read(REGS[3])))
+            elif cpu.reg_read(REGS[3]) == 0xf2:
+                self.routes.append(self.u32(ptr + 8))
             result = -12 if self.busy else 0
         elif name == "split_central_bt_get_status":
             # Zephyr packs available, enabled and connections into three bytes.
@@ -88,6 +91,32 @@ def check(folder):
     for wanted in favorites[start + 1:] + favorites[:start + 1]:
         press(2)
         assert pair() == (wanted,) * 3, (wanted, pair())
+        if wanted == 12:
+            # Drive the actual status sender with an injected physical slot,
+            # including a burst and an unavailable BLE buffer. Keep the keys,
+            # WPM and power bits around it intact on both sides.
+            fn = left.symbols["flan_keys_local"] & ~1
+            del left.stubs[fn]
+            def target(slot, ticks):
+                left.cpu.mem_write(left.symbols["gaze"], bytes([slot]))
+                left.routes.clear()
+                left.ticks += ticks
+                left.call("send", 0)
+                return left.routes.copy()
+
+            for slot in range(54):
+                word, = target(slot, 4096)
+                assert word >> 8 & 255 == slot+1
+                right.receive(word, expected=word & 0xffffff)
+            assert not target(8, 512)
+            assert not target(23, 512)
+            left.busy = True
+            dropped, = target(49, 3072)
+            left.busy = False
+            assert target(49, 4096) == [dropped] and dropped >> 8 & 255 == 50
+            assert not target(49, 4096)
+            left.stubs[fn] = "flan_keys_local"
+            print("Eyes: 54 positions, burst coalescing, retry and receiver OK")
     print("Full forward cycle aligned", len(favorites))
     for _ in range(favorites.index(25) - start):
         press(2)

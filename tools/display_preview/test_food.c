@@ -44,14 +44,15 @@ int main(void){
   }
  }
  for(int j=0;j<4;++j){int last=0;for(uint32_t t=0;t<33000;t+=125){int x,y;grain(34,t,j,FLAN_CONTENT_END,&x,&y);assert(y>=last);assert(y<=sand_top(FLAN_CONTENT_END,34+grain_x[j]));last=y;}assert(last>=133);}
- for(unsigned i=0;i<2;++i){unsigned start=i?7500:2000;struct meal previous=meal(i,start,0,34,145,0,1);assert(previous.bite>0);unsigned bite=previous.bite;
-  for(unsigned age=125;age<=bite;age+=125){struct meal m=meal(i,start+age,age,34,145,0,1);assert(abs(m.x-previous.x)<=4);assert(abs(m.y-previous.y)<=4);assert(!m.eaten);previous=m;}
-  struct meal m=meal(i,start+bite,bite,34,145,0,1);int x,y;grain(34,bite,i,145,&x,&y);assert(m.eaten);assert(m.x+(i==0?22:1)==x&&m.y+(i==0?8:6)==y);
-  assert(meal(i,start+30000,30000,34,145,0,1).eaten);
+ for(int bottom=145;bottom<=FLAN_CONTENT_END;bottom+=15){
+ for(unsigned i=0;i<2;++i){unsigned start=i?7500:2000;struct meal previous=meal(i,start,0,34,bottom,0,1);assert(previous.bite>0);unsigned bite=previous.bite;
+  for(unsigned age=125;age<=bite;age+=125){struct meal m=meal(i,start+age,age,34,bottom,0,1);assert(abs(m.x-previous.x)<=4);assert(abs(m.y-previous.y)<=4);assert(!m.eaten);previous=m;}
+  struct meal m=meal(i,start+bite,bite,34,bottom,0,1);int x,y;grain(34,bite,i,bottom,&x,&y);assert(m.eaten);assert(m.x+(i==0?22:1)==x&&m.y+(i==0?8:6)==y);
+  assert(meal(i,start+30000,30000,34,bottom,0,1).eaten);
  }
  /* A loop may wrap only outside the window; visible pursuit cannot teleport. */
- for(unsigned i=0;i<2;++i){struct meal old=meal(i,6000,0,34,145,0,1);
-  for(unsigned a=125;a<16000;a+=125){struct meal m=meal(i,6000+a,a,34,145,0,1);
+ for(unsigned i=0;i<2;++i){struct meal old=meal(i,6000,0,34,bottom,0,1);
+  for(unsigned a=125;a<16000;a+=125){struct meal m=meal(i,6000+a,a,34,bottom,0,1);
    if((old.x<68&&old.x+widths[i]>0)||(m.x<68&&m.x+widths[i]>0))assert(abs(m.x-old.x)<=6);
    old=m;
   }
@@ -60,11 +61,11 @@ int main(void){
   * A portion behind a cruising fish must not pull its tail toward the grain. */
  unsigned meals=0;
  for(int pair=0;pair<2;++pair)for(unsigned i=0;i<2;++i)for(unsigned born=0;born<60000;born+=500){
-  int food=pair?102:34;struct meal old=meal(i,born,0,food,145,pair,1);
+  int food=pair?102:34;struct meal old=meal(i,born,0,food,bottom,pair,1);
   if(!old.bite)continue;
   ++meals;
   for(unsigned a=25;a<FLAN_FEED_MS;a+=25){
-   struct meal m=meal(i,born+a,a,food,145,pair,1);
+   struct meal m=meal(i,born+a,a,food,bottom,pair,1);
    int world=pair?FLAN_WORLD:68;
    bool visible=(old.x<world&&old.x+widths[i]>0)||(m.x<world&&m.x+widths[i]>0);
    if(visible){if((m.x-old.x)*m.facing<0)fprintf(stderr,"reverse pair=%d fish=%u born=%u age=%u old=%d x=%d chasing=%d bite=%u\n",pair,i,born,a,old.x,m.x,m.chasing,m.bite);assert((m.x-old.x)*m.facing>=0);assert(abs(m.x-old.x)<=2);}
@@ -76,9 +77,10 @@ int main(void){
   * Residents may disappear only while this opaque silhouette hides them. */
  for(int pair=0;pair<2;++pair)for(int side=0;side<2;++side)for(int dark=0;dark<2;++dark){
   uint8_t black[1360]={0},white[1360];memset(white,255,sizeof white);
-  struct view v={.p=black,.ox=pair?flan_world_x(side):0,.top=28,.bottom=145,.ink=dark,.dark=dark};
+  struct view v={.p=black,.ox=pair?flan_world_x(side):0,.top=28,.bottom=bottom,.ink=dark,.dark=dark};
   shark(&v,BITE_MS,pair);v.p=white;shark(&v,BITE_MS,pair);
-  for(int y=28;y<145;++y)for(int x=0;x<68;++x){int bit=x*160+159-y;assert(fd_bit(black,bit)==fd_bit(white,bit));}
+  for(int y=28;y<bottom;++y)for(int x=0;x<68;++x){int bit=x*160+159-y;assert(fd_bit(black,bit)==fd_bit(white,bit));}
+ }
  }
  puts("Food: sinking, pursuit, mouth contact; paired eco admits off-screen without key/message pop-in");
 }

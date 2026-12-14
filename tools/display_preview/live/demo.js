@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {KeySimulation,keymap,scenarios,browserBinding,selectKeymap,profiles} from './keymap.js';
+import {KeySimulation,keymap,scenarios,browserBinding,selectKeymap,profiles,toCore} from './keymap.js';
 import {EduardoSimulation,loadEduardo} from './eduarbo.js';
 import {keyLabels,keyButton,paintKey,layerName} from './legend.js';
 export function createDemo({getModel,redraw,history,labels,onPress=()=>{},onActivity=()=>{},isActive=()=>true,onProfile=()=>{},getCustomization=()=>null,onTheme=()=>{},onToss=()=>{},initialProfile='eduarbo'}){
@@ -12,7 +12,7 @@ export function createDemo({getModel,redraw,history,labels,onPress=()=>{},onActi
   function sync(snapshot){
     const before=new Set(lastSnapshot?.pressed||[]);
     const added=snapshot.pressed.filter(i=>!before.has(i));
-    if(added.length)onPress(added.map(i=>({...keymap.keys[i],position:i})));
+    if(added.length)onPress(added.map(i=>({...keymap.keys[i],position:i,core:toCore(i),count:keymap.keys.length})));
     lastSnapshot=snapshot;value('layer',snapshot.layer);
     getModel()?.setKeys(snapshot.pressed.map(i=>keymap.keys[i]));
     const action=snapshot.action.replace(/\b[LR](CTRL|SHFT|ALT|GUI)\b/g,(_,mod)=>({CTRL:'Ctrl',SHFT:'Shift',ALT:'Alt',GUI:'⌘'}[mod]));

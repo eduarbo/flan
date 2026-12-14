@@ -35,6 +35,8 @@
 #include "view.h"
 #include "game_zmk.h"
 
+static uint8_t gaze = 255;
+
 /* The panel only listens: a display unplugged and seated again has lost its picture, and nothing
  * tells the firmware. While the keyboard is in use the whole frame is sent again every few
  * seconds, and at once when it wakes. A display that never left shows no difference. */
@@ -160,7 +162,8 @@ static void keys_seen(const struct zmk_position_state_changed *event) {
     if (!down) { pending |= held; locked |= layers; }
     pending &= held; locked &= layers;
 }
-uint32_t flan_keys_local(void) { return flan_keys_word(pending, locks(), caps_word(), (uint8_t)MIN(zmk_wpm_get_state(), 255)); }
+uint32_t flan_keys_local(void) { return flan_keys_word(pending, locks(), caps_word(), (uint8_t)MIN(zmk_wpm_get_state(), 255))
+        | (flan_design_peer()==FLAN_EYES && gaze<54 ? ((uint32_t)gaze+1)<<8 : 0); }
 /* eduarbo's core lets Caps Word go by itself after a pause, with no event: its timer calls this. */
 void flan_display_keys_changed(void) { flan_display_changed(); flan_sync_touch(); }
 #endif
@@ -200,6 +203,7 @@ static struct flan_input get_state(const zmk_event_t *eh) {
     const struct zmk_position_state_changed *event = eh ? as_zmk_position_state_changed(eh) : NULL;
     if (event && event->state) {
         ++keys;
+        gaze = flan_gaze_slot(event->position, ZMK_KEYMAP_LEN);
         paw = event->source != ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL;
         /* Every size heats the 36 keys it shares with Flan36; its added keys have no place on the map. */
         unsigned hand = paw; int key = flan_key_index(flan_core_position(event->position, ZMK_KEYMAP_LEN), &hand);
@@ -225,6 +229,7 @@ static struct flan_input get_state(const zmk_event_t *eh) {
         .active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE, .keys = keys, .paw = paw, .last_key = last_key,
         .cell = flan_cell_state(),
         .show_percent = IS_ENABLED(CONFIG_FLAN_DISPLAY_BATTERY_PERCENT)};
+    if(input.design==FLAN_EYES)input.last_key=gaze;
     input.game_pair = flan_sync_pair() ? 2 : 1;
     input.battery = flan_cell_percent(input.millivolts);
     input.battery_known = input.millivolts && !input.usb;
@@ -261,6 +266,8 @@ static struct flan_input get_state(const zmk_event_t *eh) {
     if (input.design == FLAN_HEAT) input.peer_heat = flan_sync_heat();
     uint32_t told;
     input.route = flan_sync_route(&input.modifiers, &input.gui_windows, &told);
+    if(input.design==FLAN_EYES && input.shared && ((told>>8)&255))
+        input.last_key=(uint8_t)((told>>8)-1);
     input.pending = told & 15; input.locks = told >> 4 & 7; input.caps_word = told >> 7 & 1; input.wpm = told >> 16 & 255;
 #endif
     return input;

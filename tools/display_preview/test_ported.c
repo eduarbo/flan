@@ -247,7 +247,69 @@ static void overlay_checks(void){
             assert(white(a,x,y)==white(x<17&&y>=145?b:saved,x,y));
     }
 }
+static void gaze_checks(void){
+    const unsigned layouts[]={36,42,46,54};
+    for(unsigned i=0;i<4;++i)for(unsigned side=0;side<2;++side)for(unsigned shared=0;shared<=2;++shared){
+        unsigned count=layouts[i];
+        bool seen[54]={0};
+        uint8_t frames[54][FLAN_FRAME_BYTES];
+        assert(flan_gaze_slot(count,count)==255);
+        for(unsigned pos=0;pos<count;++pos){
+            unsigned slot=flan_gaze_slot(pos,count);
+            assert(slot<54 && !seen[slot]);seen[slot]=true;
+            struct flan_display d={0};
+            struct flan_input s={.design=FLAN_EYES,.side=side,.active=1,.battery=80,
+                .shared=shared,.link=shared!=0,.last_key=255};
+            flan_display_step(&d,&s,0);
+            s.last_key=slot;
+            /* A right panel can receive a new target without a local key. */
+            if(!side||!shared)++s.keys;
+            for(unsigned t=125;t<=625;t+=125)flan_display_step(&d,&s,t);
+            int x,y;flan_gaze_target(slot,&x,&y);
+            assert(d.scene.motion.x==x && d.scene.motion.y==y);
+            assert((x<0)==(slot<48?slot%12<6:slot<51));
+            assert((y>=16)==(pos>=count-6));
+            flan_display_render(frames[pos],&s,625,500,0,NULL,0,shared?&d.duo:NULL,625,&d.scene);
+            for(unsigned k=0;k<pos;++k)assert(memcmp(frames[k],frames[pos],sizeof *frames));
+        }
+    }
+    puts("Eyes: every physical key has a distinct gaze in 36/42/46/54, both panels, solo, mixed and paired");
+}
+static void dive_checks(void){
+    unsigned worst=0;
+    struct flan_scene_state sc={0};
+    for(unsigned dial=0;dial<4;++dial)for(unsigned side=0;side<2;++side){
+        struct flan_input s={.design=FLAN_FRACTALS,.active=1,.battery=80,.shared=2,.side=side};
+        struct flan_duo duo={.started=true,.dial=dial,.typed_ms=0};
+        uint8_t a[1360],b[1360];
+        for(unsigned quarter=16;quarter<112;++quarter){
+            unsigned t=128*quarter-840;
+            flan_display_render(a,&s,t-1,t,0,NULL,0,&duo,t-1,&sc);
+            flan_display_render(b,&s,t,t,0,NULL,0,&duo,t,&sc);
+            unsigned jump=0;
+            for(unsigned i=0;i<sizeof a;++i)jump+=__builtin_popcount(a[i]^b[i]);
+            if(jump>worst)worst=jump;
+            /* Outward flow over a 2x dive should align with the inner half
+             * of the old view better than an unmoving or reversing camera. */
+            if(quarter==16){
+                static const unsigned doubling[]={3203,3450,1670,2291};
+                unsigned later=t+doubling[dial],zoom=0,fixed=0;
+                flan_display_render(b,&s,later,later,0,NULL,0,&duo,later,&sc);
+                for(int y=32;y<144;y+=2)for(int x=0;x<68;x+=2){
+                    int here=white(b,x,y),cx=side?0:68;
+                    zoom+=here!=white(a,cx+(x-cx)/2,94+(y-94)/2);
+                    fixed+=here!=white(a,x,y);
+                }
+                assert(zoom<fixed);
+            }
+        }
+    }
+    printf("Fractals: four inward paths, worst 1ms depth boundary %u of 8976 pixels\n",worst);
+    assert(worst<450);
+}
 int main(void) {
+    gaze_checks();
+    dive_checks();
     overlay_checks();
     motion_checks();
     aquarium_bite();

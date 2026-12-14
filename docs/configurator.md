@@ -296,8 +296,8 @@ En el perfil Eduardo pulsa **CFG + Retroceso**. Puedes asignar la acción a otra
 
 Los destellos sobre la mascota indican el nivel, de uno a seis. Otro toque vuelve a lanzar desde su posición actual. Un taco atrae perros y en las tiradas épicas puede cruzar una serpiente. En las cósmicas aparece el kraken con una órbita de objetos.
 
-- En **3D** salta a otra figura rotulada. En **Fractales** cambia la fase de la espiral de Julia. En **Ojos** la mirada sigue un giro.
-- En **Callejón**, **Callejón mexicano**, **Viaje en bici** y **Expreso** cambia el ritmo temporalmente. El callejón mexicano alterna tacos, dogos y el baile del Dr. Simi. El movimiento acelera con tu tecleo.
+- En **3D** salta a otra figura rotulada. En **Fractales** cambia entre cuatro inmersiones de Julia. En **Ojos** la mirada sigue un giro.
+- En **Callejón**, **Callejón mexicano**, **Viaje en bici** y **Expreso** cambia el ritmo temporalmente. En el callejón mexicano pasas por el tianguis, el atrio, casas con patios y talleres. Al anochecer pueden aparecer un ovni y un nahual. El movimiento acelera con tu tecleo.
 - En **Bosque** cruza una estela de luces. El zorro trota sobre la curva del puente. **Abismo** desciende sin fondo y cada criatura conserva su trayectoria aunque comience otro encuentro.
 - En **Snake**, **Rebote** y **Pong** se anima el borde inferior sin tocar al jugador, la pelota ni el marcador.
 
@@ -316,7 +316,8 @@ MAGI muestra la capa bajo su consola y Topografía en una placa junto al WPM. Ci
 | Topografía y Plasma | Las teclas guían la colina o la gota por la cuadrícula de esa mitad. El relieve crece mientras tecleas y se disipa al parar. En eco las curvas y el plasma siguen moviéndose despacio. |
 | A la deriva | Vista desde arriba: alimentación completa, inmersión, reaparición con comida y agua que responde a su movimiento. La edad añade encuentros y cuidados; el progreso natural persiste sin acelerar al usar las muestras. |
 | Acuario | La campana de la medusa se contrae y sus filamentos siguen la corriente. Un cazador amaga ante el pez globo. El tiburón viene del fondo, abre y cierra las fauces, pasa frente al cristal y los habitantes regresan en nuevas rondas. Una porción de cuatro granos dura hasta 40 segundos: peces cercanos la interceptan con la boca; lo que no comen llega a la arena, reposa y se mezcla con ella. Las teclas durante esa porción no reinician la caída. |
-| Ojos | Las pupilas siguen la mano con pasos cortos. Los párpados bajan al parpadear o sostener un modificador. Bajo el ojo izquierdo queda la tendencia del WPM. |
+| Fractales | La cámara profundiza en una espiral y acelera al teclear. Cada acercamiento revela nuevos bordes sin regresar al plano inicial. Con el mismo diseño a ambos lados, el centro está en la unión de las pantallas. |
+| Ojos | Las pupilas siguen la columna, la fila y el escalonamiento de la última tecla, incluidos los pulgares. Con ambas mitades conectadas, también siguen las teclas de la otra mitad aunque muestre un diseño diferente. Los párpados bajan al parpadear o sostener un modificador. Bajo el ojo izquierdo queda la tendencia del WPM. |
 | Balanza | Cada mano emite arena hacia su platillo. El peso aumenta al caer los granos; el brazo se inclina y los platillos permanecen horizontales. La arena drena lentamente. |
 | Mapa de calor | Una tecla conserva su trama de uso cuando se ilumina. Las barras resumen meñique, anular, medio, índice y pulgar por separado para cada mano. |
 | Ciudad | Una ráfaga lanza fuegos artificiales de noche o un globo de día. El lanzamiento sigue su trayectoria al parar de teclear. En pareja usa una trayectoria continua entre ambas ventanas del horizonte. Hay visitas ocasionales de un OVNI, un dirigible tras los edificios y peces que salen de un portal; comparten coordenadas entre las dos pantallas. |

@@ -25,7 +25,18 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
   // balance tips, the eyes turn and the pet the displays share crosses over, as they would in use.
   const sample={left:0,right:0,last:'left'};
   let tosses=0,sent=null,pulsed=0;
-  function strike(side,index){heat[side][index]++;lastKey[side]=index;}
+  // Same physical grid as flan_gaze_slot. Keep the local heat maps independent.
+  const gaze={left:255,right:255};
+  function look(side,pos,count=36){
+    const w=count===42||count===54?12:10;
+    const slot=pos>=count-6?54-count+pos:(count<=42?12:0)+12*Math.floor(pos/w)+pos%w+(w===10?1:0);
+    gaze[side]=slot;gaze.shared=slot;
+  }
+  function strike(side,index){
+    heat[side][index]++;lastKey[side]=index;
+    const p=index<15?Math.floor(index/5)*10+index%5+(side==='right'?5:0):index+15+(side==='right'?3:0);
+    look(side,p);
+  }
   function message(now,layer,rest){
     const current={hand:[hands[0]&1023,hands[1]&1023],layer,toss:tosses&7,life:rest?8:0};
     const told=sent&&current.layer===sent.layer&&current.toss===sent.toss&&current.life===sent.life;
@@ -83,6 +94,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
           (payload[k].battery<10||(idle&&(reserve[k]||mode==='eco'))));
         // Browser choices include historical study IDs. Read the compiled design ID.
         const id=nativeId(s.design),game=id>=26&&id<=28;
+        if(id===12)s.lastKey=(joined?gaze.shared:gaze[side])??255;
         const last=frozen[side];
         if(last&&(!pause||last.design!==s.design||last.paired!==paired)){
           if(game&&last.design===s.design)gamePause[side]=(gamePause[side]+now-last.at)>>>0;
@@ -128,6 +140,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
     draw,
     activity(){lastActivity.left=time;},
     enable(on){gamePause.left=gamePause.right=0;frozen.left=frozen.right=null;reserve.left=reserve.right=false;release(session);enabled=on;session=crypto.randomUUID();frames=null;time=lastActivity.left=lastActivity.right=0;due=Infinity;keys.left=keys.right=0;
+      gaze.shared=gaze.left=gaze.right=255;
       hands[0]=hands[1]=tosses=pulsed=sample.left=sample.right=0;sample.last='left';sent=null;for(const side of ['left','right']){heat[side].fill(0);lastKey[side]=255;}last=performance.now();draw();},
     press(pressed){
       if(!enabled)return;
@@ -138,6 +151,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
         if(k.side==='left'||state.left.link)hands[k.side==='left'?0:1]++;
         const index=Number.isInteger(k.position)?keyIndex(k.core??k.position):-1;
         if(index>=0)strike(k.side,index);
+        if(Number.isInteger(k.position))look(k.side,k.position,k.count);
       }
       draw();
     },

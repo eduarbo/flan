@@ -472,8 +472,14 @@ static void steer(struct flan_motion *m, const struct flan_input *s, const struc
         m->level = approach(m->level, age < 360 ? 28 : 0, ticks * (age < 360 ? 2 : 1));
     } else if (s->design == FLAN_EYES) {
         int x = fd_sin((int)(phase / 24)) * 8 / 256, y = fd_sin((int)(phase / 39)) * 4 / 256;
-        if (age < 2200) { x = (duo ? duo->typed : (s->side || s->paw)) ? 11 : -11; y = 5; }
-        if (s->side && !s->link) { x = fd_sin((int)(phase / 18)) * 10 / 256; y = 0; }
+        if (age < 2200 && s->last_key < 54) {
+            flan_gaze_target(s->last_key,&x,&y);
+            ticks *= 6; /* A saccade settles within two frames, even across the split. */
+        } else if (s->side && !s->link) {
+            x = fd_sin((int)(phase / 18)) * 10 / 256; y = 0;
+        } else if (age < 2200) {
+            x = (duo ? duo->typed : (s->side || s->paw)) ? 11 : -11; y = 5;
+        }
         m->x = approach(m->x, x, ticks); m->y = approach(m->y, y, ticks);
     } else if (s->design == FLAN_MAGI) {
         m->meter = approach(m->meter, s->wpm, ticks * 2);
@@ -494,6 +500,7 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         if (heard && !fresh && (before[0] != s->sync.hand[0] || before[1] != s->sync.hand[1])) key = true;
     }
     bool switched = fresh || s->design != d->previous.design;
+    if(!switched && s->design==FLAN_EYES && s->last_key<54 && s->last_key!=d->previous.last_key)key=true;
     bool food = s->shared && flan_feed_alive(s->feed,now+s->clock) &&
         (fresh || switched || s->shared != d->previous.shared || s->feed.ms != d->previous.feed.ms || s->feed.word != d->previous.feed.word);
     if (!fresh && s->shared == 2 && (switched || d->previous.shared != 2))
