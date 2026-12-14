@@ -133,7 +133,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-13. Street returns, chamfered entrances and projecting balconies.
 # Flash 493,328 / 445,900 (+2,044 B each), RAM unchanged at 65,872 / 49,004.
 # Right delta 183,360 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 183_636
+# 2026-12-13. Sideline pitch, projected goal, vehicle bays and corner occlusion.
+# Flash 495,088 / 447,660 (+1,760 B each), RAM unchanged at 65,872 / 49,004.
+# Right delta 185,120 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 185_396
 
 
 def resources(path, nm):

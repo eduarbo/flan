@@ -23,6 +23,15 @@ static void route(void){
                 assert(!beats||i-prev>=2);prev=i;++beats;
                 same+=old.event==here.event;
             }
+            if(here.event==KIOSCO||here.event==FUENTE||here.event==RUEDA||
+               here.event==TEMPLO||here.event==GAS||here.event==FIERRO){
+                int u=here.index*ACELL+mx_spot(here);
+                assert(u>=ACELL&&u<(here.len-1)*ACELL);
+                struct mx_lot bay=mx_lot(n-here.index+u/ACELL);
+                assert(mx_face(bay,here.side)==ABIERTO);
+                if(here.zone==VIA)assert(abs(u-here.len/2*ACELL-32)>=60);
+            }
+            if(here.event==PORTERIA)assert(here.index==here.len-2);
             for(int d=-1;d<=1;d+=2)assert(mx_face(here,d)<=ABIERTO);
         }
         assert(beats==3);
@@ -31,6 +40,59 @@ static void route(void){
     assert(lengths==0x7c0 && same<300);
     printf("Barrio: %u lots, %u encounters, %u / 3000 in the same place after 28 lots\n",
            n,MX_EVENTS-1,same);
+}
+/* The goal line belongs to the far end of a side pitch, never the path.
+ * Sample the assembled wall columns at both posts and along the crossbar.
+ * Also check the side nearest the camera at every visible column. */
+static void pitch(void){
+    uint8_t p[FLAN_FRAME_BYTES];
+    int views=0,posts=0,sides=0,lengths=0;
+    for(unsigned n=0;n<1000;n++){
+        struct mx_lot l=mx_lot(n);
+        if(l.event!=PORTERIA)continue;
+        assert(l.index==l.len-2 && mx_face(l,l.side)==ABIERTO);
+        sides|=1<<(l.side>0);lengths|=1<<l.len;
+        for(int pair=0;pair<2;pair++)for(int dark=0;dark<2;dark++){
+            struct flan_panorama ctx={.pixels=p,.ink=dark,.art_bottom=160};
+            struct alley a={.ctx=&ctx,.night=dark,.f=pair?85:61};
+            for(int range=180;range<=200;range+=10){
+                a.cx=pair?68:34;a.cy=99;a.sub=7;
+                a.dist=n*ACELL+mx_spot(l)-range;
+                struct mx_lot here=mx_lot(a.dist/ACELL);
+                assert(here.zone==CANCHA&&here.side==l.side);
+                mx_camera(&a,here);
+                int z=range*16-a.sub;
+                int lo=67*a.f*16/z,hi=117*a.f*16/z;
+                int y=alley_y(&a,34,z),foot=alley_y(&a,0,z);
+                for(int d=lo;d<=hi;d++){
+                    int x=a.cx+l.side*d;
+                    assert(x>=0&&x<(pair?136:68));
+                    ctx.ox=x>=68?68:0;
+                    memset(p,dark?0:255,sizeof p);
+                    mx_wall(&a,l.side,d);
+                    int offset=160*(x-ctx.ox)+159;
+                    assert(fd_bit(p,offset-y)==dark);
+                    if(d==lo||d==hi){
+                        for(int h=y;h<=foot;h++)assert(fd_bit(p,offset-h)==dark);
+                        posts++;
+                    }
+                }
+                for(int d=1;d<=(pair?88:48);d++){
+                    int x=a.cx+l.side*d;
+                    if(x<0||x>=(pair?136:68))continue;
+                    ctx.ox=x>=68?68:0;
+                    memset(p,dark?0:255,sizeof p);
+                    mx_pitch(&a,l,x,d,z);
+                    for(int j=alley_wy(&a,d,0)+1;j<160;j++)
+                        assert(fd_bit(p,160*(x-ctx.ox)+159-j)!=dark);
+                }
+                assert(!mx_ground(&a,a.cx-1,a.cx+2,z,foot));
+                views++;
+            }
+        }
+    }
+    assert(sides==3&&lengths==0x7c0&&posts==2*views);
+    printf("Pitch: %d views, %d posts, five lengths, both sides and a clear path\n",views,posts);
 }
 /* A crossing cannot end at the width of the road. Test every projected
  * rail pixel and both outer edges of the moving train before HUD overlays. */
@@ -238,7 +300,7 @@ static void passes(void){
     int sequences=0,largestEntry=0,largestExit=0;
     for(int pair=0;pair<2;++pair)for(int dark=0;dark<2;++dark){
         bool seen[MX_EVENTS]={0};
-        for(unsigned n=0;n<160;n++){
+        for(unsigned n=0;n<162;n++){
             struct mx_lot l=mx_lot(n);
             if(!l.event)continue;
             seen[l.event]=true;
@@ -251,13 +313,20 @@ static void passes(void){
                 int count=0,beat=(440*16-z)/128;
                 struct flan_panorama ctx={.pixels=p,.ink=dark,.art_bottom=160};
                 struct alley a={.ctx=&ctx,.cx=pair?68:34,.cy=99,.f=pair?85:61,.night=dark};
-                int location=(int)n*64+36+(int)(l.seed%11)-z/16;
+                int location=(int)n*ACELL+mx_spot(l)-z/16;
                 a.dist=location>0?(unsigned)location:0;
                 mx_camera(&a,mx_lot(a.dist/64));
                 for(int side=0;side<=pair;++side){
                     ctx.ox=side*68;
                     memset(p,dark?0:255,sizeof p);
                     mx_encounter(&a,l,z,beat);
+                    /* Keep fixed structures clear of the centre of the path.
+                     * A parked truck must also clear the entire traffic lane. */
+                    if(mx_lane(l.event)>AW&&z<=228*16){
+                        int clear=(l.event==GAS||l.event==FIERRO)?22:10;
+                        for(int x=0;x<68;x++)if(abs(x+ctx.ox-a.cx)*z<clear*a.f*16)
+                            for(int y=28;y<160;y++)assert(fd_bit(p,160*x+159-y)!=dark);
+                    }
                     for(unsigned j=0;j<sizeof p;j++)count+=__builtin_popcount(p[j]^(dark?0:255));
                 }
                 if(!peak&&count>largestEntry)largestEntry=count;
@@ -352,4 +421,4 @@ static void frames(void){
         }
     }
 }
-int main(void){route();crossing();fishery();perspective();corners();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}
+int main(void){route();pitch();crossing();fishery();perspective();corners();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}

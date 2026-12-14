@@ -1,5 +1,37 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Ubicación de escenas · 13 de diciembre de 2026
+
+Partida local `388b461`. La revisión anterior medía continuidad y
+perspectiva sin comprobar dónde tenía sentido poner cada objeto.
+La portería se veía a media cancha y atravesaba la malla. El paso peatonal
+llevaba pintado el círculo central. Mantener los 48 encuentros, las dos
+variantes de cada zona, ambas orientaciones, uno y dos paneles, modos de
+energía y cambios de tema. Anclar la cancha y la portería al terreno.
+Revisar también la posición de vehículos, puestos, edificios y personajes
+durante el recorrido. Comparar los píxeles nativos y actualizar el par
+personal y el configurador local.
+
+La portería anterior usaba el mismo cálculo de posición que el kiosco.
+Ahora la cancha está a un lado de la banqueta, con las líneas, la portería,
+la red y dos jugadores en el mismo terreno. La cámara mira hacia la
+jugada. También se reservaron espacios abiertos para el templo, la rueda,
+la fuente y el kiosco, zonas de carga para los camiones y una rampa en
+Lomas. Las esquinas próximas ocultan los objetos del siguiente tramo.
+
+En `build/display-preview/barrio-posiciones.mp4` se comparan seis tramos
+a la misma velocidad, incluida la cancha de día y de noche. Se revisaron
+los recorridos a 60 y 150 ppm. La receta está en
+`tools/display_preview/README.md`, con `take=posiciones`.
+
+La prueba con sanitizadores cubrió 8,000 lotes, 156 vistas de la cancha,
+312 postes, 80 cambios de zona, 216 siluetas y 128,928 puntos de riel.
+El simulador reprodujo 7,252 cuadros idénticos a la referencia nativa.
+Las pruebas ARM y las descargas del instalador local pasaron con el par
+personal y su respaldo. Se añadieron 1,760 bytes de flash por mitad.
+La RAM enlazada y la estimación de pila de referencia se mantuvieron.
+Sin publicación ni flasheo. Falta medición física del consumo.
+
 ## Esquinas y recorridos de Fractales · 13 de diciembre de 2026
 
 Partida local `ff3c0ff`. Eduardo sigue viendo fachadas planas en los

@@ -78,26 +78,46 @@ static void mx_ball(struct mx_actor m,int x,int y){
  for(int d=-1;d<=1;d+=2)mx_line(&m,x,y,x+d*3,y-3,c);
  mx_line(&m,x,y,x,y+4,c);
 }
-static void mx_futbol(struct mx_actor m,int event,int beat,int side){
- int c=m.ctx->ink;
+static __attribute__((noinline)) void mx_futbol(struct alley *a,struct mx_actor m,int event,int beat,int side,int z){
  if(event==PORTERIA){
-  int off=-side*fd_clamp(m.q-3,1,13);
-  /* The net narrows at the back. Its tie bars run to the front posts. */
-  for(int x=-15;x<=15;x+=6)mx_line(&m,x+off,-20,x+off,-5,c);
-  for(int y=-20;y<=-5;y+=5)mx_line(&m,off-15,y,off+15,y,c);
-  for(int d=-1;d<=1;d+=2){
-   mx_line(&m,d*18,-23,d*15+off,-20,c);
-   mx_line(&m,d*18,0,d*15+off,-5,c);
+  /* A shot and a return. The keeper stays on the line and the player
+   * is further upfield. The ball follows both depth and height. */
+  int t=10-abs(beat%20-10),k=wave(beat*6,12);
+  m.q=fd_clamp(a->f*256/z,0,m.q);
+  if(m.q<3)return;
+  m.x=alley_x(a,side*(MX_CENTRE+k),z);
+  mx_person(m,0,beat);
+  for(int i=-1;i<=1;i+=2)mx_line(&m,i*4,-15,i*8,-19,m.ctx->ink);
+  int p=z-(58-5*t)*16;
+  if(p>ANEAR){
+   struct mx_actor ball={m.ctx,alley_x(a,side*(MX_CENTRE-19+(19+k)*t/10),p),
+                        alley_y(a,5+t+t*(10-t)/3,p),fd_clamp(a->f*256/p,3,20),m.outline};
+   mx_ball(ball,0,0);
   }
-  for(int i=1;i<=3;++i)mx_line(&m,-side*18,i*6-23,off-side*15,i*4-20,c);
-  mx_box(&m,-19,-24,39,2,c);
-  for(int d=-1;d<=1;d+=2)mx_box(&m,d*18-1,-24,3,24,c);
-  int x=wave(beat*12,22);mx_ball(m,x,-5-abs(wave(beat*27,9)));
+  int kick=z-58*16;
+  if(kick>ANEAR){
+   m.x=alley_x(a,side*(MX_CENTRE-29),kick);m.y=alley_y(a,0,kick);
+   m.q=fd_clamp(a->f*256/kick,0,20);
+   mx_person(m,0,beat);
+   mx_box(&m,-4,-15,8,4,!m.ctx->ink);
+   if(t<3)mx_line(&m,0,-7,8*side,-4,m.ctx->ink);
+  }
  }else if(event==ENREDADO){
-  int x=wave(beat*4,2);
-  mx_ball(m,x,-4);
+  /* Ball caught in a short section of the sideline mesh. */
+  m.x=alley_x(a,side*AW,z);
+  if(!m.outline){
+   for(int i=-1;i<=1;i+=2){
+    int u=z+i*14*16;if(u<ANEAR)u=ANEAR;
+    int x=alley_x(a,side*AW,u);
+    line(m.ctx,x,alley_y(a,0,u),x,alley_y(a,26,u),m.ctx->ink);
+    for(int h=8;h<=26;h+=6)
+     line(m.ctx,x,alley_y(a,h,u),m.x,alley_y(a,h-3,z),m.ctx->ink);
+   }
+  }
+  m.y=alley_y(a,19,z);
+  mx_ball(m,0,wave(beat*4,1));
  }else{
-  mx_dog(m,1,beat,0);mx_ball(m,12,-7+(beat&1));
+  mx_dog(m,-side,beat,0);mx_ball(m,-side*12,-7+(beat&1));
  }
 }
 static void mx_palm(struct mx_actor m,int beat){
@@ -254,10 +274,9 @@ static void mx_boat(struct alley *a,struct mx_lot l,int z0,int beat){
   mx_launch(m,l.event==TRAJINERA,beat);
  }
 }
-static void mx_vocho(struct mx_actor m,int event,int beat,int drift){
+static void mx_vocho(struct mx_actor m,int event,int beat){
  int c=m.ctx->ink,b=!c;
  int spark=event==MOTOR,bob=event==VOCHO?0:(beat&1);
- if(event==ARRANCA)m.x+=drift*m.q/16;
  /* Round bonnet, split side windows and a slim chrome bumper. */
  m.y-=bob;
  mx_oval(&m,1,-12,14,11,c);mx_oval(&m,0,-12,12,9,b);

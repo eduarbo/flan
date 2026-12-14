@@ -1384,6 +1384,12 @@ Use the reported peak frames for visual inspection.
 `test_barrio.c` checks ten zones per shuffle, three separated encounters per
 block of 6–10 lots, both themes and widths, reentry and rest. It also checks
 that the surprise piñata and the start of the candy shower stay on one panel.
+The court test follows the two posts and crossbar at three distances along
+the sidewalk. The final open lot places the net behind the goal line. The
+pavement stays outside the playing surface on both sides of the street.
+Check that large landmarks occupy open bays and that parked trucks clear
+both rails and traffic. The camera pans on a single panel while the objects
+keep their positions in world coordinates.
 The motion checks compare the two sides of every block boundary in the first
 160 lots with the same ambient clock. They trace 216 projected silhouettes,
 check that none is culled on screen, and follow the confetti through the
@@ -1407,26 +1413,37 @@ moves the dog and weather subject to the existing power policy.
 <details>
 <summary>Compare six approaches at 60 WPM on macOS</summary>
 
-Start with `barrio-60ppm.mp4` from the `ff3c0ff` native build using
-`--recorrido`. Run the following from the repository root with the updated
-native binaries. The 24-second comparison preserves the original frame
-rate and uses the same paired view and theme on both sides.
+Capture `barrio-60ppm.mp4` with `--recorrido` on the earlier native
+build, then run this from the repository root with the updated binaries.
+Both sides show the same frame at 8 fps, enlarged without interpolation.
+
+- `take=posiciones` compares `388b461` to the side pitch and loading bays
+  in `barrio-posiciones.mp4` (35 s).
+- `take=esquinas` compares `ff3c0ff` to `388b461` in
+  `barrio-esquinas.mp4` (24 s).
 
 ```sh
 (
   set -eu
+  take=posiciones
   tmp=$(mktemp -d -t flan-motion)
   trap 'python3 -c "import shutil,sys;shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
   out=build/display-preview
   cp "$out/barrio-60ppm.mp4" "$tmp/antes.mp4"
-  python3 -B tools/display_preview/motion_samples.py --recorrido --fractales
+  python3 -B tools/display_preview/motion_samples.py --recorrido
   magick -size 1104x56 xc:'#192120' -font '/System/Library/Fonts/Supplemental/Arial Bold.ttf' -pointsize 23 -gravity center -fill white -annotate -280+0 'ANTES' -fill '#a6f1d5' -annotate +280+0 'AHORA' "$tmp/title.png"
-  shots="crop=272:320:0:'if(between(n,135,166)+gte(n,420),328,0)',select='between(n,74,105)+between(n,135,166)+between(n,201,232)+between(n,336,367)+between(n,420,451)+between(n,480,511)',setpts=N/(8*TB),scale=544:640:flags=neighbor,setsar=1"
+  if [ "$take" = posiciones ]; then
+    frames=280
+    shots="crop=272:320:0:'if(gte(n,692),328,0)',select='between(n,104,167)+between(n,247,278)+between(n,312,343)+between(n,411,442)+between(n,455,510)+between(n,692,755)',setpts=N/(8*TB),scale=544:640:flags=neighbor,setsar=1"
+  else
+    frames=192
+    shots="crop=272:320:0:'if(between(n,135,166)+gte(n,420),328,0)',select='between(n,74,105)+between(n,135,166)+between(n,201,232)+between(n,336,367)+between(n,420,451)+between(n,480,511)',setpts=N/(8*TB),scale=544:640:flags=neighbor,setsar=1"
+  fi
   ffmpeg -v error -threads 2 -i "$tmp/antes.mp4" -threads 2 -i "$out/barrio-60ppm.mp4" -loop 1 -framerate 8 -i "$tmp/title.png" \
     -filter_complex_threads 2 -filter_complex "[0:v]${shots},pad=560:640:0:0:0x192120[a];[1:v]${shots}[b];[a][b]hstack[p];[2:v]format=yuv420p[t];[t][p]vstack=shortest=1" \
-    -c:v libx264 -threads 2 -crf 12 -pix_fmt yuv420p -movflags +faststart "$tmp/barrio-esquinas.mp4"
-  test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$tmp/barrio-esquinas.mp4")" = 192
-  cp "$tmp/barrio-esquinas.mp4" "$out/"
+    -c:v libx264 -threads 2 -crf 12 -pix_fmt yuv420p -movflags +faststart "$tmp/barrio-$take.mp4"
+  test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$tmp/barrio-$take.mp4")" = "$frames"
+  cp "$tmp/barrio-$take.mp4" "$out/"
 )
 ```
 
@@ -1638,10 +1655,10 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-13 reference ARM build links 30 designs at 493,328/445,900 bytes
+The 2026-12-13 reference ARM build links 30 designs at 495,088/447,660 bytes
 flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 183,636-byte display allowance in `check_ported.py`, based on
-the measured right delta of 183,360 bytes over stock plus 276 bytes.
+compiler use the 185,396-byte display allowance in `check_ported.py`, based on
+the measured right delta of 185,120 bytes over stock plus 276 bytes.
 Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
 estimated renderer call chain uses 1,504 bytes on each half through Ramiel.
