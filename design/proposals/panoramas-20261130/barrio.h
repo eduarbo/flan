@@ -112,10 +112,81 @@ static void mx_lights(struct alley *a,uint32_t cell){
 static int mx_roof(struct mx_lot lot,int face){
  return face==PATIO?34:face==BALCON?91:face==PORTAL?62:51+(int)(lot.seed%4)*4;
 }
+/* Cast a second row beyond the kerb. The near wall reveals it column by
+ * column, so a square has two depths even when the camera is turning. */
+static __attribute__((noinline)) void mx_outlook(struct alley *a,struct mx_lot l,int x,int d,int u){
+ int ink=a->night?16:0,paper=16-ink,half=a->night?4:12;
+ int depth=116*a->f/d,along=(int)a->dist+depth;
+ int y=a->cy+32*d/116,base=y;
+ if(l.zone==VIA){
+  /* The tracks run in front of the loading bays, all the way to the edge. */
+  int rail=AW*a->f/d+(l.len/2-l.index)*64+32-u;
+  if(rail>0)base=fd_clamp(a->cy+32*a->f/(rail+19)-1,a->cy,y);
+ }
+ if(d<16){
+  alley_span(a,x,y-d/2,base,half,1);
+  alley_px(a,x,y-d/2,ink);
+ }else if(l.zone==PLAZA){
+  int i=abs(along%76-38),h=y-92*d/116;
+  int cap=2+d/24;
+  alley_span(a,x,h,base,paper,1);
+  alley_span(a,x,h,h+2,ink,1);alley_px(a,x,h+cap+1,ink);
+  if(i<30){
+   /* Stone opening, bevel, then the second arch in the shaded passage. */
+   int arch=y-(40+root_i(900-i*i))*d/116;
+   alley_span(a,x,arch,base,ink,1);
+   int j=abs((along+10)%76-38);
+   if(j<21){
+    int rear=y-(32+root_i(441-j*j))*d/116;
+    alley_span(a,x,rear,y-3,half,1);
+    if(j<9)alley_span(a,x,y-d/5,y-3,ink,1);
+   }
+   if(i<25)alley_px(a,x,arch-2,ink);
+  }else{
+   int capital=y-39*d/116;
+   alley_span(a,x,capital-2,capital,ink,1);
+   if(i>35)alley_span(a,x,capital+1,y-2,half,1);
+  }
+ }else if(l.zone==VIA){
+  int i=along%78,roof=y-(48+i/3)*d/116;
+  alley_span(a,x,roof,base,i<12?half:paper,1);
+  alley_span(a,x,roof,roof+2,ink,1);
+  int lintel=y-39*d/116;
+  alley_px(a,x,lintel,ink);
+  if(i<5)alley_span(a,x,roof,base,ink,1);
+  if(i>=16&&i%15>4)alley_span(a,x,lintel+2,y-23*d/116,ink,1);
+  if(i>=22&&i<=66){
+   int top=y-18*d/116;
+   alley_span(a,x,top,base,ink,1);
+   if(i>29&&i<61)alley_span(a,x,top+2,base,half,1);
+  }
+ }else if(l.zone==FERIA){
+  int i=abs(along%106-53),eaves=y-d/3,h=eaves-(54-i)*d/132;
+  alley_span(a,x,eaves,base,i>25?half:ink,1);
+  if(i<14)alley_span(a,x,eaves,y-2,paper,1);
+  alley_span(a,x,h,eaves+1,paper,1);
+  for(int k=2;k<eaves-h;k++)if((i*3/(k*116/d+i+1))&1)alley_px(a,x,h+k,ink);
+  alley_px(a,x,h,ink);
+  alley_span(a,x,eaves,eaves+1+(i/11%2)*2,ink,1);
+  if(i<4)alley_span(a,x,h-d/6,h,ink,1);
+ }else{
+  int roof=y-55*d/116;
+  alley_span(a,x,roof,y,paper,1);
+  alley_span(a,x,roof,roof+2,ink,1);
+  alley_span(a,x,roof+2,roof+2+d/12,half,1);
+  if(along%64<6)alley_span(a,x,roof,y,ink,1);
+  for(int j=1;j<=4;j++){
+   int step=y-j*d/14;
+   alley_span(a,x,step,step+1+(d>42),ink,1);
+  }
+ }
+ alley_px(a,x,base,ink);
+}
 /* A clear side street, a low railing or water beyond the kerb. Cast at
  * wall depth so the openings grow towards us before we enter a square. */
 static void mx_edge(struct alley *a,struct mx_lot lot,int x,int d,int u){
  int base=alley_wy(a,d,0),c=a->night;
+ if(lot.zone!=COSTA)mx_outlook(a,lot,x,d,u);
  if(lot.zone==COSTA){
   int y=a->cy;
   alley_span(a,x,y,base,c?0:16,1);
@@ -146,49 +217,6 @@ static void mx_camera(struct alley *a,struct mx_lot l){
   a->cx-=l.side*wave(phase,a->f==85?17:13);
   a->cy+=wave(phase,5);
  }else if(l.zone==PLAZA)a->cy+=wave(phase,6);
-}
-/* Low, front-facing elevations close the far side of a square. A route
- * continues through a gap, rather than narrowing the whole site to a lane. */
-static void mx_outlook(struct alley *a,struct mx_lot l,int drift){
- struct flan_panorama *ctx=a->ctx;
- int c=a->night,y=a->cy+3,ink=c?16:0,paper=16-ink;
- int travel=l.index*64+(int)(a->dist%64);
- int gate=9+fd_clamp(90-(l.len*64-travel),0,90);
- for(int x=ctx->ox;x<ctx->ox+68;++x){
-  int d=abs(x-a->cx);
-  if(d<gate||d>travel+9)continue;
-  int v=x+drift;
-  if(l.zone==VIA){
-   /* Sawtooth roof, high vents and the edge of a rail yard. */
-   int i=v%15,h=12+i/2;
-   alley_span(a,x,y-h,y,paper,1);alley_px(a,x,y-h,ink);
-   if(i<2)alley_span(a,x,y-h+2,y-1,ink,1);
-   if(i>2&&i%3)alley_span(a,x,y-10,y-6,ink,1);
-   if(i>4&&i<13)alley_span(a,x,y-4,y,8,1);
-  }else if(l.zone==PLAZA){
-   int i=abs(v%20-10),h=14+(i<8?root_i(64-i*i):0);
-   alley_span(a,x,y-27,y,paper,1);alley_span(a,x,y-27,y-25,ink,1);
-   alley_px(a,x,y-24,ink);
-   if(i<8){
-    alley_span(a,x,y-h,y,ink,1);
-    if(i<6)alley_span(a,x,y-h+2,y-1,c?8:4,1);
-    if(i<3)alley_span(a,x,y-11,y,c?16:0,1);
-   }
-  }else if(l.zone==FERIA){
-   int i=v%34,h=16+(17-abs(i-17))*3/4;
-   alley_span(a,x,y-h,y,paper,1);alley_px(a,x,y-h,ink);
-   int stripe=abs(i-17);
-   for(int j=14;j<h;j++)if((stripe*4/(h-j+2))&1)alley_px(a,x,y-j,ink);
-   if(!(i%8))alley_span(a,x,y-13,y,ink,1);
-   if(i%8<4)alley_span(a,x,y-14,y-11,ink,1);
-   alley_span(a,x,y-5,y,c?8:4,1);
-  }else if(l.zone==CANCHA){
-   alley_span(a,x,y-12,y,paper,1);
-   for(int k=0;k<3;k++)alley_px(a,x,y-k*4-3,ink);
-   if(v%17<3)alley_span(a,x,y-13,y-5,ink,1);
-  }
-  alley_px(a,x,y,ink);
- }
 }
 /* The skyline moves much more slowly than the walls. The two displays
  * use world coordinates for the same sun, hill profile and seabirds. */
@@ -223,8 +251,6 @@ static __attribute__((noinline)) void mx_distance(struct alley *a,struct mx_lot 
     if(!c||noise((unsigned)(v+y*17))%3==0)alley_px(a,x,y,16);
   }
  }
- if(l.zone==VIA||l.zone==PLAZA||l.zone==CANCHA||l.zone==FERIA)
-  mx_outlook(a,l,drift/3);
  if((sea||l.zone==PLAZA)&&ramp){
   for(int i=0;i<3;++i){
    int x=(int)((wall/71+21*i)%172)-18,y=sky-55+i*7+wave(wall/29+i*13,3)-(72-ramp);
@@ -395,8 +421,26 @@ static void mx_person(struct mx_actor m,unsigned kind,unsigned beat){
 
  }
 }
-static void mx_cart(struct mx_actor m,bool tacos,unsigned beat){
+/* Project a return wall towards the street axis. The back corner rises
+ * from the ground and its roof drops towards eye level as we pass. */
+static void mx_return(struct mx_actor m,int side,int width,int height,int setback){
+ int c=m.ctx->ink,b=!c,w=fd_clamp((m.q-2)*setback/17,0,setback);
+ if(w<2)return;
+ for(int i=0;i<w;i++){
+  int top=-height+i*height/(w*6),bottom=-i*height/(w*7);
+  int x=-side*(width+i);
+  mx_box(&m,x,top,1,bottom-top,c);
+  if(i&&i+1<w){
+   mx_box(&m,x,top+2,1,1,b);
+   mx_box(&m,x,bottom-3,1,1,b);
+   if(i%6<3)mx_box(&m,x,top+height/4,1,height/4,b);
+   if(height>30&&i%6==3)mx_box(&m,x,top+6,1,bottom-top-10,b);
+  }
+ }
+}
+static void mx_cart(struct mx_actor m,bool tacos,unsigned beat,int side){
  int ink=m.ctx->ink,paper=!ink;
+ mx_return(m,side,12,27,9);
  mx_box(&m,-12,-28,24,26,ink);mx_box(&m,-11,-26,22,23,paper);
  mx_box(&m,-13,-29,26,9,ink);
  /* TACOS / DOGOS in a 3x5 sign. */
@@ -468,8 +512,9 @@ static void mx_triciclo(struct mx_actor m,int food,int beat){
 static void mx_cross(struct mx_actor m,int x,int y,int c){
  mx_box(&m,x-1,y-10,2,11,c);mx_box(&m,x-4,y-7,8,2,c);
 }
-static void mx_temple(struct mx_actor m,int beat){
+static void mx_temple(struct mx_actor m,int beat,int side){
  int c=m.ctx->ink,b=!c;
+ mx_return(m,side,21,44,19);
  mx_oval(&m,0,-45,15,19,c);mx_oval(&m,0,-45,13,17,b);mx_cross(m,0,-63,c);
  mx_box(&m,-21,-48,42,48,c);mx_box(&m,-20,-46,40,44,b);
  for(int d=-1;d<=1;d+=2){
@@ -483,9 +528,17 @@ static void mx_temple(struct mx_actor m,int beat){
   for(int j=-1;j<=1;j+=2)mx_box(&m,x+j*3,-40,1,38,c);
   mx_line(&m,d*11,-43,0,-54,c);
  }
+ /* Carved lintel, recessed doors and projecting steps. */
+ for(int i=-1;i<=1;i+=2){
+  mx_box(&m,i*11-1,-28,3,24,c);
+  mx_box(&m,i*11,-25,1,18,b);
+  mx_line(&m,i*13,-28,0,-32,c);
+  mx_line(&m,i*13,-26,0,-30,c);
+ }
  mx_wheel(m,0,-36,6);mx_box(&m,-4,-36,9,1,c);mx_box(&m,0,-40,1,9,c);
  mx_oval(&m,0,-17,9,9,c);mx_box(&m,-9,-17,19,17,c);
  mx_box(&m,0,-23,1,23,b);mx_box(&m,-3,-11,7,1,b);
+ for(int i=0;i<3;i++)mx_box(&m,-12-i,-5+2*i,25+2*i,1,i==2?c:b);
 }
 static void mx_procesion(struct mx_actor m,int beat){
  int c=m.ctx->ink,b=!c,k=(beat/2)&1;
@@ -663,9 +716,9 @@ static void mx_encounter(struct alley *a,struct mx_lot l,int z,int beat){
   }
   switch(l.event){
   case BICI:case ELOTES:case CHURROS:mx_triciclo(m,l.event,beat);break;
-  case TACOS:case DOGOS:mx_cart(m,l.event==TACOS,beat);break;
+  case TACOS:case DOGOS:mx_cart(m,l.event==TACOS,beat,side);break;
   case TEMPLO:
-   mx_temple(m,beat);break;
+   mx_temple(m,beat,side);break;
   case ANDAS:
    m.x=alley_x(a,side*lane+wave(beat*2,2),z);
    mx_procesion(m,beat);break;
@@ -687,7 +740,7 @@ static void mx_encounter(struct alley *a,struct mx_lot l,int z,int beat){
    m.x=alley_x(a,side*11+wave(beat*6,3),z);mx_dog(m,-side,beat,rise);break;
   }
   case KIOSCO:case FUENTE:case BANCA:case BANDADA:
-   if(l.event!=BANDADA)mx_plaza(m,l.event,beat);
+   if(l.event!=BANDADA)mx_plaza(m,l.event,beat,side);
    if(l.event==BANCA||l.event==BANDADA){
     /* After takeoff the camera travels under the flock. */
     int flight=fd_clamp(105-z/16,0,105);
@@ -701,7 +754,7 @@ static void mx_encounter(struct alley *a,struct mx_lot l,int z,int beat){
   case PORTERIA:case ENREDADO:case COBRO:
    if(l.event==ENREDADO){m.x=alley_x(a,side*13,z);m.y=alley_y(a,58,z);}
    if(l.event==COBRO)m.x=alley_x(a,side*9,z);
-   mx_futbol(m,l.event,beat);break;
+   mx_futbol(m,l.event,beat,side);break;
   case PALMERA:mx_palm(m,beat);break;
   case AHUEJOTE:mx_willow(m,beat);break;
   case VOCHO:case MOTOR:case ARRANCA:
@@ -709,7 +762,7 @@ static void mx_encounter(struct alley *a,struct mx_lot l,int z,int beat){
    mx_vocho(m,l.event,beat,l.event==ARRANCA?fd_clamp(z/16-90,-70,70):0);break;
   case GAS:case FIERRO:
    mx_truck(m,l.event,beat);break;
-  case RUEDA:mx_wheel_ride(m,beat);break;
+  case RUEDA:mx_wheel_ride(m,beat,side);break;
   case GLOBOS:{
    int lift=fd_clamp(111-z/16,0,100);
    for(int i=0;i<5;i++)if(i!=2||!lift)mx_balloon(m,beat,i,0);
@@ -757,6 +810,8 @@ static void mx_street(struct alley *a,uint32_t cell,uint32_t wall){
    if(l.event==PLATILLO&&a->night)mx_sky(a,z,beat);
   }
   mx_encounter(a,l,z,beat);
+  if(l.zone==COSTA&&l.index+1==l.len&&mx_lot(n-l.index+l.len/2).event==TRAJINERA)
+   mx_pier(a,l,z0+8*16,beat);
   for(int d=-1;d<=1;d+=2)if(mx_face(l,d)!=ABIERTO)alley_pole_draw(a,n,d,z0);
  }
 }

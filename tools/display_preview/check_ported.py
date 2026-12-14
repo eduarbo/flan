@@ -127,7 +127,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-13. Continuous approaches and exits, separate skyline and shop frames.
 # Flash 488,212 / 440,784 (+2,160 B each), RAM unchanged at 65,872 / 49,004.
 # Right delta 178,244 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 178_520
+# 2026-12-13. Anglers, projected plazas, tent rows and landmark depth.
+# Flash 491,284 / 443,856 (+3,072 B each), RAM unchanged at 65,872 / 49,004.
+# Right delta 181,316 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 181_592
 
 
 def resources(path, nm):

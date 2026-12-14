@@ -1,5 +1,37 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Pesca y profundidad · 13 de diciembre de 2026
+
+Partida local `977b4af`. Eduardo pide pescadores y estructuras con volumen.
+El motorista de la panga y el remero de la trajinera no comunican pesca.
+Las fachadas del fondo conservan la misma altura y distancia entre columnas
+al avanzar. Distinguir pesca desde embarcación y orilla, preservar ambas
+embarcaciones y sus recorridos. Comprobar perspectiva en los cuatro espacios
+abiertos y estructuras cercanas en ambas direcciones, con uno y dos paneles,
+de día y noche, sin perder la continuidad ni cambiar la frecuencia de cuadros.
+Mantener el configurador y el par de Eduardo en local.
+
+Se añadió un pescador a la panga y otro al muelle del canal, con tirón de
+la caña, pez y ondas. Se conservó al remero. Los portales, las gradas, las
+carpas y las naves del cruce se proyectan detrás de la banqueta. El kiosco,
+el templo, la portería, los puestos y la rueda muestran caras laterales
+o soportes traseros que se separan al acercarse.
+
+Con los binarios nativos actualizados, ejecutar
+`python3 -B tools/display_preview/motion_samples.py --barrio --recorrido`.
+En `build/display-preview/`, `barrio-pesca.gif` muestra el tirón a 6 ppm y
+`barrio-orilla.gif` reúne la panga y el muelle. Se revisaron las estructuras
+en los recorridos de 60 y 150 ppm. La prueba nativa con sanitizadores verificó
+la pesca en ambas orillas, la perspectiva de la plaza, 216 proyecciones,
+80 cambios de zona y 128,928 píxeles de riel. El simulador coincidió en
+7,252 cuadros con los binarios nativos del catálogo.
+
+El par de referencia añade 3,072 bytes de flash a cada mitad respecto a
+`977b4af`. La RAM y la estimación máxima de pila del renderizador permanecen
+iguales. El par de Eduardo pasó las pruebas ARM, las descargas del instalador
+y la comprobación del respaldo según `firmware/v1/README.md`. Sin publicación
+ni flasheo. La legibilidad y el consumo físicos quedan sin medir.
+
 ## Continuidad en movimiento · 13 de diciembre de 2026
 
 Partida local `68e6930`. La revisión del cruce y los fotogramas individuales

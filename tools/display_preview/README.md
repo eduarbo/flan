@@ -1356,10 +1356,14 @@ Run `python3 -B tools/display_preview/motion_samples.py` with ImageMagick
 and the current native companions build. It checks frame counts and dimensions
 and saves `barrio.gif` (day and night), `fractales.gif`, `ojos.gif` and
 `acuario.gif` under `build/display-preview/`. These are simulated panel pixels.
-Add `--barrio` to capture only the new samples at 1:1 and 8 fps. The native
-pair walks at 60 WPM for 85.5 s in `barrio-paseo.gif` (day beside night).
+Use `--barrio` to capture the street and surprise samples at 8 fps. The native
+pair walks at 60 WPM for 88 s in `barrio-paseo.gif` (day beside night).
 `barrio-escenas.png` shows twelve moments from the same walk.
-`barrio-orilla.gif` joins two five-second extracts of the panga and trajinera.
+`barrio-orilla.gif` joins six seconds of fishing on the panga and eight
+seconds of the trajinera passing the angler on the pier. The longer take
+keeps the end of the canal in view through the last pier piling.
+`barrio-pesca.gif` enlarges the native pixels 2× for an eight-second view
+of the catch as typing slows from 60 to 6 WPM.
 `barrio-cruce.gif` slows to 36 WPM to compare the rail crossing on two
 panels and one. `barrio-sorpresas.gif` compares the pair with one panel beside a different
 design. Selected press times exercise nine outcomes using the normal draw.
@@ -1381,7 +1385,9 @@ The motion checks compare the two sides of every block boundary in the first
 check that none is culled on screen, and follow the confetti through the
 edges of the display. Special drawings such as the boats, loose shoes, UFO
 and cables also appear in the full video runs.
-The crossing test follows both projected rails across the viewport, then
+The fishing check measures the rod tip and the edges of the wake and pier on
+both banks. The plaza test compares the cornice and base of both wings at
+two depths. The crossing test follows both projected rails across the viewport, then
 checks the first and last occupied columns of the train. The camera turns
 toward the water to make space for the fishing panga and the trajinera.
 The route derives from distance in the existing panorama clock. Entering the
@@ -1595,10 +1601,10 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-13 reference ARM build links 30 designs at 488,212/440,784 bytes
+The 2026-12-13 reference ARM build links 30 designs at 491,284/443,856 bytes
 flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 178,520-byte display allowance in `check_ported.py`, based on
-the measured right delta of 178,244 bytes over stock plus 276 bytes.
+compiler use the 181,592-byte display allowance in `check_ported.py`, based on
+the measured right delta of 181,316 bytes over stock plus 276 bytes.
 Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
 estimated renderer call chain uses 1,504 bytes on each half through Ramiel.

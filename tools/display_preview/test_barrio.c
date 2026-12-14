@@ -80,6 +80,80 @@ static void crossing(void){
     }
     printf("Crossing: %u rail pixels checked in both themes and widths\n",checks);
 }
+/* Compare the float at rest with the raised rod and fish. Include the
+ * full hull, wake and tackle when checking both ends of the water lane. */
+static void fishery(void){
+    uint8_t p[FLAN_FRAME_BYTES];
+    for(int pair=0;pair<=1;pair++)for(int dark=0;dark<=1;dark++){
+        int w=pair?136:68;
+        struct flan_panorama ctx={.pixels=p,.ink=dark,.art_bottom=160};
+        struct alley a={.ctx=&ctx,.f=pair?85:61,.night=dark,.cx=w/2,.cy=99};
+        for(int d=-1;d<=1;d+=2){
+            for(int action=0;action<2;action++){
+                /* Look towards the water as on the second pass. */
+                a.dist=95*64+8-126;
+                struct mx_lot bank=mx_lot(a.dist/64);
+                assert(bank.zone==COSTA);
+                bank.side=d;a.cx=w/2;a.cy=99;mx_camera(&a,bank);
+                struct mx_lot lot={.zone=COSTA,.side=d,.event=LANCHA};
+                int tips[2],area=0;
+                for(int k=0;k<2;k++){
+                    int top=160,beat=k?16:3;
+                    for(int side=0;side<=pair;side++){
+                        ctx.ox=side*68;
+                        memset(p,dark?0:255,sizeof p);
+                        if(action)mx_pier(&a,lot,126*16,beat);
+                        else mx_boat(&a,lot,90*16,beat);
+                        for(int x=0;x<68;x++)for(int y=28;y<160;y++)
+                            if(fd_bit(p,160*x+159-y)==dark){if(y<top)top=y;area++;}
+                    }
+                    tips[k]=top;
+                }
+                assert(area>100&&tips[1]+5<tips[0]);
+                for(int k=0;k<2;k++){
+                    int count=0;
+                    for(int side=0;side<=pair;side++){
+                        ctx.ox=side*68;memset(p,dark?0:255,sizeof p);
+                        if(action)mx_pier(&a,lot,(k?17:210)*16,16);
+                        else mx_boat(&a,lot,(k?-63:200)*16,16);
+                        for(unsigned j=0;j<sizeof p;j++)count+=__builtin_popcount(p[j]^(dark?0:255));
+                    }
+                    /* At the horizon there is exactly one five-pixel wake.
+                     * The near end and both ends of the pier are clear. */
+                    assert(count==(!action&&k==(d<0)?5:0));
+                }
+            }
+        }
+    }
+    puts("Fishing: raised rod on panga and pier, clearance at both edges, both banks and widths");
+}
+/* A receding cornice must rise and its base drop as the eye gets closer.
+ * Compare columns on the same side of the square at two projected depths. */
+static void perspective(void){
+    uint8_t p[FLAN_FRAME_BYTES];
+    for(int pair=0;pair<=1;pair++)for(int dark=0;dark<=1;dark++){
+        struct flan_panorama ctx={.pixels=p,.ink=dark,.art_bottom=160};
+        struct alley a={.ctx=&ctx,.f=pair?85:61,.night=dark,.cx=pair?68:34,.cy=99};
+        struct mx_lot lot={.zone=PLAZA,.len=8};
+        for(int d=-1;d<=1;d+=2){
+            ctx.ox=d>0&&pair?68:0;
+            int top=160,base=0;
+            for(int k=0;k<2;k++){
+                int r=k?(pair?57:32):16,x=a.cx+d*r;
+                memset(p,dark?0:255,sizeof p);
+                mx_outlook(&a,lot,x,r,0);
+                int y0=160,y1=0;
+                for(int y=28;y<160;y++)if(fd_bit(p,160*(x-ctx.ox)+159-y)==dark){
+                    if(y<y0)y0=y;
+                    y1=y;
+                }
+                assert(y0<top&&y1>base);
+                top=y0;base=y1;
+            }
+        }
+    }
+    puts("Plaza: diverging cornice and base in both wings, themes and widths");
+}
 static void camera(void){
     struct flan_display d={0};
     struct flan_input s={.battery=75,.design=FLAN_ALLEY_MX,.wpm=55,.active=1};
@@ -234,4 +308,4 @@ static void frames(void){
         }
     }
 }
-int main(void){route();crossing();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}
+int main(void){route();crossing();fishery();perspective();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}

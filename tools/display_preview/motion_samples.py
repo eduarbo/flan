@@ -31,6 +31,11 @@ def panel(workers, design, dark, i, scene=None, solo=False):
     if scene in ('paseo', 'cruce'):
         pace = 36 if scene == 'cruce' and i >= 450 else 60
         state.update(wpm=pace if i >= 8 else 0)
+    if scene == 'pesca':
+        # Ease into the fishing pass with the normal typing clock.
+        keys = min(i, 186)//2 + max(0, i-186)//16
+        state.update(wpm=0 if i < 8 else 60 if i < 186 else 6, keys=keys,
+                     paw=keys % 2, handLeft=keys//2, handRight=(keys+1)//2)
     if isinstance(scene, int):
         keys = max(0, i-8)*scene//96
         state.update(wpm=scene if i >= 8 else 0, keys=keys, paw=keys % 2,
@@ -140,7 +145,7 @@ def capture(name, designs, start, count, scene=None, scale=3):
         animation(name, frames, len(pixels[0]), scale)
         if scene == 'paseo':
             contact_sheet(cards)
-            animation('barrio-orilla.gif', frames[170:210]+frames[636:676], len(pixels[0]), scale)
+            animation('barrio-orilla.gif', frames[170:218]+frames[636:700], len(pixels[0]), scale)
 
 
 if __name__ == '__main__':
@@ -154,7 +159,8 @@ if __name__ == '__main__':
         if not args.barrio:
             raise SystemExit
     if args.barrio:
-        capture('barrio-paseo.gif', [(31, 0), (31, 1)], 8, 684, 'paseo', 1)
+        capture('barrio-paseo.gif', [(31, 0), (31, 1)], 8, 704, 'paseo', 1)
+        capture('barrio-pesca.gif', [(31, 0), (31, 1)], 186, 64, 'pesca', 2)
         capture('barrio-cruce.gif', [(31, 0), (31, 1)], 465, 114, 'cruce', 1)
         capture('barrio-sorpresas.gif', [(31, 0), (31, 1)], 8, 276, 'sorpresas', 1)
         raise SystemExit

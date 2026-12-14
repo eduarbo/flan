@@ -18,24 +18,45 @@ static void mx_birds(struct mx_actor m,int beat,int lift){
   }
  }
 }
-static void mx_plaza(struct mx_actor m,int event,int beat){
+static void mx_plaza(struct mx_actor m,int event,int beat,int side){
  int c=m.ctx->ink,b=!c;
  if(event==KIOSCO){
-  mx_box(&m,-21,-5,43,5,c);
-  for(int i=-2;i<=2;++i){
-   mx_box(&m,i*9-1,-29,2,25,c);
-   for(int d=-1;d<=1;d+=2)mx_line(&m,i*9,-22,i*9+4*d,-27,c);
+  /* Recessed rear posts, faceted shade and a foreshortened octagonal drum. */
+  int offset=side*fd_clamp((m.q-5)/2,0,5);
+  for(int i=-1;i<=1;i+=2){
+   mx_box(&m,i*7-offset,-28,1,19,c);
+   mx_line(&m,i*17,-11,i*7-offset,-14,c);
+   mx_line(&m,i*7-offset,-14,0,-14,c);
   }
-  for(int x=-18;x<=18;x+=3)mx_box(&m,x,-11,1,6,c);
-  mx_box(&m,-19,-12,39,2,c);
-  /* Octagonal roof, finial and three front steps. */
+  for(int j=-19;j<=19;j++){
+   int cut=fd_clamp(abs(j+offset)-10,0,10)/2;
+   mx_box(&m,j,-8-cut,1,8,c);
+   mx_box(&m,j,-7-cut,1,1,b);
+   if(j%3==0)mx_box(&m,j,-12-cut,1,5,c);
+   mx_box(&m,j,-13-cut,1,1,c);
+  }
+  for(int j=-2;j<=2;j++){
+   int x=j*9-(abs(j)==1?offset:0);
+   if(!j)continue;
+   mx_box(&m,x-1,-29,2,22,c);
+   for(int d=-1;d<=1;d+=2)mx_line(&m,x,-21,x+4*d,-26,c);
+  }
   for(int i=0;i<=12;++i){
    int r=1+i*7/4;
    mx_box(&m,-r,i-41,2*r+1,1,c);
-   if(i>2)for(int d=-1;d<=1;d+=2)mx_box(&m,d*(r/2),i-41,1,1,b);
+   if(i>2){
+    int ridge=-r/2-offset*i/12;
+    mx_box(&m,ridge,i-41,r/2,1,b);
+    mx_box(&m,ridge+r,i-41,1,1,b);
+   }
   }
-  mx_box(&m,-22,-29,45,2,c);mx_box(&m,0,-46,1,6,c);mx_oval(&m,0,-46,2,2,c);
-  for(int i=0;i<3;++i)mx_box(&m,-4-i,-5+2*i,9+2*i,1,b);
+  for(int x=-22;x<=22;x++){
+   int cut=fd_clamp(abs(x+offset)-12,0,10)/4;
+   mx_box(&m,x,-29-cut,1,4,c);
+   mx_box(&m,x,-28-cut,1,1,b);
+  }
+  mx_box(&m,0,-46,1,6,c);mx_oval(&m,0,-46,2,2,c);
+  for(int i=0;i<3;i++)mx_box(&m,-4-i-offset,-6+2*i,9+2*i,1,b);
  }else if(event==FUENTE){
   for(int y=0;y<2;++y){
    int r=y?8:16,h=y?-17:-6;
@@ -57,11 +78,18 @@ static void mx_ball(struct mx_actor m,int x,int y){
  for(int d=-1;d<=1;d+=2)mx_line(&m,x,y,x+d*3,y-3,c);
  mx_line(&m,x,y,x,y+4,c);
 }
-static void mx_futbol(struct mx_actor m,int event,int beat){
+static void mx_futbol(struct mx_actor m,int event,int beat,int side){
  int c=m.ctx->ink;
  if(event==PORTERIA){
-  for(int x=-18;x<=18;x+=6)mx_line(&m,x,-23,x,0,c);
-  for(int y=-23;y<0;y+=6)mx_line(&m,-18,y,18,y,c);
+  int off=-side*fd_clamp(m.q-3,1,13);
+  /* The net narrows at the back. Its tie bars run to the front posts. */
+  for(int x=-15;x<=15;x+=6)mx_line(&m,x+off,-20,x+off,-5,c);
+  for(int y=-20;y<=-5;y+=5)mx_line(&m,off-15,y,off+15,y,c);
+  for(int d=-1;d<=1;d+=2){
+   mx_line(&m,d*18,-23,d*15+off,-20,c);
+   mx_line(&m,d*18,0,d*15+off,-5,c);
+  }
+  for(int i=1;i<=3;++i)mx_line(&m,-side*18,i*6-23,off-side*15,i*4-20,c);
   mx_box(&m,-19,-24,39,2,c);
   for(int d=-1;d<=1;d+=2)mx_box(&m,d*18-1,-24,3,24,c);
   int x=wave(beat*12,22);mx_ball(m,x,-5-abs(wave(beat*27,9)));
@@ -96,6 +124,68 @@ static void mx_willow(struct mx_actor m,int beat){
   mx_line(&m,x,y,x+3,y-8,!c);
  }
 }
+/* Brim, elbow, reel and tip form one articulated silhouette. The float
+ * stays at water level on a slack line, then rises with the catch. */
+static void mx_angler(struct mx_actor m,int d,int beat,int reach){
+ const int water=7;
+ int c=m.ctx->ink,b=!c;
+ int phase=beat%26,pull=fd_clamp(8-abs(phase-16),0,6);
+ int lean=1-pull/2,arm=-12-pull/3;
+ /* Braced back leg, bent front knee, rolled sleeve and a straw hat. */
+ for(int i=0;i<3;i++){
+  mx_line(&m,i-d*2,-7,i-d*5,-1,c);
+  mx_line(&m,i,-7,d*4+i,-5,c);
+  mx_line(&m,d*4+i,-5,d*4+i,-1,c);
+ }
+ mx_box(&m,-4*d-2,-2,6,2,c);mx_box(&m,5*d-2,-2,6,2,c);
+ mx_oval(&m,0,-11,5,6,c);mx_box(&m,-4,-10,8,4,c);
+ mx_box(&m,-3,-15,5,6,b);mx_box(&m,-3,-11,5,2,c);
+ int head=d*lean;
+ mx_oval(&m,head,-19,4,4,c);
+ mx_box(&m,head-2,-21,5,4,b);
+ mx_box(&m,head+2*d,-20,1,1,c);
+ mx_box(&m,head+4*d-1,-19,3,2,c);
+ mx_box(&m,head-3,-25,7,4,c);mx_box(&m,head-2,-26,5,1,c);
+ mx_box(&m,head-2,-23,5,1,b);mx_box(&m,head-7,-22,15,2,c);
+ for(int j=0;j<2;j++){
+  mx_line(&m,0,-15+j,d*4,arm+1+j,c);mx_line(&m,d*4,arm+1+j,d*8,arm+j,c);
+ }
+ mx_line(&m,0,-14,d*3,arm+1,b);mx_oval(&m,6*d,arm+2,1,1,c);
+ int tx=reach-4-pull,ty=-27-pull*2+wave(beat*13,1);
+ int bend=(tx+8)/2;
+ mx_line(&m,4*d,arm+3,bend*d,ty+4,c);mx_line(&m,bend*d,ty+4,tx*d,ty,c);
+ int fx=reach-pull,fy=water-pull*2+wave(beat*24,1);
+ mx_line(&m,tx*d,ty,fx*d,fy,c);
+ mx_box(&m,fx*d-1,fy-1,3,2,c);
+ if(pull>=3){
+  mx_oval(&m,fx*d,fy+3,2,3,c);mx_box(&m,fx*d,fy+2,1,1,b);
+  for(int i=-1;i<=1;i+=2)mx_line(&m,fx*d,fy+5,fx*d+i*2,fy+7,c);
+ }
+ int r=2+phase%5;
+ mx_line(&m,reach*d-r,water+1,reach*d+r,water+1,c);
+ mx_line(&m,reach*d-2,water+3,reach*d+2,water+3,c);
+}
+static void mx_pier(struct alley *a,struct mx_lot lot,int z,int beat){
+ if(z<=16*16||z>210*16)return;
+ int d=lot.side,q=fd_clamp((a->f==85?1920:1610)*16/(z+36*16),0,(210*16-z)/90);
+ if(!q)return;
+ for(int edge=1;edge>=0;--edge){
+  struct mx_actor m={a->ctx,alley_x(a,d*46,z),alley_y(a,5,z),q,edge};
+  int c=m.ctx->ink;
+  for(int i=-1;i<=1;i+=2){
+   mx_box(&m,i*10-1,-1,3,10,c);
+   mx_line(&m,i*13,9,i*8,9,c);
+  }
+  for(int i=0;i<=3;i++){
+   mx_line(&m,-13*d,i,-7*d,i-4,c);
+   mx_line(&m,-7*d,i-4,9*d,i-4,c);
+  }
+  mx_box(&m,-13,0,27,4,c);mx_box(&m,-12,1,25,1,!c);
+  mx_line(&m,-11*d,-6,-10*d,-8,c);mx_line(&m,-10*d,-8,-8*d,-6,c);
+  mx_step(m,-10*d-3,-6,7,6);
+  mx_angler(m,d,beat,24);
+ }
+}
 static void mx_launch(struct mx_actor m,bool canal,int beat){
  int c=m.ctx->ink;
  if(canal){
@@ -126,9 +216,10 @@ static void mx_launch(struct mx_actor m,bool canal,int beat){
   mx_line(&m,-16,-4,15,-4,!c);mx_line(&m,15,-4,21,-8,!c);
   mx_box(&m,-23,-10,6,7,c);mx_box(&m,-22,-8,4,2,!c);
   mx_box(&m,-21,-4,2,6,c);
-  mx_box(&m,-13,-10,5,5,c);mx_oval(&m,-11,-13,3,3,c);
-  mx_line(&m,-14,-15,-6,-15,c);mx_line(&m,-9,-10,-5,-6,c);
-  mx_step(m,0,-10,10,5);
+  mx_step(m,-15,-11,9,5);
+  m.y-=6*m.q/16;
+  mx_angler(m,1,beat,33);
+  m.y+=6*m.q/16;
   for(int i=0;i<3;++i){
    int x=-24-(beat+3*i)%8;
    mx_line(&m,x,-i-1,x+4,-i+1,c);
@@ -152,6 +243,8 @@ static void mx_boat(struct alley *a,struct mx_lot l,int z0,int beat){
  int u=fd_clamp(t-60,0,108),exit=fd_clamp(t-168,0,96);
  int x=(wide?43:28)-(wide?15:9)*u/108-exit*(wide?74:55)/96;
  if(l.side>0)x=w-x;
+ /* Reserve a few more columns for the line beyond the bow. */
+ if(l.event==LANCHA)x-=q/2;
  int y=a->cy+q/2+wave(beat*11,1);
  if(q<3){
   line(a->ctx,x-q*2,y,x+q*2,y,a->ctx->ink);return;
@@ -246,10 +339,21 @@ static void mx_train(struct alley *a,int z){
   }
  }
 }
-static void mx_wheel_ride(struct mx_actor m,int beat){
+static void mx_wheel_ride(struct mx_actor m,int beat,int side){
  int c=m.ctx->ink;
  /* Keep the rim continuous even when the spokes pass through a pixel. */
  for(int d=-1;d<=1;d+=2)mx_line(&m,0,-30,d*13,0,c);
+ int off=-side*fd_clamp((m.q-4)/2,0,6);
+ if(off){
+  int a=off+17,b=-30;
+  mx_line(&m,off,-30,off-side*13,-4,c);
+  mx_line(&m,off-side*13,-4,-side*13,0,c);
+  for(int i=1;i<=24;i++){
+   int t=i*256/24,h=wave(t+64,17),v=wave(t,18);
+   mx_line(&m,a,b,off+h,-30+v,c);a=off+h;b=-30+v;
+   if(i%3==0)mx_line(&m,a,b,wave(t+64,20),wave(t,20)-30,c);
+  }
+ }
  int px=20,py=-30;
  for(int i=1;i<=32;++i){
   int x=wave(i*8+64,20),y=wave(i*8,20)-30;
@@ -259,6 +363,7 @@ static void mx_wheel_ride(struct mx_actor m,int beat){
   int x=wave(i*32+beat*2+64,20),y=wave(i*32+beat*2,20)-30;
   mx_line(&m,0,-30,x,y,c);
   mx_step(m,x-3,y,7,6);
+  mx_box(&m,x-2,y+4,5,1,c);
  }
  mx_wheel(m,0,-30,3);
 }
