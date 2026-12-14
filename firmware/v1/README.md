@@ -161,6 +161,27 @@ La prueba de navegador usa el sitio local activo en el puerto 8770 con Playwrigh
 
 Si se omite `FLAN36_ROLLBACK_ID`, el respaldo será el par original con Boot que se usó para comprobar la migración. El ZIP local de esta revisión incluye el par anterior de Eco y Normal, con los mismos pines y las mismas asignaciones, sin los diseños nuevos ni el bloqueo de capa. La nueva compilación y su respaldo entran al bootloader con doble reset.
 
+### Actualizar el mismo perfil Eco/Normal
+
+Cuando la versión de partida ya tiene Eco/Normal, usa la exportación completa
+anterior de ese perfil con sus recibos, ELF y UF2. Para el par nuevo construido
+por el configurador local, ejecuta en el entorno ARM de esta guía, con
+`ID_ECO_ANTERIOR` igual al identificador de la exportación que quieres conservar.
+
+```sh
+(
+  unset FLAN36_EXTEND_CATALOG FLAN36_ROLLBACK_ID
+  export FLAN36_DISPLAY_PROFILE=configured
+  export FLAN36_CONFIGURATION="$PWD/build/firmware-configurations/$ID_ECO_ANTERIOR/configuration.json"
+  python3 -B firmware/v1/configured.py check-update
+)
+```
+
+Esta comprobación exige las mismas asignaciones, pines, árbol de dispositivos,
+configuración compilada y tiempos de matriz. El ZIP usa como respaldo los dos UF2
+verificados de la exportación de partida. Para una migración desde Boot sigue
+vigente la prueba `check` anterior.
+
 ### Comparación con V1.1
 
 Las referencias de V1.1 se generan con `11eb8cf` y la misma configuración local. Conserva sus directorios de compilación en `build/flan-v1/`. Para repetir la prueba de tiempos en un par de imágenes usa `python3 -B "$a/test_deadlines.py" build/flan-v1/fw/36-left-status build/flan-v1.2/fw/36-left-status`. El ensayo requiere que ambas imágenes tengan la misma configuración y cubre reposo de 30 o 300 s y suspensión de 15 min. Para reproducir las comparaciones históricas de los modos fijos usa las opciones `still` y `configured` del commit `498e92a`.

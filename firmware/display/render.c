@@ -550,7 +550,7 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
     }
     if (d->running && !switched) {
         uint32_t since = d->last_ms - d->press_ms;
-        if (flan_design_is_pet(s->design) && since < 1200) {
+        if (flan_design_is_pet(s->design) && since < 1200 && !flan_surprise_active(duo,shared)) {
             uint32_t walk = elapsed < 1200 - since ? elapsed : 1200 - since;
             unsigned speed = s->design == FLAN_LUNA && s->wpm >= 40 ? 40 : 24;
             m->travel_q8 += walk * speed * 256 / 1000;
@@ -643,9 +643,8 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
     /* Saving power changes admissions/cadence, never the world's clock. */
     if(mode==FLAN_ECO)period=s->design==FLAN_LIFE?200:
         s->design==FLAN_TOPO||s->design==FLAN_SONAR?250:125;
-    bool pet_pending=powered&&span&&flan_design_is_pet(s->design)&&
-        (flan_duo_pet(duo,shared).pose||flan_duo_pet(duo,shared).stick);
-    d->running = powered && (!flan_design_rests(s->design) || (allowed && age < duration) || pet_pending);
+    /* Pets animate at the existing panel cadence, including while fetching. */
+    d->running = powered && (!flan_design_rests(s->design) || (allowed && age < duration));
     /* Idle is quiet ambient motion. ZMK's sleep event separately stops the timer. */
     if(mode==FLAN_STANDBY)period=s->design==FLAN_FIELD||s->design==FLAN_AQUARIUM?125:250;
     if (s->design == FLAN_LIFE && mode == FLAN_STANDBY && (s->usb || s->battery >= 10)) { d->running = true; period = 2000; }

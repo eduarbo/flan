@@ -143,7 +143,7 @@ def rollback_pair(folder, config, job_id):
     return pair
 
 
-def check(folder, config, previous):
+def check(folder, config, previous, *, update=False):
     from verify import OUT, validate_board, package
     from test_input import Matrix, compare_input, compare_matrix
     from test_mode import exercise
@@ -156,20 +156,37 @@ def check(folder, config, previous):
     files = {name: (folder / "export" / name).read_bytes()
              for name in ("configuration.json", "verification.json")}
     rollback_id = os.environ.get("FLAN36_ROLLBACK_ID")
+    if update:
+        # Keep the exact compiled Eco/Normal baseline as the recovery pair.
+        assert rollback_id in (None, previous.name)
+        assert os.environ.get("FLAN36_EXTEND_CATALOG") != "1"
+        rollback_id = previous.name
     rollback = rollback_pair(folder, config, rollback_id) if rollback_id else {}
     recovery = ("El respaldo conserva Eco y Normal con el mismo mapa y sin tecla Boot."
                 if rollback else "El respaldo conserva el atajo Boot original anterior a la migración.")
     for side in SIDES:
         before = previous / "firmware" / side / "zephyr"
         after = folder / "firmware" / side / "zephyr"
-        check_inputs(before, after)
+        if update:
+            for name in (".config", "zephyr.dts"):
+                assert (before / name).read_bytes() == (after / name).read_bytes()
+            tree = (after / "zephyr.dts").read_text()
+            assert "&pmode" in tree and "&bootloader" not in tree and "&bth" not in tree
+        else:
+            check_inputs(before, after)
         _, uf2 = validate_board(after, keyboard, side, "companions", settings["idleMs"],
                                 settings["sleepMs"], len(config["layers"]), still=True, runtime=True)
         original = (before / "zmk.uf2").read_bytes()
         assert uf2 == (folder / "export" / f"{keyboard}-{side}.uf2").read_bytes()
         assert original == (previous / "export" / f"{keyboard}-{side}.uf2").read_bytes()
         assert original != uf2
-        if side == "left":
+        if update and side == "left":
+            # Both builds already have the optimized matrix. Require exact timing.
+            old, new = Matrix(before / "zmk.elf"), Matrix(after / "zmk.elf")
+            new.advertising()
+            new.split(settings["idleMs"] > 30000)
+            compare_matrix(old, new, optimized=False)
+        elif side == "left":
             compare_input(Matrix(before / "zmk.elf"), Matrix(after / "zmk.elf"),
                           long_active=settings["idleMs"] > 30000)
         else:
@@ -178,12 +195,14 @@ def check(folder, config, previous):
         files[f"Respaldo/{keyboard}-{side}-anterior.uf2"] = rollback.get(side, original)
     exercise(previous / "firmware/left/zephyr/zmk.elf",
              folder / "firmware/left/zephyr/zmk.elf",
-             folder / "firmware/right/zephyr/zmk.elf", int(size), len(config["layers"]))
+             folder / "firmware/right/zephyr/zmk.elf", int(size), len(config["layers"]), update=update)
     text = f"""# Flan{size} · V1.2 · perfil Eduardo · dos nice!view
 
 ## Pantallas
 
 Al cambiar ambas pantallas con listas e inicios iguales se recupera la alineación. Si las listas o los diseños iniciales difieren, cada lado avanza en su propio orden. Lanzar sorpresa elige entre 48 objetos de seis rarezas. Cada vista adapta la acción. En los juegos se dibuja debajo del tablero.
+
+Con Luna, Conejito o Ninja Frog, vuelve a pulsar durante la sorpresa. Antes de 1,2 s se abre un portal. Desde 1,2 s hasta antes de 2,2 s se combinan los premios en fuegos artificiales. Desde 2,2 s hasta antes de 3,2 s un platillo se lleva el premio anterior. Después empieza otra sorpresa. Si cada mitad tiene un diseño distinto, la mascota se queda en su propia pantalla.
 
 ## Alternar Eco y Normal
 
@@ -228,6 +247,6 @@ Los UF2 se verificaron en software. La corriente, la latencia y el funcionamient
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["check"]:
-        raise SystemExit("Expected check with FLAN36_CONFIGURATION set to the previous export.")
-    check(*source())
+    if sys.argv[1:] not in (["check"], ["check-update"]):
+        raise SystemExit("Use check for migration or check-update for the same Eco/Normal map.")
+    check(*source(), update=sys.argv[1] == "check-update")

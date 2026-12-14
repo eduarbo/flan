@@ -7,7 +7,47 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+/* Subtract a frame of the same landscape so flowers and reeds cannot pass
+ * for feet. Only score grounded gaits, never the dedicated aerial frames. */
+static void footfalls(void){
+    unsigned gaps=0,strides=0;
+    const int pets[]={FLAN_LUNA,FLAN_BUNNY,FLAN_FROG};
+    for(int pet=0;pet<3;++pet)for(int dark=0;dark<2;++dark){
+        struct flan_input s={.design=pets[pet],.dark=dark,.shared=2,.active=1,.battery=75};
+        struct flan_scene_state scene={0};
+        uint8_t blank[2][FLAN_FRAME_BYTES],frames[2][FLAN_FRAME_BYTES];
+        struct flan_duo empty={.started=true,.walk_from=200,.walk_to=200};
+        for(int side=0;side<2;++side){
+            s.side=side;
+            flan_display_render(blank[side],&s,0,3000,4000,NULL,0,&empty,0,&scene);
+        }
+        for(int reverse=0;reverse<2;++reverse)for(int prize=-1;prize<48;++prize){
+            int start=reverse?102:34;
+            struct flan_duo d={.started=true,.walk_from=start,.walk_to=prize<0?136-start:start,
+                .toss_from=start,.tossed=prize>=0,.prize=prize<0?0:prize};
+            for(unsigned t=0;t<3200;t+=125){
+                struct flan_pet_place pos=flan_duo_pet(&d,t);
+                if(!pos.pose)continue;
+                ++strides;
+                for(int side=0;side<2;++side){
+                    s.side=side;
+                    flan_display_render(frames[side],&s,t,0,4000,NULL,0,&d,t,&scene);
+                }
+                int sole=0;
+                for(int wx=pos.x-30;wx<=pos.x+30;++wx){
+                    int side=wx/68,base=(wx%68)*160+159;
+                    for(int y=112;y<119;++y)
+                        sole+=fd_bit(frames[side],base-y)!=fd_bit(blank[side],base-y);
+                }
+                if(!sole)++gaps;
+            }
+        }
+    }
+    printf("Grounded gaits: %u of %u frames without contact in the 7 px foot band\n",gaps,strides);
+    assert(strides&&gaps==0);
+}
 int main(void){
+ setbuf(stdout,NULL);footfalls();
  unsigned failures=0,total=0;
  const unsigned designs[]={FLAN_LUNA,FLAN_BUNNY,FLAN_FROG};
  for(int a=0;a<3;++a)for(int dark=0;dark<2;++dark)for(int direction=0;direction<2;++direction)for(int centre=34;centre<=102;++centre)for(int rest=0;rest<3;++rest){

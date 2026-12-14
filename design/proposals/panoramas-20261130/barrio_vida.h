@@ -117,7 +117,7 @@ static __attribute__((noinline)) void mx_futbol(struct alley *a,struct mx_actor 
   m.y=alley_y(a,19,z);
   mx_ball(m,0,wave(beat*4,1));
  }else{
-  mx_dog(m,-side,beat,0);mx_ball(m,-side*12,-7+(beat&1));
+  mx_dog(m,-side,beat,0,-1);mx_ball(m,-side*14,-5);
  }
 }
 static void mx_palm(struct mx_actor m,int beat){
@@ -568,7 +568,7 @@ static void mx_weather(struct alley *a,struct mx_lot l,uint32_t wall,unsigned sp
    * planted at rest while the ears and tail continue to move. */
   for(int edge=1;edge>=0;--edge){
    struct mx_actor m={a->ctx,w-18+(int)speed/4,142,22,edge};
-   mx_dog(m,-1,(int)(wall/290),0);
+   mx_dog(m,-1,(int)(wall/290),0,speed>4?(int)speed*4:-1);
   }
  }
  if(l.zone==FERIA&&a->night){
@@ -602,9 +602,16 @@ static void mx_visit(struct flan_panorama *ctx,int w,int t,int n){
    switch(n&3){
    case 0:
     mx_birds(m,beat,t/38);break;
-   case 1:
-    mx_ball(m,14*dir,-6-abs(wave(t/4,18)));
-    mx_dog(m,dir,beat,0);break;
+   case 1:{
+    /* Nose contact, a long arc and two diminishing rebounds. */
+    int a=t%(n<8?1460:1220),q=a*1460/(n<8?1460:1220);
+    int b=q<720?q:q<1160?q-720:q-1160;
+    int span=q<720?720:q<1160?440:300;
+    int y=5+b*(span-b)/5600;
+    int lead=14+q*(1460-q)/36000;
+    mx_ball(m,lead*dir,-y);
+    mx_dog(m,dir,beat,0,abs(x+38)*13);break;
+   }
    case 2:
     m.y-=t/44;mx_balloons(m,beat,t/57);break;
    case 3:

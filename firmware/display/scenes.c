@@ -52,17 +52,17 @@ static void landmark(uint8_t *p, int tile, int x, int y, int scale, int ink) {
         if (landmarks[tile][row] & (128u >> col)) fd_rect(p,x+col*scale,y+row*scale,scale,scale,ink);
 }
 enum { TRAIL_Y = 119 };
-static int terrain_ridge(int world,unsigned id){int wx=world+200000;return 94+fd_sin(wx*2+id*39)*8/256+fd_sin(wx*5)*3/256;}
+static int terrain_ridge(int world,unsigned id){int wx=world+200000;return 83+fd_sin(wx*2+id*39)*6/256+fd_sin(wx*5)*2/256;}
 static void terrain(uint8_t *p, unsigned id, unsigned side, int ink, int camera, bool span) {
     int world = flan_world_x(side) + camera;
     for (int x=0; x<68; ++x) {
         int wx = x+world+200000;
         int ridge = terrain_ridge(x+world,id);
-        if (id != 2 || (wx%15)<11) fd_pixel(p,x,ridge,ink);
+        if ((wx%6)<4) fd_pixel(p,x,ridge,ink);
         if (id == 0 && (wx&3)==0) fd_pixel(p,x,ridge+2,ink);
         /* A trail of stone, a grassy lip, or the tops of stepping stones on water. */
         int seam = wx % (id == 0 ? 18 : id == 1 ? 11 : 22);
-        if (id != 2 || seam > 1) fd_pixel(p,x,TRAIL_Y,ink);
+        fd_pixel(p,x,TRAIL_Y,ink);
         if (id == 2 ? seam > 3 : seam < 3) fd_pixel(p,x,TRAIL_Y+2+(seam&1),ink);
         if (id == 2 && (wx+4)%19<7) fd_pixel(p,x,TRAIL_Y+5,ink);
         for(int row=0;row<4;++row)if(((wx+row*8)*13)%19<3){
@@ -73,10 +73,11 @@ static void terrain(uint8_t *p, unsigned id, unsigned side, int ink, int camera,
         }
     }
     /* One moon/cloud/flock in the world, with slower parallax than the ground. */
-    int sky_x=51-(span?flan_world_x(side):0)-camera/4;
+    int sky_x=51-(span?flan_world_x(side):0)-(camera/4+16000)%160;
+    if(sky_x < -16)sky_x+=160;
     if(id==0&&!ink){fd_circle(p,sky_x+7,46,5,ink);for(int a=0;a<256;a+=32)fd_stroke(p,sky_x+7+fd_sin(a)*7/256,46+fd_sin(a+64)*7/256,sky_x+7+fd_sin(a)*9/256,46+fd_sin(a+64)*9/256,ink);}
     else landmark(p,id+3,sky_x,id==0?39:49,id==2?1:2,ink);
-    for(int x=8-((world%37+37)%37); x<68; x+=37) {
+    for(int x=8-((world%37+37)%37)-37; x<68; x+=37) {
         int base = id==0 ? terrain_ridge(x+3+world,id) : TRAIL_Y;
         landmark(p,id,x,base-7,1,ink);
         if(id==0){int foot=terrain_ridge(x+13+world,id);landmark(p,id,x+7,foot-15,2,ink);}
@@ -85,62 +86,53 @@ static void terrain(uint8_t *p, unsigned id, unsigned side, int ink, int camera,
 static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t key_age,uint32_t action_age,const struct flan_duo *duo,uint32_t now,uint8_t *plane,uint32_t travel){
     unsigned id=s->design==FLAN_LUNA?0:s->design==FLAN_BUNNY?1:2;
     const struct flan_pet *art=&flan_pets[id];
-    bool awake=s->usb||s->battery>=10,moving=awake&&s->active&&key_age<1200,jumping=moving&&action_age<1200;
-    /* One pet for both displays: it walks to the half in less use and fetches a surprise. */
-    struct flan_pet_place place={0};
-    if(duo&&duo->tossed&&awake)place=flan_duo_pet(duo,now);
-    bool span=duo&&(s->shared==2||place.stick);
+    bool awake=s->usb||s->battery>=10,span=duo&&s->shared==2;
+    bool playing=awake&&flan_surprise_active(duo,now);
+    struct flan_pet_place place={.x=34,.left=id==1};
     if(span){
         place=flan_duo_pet(duo,now);
-        if(!awake||(!s->active&&!place.pose&&!place.stick))
+        if(!awake||(!s->active&&!place.pose&&!playing))
             place=(struct flan_pet_place){.x=flan_world_center(duo->home),.left=duo->home};
-        if(s->usb||s->battery>=10)awake=awake||place.pose||place.stick;
-        jumping=false;moving=awake&&place.pose;
+    }else if(playing){
+        /* A different design cannot render the missing half of this actor. */
+        place=flan_pet_play(duo,34,id==1?30:38,now-duo->toss_ms);
     }
-    /* The bunny has only one airborne drawing. Give it a short physical hop, then put its
-     * twelve running poses back on screen. The frog completes one authored somersault. */
+    bool staged=span||playing;
+    bool moving=staged?place.pose:awake&&s->active&&key_age<1200;
     unsigned jump_ms = id == 0 ? 600 : id == 1 ? 450 : 660;
-    jumping = jumping && action_age < jump_ms;
-    unsigned pose = jumping ? 3 : moving ? (id == 0 && s->wpm >= 40 ? 2 : 1) : 0;
-    if (span && moving && id == 0) pose = place.pose;
-    uint32_t clock = span && !moving ? flan_duo_phase(duo, now) : t;
-    unsigned frame_ms = id == 0 ? 200 : !moving ? 125 : span && place.pose == 2 ? 50 : 63;
-    uint32_t stride = span ? (uint32_t)(place.x < 0 ? -place.x : place.x) : travel >> 8;
-    unsigned index = jumping ? action_age * art->counts[pose] / jump_ms
-                             : moving ? stride * art->counts[pose] / (id == 0 ? 18u : 24u) % art->counts[pose] : (clock / frame_ms) % art->counts[pose];
-    unsigned frame = art->starts[pose] + (awake ? index : 0);
+    bool jumping = staged ? place.jump!=0 : moving&&action_age<jump_ms;
+    if(staged&&jumping){action_age=place.jump-1;jump_ms=600;}
+    unsigned gait=id==0?(staged?place.pose:s->wpm>=40?2:1):1;
+    unsigned pose=jumping?3:moving?gait:0;
+    uint32_t clock=staged?flan_duo_phase(duo,now):t;
+    uint32_t stride=staged?(uint32_t)(place.left?FLAN_WORLD-place.x:place.x):travel>>8;
+    /* Advance the gait in the direction of travel, including the return. */
+    unsigned index=jumping?action_age*art->counts[pose]/jump_ms:
+        moving?((id?5u:0u)+stride*art->counts[pose]/(id==0?18u:32u))%art->counts[pose]:
+        (clock/(id?125:200))%art->counts[pose];
+    unsigned frame=art->starts[pose]+(awake?index:0);
     size_t bytes=(art->w*art->h+7)/8;
     fd_decode(art->data,art->offsets,frame,plane,bytes*2);
     int width=art->w*art->scale,height=art->h*art->scale;
-    int jump = jumping ? fd_sin((int)(action_age * 128 / jump_ms)) * 8 / 256 : 0;
-    /* The last opaque contact row in the authored sheets. Shorter running poses
-     * already contain their own lift. Anchor the launch and landing to that same trail. */
-    int sole = id == 0 ? 21 : id == 1 ? (jumping ? 36 : 42) : (jumping ? 23+(int)index/2*2 : 29);
-    int ox = (68-width)/2, oy = TRAIL_Y - (sole+1)*art->scale - jump - place.lift;
-    /* A paired pet walks through a fixed world and rests centred on either panel.
-     * Alone, the camera follows it, so the trail moves under its planted feet. */
-    int camera = span ? 0 : (int)((travel >> 8) % 50000) * (id == 1 ? -1 : 1);
+    int jump=jumping?fd_sin((int)(action_age*128/jump_ms))*(id==0?11:id==1?10:17)/256:0;
+    /* The running sheets include up to 12 px of air. Keep a small spring
+     * between footfalls, not a second jump on top of the first. */
+    static const uint8_t air[2][12]={{3,6,6,3,0,0,3,5,5,2,0,0},{3,4,4,2,0,0,3,4,4,2,0,0}};
+    int sole=id==0?21:id==1?(jumping?36:42):(jumping?23+(int)index/2*2:29);
+    int drop=pose==1&&id?air[id-1][index]:0;
+    int off=span?flan_world_x(right_panel(s)):0,centre=place.x-off;
+    int ox=centre-width/2,oy=TRAIL_Y-(sole+1)*art->scale-jump+drop;
+    int camera=span?0:(int)((travel>>8)%50000)*(id==1?-1:1);
     terrain(p,id,right_panel(s),s->dark,camera,span);
-    /* The source bunny faces left. Luna and the frog face right. */
-    bool flip = span && (place.left != (id == 1));
-    if(span){
-        ox=place.x-flan_world_x(right_panel(s))-camera-width/2;
-        if(place.carrying && id==0){place.stick_x=place.x+(place.left?-30:30);place.stick_y=20+place.lift;}
-        if(place.carrying && id==1){
-            static const uint8_t mouth[]={22,21,21,22,24,24,22,21,21,22,24,24};
-            place.stick_x=place.x+(place.left?-24:24);
-            place.stick_y=TRAIL_Y-2-(oy+art->scale*mouth[index]+1);
-        }
-        if(place.carrying && id==2){
-            static const uint8_t hand[][2]={{5,20},{6,19},{6,19},{5,21},{2,24},{2,24},{2,20},{3,18},{3,18},{2,21},{2,24},{2,24}};
-            place.stick_x=place.x+(place.left?-1:1)*(2*hand[index][0]-26);
-            place.stick_y=TRAIL_Y-2-(oy+2*hand[index][1]+1);
-        }
-        /* Away on the other display: an arrow the way it went. */
-        if(ox+width<=0||ox>=68){
+    bool flip=place.left!=(id==1);
+    if(ox+width<=0||ox>=68){
+        if(!playing){
             fd_rect(p,22,74,24,1,s->dark);
             for(int i=0;i<5;++i)fd_rect(p,ox<0?22+i:45-i,74-i,1,2*i+1,s->dark);
         }
+    }else{
+        int shadow=14-(jump+drop)/2;
+        fd_rect(p,centre-shadow,TRAIL_Y+1,2*shadow,1,s->dark);
     }
     for(int y=-1;y<=height;++y)for(int x=-1;x<=width;++x){
         bool inside=x>=0&&x<width&&y>=0&&y<height;
@@ -154,7 +146,20 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
         }
         if(covered||edge)fd_pixel(p,ox+x,oy+y,edge||fd_bit(plane,n));
     }
-    if(span&&place.stick)prize_draw(p,duo,s->side,s->dark,place,now);
+    if(playing){
+        int dir=place.left?-1:1;
+        int mx=centre+dir*(id==0?18:id==1?17:10),my=oy+(id==0?20:id==1?46:34);
+        if(moving&&id==0){mx=centre+dir*30;my=oy+22;}
+        if(moving&&id==1){
+            static const uint8_t mouth[]={22,21,21,22,24,24,22,21,21,22,24,24};
+            mx=centre+dir*24;my=oy+2*mouth[index]+1;
+        }
+        if(moving&&id==2){
+            static const uint8_t hand[][2]={{5,20},{6,19},{6,19},{5,21},{2,24},{2,24},{2,20},{3,18},{3,18},{2,21},{2,24},{2,24}};
+            mx=centre+dir*(2*hand[index][0]-26);my=oy+2*hand[index][1]+1;
+        }
+        prize_draw(p,duo,&place,now,span?off:-1,s->dark,id,mx,my);
+    }
     flan_metric_line(p,s,false);
 }
 static unsigned isqrt(unsigned n){

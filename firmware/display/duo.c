@@ -3,24 +3,13 @@
 #include "aquarium.h"
 
 #define WALK 24         /* pixels per second */
-#define RUN 60
-#define FLY_MS 700      /* a thrown prize in the air */
-#define PICK_MS 250
-
 static int walked(int from, int to, uint32_t elapsed, int speed) {
     int distance = to - from, travelled = (int)(elapsed > 60000 ? 60000 * speed / 1000 : elapsed * speed / 1000);
     if (distance < 0) return travelled >= -distance ? to : from - travelled;
     return travelled >= distance ? to : from + travelled;
 }
-static uint32_t trip_ms(int from, int to, int speed) { return (uint32_t)((to > from ? to - from : from - to) * 1000 / speed); }
 /* Where the pet is when no prize is in play. */
 static int resting(const struct flan_duo *d, uint32_t now) { return walked(d->walk_from, d->walk_to, flan_since(now, d->walk_ms), WALK); }
-static bool fetching(const struct flan_duo *d, uint32_t now) {
-    if (!d->tossed) return false;
-    int stick = flan_world_center(d->toss_from < FLAN_WORLD / 2);
-    return flan_since(now, d->toss_ms) < FLY_MS + 2 * trip_ms(d->toss_from, stick, RUN) + PICK_MS;
-}
-
 /* A new pair shares the timestamp announcing it, even if one half spent hours running alone. */
 void flan_duo_align(struct flan_duo *d, uint32_t ms) {
     d->scene_ms = d->active_ms = ms;
@@ -65,21 +54,21 @@ void flan_duo_apply(struct flan_duo *d, const struct flan_sync *m) {
         uint32_t x=m->ms ^ ((uint32_t)m->hand[1]<<20) ^ ((uint32_t)m->hand[0]<<10) ^ m->toss;
         x^=x>>16; x*=0x7feb352du; x^=x>>15; x*=0x846ca68bu; x^=x>>16;
         d->toss_from = (int16_t)flan_duo_pet(d,m->ms).x;
+        uint32_t age = m->ms - d->toss_ms;
+        d->encore = !flan_surprise_active(d,m->ms) ? 0 : age < 1200 ? 1 : age < 2200 ? 2 : 3;
+        d->previous_prize = d->prize;
         d->prize = flan_prize_draw(x);
         d->dial = (d->dial + 1 + d->prize%3) & 3;
         d->toss_ms = m->ms; d->tossed = true;
         /* Resume an interrupted walk where the pet returns, not where time alone put it. */
-        if (d->toss_from != d->walk_to) {
-            int stick = flan_world_center(d->toss_from < FLAN_WORLD / 2);
-            d->walk_from = d->toss_from;
-            d->walk_ms = m->ms + FLY_MS + 2 * trip_ms(d->toss_from, stick, RUN) + PICK_MS;
-        }
+        d->walk_from = d->toss_from;
+        d->walk_ms = m->ms + FLAN_SURPRISE_MS;
     }
     /* The pet rests where less is going on. It moves when one hand clearly outworks the other, not
      * on every key, and never in the middle of a fetch. */
     unsigned left = d->load[0], right = d->load[1];
     uint8_t home = left > right + right / 4 + 32 ? 1 : right > left + left / 4 + 32 ? 0 : d->home;
-    if ((delta[0] || delta[1]) && home != d->home && flan_since(m->ms, d->walk_ms) > 4000 && !fetching(d, m->ms)) {
+    if ((delta[0] || delta[1]) && home != d->home && flan_since(m->ms, d->walk_ms) > 4000 && !flan_surprise_active(d, m->ms)) {
         d->walk_from = (int16_t)resting(d, m->ms); d->walk_to = (int16_t)flan_world_center(home);
         d->walk_ms = m->ms; d->home = home;
     }
@@ -89,51 +78,56 @@ unsigned flan_duo_share(const struct flan_duo *d) {
     unsigned total = d->load[0] + d->load[1];
     return total ? (d->load[0] * 100u + total / 2) / total : 50;
 }
+/* Evaluate the whole event from the press. Late or slower panels skip frames,
+ * never physics steps. In a mixed pair use a short stage on the local panel. */
+struct flan_pet_place flan_pet_play(const struct flan_duo *d, int origin, int destination, int ms) {
+    static const uint8_t tricks[48] = {
+        BAT, DIG, TETHER, BITE, BITE, GLIDE, BEAT, THREAD,
+        BITE, BITE, DIVE, BITE, BITE, THREAD, BEAT, BAT,
+        BEAT, FETCH, TETHER, HATCH, BITE, LAUNCH, BEAT, TETHER,
+        BEAT, DIG, DIVE, BAT, BITE, VISIT, FETCH, GLIDE,
+        LAUNCH, DIG, DIVE, VISIT, LAUNCH, GLIDE, FETCH, GATE,
+        VISIT, HATCH, DIVE, GATE, GLIDE, VISIT, VISIT, GATE
+    };
+    int dir = destination > origin ? 1 : -1;
+    int range = (destination - origin) * dir;
+    int act = d->encore==1 ? GATE : d->encore==2 ? LAUNCH : d->encore==3 ? VISIT : tricks[d->prize];
+    /* Leave the object in front of the animal, with room to turn around. */
+    int distance = range > 16 ? range - 16 : 0;
+    int start = 350, turn = 1250, back = 2150, end = 3050, takeoff = -1;
+    switch (act) {
+    case BITE: distance = 0; break;
+    case BAT: distance /= 3; takeoff = 1050; break;
+    case GLIDE: distance = 0; takeoff = 1250; break;
+    case TETHER: distance /= 2; takeoff = 1450; break;
+    case BEAT:
+        distance = 0;
+        if (ms >= 500) takeoff = 500 + (ms - 500) / 900 * 900;
+        break;
+    case THREAD: start = 150; turn = 1350; back = 1850; end = 3150; break;
+    case VISIT: distance /= 2; back = 1750; end = 2320; takeoff = 2350; break;
+    case DIVE: distance /= 2; takeoff = 1350; break;
+    case GATE: distance /= 3; takeoff = 1420; break;
+    case DIG: case FETCH: case LAUNCH: case HATCH: break;
+    }
+    int step = ms < start ? 0 : ms < turn ? distance * (ms-start) / (turn-start) :
+               ms < back ? distance : ms < end ? distance * (end-ms) / (end-back) : 0;
+    bool out = ms >= start && ms < turn, returning = ms >= back && ms < end;
+    struct flan_pet_place p = {.x=origin+dir*step, .mark=origin+dir*distance,
+        .dir=dir, .trick=act, .stick=true, .left=dir<0};
+    if (distance && (out || returning)) {
+        p.pose = distance > 30 ? 2 : 1;
+        if (returning) p.left = !p.left;
+    } else if (takeoff >= 0 && ms >= takeoff && ms < takeoff+600) {
+        p.jump = 1 + ms-takeoff;
+    }
+    return p;
+}
 struct flan_pet_place flan_duo_pet(const struct flan_duo *d, uint32_t now) {
+    if (flan_surprise_active(d, now))
+        return flan_pet_play(d, d->toss_from, flan_world_center(d->toss_from < 68), now - d->toss_ms);
     struct flan_pet_place place = {.x = resting(d, now)};
     place.pose = place.x != d->walk_to;
     place.left = place.pose ? d->walk_to < d->walk_from : d->home;
-    if (!fetching(d, now)) return place;
-    /* A surprise thrown to the other display: wait for it to land, run for it, bring it back. */
-    int stick = flan_world_center(d->toss_from < FLAN_WORLD / 2);
-    uint32_t t = flan_since(now, d->toss_ms), trip = trip_ms(d->toss_from, stick, RUN);
-    place.stick = true; place.stick_y = 0;
-    if (t < FLY_MS) {
-        int q = (int)(t * 256 / FLY_MS);
-        place.x = d->toss_from; place.pose = 0; place.left = stick < d->toss_from;
-        place.stick_x = d->toss_from + (stick - d->toss_from) * q / 256;
-        place.stick_y = 4 * q * (256 - q) * 34 / 65536;   /* an arc 34 pixels high */
-    } else if (t < FLY_MS + trip) {
-        place.x = walked(d->toss_from, stick, t - FLY_MS, RUN); place.pose = 2; place.left = stick < d->toss_from;
-        place.stick_x = stick;
-    } else if (t < FLY_MS + trip + PICK_MS) {
-        place.x = stick; place.pose = 0; place.left = stick < d->toss_from; place.stick_x = stick;
-    } else {
-        place.x = walked(stick, d->toss_from, t - FLY_MS - trip - PICK_MS, RUN); place.pose = 2; place.left = d->toss_from < stick;
-        place.carrying = true; place.stick_x = place.x + (place.left ? -9 : 9); place.stick_y = 6;
-    }
-    /* Bounce, pounce, hover, double jump, hiccup, flight, dance, orbit.
-     * Elapsed time keeps the takeoff and landing continuous between panels. */
-    unsigned kind=d->prize&7;
-    if(t<FLY_MS){
-        if(kind==1||kind==4)place.stick_y/=2;
-        if(kind==2||kind==7)place.stick_y+=place.stick_y/2;
-    }else if(!place.carrying){
-        unsigned u=t-FLY_MS,cycle=(kind==0?360:kind==5?640:460);
-        int q=(u%cycle)*64/cycle;
-        int hop=q*(64-q)/64;
-        if(kind==0||kind==4)place.stick_y=hop;
-        if(kind==2||kind==6)place.stick_y=12+hop/2;
-        if(kind==7)place.stick_x+=q<=32?q/2-8:24-q/2;
-        if(kind==1||kind==3||kind==6)place.lift=hop/(kind==1?2:1);
-    }else{
-        unsigned u=t-FLY_MS-trip-PICK_MS;
-        int q=(u*64/trip),lift=q*(64-q)/64;
-        if(kind==5||kind==2||kind==7)place.lift=lift*(kind==5?2:1);
-        else if(kind==0||kind==3||kind==4){
-            int f=(q*(kind==3?2:kind==4?4:3))%64;
-            place.lift=f*(64-f)/(kind==4?160:90);
-        }
-    }
     return place;
 }

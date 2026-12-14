@@ -115,18 +115,24 @@ class Half(Matrix):
         assert self.u32(BUF + 36) == (expected if self.connected else 0)
 
 
-def exercise(original, central, peripheral, size, layers):
+def exercise(original, central, peripheral, size, layers, *, update=False):
     left = Half(central, True)
     right = Half(peripheral, False)
     count = size * layers
     old = list(bindings(Matrix(original), count))
     new = list(bindings(left, count))
-    changed = [i for i, key in enumerate(old) if key[0] == b"boothold"]
-    assert changed
-    for i in changed:
-        old[i] = (b"pmode", 0, 0)
-    assert old == new
-    print(f"{count} compiled bindings, {len(changed)} Boot -> mode, {count-len(changed)} unchanged")
+    if update:
+        assert old == new and all(key[0] not in (b"boothold", b"bootloader") for key in new)
+        changed = [i for i, key in enumerate(new) if key == (b"pmode", 0, 0)]
+        assert changed
+        print(f"{count} identical compiled bindings, {len(changed)} mode keys")
+    else:
+        changed = [i for i, key in enumerate(old) if key[0] == b"boothold"]
+        assert changed
+        for i in changed:
+            old[i] = (b"pmode", 0, 0)
+        assert old == new
+        print(f"{count} compiled bindings, {len(changed)} Boot -> mode, {count-len(changed)} unchanged")
 
     def tap(i):
         layer, pos = divmod(i, size)

@@ -505,6 +505,23 @@ message took to arrive: the quickest message sets it (`flan_clock_offset`).
   hand counters and serial select from 48 sprites in six tiers. Each design
   responds locally. Games draw the extra effect only below the playing area.
   No new periodic timer or persistent setting is used.
+  In a panorama the pet can cross the seam. When designs differ, each pet
+  plays on its own 68-pixel stage. The 48 objects select 13 routines. The
+  same key during the first 1,200 ms opens two portals. From 1,200 through
+  2,199 ms it fuses the two prizes in a firework. From 2,200 through 3,199 ms
+  a saucer takes the previous prize. At 3,200 ms the next draw stands alone.
+  The two bytes of history use existing padding. Airborne poses, strides,
+  prizes and the contact shadow all use the same trail at row 119.
+
+  Run `python3 -B tools/display_preview/motion_samples.py --mascotas` after
+  building the native companions previews. The 8 fps video in
+  `build/display-preview/mascotas.mp4` puts Luna and Conejito above Ninja
+  Frog and a mixed Conejito/Frog pair. It uses 20 real event timestamps.
+  Check for 556 decoded frames at 828 × 972 with
+  `ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,nb_read_frames build/display-preview/mascotas.mp4`.
+  The last three pairs of presses show the timing windows. The sanitizer
+  checks above include all objects, both directions, clock wrap and local
+  play. The tests use the original sprite sheets and the firmware renderer.
 
 **Vida** (`life.h`) is a world that lasts: Conway's rule for a whole row at
 once on 64-bit words, 44 × 40 cells in 220 bytes, a land of 22 × 40 per display.
@@ -1655,13 +1672,13 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-13 reference ARM build links 30 designs at 495,088/447,660 bytes
+The 2026-12-13 reference ARM build links 30 designs at 500,372/452,912 bytes
 flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 185,396-byte display allowance in `check_ported.py`, based on
-the measured right delta of 185,120 bytes over stock plus 276 bytes.
+compiler use the 190,648-byte display allowance in `check_ported.py`, based on
+the measured right delta of 190,372 bytes over stock plus 276 bytes.
 Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
-estimated renderer call chain uses 1,504 bytes on each half through Ramiel.
+estimated renderer call chain uses 1,440/1,464 bytes through Ramiel.
 The street light list uses the existing scene union on each display. The
 skyline and storefront routines have separate stack frames on ARM.
 This excludes callers, interrupts and library internals. Physical current, radio, keyboard and LCD behavior remain unverified.

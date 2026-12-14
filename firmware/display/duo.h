@@ -32,6 +32,7 @@ struct flan_duo {
     uint16_t load[2];                 /* recent presses of each hand, fading: which works more */
     uint8_t typed; uint32_t typed_ms; /* the hand that typed last, and when */
     uint32_t scene_ms, active_ms, drive_ms, launch_ms, otter_ms; /* continuous scene and typing clocks at the last burst */
+    uint8_t encore, previous_prize;   /* second press window and the object it interrupted */
     uint8_t fed, feed_mask; uint32_t fed_ms; /* fed half and fish present when this portion fell */
     uint8_t home;                     /* the half the pet rests on: the one in less use */
     int16_t walk_from, walk_to; uint32_t walk_ms;
@@ -64,12 +65,20 @@ static inline uint8_t flan_prize_draw(uint32_t x) {
     unsigned r=x&255u;
     return (uint8_t)((r<128?0:r<192?8:r<228?16:r<246?24:r<254?32:40)+((x>>8)&7));
 }
-struct flan_pet_place {
-    int x;              /* centre of the pet, in world pixels */
-    uint8_t pose;       /* 0 rests, 1 walks, 2 runs */
-    bool left;          /* faces the left display */
-    bool stick, carrying; int stick_x, stick_y, lift;
+/* One choreography per kind of play. Rarity selects the prop, not the physics. */
+enum flan_trick {
+    BAT, DIG, TETHER, BITE, GLIDE, BEAT, THREAD, DIVE, FETCH, LAUNCH, VISIT, HATCH, GATE
 };
+struct flan_pet_place {
+    int x;                /* pet centre, in world pixels */
+    int16_t mark;         /* centre at the moment of contact */
+    int8_t dir;           /* outbound direction */
+    uint8_t pose;         /* 0 rests, 1 walks, 2 runs */
+    bool left, stick;
+    uint8_t trick;
+    uint16_t jump;        /* 1..600 only for a dedicated airborne pose */
+};
+struct flan_pet_place flan_pet_play(const struct flan_duo *, int origin, int destination, int ms);
 /* What the left half tells of the displays themselves. Nothing comes back from the right, so the
  * left takes it to show the design it was built with, moved on by each design key it passed on. */
 struct flan_link {

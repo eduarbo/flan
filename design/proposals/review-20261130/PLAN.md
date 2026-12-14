@@ -1,5 +1,51 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Suelo y sorpresas · 13 de diciembre de 2026
+
+Partida local `7692be1`. Una elevación adicional de hasta 32 px se
+sumaba a las zancadas. Las 48 siluetas repetían la misma ida y vuelta.
+Revisar apoyo, dirección y continuidad en marcha, al interrumpir una
+acción y en los cruces. Cada premio debe tener una consecuencia legible
+en movimiento a 68 × 160. Diferenciar las tres mascotas y mantenerlas en
+su pantalla al mezclar diseños. Conservar pesos, teclas, ahorro de energía
+y escenas compartidas. Verificar con secuencias del motor, ambas mitades
+locales y la configuración de Eduardo sin publicar ni flashear.
+
+Se separaron zancada y salto, se fijó la sombra al sendero y se corrigió el
+sentido de avance al volver. El perro que persigue la pelota en Callejón
+Mexicano ahora alterna el apoyo mientras los rebotes pierden altura. En las
+vistas de viaje pasan vuelos por encima del camino. Las visitas de agua
+respetan la posición de la nutria. Los 48 premios activan 13 rutinas y una
+segunda pulsación recupera el premio anterior para el portal, los fuegos
+artificiales o el platillo según el momento. Los dos bytes caben en el
+relleno de la estructura compartida y el mensaje de radio conserva su tamaño.
+
+Prueba de regresión en `tools/display_preview/test_seam.c`. Se resta el
+paisaje sin mascota durante los pasos de marcha y carrera. Con la misma
+secuencia de 48 sorteos, ambos sentidos y temas, faltaban cambios en los
+siete píxeles sobre el suelo en 4 404 de 10 644 fotogramas de marcha de
+`7692be1`. Ahora son 0 de 5 508. El total cambia porque ya no todos los
+premios hacen correr a la mascota. La prueba excluye saltos intencionales y
+no identifica patas individuales. En el cruce coincidieron los 4 510 944
+píxeles contrastados. Las pruebas con sanitizadores usan una compilación
+limpia por versión. Los 7 252 fotogramas de referencia coincidieron en web.
+
+Con el motor nativo, `python3 -B tools/display_preview/motion_samples.py --mascotas`
+genera `build/display-preview/mascotas.mp4`, 556 cuadros a 8 fps. La sección
+final muestra los tres momentos de la segunda pulsación. Se actualizaron
+también las muestras de calle con `--recorrido --barrio`.
+
+Par local `56121c19d79efd805644eee8c9d0c4dae14d29e98daf8c60e384268455864afc`.
+Flash de 517 496 y 457 944 B, RAM de 68 992 y 51 508 B. Se verificaron
+los dos UF2, la descarga en escritorio y la vista móvil. Las compilaciones
+históricas de la migración ya no conservan sus ELF en la ruta original.
+Se comprobó esta actualización contra la exportación completa inmediata
+anterior `1b1e85dbf85f1a5ac8c2e11dd0b0076381116667157b75dd046e38b2989f334d`
+mediante `firmware/v1/configured.py check-update`. Se conservan los 216
+enlaces compilados y los tiempos de matriz. La copia de recuperación en
+el ZIP coincide con esa exportación. Instalación y mediciones físicas
+pendientes. Sin publicación.
+
 ## Ubicación de escenas · 13 de diciembre de 2026
 
 Partida local `388b461`. La revisión anterior medía continuidad y

@@ -733,11 +733,19 @@ static void mx_procesion(struct mx_actor m,int beat){
   }
  }
 }
-static void mx_dog(struct mx_actor m,int d,int beat,int rise){
+static void mx_dog(struct mx_actor m,int d,int beat,int rise,int stride){
  int c=m.ctx->ink,b=!c,k=beat&1,x=d*(6-rise/4),y=-9-rise;
  mx_box(&m,-6,-8,12,5,c);mx_line(&m,-6*d,-6,-10*d,-10+2*k,c);
  for(int i=-1;i<=1;i+=2){
-  mx_box(&m,i*4+(rise?k:0)-1,-4,2,4,c);
+  if(stride>=0&&!rise){
+   /* Diagonal pairs trade support. One foot always meets the street. */
+   int phase=(stride+64*(1-i))&255;
+   int reach=wave(phase,3)*d,lift=fd_clamp(wave(phase+64,3),0,2);
+   for(int j=0;j<2;++j){
+    mx_line(&m,i*4+j,-5,i*4+j+reach,-1-lift,c);
+    mx_line(&m,i*4+j,-5,i*4+j-reach,-1,c);
+   }
+  }else mx_box(&m,i*4+(rise?k:0)-1,-4,2,4,c);
   if(rise)mx_line(&m,i*4,y+4,i*(5+rise/6),y+9+k,c);
  }
  mx_box(&m,x-3,y+2,6,4+rise,c);mx_box(&m,x-3,y-3,7,6,c);
@@ -959,14 +967,14 @@ static void mx_encounter(struct alley *a,struct mx_lot l,int z,int beat){
    m.x=alley_x(a,side*33,z);m.y=alley_y(a,34,z);mx_cats(m,beat);break;
   case BRONCA:
    for(int d=-1;d<=1;d+=2){
-    m.x=alley_x(a,d*(8+wave(beat*23,3)),z);m.y=base-(beat%4==d+1?q/8:0);
-    mx_dog(m,-d,beat,0);
+    m.x=alley_x(a,d*(8+wave(beat*23,3)),z);m.y=base;
+    mx_dog(m,-d,beat,0,beat*46+d*64);
     mx_box(&m,12*d,-2-(beat%3),2,1,ctx->ink);
    }
    break;
   case SOMBRA:case PERRITO:{
    int rise=l.event==SOMBRA&&a->night?fd_clamp((128-z/16)/3,0,24):0;
-   m.x=alley_x(a,side*11+wave(beat*6,3),z);mx_dog(m,-side,beat,rise);break;
+   m.x=alley_x(a,side*11+wave(beat*6,3),z);mx_dog(m,-side,beat,rise,beat*13);break;
   }
   case KIOSCO:case FUENTE:case BANCA:case BANDADA:
    if(l.event!=BANDADA)mx_plaza(m,l.event,beat,side);

@@ -66,6 +66,49 @@ def encode(raw, name, width, height, scale):
     (OUT/name).write_bytes(video.read_bytes())
 
 
+# Event timestamps on the central, in ms. The firmware draws the prizes
+# (including the egg) itself. The last six presses cover the three windows.
+PET_PRESSES = (602, 4222, 7854, 14056, 17665, 21273, 24889, 28490, 32092,
+               35703, 39323, 42923, 46674, 50313, 53918, 54607, 58210,
+               59739, 63346, 65727)
+
+
+def mascotas():
+    """Three panoramas and one mixed pair. No overlays or frame interpolation."""
+    pairs = ((2, 2), (4, 4), (6, 6), (4, 6))
+    count = (PET_PRESSES[-1]+3800)//125
+    with tempfile.TemporaryDirectory(prefix='flan-motion-') as tmp:
+        raw = Path(tmp)/'mascotas.gray'
+        workers = Workers()
+        try:
+            with raw.open('wb') as stream:
+                for i in range(count):
+                    now = i*125
+                    taps = sum(t <= now for t in PET_PRESSES)
+                    sync = PET_PRESSES[taps-1] if taps and now-PET_PRESSES[taps-1] < 125 else now
+                    tiles = []
+                    for j, (left, right) in enumerate(pairs):
+                        state = dict(battery=76, usb=0, ble=1, profile=0, bonded=1,
+                                     connected=1, layer=0, link=1, wpm=0, dark=int(j in (0, 2)),
+                                     active=1, keys=0, paw=0, now=now, shared=1, syncMs=sync,
+                                     lastKey=255, handLeft=0, handRight=0, toss=taps % 8)
+                        result = workers.render(dict(session=f'pet-{j}', left=dict(state, design=left),
+                                                     right=dict(state, design=right)), integer)
+                        l, r = (portrait(base64.b64decode(result[side]['frame']))
+                                for side in ('left', 'right'))
+                        tiles.append([a+b for a, b in zip(l, r)])
+                    for j in (0, 2):
+                        if j:
+                            stream.write(bytes([112])*276*4)
+                        for a, b in zip(tiles[j], tiles[j+1]):
+                            stream.write(bytes(a+[112]*4+b))
+        finally:
+            workers.close()
+        assert raw.stat().st_size == count*276*324
+        encode(raw, 'mascotas.mp4', 276, 324, 3)
+        print('mascotas.mp4', count, 'frames')
+
+
 def fractales():
     """A minute on the linked displays, with the normal action key changing the dive."""
     with tempfile.TemporaryDirectory(prefix='flan-motion-') as tmp:
@@ -178,7 +221,12 @@ if __name__ == '__main__':
     parser.add_argument('--barrio', action='store_true', help='Capture native-resolution street and surprise samples')
     parser.add_argument('--recorrido', action='store_true', help='Record both street routes and widths at 60 and 150 WPM')
     parser.add_argument('--fractales', action='store_true', help='Record four linked fractal dives at 8 fps')
+    parser.add_argument('--mascotas', action='store_true', help='Record all three pets and the mixed pair')
     args = parser.parse_args()
+    if args.mascotas:
+        mascotas()
+        if not (args.fractales or args.recorrido or args.barrio):
+            raise SystemExit
     if args.fractales:
         fractales()
         if not (args.recorrido or args.barrio):

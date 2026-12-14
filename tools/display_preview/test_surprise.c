@@ -29,10 +29,47 @@ static void prizes(void){
         assert(a.prize==b.prize&&a.dial==b.dial);
         for(unsigned t=0;t<=4800;t+=125){
             struct flan_pet_place x=flan_duo_pet(&a,m.ms+t),y=flan_duo_pet(&b,m.ms+t);
-            assert(x.x==y.x&&x.lift==y.lift&&x.stick_x==y.stick_x&&x.stick_y==y.stick_y);
+            assert(x.x==y.x&&x.pose==y.pose&&x.left==y.left&&x.jump==y.jump&&x.mark==y.mark);
+            assert(x.dir==y.dir&&x.trick==y.trick&&a.encore==b.encore&&a.previous_prize==b.previous_prize);
             if(t>4500)assert(!x.stick);
         }
     }
+}
+static void choreography(void){
+    unsigned seen=0;
+    for(int i=0;i<48;++i)for(int start=34;start<=102;start+=17){
+        struct flan_duo d={.started=true,.walk_from=start,.walk_to=start,.toss_from=start,
+                           .prize=i,.tossed=true,.toss_ms=UINT32_MAX-1900u};
+        int old=start;
+        for(unsigned t=0;t<=FLAN_SURPRISE_MS;t+=25){
+            struct flan_pet_place pos=flan_duo_pet(&d,d.toss_ms+t);
+            assert(pos.x>=34&&pos.x<=102&&pos.x-old<=2&&old-pos.x<=2);
+            assert(!pos.jump||(!pos.pose&&pos.jump<=600));
+            if(t<FLAN_SURPRISE_MS){
+                assert(pos.stick);
+                seen|=1u<<pos.trick;
+                struct flan_pet_place local=flan_pet_play(&d,34,30,t);
+                assert(local.x==34&&local.left&&local.trick==pos.trick);
+            }else assert(!pos.stick&&pos.x==start&&!pos.pose);
+            old=pos.x;
+        }
+    }
+    assert(seen==(1u<<(GATE+1))-1);
+    /* Re-press on either side of each window, including the clock wrap. */
+    unsigned taps[]={1199,1200,2199,2200,3199,3200};
+    for(int k=0;k<6;++k){
+        struct flan_duo d={0};
+        struct flan_sync m={.ms=UINT32_MAX-850u};
+        flan_duo_apply(&d,&m);++m.toss;++m.ms;flan_duo_apply(&d,&m);
+        m.ms+=taps[k];++m.toss;
+        int before=flan_duo_pet(&d,m.ms).x,previous=d.prize;
+        flan_duo_apply(&d,&m);
+        assert(d.encore==(k==5?0:1+(k+1)/2)&&d.previous_prize==previous);
+        struct flan_pet_place p=flan_duo_pet(&d,m.ms);
+        assert(before==p.x);
+        if(k<5)assert(p.trick==(d.encore==1?GATE:d.encore==2?LAUNCH:VISIT));
+    }
+    puts("PASS: 13 routines, local stage, moving starts and three repeat windows");
 }
 static void scenes(void){
     for(int id=0;id<FLAN_DESIGN_COUNT;++id)for(int side=0;side<2;++side)
@@ -88,6 +125,6 @@ static void abyss(void){
 }
 int main(void){
     setbuf(stdout,NULL);
-    abyss();prizes();scenes();
+    abyss();prizes();choreography();scenes();
     puts("PASS: 48 distinct prizes, exact weights, shared draws, every scene on both sides, HUD and game protection");
 }

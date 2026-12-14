@@ -136,7 +136,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-13. Sideline pitch, projected goal, vehicle bays and corner occlusion.
 # Flash 495,088 / 447,660 (+1,760 B each), RAM unchanged at 65,872 / 49,004.
 # Right delta 185,120 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 185_396
+# 2026-12-13. Pet choreography, timed follow-ups and grounded cameos.
+# Flash 500,372 / 452,912 (+5,284 / +5,252), RAM unchanged at 65,872 / 49,004.
+# Right delta 190,372 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 190_648
 
 
 def resources(path, nm):

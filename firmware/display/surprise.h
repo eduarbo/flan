@@ -36,66 +36,311 @@ static const uint8_t treasures[48][8]={
  {5,11,23,126,218,190,124,56},{0,28,34,127,254,68,56,0},
  {0,60,102,219,219,102,60,0},{0,0,102,153,153,102,0,0}
 };
-static void stamp(uint8_t *p,const uint8_t *bits,int x,int y,int scale,int ink){
+static void stamp_part(uint8_t *p,const uint8_t *bits,int x,int y,int scale,int ink,int bitten){
+    bool mirror=scale<0;
+    if(mirror)scale=-scale;
     x-=4*scale;y-=4*scale;
     if(x>=68||x+8*scale<0)return;
     for(int border=1;border>=0;--border)for(int j=0;j<8;++j)for(int i=0;i<8;++i)
-        if(bits[j]&(128>>i))fd_rect(p,x+i*scale-border,y+j*scale-border,scale+2*border,scale+2*border,border?!ink:ink);
+        if(i>=bitten&&(bits[j]&(128>>i)))fd_rect(p,x+(mirror?7-i:i)*scale-border,y+j*scale-border,scale+2*border,scale+2*border,border?!ink:ink);
 }
-static void prize_draw(uint8_t *p,const struct flan_duo *d,unsigned side,unsigned ink,
-                       struct flan_pet_place pos,uint32_t now){
-    if(!pos.stick)return;
-    int t=(int)flan_since(now,d->toss_ms),off=flan_world_x(side),x=pos.x-off;
-    unsigned n=d->prize,rank=n/8,kind=n%8;
-    /* A guest dog can chase into a different scene without replacing it. */
-    static const uint8_t pup[][8]={{0,6,15,11,126,188,36,66},{0,6,15,11,126,188,36,36}};
-    int y=108-pos.lift;
-    /* Star count stays outside the playfield and away from the badges. */
-    for(int i=0;i<=(int)rank;++i){
-        int u=34-4*(int)rank+8*i;
-        fd_rect(p,u-3,32,7,7,!ink);
-        fd_stroke(p,u-2,35,u+2,35,ink);fd_stroke(p,u,33,u,37,ink);
-        if((t/130)%6==i)fd_box(p,u-1,34,3,3,ink);
+static void stamp(uint8_t *p,const uint8_t *bits,int x,int y,int scale,int ink){
+    stamp_part(p,bits,x,y,scale,ink,0);
+}
+/* All anchors here are local projections of the same world position. */
+static int glide(int a,int b,int t,int duration){
+    return a+(b-a)*fd_clamp(t,0,duration)/duration;
+}
+static int arc(int t,int duration,int height){
+    int q=glide(0,256,t,duration);
+    return q*(256-q)*height/16384;
+}
+static void spark(uint8_t *p,int x,int y,int r,int ink){
+    fd_rect(p,x-r,y,2*r+1,1,ink);fd_rect(p,x,y-r,1,2*r+1,ink);
+}
+static void burst(uint8_t *p,int x,int y,int t,int count,int ink){
+    if(t<0||t>=800)return;
+    for(int i=0;i<count;++i){
+        int a=i*256/count,r=4+t/23;
+        spark(p,x+fd_sin(a)*r/256,y+fd_sin(a+64)*r/256+t*t/32000,t<420,ink);
     }
-    if(rank){
-        /* Taco run, aquarium, lost satellites, dance party, ghost train. */
-        static const uint8_t guest[8]={24,11,10,35,12,37,6,21};
-        int start=d->toss_from<68?0:136,dir=start?-1:1;
-        for(int i=0;i<(int)rank+1;++i){
-            int u=start+dir*((t*7/100-i*24)-10)-off;
-            if(kind==1)stamp(p,pup[((t/150)+i)&1],u,111-i*3,1,ink);
-            else stamp(p,treasures[guest[kind]],u,57+i*7+fd_sin(t/6+45*i)/23,1,ink);
+}
+static void hatchling(uint8_t *p,int x,int dir,int step,int pet,int ink){
+    static const uint8_t baby[][8]={
+        {0,6,15,11,126,188,36,66},{0,6,15,11,126,188,36,36},
+        {20,20,30,27,62,124,124,102},{20,20,30,27,62,124,124,60},
+        {0,0,54,127,73,62,127,65},{0,0,54,127,73,62,127,34}
+    };
+    stamp(p,baby[pet*2+(step&1)],x,111,dir*2,ink);
+}
+static __attribute__((noinline)) void prize_draw(uint8_t *p,const struct flan_duo *d,
+    const struct flan_pet_place *pos,uint32_t now,int off,int ink,int pet,int mx,int my){
+    int t=(int)(now-d->toss_ms),n=d->prize,rank=n/8,dir=pos->dir;
+    bool pair=off>=0;
+    if(!pair)off=0;
+    int x=pos->x-off,mark=pos->mark-off,edge=(dir>0?(pair?136:68)+9:-9)-off;
+    int goal=mark+dir*(pair?26:23),far=pair?edge-dir*28:goal;
+    int hand=x+dir*(pet==0?18:pet==1?20:13),contact=pet==0?93:pet==1?80:91;
+    int u=goal,v=111,scale=2,alt=d->last.toss&1;
+    /* Rank stays below the WPM line, clear of ears and the key chips. */
+    for(int i=0;i<=rank;++i)spark(p,34-4*rank+8*i,139,1+((t/140)%6==i),ink);
+    switch(pos->trick){
+    case BITE:{
+        /* Three bites, a real tongue for the frog and a different aftertaste. */
+        int bite=fd_clamp((t-850)/330,0,3),chew=t<850?0:(t-850)%330;
+        u=glide(edge,mx+dir*5,t-100,900);
+        v=glide(57,my,t,1000)-arc(t,1000,13);
+        if(pet==2&&t>400&&t<1100){
+            int reach=glide(mx,u,t-400,300);
+            fd_stroke(p,mx,my,reach,glide(my,v,t-400,300),ink);
+            fd_stroke(p,mx,my+1,reach,glide(my,v,t-400,300)+1,ink);
         }
-    }
-    /* Larger encounters borrow visual motifs from the other worlds. */
-    if(rank>=2){
-        for(int i=0;i<6;++i){
-            int a=t/5+i*43,r=14+kind;
-            int u=x+fd_sin(a)*r/256,v=y-26+fd_sin(a+64)*r/256;
-            if(kind==2||kind==4)fd_circle(p,u,v,1+i%3,ink);
-            else fd_rect(p,u,v,2,2,ink);
+        if(t>850&&t<1850){
+            u+=dir*arc(chew,330,4);
+            for(int i=0;i<3;++i)fd_rect(p,mx+dir*(3+chew*(i+1)/55),my+chew*chew/4000+i,2,2,ink);
         }
-    }
-    if(rank>=3){
-        /* A segmented snake hunts the item across the seam. */
-        for(int i=0;i<17;++i){
-            int u=(t/14+230-5*i)%230-24-off,v=64+fd_sin(t/10-11*i)/17;
-            fd_rect(p,u-1,v-1,6,6,!ink);fd_rect(p,u,v,4,4,ink);
-            if(!i)fd_pixel(p,u+2,v+1,!ink);
+        if(t<1850){
+            stamp_part(p,treasures[n],u,v,dir*2,ink,bite*2);return;
         }
+        int a=t-1850;
+        if(n==12||n==20){
+            for(int i=0;i<9;++i){
+                int q=(a+i*91)%690;
+                int px=mx+dir*(4+q/(pair?8:23)),py=my-q*q/11000+fd_sin(t/4+47*i)/45;
+                if(n==12)stamp(p,treasures[36],px,py,1,ink);
+                else fd_circle(p,px,py,1+q/210,ink);
+            }
+        }else{
+            int symbol=n==8?16:n==28?30:n==9?12:18;
+            for(int i=0;i<(n==28?1:3);++i){
+                int q=a-220*i;if(q<0||q>=950)continue;
+                stamp(p,treasures[symbol],mx+dir*(5+q/(pair?22:90))+fd_sin(q/4+i*45)/64,
+                      my-7-q/22,i?1:2,ink);
+            }
+        }
+        return;
     }
-    if(rank>=4){
-        int u=68-off+fd_sin(t/11)/9,v=55+fd_sin(t/9)/29;
-        stamp(p,treasures[rank==4?29:42],u,v,3,ink);
-        for(int i=-1;i<=1;i+=2)fd_stroke(p,u+4*i,v+12,u+17*i,99,ink);
+    case BAT:case GLIDE:{
+        /* Meet the incoming parabola at its low point. The dog heads it,
+         * the rabbit kicks, the frog bats with its tongue after a flip. */
+        bool fly=pos->trick==GLIDE;
+        int hit=fly?1550:1350,a=t-hit;
+        int cx=mark+dir*(pet==0?21:pet==1?23:pair?43:24);
+        int cy=pet==0?80:pet==1?99:78;
+        if(a<=0){
+            u=glide(edge,cx,t,hit);
+            v=fly?glide(54,cy,t,hit)-fd_sin(t*256/hit)/18:glide(91,cy,t,hit)-arc(t,hit,33);
+        }else{
+            u=glide(cx,edge,a,1750);
+            if(fly)v=glide(cy,42,a,1750)-arc(a,1750,12);
+            else if(a<820)v=glide(cy,111,a,820)-arc(a,820,34);
+            else if(a<1370)v=111-arc(a-820,550,20);
+            else v=111-arc(a-1370,380,9);
+        }
+        if(pet==2&&a>=-200&&a<=200){
+            fd_stroke(p,x,cy,u,v,ink);fd_stroke(p,x,cy+1,u,v+1,ink);
+        }
+        if(a>=0&&a<400)burst(p,cx,cy,a,6,ink);
+        if(fly){
+            int trail=a<0?dir:-dir;
+            for(int i=1;i<=4;++i)spark(p,u+trail*i*6,v+fd_sin(i*24+t/5)/64,i%2,ink);
+            scale=trail*2;
+        }
+        break;
     }
-    if(rank==5)for(int i=0;i<8;++i){
-        int a=t/5+32*i;
-        stamp(p,treasures[40+((kind+i)&7)],68-off+fd_sin(a)/4,87+fd_sin(a+64)/6,1,ink);
+    case BEAT:{
+        /* The instrument lands on the downbeat. Pulses radiate from it. */
+        int q=(t+400)%900;
+        u=glide(edge,goal,t,500);v=glide(47,100,t,500)-arc(q,900,24);
+        if(t>=500){
+            int r=q/21;
+            for(int i=0;i<20;++i){
+                int a=i*12;
+                int px=goal+fd_sin(a)*r/256;
+                if((px-x)*dir>20)fd_pixel(p,px,100+fd_sin(a+64)*r/256,ink);
+            }
+            for(int i=0;i<4;++i){
+                int a=(q+225*i)%900;
+                int px=goal+dir*(a/(pair?18:54))+fd_sin(t/7+i*50)/46;
+                stamp(p,treasures[(i+pet+alt)%2?6:n],px,98-a/15,1,ink);
+            }
+            if(n==24)for(int i=0;i<5;++i)fd_stroke(p,u,v,goal+fd_sin(t/7+i*51)/4,118,ink);
+        }
+        break;
     }
-    int sx=pos.stick_x-off,sy=112-pos.stick_y;
-    if(pos.carrying)sy+=5;
-    stamp(p,treasures[n],sx,sy,pos.carrying?1:2,ink);
+    case TETHER:{
+        int a=t-1680;
+        u=glide(far,hand,t,1250)+fd_sin(t/8)/45;
+        v=glide(104,52,t,1350)+fd_sin(t/5)/57;
+        if(a<0){
+            int k=glide(u,hand,t,600);
+            fd_stroke(p,u,v+6,k,glide(v+6,contact,t,600)-pos->jump/44,ink);
+        }else{
+            u=glide(mark+dir*18,edge,a,1450);v=55-a/55;
+            if(n==2){
+                fd_stroke(p,u,v+6,u-dir*5,v+23,ink);
+                stamp(p,treasures[alt?10:35],u-dir*5,v+25,1,ink);
+            }else for(int i=1;i<=4;++i)stamp(p,treasures[n==23?32:18],u-dir*i*8,v+i*6,1,ink);
+        }
+        break;
+    }
+    case DIG:case HATCH:{
+        int a=t-1300;
+        u=glide(far,goal,t,900);v=glide(48,111,t,900)-arc(t,900,12);
+        if(a<0)break;
+        if(a<690){
+            u+=fd_sin(t/3)/86;
+            if(pos->trick==DIG){
+                /* Scrape from the front paw towards the buried prize. */
+                int q=a%230;
+                fd_stroke(p,hand-dir*7,106,goal-dir*q/11,117,ink);
+                for(int i=0;i<5;++i){
+                    int b=(a+80*i)%400;
+                    fd_rect(p,goal+dir*b/20,116-arc(b,400,12+i*2),2,2,ink);
+                }
+                v+=a/130;scale=a>=350?1:2;
+            }else fd_stroke(p,goal-9,110,goal+9,108+(a/100)%4,!ink);
+            break;
+        }
+        a-=690;
+        burst(p,goal,107,a,9,ink);
+        if(n==1&&alt){u=goal;v=111-arc(a,1200,45);n=17;break;}
+        if(n==25){
+            fd_box(p,goal-11,104,23,15,ink);fd_rect(p,goal-11,107,23,2,ink);
+            fd_stroke(p,goal-11,104,goal+10,104-glide(0,15,a,320),ink);
+            u=goal;v=99-glide(0,32,a,600);n=30;break;
+        }
+        /* A pup digs back out, or the egg hatches and follows the runner. */
+        int speed=pair?19:66;
+        for(int i=0;i<=(n==41?2:0);++i){
+            int q=a-i*250;if(q<0)continue;
+            int k=pair?goal-dir*(q/speed):goal+dir*(q/speed);
+            hatchling(p,k,pair?-dir:dir,q/130,n==41?i:(pet+1+alt)%3,ink);
+        }
+        return;
+    }
+    case FETCH:{
+        /* A visible hand-off above the head while turning, then carry home. */
+        int turn=t-1250;
+        u=glide(far,goal,t,900);v=glide(53,111,t,900);
+        if(turn>0){
+            int tx=n==30?x:mx,ty=n==30?(pet==1?42:my-25):my;
+            if(turn<=900){
+                u=glide(goal,n==30?mark:pair?mark-dir*21:tx,turn,900);
+                v=glide(111,ty,turn,900)-arc(turn,900,n==30?12:pet==1?23:43);
+            }else{
+                u=tx;v=ty;
+            }
+            if(turn>620)scale=1;
+        }
+        break;
+    }
+    case THREAD:{
+        /* A loose thread becomes a segmented pursuer at the far end. */
+        int a=t-1460;
+        u=glide(x+dir*20,goal,t,1350);v=111;
+        if(a<0){
+            for(int i=1;i<=5;++i)fd_pixel(p,u-dir*(8+i*3),116-i%2,ink);
+            break;
+        }
+        u=pair?glide(goal,x+dir*29,a,500):glide(goal,edge,a,1600);
+        for(int i=0;i<12;++i){
+            int q=a-i*82;if(q<0)continue;
+            int px=u+(pair?dir:-dir)*(10+5*i),py=113-fd_sin(q/5)/65;
+            fd_rect(p,px-1,py-1,6,6,!ink);fd_rect(p,px,py,4,4,ink);
+            if(!i)fd_pixel(p,px+1,py+1,!ink);
+        }
+        if(n==13){v=112;scale=1;}
+        break;
+    }
+    case DIVE:{
+        int a=t-1450;
+        u=glide(edge,goal,t,1450);v=105-arc(t,1450,51);
+        if(a>=0){
+            u=glide(goal,edge,a,1650);v=110-arc(a,1650,45);
+            for(int i=0;i<5;++i){
+                int b=a-120*i;if(b<0||b>950)continue;
+                fd_circle(p,goal+fd_sin(b/6+i*30)/24,116-b/13,1+b/330,ink);
+            }
+            for(int i=0;i<=(n==42?4:1);++i){
+                int b=a-i*210;if(b<0)continue;
+                stamp(p,treasures[i%2?26:10],glide(goal,edge,b,1500),112-arc(b,1500,26+i*9),dir,ink);
+            }
+        }
+        scale=(a>=0?dir:-dir)*(n==42?3:2);
+        break;
+    }
+    case LAUNCH:{
+        int a=t-1300;
+        if(d->encore==2&&a<0){
+            int px=glide(pair?d->toss_from-off:34,goal,t,1300);
+            stamp(p,treasures[d->previous_prize],px,97-arc(t,1300,50),2,ink);
+        }
+        u=glide(far,goal,t,1050);v=glide(46,110,t,1050);
+        if(a<0)break;
+        int height=glide(0,57,a*a,580*580);
+        v=110-height;
+        if(a<580){
+            for(int i=1;i<5;++i)spark(p,u+fd_sin(t/2+i*49)/95,v+i*3,i%2,ink);
+            break;
+        }
+        burst(p,goal,55,a-580,16,ink);
+        for(int i=0;i<3;++i){
+            int b=a-740-i*200;if(b<0)continue;
+            int px=goal-dir*(17+i*(pair?30:10)),py=67+i%2*13;
+            burst(p,px,py,b,8+i*3,ink);
+            int star=d->encore==2?(i&1?n:d->previous_prize):n==36?12:n==21?32:23;
+            if(b<540)stamp(p,treasures[star],px,py,1,ink);
+        }
+        return;
+    }
+    case VISIT:{
+        /* A visitor steals a different bait from the path, then departs. */
+        int a=t-1160;
+        u=glide(edge,goal,t,1050);v=54+fd_sin(t/8)/50;
+        if(a>980)u=glide(goal,edge,a-980,940);
+        if(a<980){
+            int h=glide(0,54,a,350);
+            if(a>0){
+                h-=glide(0,54,a-490,490);
+                for(int i=-1;i<=1;i+=2)fd_stroke(p,u+i*3,v+8,u+i*(3+h/7),v+8+h,ink);
+            }
+            int y=glide(111,v+8,a-430,550);
+            stamp(p,treasures[d->encore==3?d->previous_prize:pet==0?1:pet==1?3:10],goal,y,1,ink);
+        }
+        if(n==45||n==40)for(int i=0;i<8;++i){
+            int a0=t/5+i*32;
+            spark(p,u+fd_sin(a0)/12,v+fd_sin(a0+64)/16,1,ink);
+        }
+        if(d->encore==3){
+            if(a>980)stamp(p,treasures[n],u,v+17,1,ink);
+            n=29;
+        }
+        scale=3;break;
+    }
+    case GATE:{
+        /* Two mouths of one portal. A snake emerges one segment at a time. */
+        int a=t-900,r=glide(1,13,t,900)-glide(0,13,t-2700,500);
+        int start=pair?(dir>0?20:115)-off:goal;
+        for(int i=-1;i<=1;i+=2){
+            int px=i<0?start:goal,py=i<0?57:100;
+            fd_circle(p,px,py,r,ink);
+            if(r>=5)fd_circle(p,px,py,r-3,ink);
+            if(a<0)stamp(p,treasures[d->encore&&i<0?d->previous_prize:n],px,py,1,ink);
+        }
+        for(int i=0;i<16;++i){
+            int q=a-i*74;if(q<0||q>=1250)continue;
+            int px=glide(start,goal,q,1250)+fd_sin(q/6)/22,py=glide(57,100,q,1250);
+            fd_rect(p,px-1,py-1,7,7,!ink);fd_rect(p,px,py,5,5,ink);
+            if(!i){
+                fd_pixel(p,px+2,py+1,!ink);
+                if(d->encore)stamp(p,treasures[q<625?d->previous_prize:n],px+dir*5,py-5,1,ink);
+            }
+        }
+        return;
+    }
+    }
+    stamp(p,treasures[n],u,v,scale,ink);
 }
 
 /* Scene-specific effects are composited before the header and key chips.
@@ -107,16 +352,22 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
     int hand=n&1?1:-1,beat=t/135;
     if(flan_design_is_game(id)){
         /* A tiny encore below the playing field, including paused games. */
-        int u=hand>0?x:67-x;
+        int u=hand>0?x:w-1-2*off-x;
         fd_rect(p,0,145,68,15,!ink);
         if(id==FLAN_SNAKE){
-            for(int i=0;i<5+n%6;++i)fd_rect(p,u-hand*4*i,151+fd_sin(t/7-i*22)/76,3,3,ink);
-            stamp(p,treasures[n],u+hand*9,152,1,ink);
+            int food=w/2+hand*12-off,ate=hand*(u-food)>=-2;
+            for(int i=0;i<5+n%5+3*ate;++i)
+                fd_rect(p,u-hand*4*i,151+fd_sin(t/7-i*22)/76,3,3,ink);
+            if(!ate)stamp(p,treasures[n],food,152,1,ink);
         }else{
-            int v=150+fd_sin(t/4)/80;
+            int period=610+n%4*80,phase=t%period;
+            int v=155-arc(phase,period,id==FLAN_PONG?7:5);
             fd_circle(p,u,v,2,ink);
-            if(id==FLAN_PONG)fd_rect(p,u-5,157,11,2,ink);
-            else for(int i=0;i<8;++i)if(i*8>u||hand<0)fd_rect(p,i*8,145,6,2,ink);
+            if(id==FLAN_PONG)fd_rect(p,u-5,158,11,2,ink);
+            else for(int i=0;i<w;i+=8){
+                int when=(hand>0?i+15:w+14-i)*3200/(w+30);
+                if(t<when||arc(when%period,period,5)<4)fd_rect(p,i-off,145,6,3,ink);
+            }
         }
         return;
     }
@@ -126,11 +377,21 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
         for(int k=0;k<8;++k)fd_rect(p,3+k*8,146,5,1+((k*7+beat+n)%12),ink);
         break;
     case FLAN_FIELD:case FLAN_ORBIT:case FLAN_CITY:
-        for(int k=0;k<4;++k){
-            int u=x-k*12,v=48+k*13+(x+off)/4;
-            fd_stroke(p,u,v,u-12,v-4,ink);fd_rect(p,u,v,3,3,ink);
+        if(n%3==0){
+            for(int i=0;i<4;++i){
+                int u=x-i*12,v=48+i*13+(x+off)/4;
+                fd_stroke(p,u,v,u-12,v-4,ink);fd_rect(p,u,v,3,3,ink);
+            }
+        }else if(n%3==1){
+            int v=65-fd_sin(t*128/3200)/11;
+            stamp(p,treasures[37],x,v,2,ink);
+            for(int i=0;i<3;++i)spark(p,x+fd_sin(t/5+i*85)/14,v+fd_sin(t/5+i*85+64)/20,1,ink);
+        }else{
+            int u=w-1-2*off-x;
+            stamp(p,treasures[21],u,98-t/53,2,ink);
+            for(int i=0;i<6;++i)spark(p,u+9+i*4,101-t/53+i*2,i%2,ink);
         }
-        stamp(p,treasures[n%2?21:29],x,48+(x+off)/4,2,ink);break;
+        break;
     case FLAN_LIFE:
         for(int k=0;k<6;++k)stamp(p,treasures[k%2?35:18],x-k*13,64+(x+off)/4+k*5,1,ink);
         break;
@@ -147,11 +408,23 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
         break;
     case FLAN_ABYSS:case FLAN_AQUARIUM:case FLAN_NUTRIA:case FLAN_CANALS:
     case FLAN_OTTER:case FLAN_OTTER_PORTRAIT:case FLAN_OTTER_FAMILY:case FLAN_PARADISE:
-        for(int i=0;i<5;++i){
-            int v=164-(t/20+i*17)%133;
-            fd_circle(p,20+fd_sin(t/14+i*23)/14,v,1+(i+n)%3,ink);
+        if(flan_design_is_otter(id)||id==FLAN_NUTRIA){
+            /* Drift along the water below the animal. */
+            stamp(p,treasures[n%3==1?18:10],x,132+fd_sin(t/6)/60,hand,ink);
+            for(int i=0;i<3;++i)fd_circle(p,x-7-i*5,129-i*4,1+i%2,ink);
+        }else if(n%3==0){
+            int j=w/2-off+fd_sin(t/11)/28;
+            stamp(p,treasures[id==FLAN_ABYSS?42:26],j,174-t/19,2,ink);
+            for(int i=0;i<4;++i)fd_circle(p,j+fd_sin(t/6+i*28)/25,174-t/19+9+i*7,i%3+1,ink);
+        }else{
+            int count=n%3==1?3:5;
+            int lead=t*(w+count*13+21)/3200-10;
+            for(int i=0;i<count;++i){
+                int u=lead-13*i;
+                int v=87+fd_sin(t/7-i*28)/17+i*5;
+                stamp(p,treasures[!i&&n%3==2?34:10],(hand>0?u:w-1-u)-off,v,i?hand:2*hand,ink);
+            }
         }
-        stamp(p,treasures[id==FLAN_ABYSS?26:n%3?10:18],x,y+40,2,ink);
         break;
     case FLAN_PLASMA:
         for(int i=0;i<5;++i){
@@ -160,11 +433,26 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
         }
         break;
     case FLAN_FOREST:
-        for(int i=0;i<6;++i)stamp(p,treasures[32],x-10*i,y+i*8,1,ink);
+        for(int i=0;i<8;++i){
+            int u=x-5*i,v=67+fd_sin(t/8-i*35)/10;
+            spark(p,u,v,(i+beat)%3,ink);
+        }
         break;
     case FLAN_ALLEY:case FLAN_RIDE:case FLAN_EXPRESS:
-        /* A roadside cameo follows the same pass across the two viewports. */
-        stamp(p,treasures[id==FLAN_RIDE?13:id==FLAN_EXPRESS?20:34],x,122+fd_sin(t/6)/24,2,ink);
+        /* A flight above the road instead of a floating land animal. */
+        if(n%3==0){
+            stamp(p,treasures[2],x,91-t/58,2,ink);
+            fd_stroke(p,x,97-t/58,x-4,110-t/58,ink);
+            stamp(p,treasures[id==FLAN_EXPRESS?20:18],x-4,112-t/58,1,ink);
+        }else if(n%3==1){
+            for(int i=-2;i<=2;++i){
+                int a=i<0?-i:i,u=x-a*10,v=56+i*8+fd_sin(t/8-a*24)/46;
+                for(int j=-1;j<=1;j+=2)fd_stroke(p,u,v,u+j*4,v-1+fd_sin(t/3-a*18)/75,ink);
+            }
+        }else{
+            stamp(p,treasures[5],x,87-arc(t,3200,36),2,ink);
+            for(int i=1;i<5;++i)fd_pixel(p,x-i*4,87-arc(t-i*85,3200,36),ink);
+        }
         break;
     }
     /* Legendary crossovers travel through the shared coordinate system. */
