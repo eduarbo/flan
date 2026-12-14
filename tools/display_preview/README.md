@@ -961,6 +961,15 @@ owner launches it. No system service or global dependency is installed.
 Retained servers are for local review; stop the verified PIDs in `server.pid`
 and `site-server.pid` when no longer needed.
 
+To open **Instalar** with an existing verified pair, set `ID` to its directory
+name under `build/firmware-configurations/` and run
+`python3 -B tools/display_preview/prepare_install.py "$ID"` from the repo root.
+Use `--port` for a different local site port. This regenerates the ignored
+`build/browser-site/configure/instalar.html` from the local site. Use the
+printed URL and check **Firmware verificado**, the layout and both displays.
+The active layout, language and build are scoped to this tab and build ID.
+Each write still requires device detection and manual confirmation.
+
 Schemas 3 and 4 use a finite action catalog in `firmware/keymaps/actions.json`.
 `firmware_customization.py` validates types, ranges and positions before generating
 the keymap; the browser mirrors this schema. Both preserve the upstream QMK
