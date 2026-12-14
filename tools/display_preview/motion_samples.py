@@ -31,6 +31,10 @@ def panel(workers, design, dark, i, scene=None, solo=False):
     if scene in ('paseo', 'cruce'):
         pace = 36 if scene == 'cruce' and i >= 450 else 60
         state.update(wpm=pace if i >= 8 else 0)
+    if isinstance(scene, int):
+        keys = max(0, i-8)*scene//96
+        state.update(wpm=scene if i >= 8 else 0, keys=keys, paw=keys % 2,
+                     handLeft=keys//2, handRight=(keys+1)//2)
     if scene == 'sorpresas':
         keys = i // 4
         now = state['now']
@@ -42,6 +46,48 @@ def panel(workers, design, dark, i, scene=None, solo=False):
     result = workers.render(dict(session=f'motion-{design}-{dark}-{int(solo)}', left=state, right=other), integer)
     left, right = (portrait(base64.b64decode(result[side]['frame'])) for side in ('left', 'right'))
     return left if solo else [a+b for a, b in zip(left, right)]
+
+
+def recorrido(wpm, count):
+    """Keep the native grid intact, with two independent pairs and two single panels."""
+    name = f'barrio-{wpm}ppm.mp4'
+    workers = Workers()
+    widths = (136, 68, 136, 68)
+    previous = None
+    peak = [(0, 0)] * 4
+    with tempfile.TemporaryDirectory(prefix='flan-motion-') as tmp:
+        raw = Path(tmp)/'walk.gray'
+        try:
+            with raw.open('wb') as stream:
+                for i in range(count+8):
+                    views = [panel(workers, 31, k//2, i, wpm, bool(k%2)) for k in range(4)]
+                    if i < 8:
+                        continue
+                    # Check motion below the header, excluding the status band.
+                    now = [int.from_bytes(bytes(v for row in view[28:144] for v in row), 'big')
+                           for view in views]
+                    if previous is not None:
+                        for k, width in enumerate(widths):
+                            changed = (now[k]^previous[k]).bit_count()//8
+                            assert 0 < changed < width*116//2, (wpm, k, i, changed)
+                            peak[k] = max(peak[k], (changed, i-8))
+                    previous = now
+                    for k in (0, 2):
+                        if k:
+                            stream.write(bytes([112])*(208*4))
+                        for a, b in zip(views[k], views[k+1]):
+                            stream.write(bytes(a+[112]*4+b))
+        finally:
+            workers.close()
+        assert raw.stat().st_size == count*208*324
+        video = Path(tmp)/name
+        subprocess.run(['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pixel_format', 'gray',
+                        '-video_size', '208x324', '-framerate', '8', '-i', str(raw),
+                        '-vf', 'scale=416:648:flags=neighbor', '-c:v', 'libx264', '-crf', '12',
+                        '-threads', '2', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+                        str(video)], check=True)
+        (OUT/name).write_bytes(video.read_bytes())
+        print(name, count, 'frames. Peak pixel change and frame', peak, flush=True)
 
 
 # Twelve native pairs taken from the walk, including both waterfronts.
@@ -100,7 +146,14 @@ def capture(name, designs, start, count, scene=None, scale=3):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--barrio', action='store_true', help='Capture native-resolution street and surprise samples')
-    if parser.parse_args().barrio:
+    parser.add_argument('--recorrido', action='store_true', help='Record both street routes and widths at 60 and 150 WPM')
+    args = parser.parse_args()
+    if args.recorrido:
+        recorrido(60, 1200)
+        recorrido(150, 352)
+        if not args.barrio:
+            raise SystemExit
+    if args.barrio:
         capture('barrio-paseo.gif', [(31, 0), (31, 1)], 8, 684, 'paseo', 1)
         capture('barrio-cruce.gif', [(31, 0), (31, 1)], 465, 114, 'cruce', 1)
         capture('barrio-sorpresas.gif', [(31, 0), (31, 1)], 8, 276, 'sorpresas', 1)

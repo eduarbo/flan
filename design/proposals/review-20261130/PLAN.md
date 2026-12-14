@@ -1,5 +1,46 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Continuidad en movimiento · 13 de diciembre de 2026
+
+Partida local `68e6930`. La revisión del cruce y los fotogramas individuales
+no detectaron la desaparición de los árboles del canal ni la entrada de
+los rótulos a tamaño de lectura. Revisar las dos secuencias de cada zona y
+los encuentros de principio a fin, con una y dos ventanas de 68 × 160,
+ambos temas y varias velocidades. Mantener las historias, las acciones, la
+sincronía, los límites de consumo y el instalador local. Comparar el paso
+por las fachadas y los cambios de zona entre cuadros consecutivos.
+
+La causa del corte era retirar las figuras a una distancia fija, aunque
+todavía ocuparan parte del cuadro. La proyección ahora separa la posición
+de los pies, la talla y el desplazamiento lateral. Los puestos, vehículos,
+árboles y edificios se acercan desde el punto de fuga y salen por el borde.
+Se estabilizó el horizonte al correr y se conservaron los desniveles y
+el giro a la orilla. Las aves y el globo se despegan del suelo. El confeti
+entra por arriba y sale por abajo. Se conserva el límite de 8 fps en batería.
+
+Para reproducir el recorrido completo con los binarios nativos actualizados,
+ejecutar `python3 -B tools/display_preview/motion_samples.py --recorrido`.
+En `build/display-preview/`, `barrio-60ppm.mp4` y `barrio-150ppm.mp4`
+muestran dos vueltas con las 48 situaciones de las diez zonas. Se ven el
+par y la pantalla individual de día y de noche. El análisis compara la zona
+de animación entre cuadros consecutivos y señala los máximos para inspección.
+
+Se compararon 6,200 pares de cuadros consecutivos en las cuatro vistas.
+En las 216 proyecciones aisladas del dibujo común se contaron hasta 12
+píxeles al entrar y 34 al salir. Las 80 pruebas de cambio de zona pasaron
+con el reloj ambiental fijo. El confeti se comprobó en 113 fases por ancho.
+Los diez cuadros de video distintos tras optimizar la pila y corregir
+el confeti coinciden con la entrada y la salida de ese efecto en la feria.
+
+El listado de luces se guarda en la memoria ya reservada para la escena.
+La estimación estática máxima del renderizador bajó de 1,764 bytes en el
+primer intento a 1,504. El binario de referencia usa 2,160 bytes más de flash
+por mitad que `68e6930` con la misma RAM. Pasaron las pruebas nativas con
+sanitizadores, las 7,252 comparaciones del simulador y las pruebas ARM del
+perfil de Eduardo. Se verificaron las descargas del instalador y el ZIP con
+respaldo local según `firmware/v1/README.md`. Falta observar la legibilidad,
+sincronía y consumo en el teclado físico. Sin flasheo ni publicación.
+
 ## Callejón mexicano · 13 de diciembre de 2026
 
 Partida local `7495142`. El circuito de 28 fachadas repite el orden de los

@@ -6,10 +6,13 @@
 struct flan_input;
 /* Phase is Q8 scene milliseconds at the last input, never at the last frame. */
 struct flan_panorama_clock { uint64_t phase; uint32_t at; uint16_t from,target; bool started; };
+struct flan_alley_light { int16_t x, h, z, r, sx, y0, y1; };
 struct flan_panorama {
     struct flan_panorama_clock clocks[9];
     uint8_t *pixels;
     int ox, ink, origin, art_bottom, hunt_x, hunt_y, hunt_a;
+    /* Per-frame scratch fits inside the scene union. Only clocks are checkpointed. */
+    struct flan_alley_light lights[14];
 };
 /* Ordered inputs use the shared scene clock. Drawing ahead does not commit time.
  * false: an invalid study or input older than the last accepted change; replay/resync is required. */

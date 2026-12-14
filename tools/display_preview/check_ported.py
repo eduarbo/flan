@@ -124,7 +124,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-13. Ten neighborhoods, local stories and surprise visits.
 # Flash 486,052 / 438,624 (+16,052 / +16,052 B), RAM unchanged at 65,872 / 49,004.
 # Right delta 176,084 B plus the same 276 B of headroom.
-DISPLAY_ALLOWANCE = 176_360
+# 2026-12-13. Continuous approaches and exits, separate skyline and shop frames.
+# Flash 488,212 / 440,784 (+2,160 B each), RAM unchanged at 65,872 / 49,004.
+# Right delta 178,244 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 178_520
 
 
 def resources(path, nm):

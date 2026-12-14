@@ -10,11 +10,8 @@
  * One unit is 5 cm, the eyes are at 32 and the street is 2 * AW wide. */
 #define AW 34
 #define ACELL 64
-#define ALIGHTS 14
 #define ANEAR (18*16)
-struct alley_light{int16_t x,h,z,r,sx,y0,y1;};
-struct alley{struct flan_panorama *ctx;int cx,cy,f,night,sub,lights,tree,ya,yb,yia,yib;uint32_t dist;
- struct alley_light light[ALIGHTS];};
+struct alley{struct flan_panorama *ctx;int cx,cy,f,night,sub,lights,tree,ya,yb,yia,yib;uint32_t dist;};
 static int alley_fd(int a,int b){return a>=0?a/b:-((b-1-a)/b);}
 /* Depths are sixteenths of a unit from the eyes. */
 static int alley_x(const struct alley *a,int x,int z){return a->cx+x*a->f*16/z;}
@@ -29,7 +26,8 @@ static int alley_lit(const struct alley *a,int y,int b){
  return b<8?0:y>=a->yia&&y<a->yib?b:y>=a->ya&&y<a->yb&&b>8?8:0;
 }
 static void alley_span(struct alley *a,int x,int y0,int y1,int b,int emit){
- if(y0<28)y0=28;if(y1>a->ctx->art_bottom)y1=a->ctx->art_bottom;
+ if(y0<28)y0=28;
+ if(y1>a->ctx->art_bottom)y1=a->ctx->art_bottom;
  for(;y0<y1;++y0)alley_px(a,x,y0,emit?b:alley_lit(a,y0,b));
 }
 static int alley_black(const struct alley *a){return a->night?0:16;}
@@ -101,7 +99,7 @@ static void alley_part(struct alley *a,const struct alley_part *p,int x,int d,in
 static void alley_light_column(struct alley *a,int dir,int d,int z){
  /* Each lamp lights a disc of this wall; the column crosses it in one span. */
  a->ya=a->yia=200;a->yb=a->yib=0;
- if(a->night)for(int i=0;i<a->lights;++i){const struct alley_light *l=&a->light[i];
+ if(a->night)for(int i=0;i<a->lights;++i){const struct flan_alley_light *l=&a->ctx->lights[i];
   int gap=z-l->z;if(gap<0)gap=-gap;if((l->x>0)!=(dir>0)||gap>=l->r)continue;
   for(int ring=0;ring<2;++ring){int r=ring?l->r*3/4:l->r;if(gap>=r)break;
    int hh=root_i(r*r-gap*gap),y0=alley_wy(a,d,l->h+hh),y1=alley_wy(a,d,l->h-hh);
@@ -143,8 +141,8 @@ static void alley_glyph(struct flan_panorama *ctx,int x,int y,int s,unsigned id)
  for(int r=0;r<5;++r)for(int c=0;c<5;++c)if(g>>(24-r*5-c)&1)rect(ctx,x+c*s,y+r*s,s,s,0);
 }
 static void alley_add(struct alley *a,int x,int h,int z,int r){
- if(a->lights>=ALIGHTS||z<=-r)return;
- struct alley_light *l=&a->light[a->lights++];*l=(struct alley_light){.x=(int16_t)x,.h=(int16_t)h,.z=(int16_t)z,.r=(int16_t)r};
+ if(a->lights>=(int)(sizeof a->ctx->lights/sizeof *a->ctx->lights)||z<=-r)return;
+ struct flan_alley_light *l=&a->ctx->lights[a->lights++];*l=(struct flan_alley_light){.x=(int16_t)x,.h=(int16_t)h,.z=(int16_t)z,.r=(int16_t)r};
  if(z<20)return;
  /* A wet street stretches every light towards the feet. */
  int foot=alley_y(a,0,z*16),mirror=alley_y(a,-h,z*16);
@@ -290,7 +288,8 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
   * One step every 14 units; the bob follows distance, so slowing down settles it. */
  a.cx=width/2+fd_sin((int)(t%1540u)*256/1540)/200;a.cy=99+fd_sin((int)(t%770u)*256/770)/171;
  int x0=ctx->ox,x1=ctx->ox+68;uint32_t c0=a.dist/ACELL;
- if(speed>950){a.cx=width/2;a.cy=99+wave((int)(wall/2),1);}
+ if(mexico){a.cx=width/2;a.cy=99;}
+ else if(speed>950){a.cx=width/2;a.cy=99+wave((int)(wall/2),1);}
  if(mexico){mx_camera(&a,mx_lot(c0));if(a.night)mx_lights(&a,c0);}
  else if(a.night)for(int i=0;i<9;++i)for(int dir=-1;dir<=1;dir+=2)alley_lights(&a,c0+(unsigned)i,dir);
  else for(int i=0;i<7;++i)for(int dir=-1;dir<=1;dir+=2)if(alley_cell(c0+(unsigned)i,dir).type==5)a.tree=1;
@@ -311,13 +310,13 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
  uint32_t last=0;int resolved=3*32*a.f;
  for(int dy=1;a.cy+dy<ctx->art_bottom;++dy){int y=a.cy+dy,z16=32*a.f*16/dy,z=z16>>4,half=AW*dy/32;
   int left=a.cx-half,right=a.cx+half;
-  for(int ring=0;ring<2;++ring)for(int i=0;i<a.lights;++i){const struct alley_light *l=&a.light[i];
+  for(int ring=0;ring<2;++ring)for(int i=0;i<a.lights;++i){const struct flan_alley_light *l=&ctx->lights[i];
    int r=ring?l->r*3/4:l->r,gap=z-l->z;if(gap<0)gap=-gap;if(gap>=r)continue;
    int hw=root_i(r*r-gap*gap),lo=fd_clamp(l->x-hw,-AW,AW),hi=fd_clamp(l->x+hw,-AW,AW);
    int from=fd_clamp(a.cx+alley_fd(lo*dy,32),x0,x1),to=fd_clamp(a.cx+alley_fd(hi*dy,32)+1,x0,x1);
    for(int x=from;x<to;++x)alley_px(&a,x,y,ring?16:8);
   }
-  for(int i=0;i<a.lights;++i){const struct alley_light *l=&a.light[i];
+  for(int i=0;i<a.lights;++i){const struct flan_alley_light *l=&ctx->lights[i];
    if(y<l->y0||y>=l->y1)continue;
    if(y>=l->y1-2)for(int x=l->sx-1;x<=l->sx+1;++x)alley_px(&a,x,y,16);
    else if((y-l->y0)%3!=2)alley_px(&a,l->sx,y,16);

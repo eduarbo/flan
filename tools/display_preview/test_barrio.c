@@ -113,6 +113,93 @@ static void pinata(void){
         }
     }
 }
+/* Inspect the ink left by one projected encounter, without mistaking
+ * movement in the background for a figure leaving the viewport. */
+static void passes(void){
+    uint8_t p[FLAN_FRAME_BYTES];
+    int sequences=0,largestEntry=0,largestExit=0;
+    for(int pair=0;pair<2;++pair)for(int dark=0;dark<2;++dark){
+        bool seen[MX_EVENTS]={0};
+        for(unsigned n=0;n<160;n++){
+            struct mx_lot l=mx_lot(n);
+            if(!l.event)continue;
+            seen[l.event]=true;
+            if(l.event==TREN||l.event==LANCHA||l.event==TRAJINERA||
+               l.event==TENIS||l.event==PLATILLO||l.event==LUCES)continue;
+            int previous=0,peak=0;
+            /* Use the renderer's full 1/16-unit precision close to the eye.
+             * Two whole units there could move an entire bell tower past the edge. */
+            for(int z=440*16;z>=10*16;z-=z>80*16?32:1){
+                int count=0,beat=(440*16-z)/128;
+                struct flan_panorama ctx={.pixels=p,.ink=dark,.art_bottom=160};
+                struct alley a={.ctx=&ctx,.cx=pair?68:34,.cy=99,.f=pair?85:61,.night=dark};
+                int location=(int)n*64+36+(int)(l.seed%11)-z/16;
+                a.dist=location>0?(unsigned)location:0;
+                mx_camera(&a,mx_lot(a.dist/64));
+                for(int side=0;side<=pair;++side){
+                    ctx.ox=side*68;
+                    memset(p,dark?0:255,sizeof p);
+                    mx_encounter(&a,l,z,beat);
+                    for(unsigned j=0;j<sizeof p;j++)count+=__builtin_popcount(p[j]^(dark?0:255));
+                }
+                if(!peak&&count>largestEntry)largestEntry=count;
+                if(count>peak)peak=count;
+                if(!count&&previous>largestExit)largestExit=previous;
+                /* A foreground drawing must be off-screen before culling.
+                 * The test deliberately samples the final two depth units. */
+                assert(z>12*16||count==0);
+                previous=count;
+            }
+            assert(peak>0);++sequences;
+        }
+        for(int event=1;event<MX_EVENTS;event++)assert(seen[event]);
+    }
+    printf("Passes: %d silhouettes, largest first/last sample %d/%d pixels\n",sequences,largestEntry,largestExit);
+    assert(largestEntry<24&&largestExit<64);
+}
+/* The moving shower must clear the frame on both sides of its lot. */
+static void shower(void){
+    uint8_t p[FLAN_FRAME_BYTES];
+    struct mx_lot lot={.zone=FERIA,.event=CONFETI,.len=8,.index=6};
+    for(int pair=0;pair<2;pair++)for(unsigned tick=0;tick<113;tick++){
+        struct flan_panorama ctx={.pixels=p,.ink=0,.art_bottom=160};
+        struct alley a={.ctx=&ctx,.f=pair?85:61};
+        for(int i=0;i<3;i++){
+            a.dist=i==0?0:i==1?32:63;
+            int count=0;
+            for(int side=0;side<=pair;side++){
+                ctx.ox=side*68;
+                memset(p,255,sizeof p);
+                mx_weather(&a,lot,tick*18,994);
+                for(unsigned j=0;j<sizeof p;j++)count+=__builtin_popcount(p[j]^255);
+            }
+            assert((count>0)==(i==1));
+        }
+    }
+}
+static void transitions(void){
+    uint8_t before[FLAN_FRAME_BYTES],after[FLAN_FRAME_BYTES];
+    int joins=0,peak=0;
+    for(int pair=0;pair<2;++pair)for(int dark=0;dark<2;++dark){
+        for(unsigned n=1;n<161;n++){
+            if(mx_lot(n).index)continue;
+            unsigned at=n*64*55;
+            int delta=0;
+            for(int side=0;side<=pair;side++){
+                struct flan_panorama p={.ink=dark,.ox=side*68,.art_bottom=160};
+                memset(before,0,sizeof before);memset(after,0,sizeof after);
+                p.pixels=before;alley_walk(&p,at-1,pair,true,at/4,994);
+                p.pixels=after;alley_walk(&p,at,pair,true,at/4,994);
+                for(unsigned i=0;i<sizeof before;i++)delta+=__builtin_popcount(before[i]^after[i]);
+            }
+            /* Keep ambient time fixed. Crossing a block boundary must not
+             * replace more than 5% of the visible scene in one millisecond. */
+            if(peak<delta)peak=delta;
+            assert(delta*20<=68*132*(pair+1));++joins;
+        }
+    }
+    printf("Block joins: %d, maximum %d changed pixels\n",joins,peak);
+}
 static void frames(void){
     uint8_t a[FLAN_FRAME_BYTES],b[FLAN_FRAME_BYTES];
     struct flan_panorama p={0};
@@ -147,4 +234,4 @@ static void frames(void){
         }
     }
 }
-int main(void){route();crossing();camera();pinata();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}
+int main(void){route();crossing();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}
