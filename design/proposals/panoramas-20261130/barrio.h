@@ -86,8 +86,6 @@ static const struct alley_part mx_parts[]={
  {BALCON,31,57,11,34,0,12,AF_EMIT|AF_FRAME,0},
  {BALCON,6,26,53,81,4,16,AF_EMIT|AF_FRAME|AF_SPLIT,10},
  {BALCON,38,58,53,81,4,16,AF_EMIT|AF_FRAME|AF_SPLIT,10},
- {BALCON,2,62,50,63,16,12,AF_EMIT|AF_FRAME|AF_BARS,5},
- {BALCON,1,63,47,51,0,0,0,0},
  {PATIO,8,34,0,31,4,12,AF_FRAME|AF_EMIT|AF_BARS,4},
  {PATIO,36,64,16,32,16,12,AF_FRAME|AF_EMIT|AF_BARS,6},
  {PORTAL,10,54, 6,50,4,16,AF_EMIT|AF_ROUND|AF_FRAME,0},
@@ -182,9 +180,85 @@ static __attribute__((noinline)) void mx_outlook(struct alley *a,struct mx_lot l
  }
  alley_px(a,x,base,ink);
 }
+/* Ochava at the mouth of a street. Both sets of rays (from the
+ * opening and from the first bay) hit the same 45-degree doorway.
+ * In world units Z + |X| = corner + AW + MX_CUT. */
+enum { MX_CUT=18 };
+static __attribute__((noinline)) void mx_ochava(struct alley *a,int dir,int d,int corner,int roof){
+ int z=(corner+16*(AW+MX_CUT))*a->f/(a->f+d);
+ int v=fd_clamp((d*z+8*a->f)/(16*a->f)-AW,0,MX_CUT);
+ int x=a->cx+dir*d,top=alley_y(a,roof,z),base=alley_y(a,0,z);
+ int edge=!v||v==MX_CUT,ink=a->night?16:0;
+ alley_span(a,x,top,base,edge?ink:a->night?8:16,1);
+ alley_span(a,x,top,alley_y(a,roof-4,z),0,1);alley_px(a,x,top,ink);
+ alley_span(a,x,alley_y(a,5,z),base,0,1);
+ int i=abs(v-MX_CUT/2);
+ if(i<=7){
+  int h=(roof==34?20:31)+root_i(49-i*i);
+  alley_span(a,x,alley_y(a,h,z),base,0,1);
+  if(i<6){
+   int y=alley_y(a,h-3,z);
+   alley_span(a,x,y,alley_y(a,h-8,z),16,1);
+   if(i&&v>5)alley_span(a,x,alley_y(a,h-10,z),alley_y(a,4,z),a->night?16:8,1);
+  }
+  if(roof>80){
+   alley_span(a,x,alley_y(a,79,z),alley_y(a,54,z),0,1);
+   if(i<5&&i)alley_span(a,x,alley_y(a,74,z),alley_y(a,57,z),16,1);
+  }
+ }
+ alley_px(a,x,base,ink);
+}
+/* Extend the end building out to the second row. The cross street has
+ * constant z, while the long facade meets the same corner at x = +/-AW.
+ * Skip the whole opening in one step, even across several empty lots. */
+static __attribute__((noinline)) void mx_endwall(struct alley *a,struct mx_lot l,int dir,int d,int z,int u,int high){
+ int open=!high,steps=open?l.len-l.index-(l.zone!=COSTA):1;
+ int gap=steps*ACELL*16-u,end=z+gap,scale=a->f*16;
+ int v=gap*d/scale;
+ if(v>=116-AW||high>=91)return;
+ unsigned n=(a->dist*16u+a->sub+end)/(ACELL*16);
+ struct mx_lot next=mx_lot(n);
+ int face=mx_face(next,dir);
+ if(face==ABIERTO)return;
+ int roof=mx_roof(next,face);
+ if(roof<=high)return;
+ if(open&&v<MX_CUT){mx_ochava(a,dir,d,end,roof);return;}
+ int x=a->cx+dir*d,top=alley_y(a,roof,end),base=alley_y(a,0,end);
+ int clip=open?base:alley_wy(a,d,high);
+ if(top>=clip)return;
+ int ink=a->night?16:0;
+ /* The coping casts a shadow on the return. A recessed window has a
+  * dark reveal on one side and a sunlit sill on the opposite side. */
+ alley_span(a,x,top,clip,a->night?4:8,1);
+ alley_span(a,x,top,alley_y(a,roof-6,end),0,1);
+ alley_px(a,x,top,ink);alley_px(a,x,alley_y(a,roof-3,end),16);
+ if(open){
+  alley_span(a,x,alley_y(a,6,end),base,0,1);
+  alley_px(a,x,base,ink);
+ }
+ int bay=(v-(open?MX_CUT:0))%32;
+ if(bay<4||bay>27)return;
+ for(int level=0;level<=(face==BALCON);level++){
+  int h=level?49:0;
+  if(!open&&h+38<=high)continue;
+  int arch=face==PORTAL||face==PATIO;
+  int lintel=h+(face==PATIO?18:37);
+  int i=abs(bay-16);
+  if(arch)lintel+=root_i(144-i*i);
+  int sill=alley_y(a,h+(face==PATIO?7:12),end);
+  alley_span(a,x,alley_y(a,lintel,end),sill,0,1);
+  if(bay>8&&bay<26&&bay!=17){
+   int y=alley_y(a,lintel-5,end);
+   alley_span(a,x,y,sill-1,16,1);
+   if(face==TALLER||face==CORTINA||face==BALCON)alley_px(a,x,(sill+y*2)/3,0);
+  }
+  alley_px(a,x,sill,16);
+ }
+}
 /* A clear side street, a low railing or water beyond the kerb. Cast at
  * wall depth so the openings grow towards us before we enter a square. */
-static void mx_edge(struct alley *a,struct mx_lot lot,int x,int d,int u){
+static void mx_edge(struct alley *a,struct mx_lot lot,int dir,int d,int z,int offset){
+ int x=a->cx+dir*d,u=offset/16;
  int base=alley_wy(a,d,0),c=a->night;
  if(lot.zone!=COSTA)mx_outlook(a,lot,x,d,u);
  if(lot.zone==COSTA){
@@ -193,6 +267,9 @@ static void mx_edge(struct alley *a,struct mx_lot lot,int x,int d,int u){
   alley_px(a,x,y,c?16:0);
   for(int j=3;j<base-y;j+=3)
    if(((x+wave(j*11+(int)(a->dist/3),13))/4+j)%5==0)alley_px(a,x,y+j,c?16:0);
+ }
+ mx_endwall(a,lot,dir,d,z,offset,0);
+ if(lot.zone==COSTA){
   int rail=alley_wy(a,d,13);
   alley_span(a,x,rail,rail+1,c?16:0,1);
   if(u%16<2)alley_span(a,x,rail,base,c?16:0,1);
@@ -329,8 +406,13 @@ static void mx_wall(struct alley *a,int dir,int d){
  unsigned w=a->dist*16u+a->sub+z;
  struct mx_lot lot=mx_lot(w/(ACELL*16));
  int f=mx_face(lot,dir),u=w%(ACELL*16),du=z/d+1,j=u/16;
- if(f==ABIERTO){mx_edge(a,lot,x,d,j);return;}
+ if(f==ABIERTO){mx_edge(a,lot,dir,d,z,u);return;}
  int high=mx_roof(lot,f),top=alley_wy(a,d,high),base=alley_wy(a,d,0);
+ if(j<MX_CUT&&(lot.index==0||lot.index+1==lot.len)&&w>=ACELL*16&&
+    !mx_wired(w/(ACELL*16)-1,dir)){
+  mx_ochava(a,dir,d,z-u,high);return;
+ }
+ mx_endwall(a,lot,dir,d,z,u,high);
  alley_light_column(a,dir,d,z/16);
  int lit=(lot.seed&(dir>0?2:4))||f==TIENDA||f==PORTAL||f==TALLER;
  int finish=(lot.seed&(dir>0?128:64))?12:16;
@@ -627,11 +709,48 @@ static void mx_cables(struct alley *a,int z,int beat,bool shirts){
   }
  }
 }
+/* Project the underside, the front rail and the short return separately.
+ * The railing is nearer the eye than the French windows behind it. */
+static __attribute__((noinline)) void mx_balcony(struct alley *a,int side,int z0,int start){
+ int near=z0+start*16,far=z0+62*16;
+ if(far<ANEAR||near>410*16)return;
+ if(near<ANEAR)near=ANEAR;
+ struct flan_panorama *ctx=a->ctx;
+ int wall=side*AW,rail=side*(AW-9);
+ int x=alley_x(a,rail,near),u=alley_x(a,rail,far),b=alley_x(a,wall,near);
+ if((x<ctx->ox&&b<ctx->ox&&u<ctx->ox)||(x>=ctx->ox+68&&b>=ctx->ox+68&&u>=ctx->ox+68))return;
+ int y=alley_y(a,47,near),v=alley_y(a,47,far);
+ /* Column spans avoid a second polygon buffer and clip to this panel. */
+ int back=alley_x(a,wall,far),h=alley_y(a,51,near),g=alley_y(a,51,far);
+ for(int j=u;side*(b-j)>=0;j+=side){
+  if(j<ctx->ox||j>=ctx->ox+68)continue;
+  int d=abs(j-a->cx),front=side*(x-j)>0;
+  int low=front?a->cy+alley_fd(-15*d,AW-9):y;
+  int rear=side*(back-j)>0?v:alley_wy(a,d,47);
+  alley_span(a,j,low,rear,4,1);
+  alley_px(a,j,rear,a->night?16:0);
+  if(front)alley_span(a,j,a->cy+alley_fd(-19*d,AW-9),low,12,1);
+ }
+ line(ctx,x,y,u,v,ctx->ink);line(ctx,x,h,u,g,ctx->ink);
+ line(ctx,x,y,b,y,ctx->ink);
+ int r=alley_y(a,64,near),s=alley_y(a,64,far);
+ line(ctx,x,r,b,r,ctx->ink);line(ctx,b,r,b,y,ctx->ink);line(ctx,x,h,b,h,ctx->ink);
+ line(ctx,x,r,u,s,ctx->ink);line(ctx,x,r,x,h,ctx->ink);
+ for(int i=62;i>start;i-=6){
+  int z=z0+i*16;if(z<=near)break;
+  int post=alley_x(a,rail,z);
+  line(ctx,post,alley_y(a,64,z),post,alley_y(a,51,z),ctx->ink);
+ }
+}
 static __attribute__((noinline)) void mx_front(struct alley *a,struct mx_lot l,int side,int z0){
  struct flan_panorama *ctx=a->ctx;
  int face=mx_face(l,side),z=z0+35*16,q=z>12*16?a->f*256/z:0;
  if(z>330*16)q=fd_clamp(q,0,fd_clamp((458*16-z)/512,0,4));
  if(face==ABIERTO)return;
+ if(face==BALCON){
+  unsigned n=(a->dist*16u+a->sub+z0)/(ACELL*16);
+  mx_balcony(a,side,z0,n&&!mx_wired(n-1,side)?MX_CUT:2);
+ }
  if(q>=1&&face==PATIO&&l.event!=TEMPLO&&l.event!=GATOS&&l.event!=LADRON&&l.event!=SIESTA){
   /* A jacaranda behind the iron gate. */
   int x=alley_x(a,side*33,z),y=alley_y(a,68,z),r=q;

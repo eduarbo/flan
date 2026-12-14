@@ -31,6 +31,9 @@ def panel(workers, design, dark, i, scene=None, solo=False):
     if scene in ('paseo', 'cruce'):
         pace = 36 if scene == 'cruce' and i >= 450 else 60
         state.update(wpm=pace if i >= 8 else 0)
+    if scene == 'fractales':
+        # With idle hands these three presses advance the shared dial by one each.
+        state['toss'] = sum(i >= t for t in (125, 240, 363))
     if scene == 'pesca':
         # Ease into the fishing pass with the normal typing clock.
         keys = min(i, 186)//2 + max(0, i-186)//16
@@ -51,6 +54,34 @@ def panel(workers, design, dark, i, scene=None, solo=False):
     result = workers.render(dict(session=f'motion-{design}-{dark}-{int(solo)}', left=state, right=other), integer)
     left, right = (portrait(base64.b64decode(result[side]['frame'])) for side in ('left', 'right'))
     return left if solo else [a+b for a, b in zip(left, right)]
+
+
+def encode(raw, name, width, height, scale):
+    video = raw.parent/name
+    subprocess.run(['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pixel_format', 'gray',
+                    '-video_size', f'{width}x{height}', '-framerate', '8', '-i', str(raw),
+                    '-vf', f'scale={width*scale}:{height*scale}:flags=neighbor', '-c:v', 'libx264',
+                    '-crf', '12', '-threads', '2', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+                    str(video)], check=True)
+    (OUT/name).write_bytes(video.read_bytes())
+
+
+def fractales():
+    """A minute on the linked displays, with the normal action key changing the dive."""
+    with tempfile.TemporaryDirectory(prefix='flan-motion-') as tmp:
+        raw = Path(tmp)/'fractales.gray'
+        workers = Workers()
+        try:
+            with raw.open('wb') as stream:
+                for i in range(480):
+                    frame = panel(workers, 32, 1, i, 'fractales')
+                    for row in frame:
+                        stream.write(bytes(row))
+        finally:
+            workers.close()
+        assert raw.stat().st_size == 480*136*160
+        encode(raw, 'fractales.mp4', 136, 160, 5)
+        print('fractales.mp4 480 frames')
 
 
 def recorrido(wpm, count):
@@ -85,13 +116,7 @@ def recorrido(wpm, count):
         finally:
             workers.close()
         assert raw.stat().st_size == count*208*324
-        video = Path(tmp)/name
-        subprocess.run(['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pixel_format', 'gray',
-                        '-video_size', '208x324', '-framerate', '8', '-i', str(raw),
-                        '-vf', 'scale=416:648:flags=neighbor', '-c:v', 'libx264', '-crf', '12',
-                        '-threads', '2', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-                        str(video)], check=True)
-        (OUT/name).write_bytes(video.read_bytes())
+        encode(raw, name, 208, 324, 2)
         print(name, count, 'frames. Peak pixel change and frame', peak, flush=True)
 
 
@@ -152,7 +177,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--barrio', action='store_true', help='Capture native-resolution street and surprise samples')
     parser.add_argument('--recorrido', action='store_true', help='Record both street routes and widths at 60 and 150 WPM')
+    parser.add_argument('--fractales', action='store_true', help='Record four linked fractal dives at 8 fps')
     args = parser.parse_args()
+    if args.fractales:
+        fractales()
+        if not (args.recorrido or args.barrio):
+            raise SystemExit
     if args.recorrido:
         recorrido(60, 1200)
         recorrido(150, 352)

@@ -130,7 +130,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-13. Anglers, projected plazas, tent rows and landmark depth.
 # Flash 491,284 / 443,856 (+3,072 B each), RAM unchanged at 65,872 / 49,004.
 # Right delta 181,316 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 181_592
+# 2026-12-13. Street returns, chamfered entrances and projecting balconies.
+# Flash 493,328 / 445,900 (+2,044 B each), RAM unchanged at 65,872 / 49,004.
+# Right delta 183,360 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 183_636
 
 
 def resources(path, nm):

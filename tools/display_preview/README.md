@@ -1356,6 +1356,10 @@ Run `python3 -B tools/display_preview/motion_samples.py` with ImageMagick
 and the current native companions build. It checks frame counts and dimensions
 and saves `barrio.gif` (day and night), `fractales.gif`, `ojos.gif` and
 `acuario.gif` under `build/display-preview/`. These are simulated panel pixels.
+Use `--fractales` with FFmpeg to record `fractales.mp4`, a one-minute
+paired Julia dive. Three simulated action presses at frames 125, 240 and
+363 advance through the four routes. Capture at 8 fps and enlarge the
+136 × 160 pixels fivefold by nearest neighbor.
 Use `--barrio` to capture the street and surprise samples at 8 fps. The native
 pair walks at 60 WPM for 88 s in `barrio-paseo.gif` (day beside night).
 `barrio-escenas.png` shows twelve moments from the same walk.
@@ -1387,13 +1391,46 @@ edges of the display. Special drawings such as the boats, loose shoes, UFO
 and cables also appear in the full video runs.
 The fishing check measures the rod tip and the edges of the wake and pier on
 both banks. The plaza test compares the cornice and base of both wings at
-two depths. The crossing test follows both projected rails across the viewport, then
+two depths. The corner test probes the roof and footing across the return
+wall and the diagonal doorway at three approach distances. The open lots
+share one end wall, clipped by the nearer fence or railing. Upper stories
+continue over adjoining low roofs. Balcony slabs and rails project nine
+world units in front of the windows.
+The crossing test follows both projected rails across the viewport, then
 checks the first and last occupied columns of the train. The camera turns
 toward the water to make space for the fishing panga and the trajinera.
 The route derives from distance in the existing panorama clock. Entering the
 design chooses a starting point on the authority. Pairing mid-walk preserves
 that distance. At rest the camera coasts to a stop while the ambient clock
 moves the dog and weather subject to the existing power policy.
+
+<details>
+<summary>Compare six approaches at 60 WPM on macOS</summary>
+
+Start with `barrio-60ppm.mp4` from the `ff3c0ff` native build using
+`--recorrido`. Run the following from the repository root with the updated
+native binaries. The 24-second comparison preserves the original frame
+rate and uses the same paired view and theme on both sides.
+
+```sh
+(
+  set -eu
+  tmp=$(mktemp -d -t flan-motion)
+  trap 'python3 -c "import shutil,sys;shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
+  out=build/display-preview
+  cp "$out/barrio-60ppm.mp4" "$tmp/antes.mp4"
+  python3 -B tools/display_preview/motion_samples.py --recorrido --fractales
+  magick -size 1104x56 xc:'#192120' -font '/System/Library/Fonts/Supplemental/Arial Bold.ttf' -pointsize 23 -gravity center -fill white -annotate -280+0 'ANTES' -fill '#a6f1d5' -annotate +280+0 'AHORA' "$tmp/title.png"
+  shots="crop=272:320:0:'if(between(n,135,166)+gte(n,420),328,0)',select='between(n,74,105)+between(n,135,166)+between(n,201,232)+between(n,336,367)+between(n,420,451)+between(n,480,511)',setpts=N/(8*TB),scale=544:640:flags=neighbor,setsar=1"
+  ffmpeg -v error -threads 2 -i "$tmp/antes.mp4" -threads 2 -i "$out/barrio-60ppm.mp4" -loop 1 -framerate 8 -i "$tmp/title.png" \
+    -filter_complex_threads 2 -filter_complex "[0:v]${shots},pad=560:640:0:0:0x192120[a];[1:v]${shots}[b];[a][b]hstack[p];[2:v]format=yuv420p[t];[t][p]vstack=shortest=1" \
+    -c:v libx264 -threads 2 -crf 12 -pix_fmt yuv420p -movflags +faststart "$tmp/barrio-esquinas.mp4"
+  test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$tmp/barrio-esquinas.mp4")" = 192
+  cp "$tmp/barrio-esquinas.mp4" "$out/"
+)
+```
+
+</details>
 
 `test_ported.c` checks distinct gaze frames on all four layouts, 2× outward
 motion and the transitions between successive depths on all four Julia paths.
@@ -1601,10 +1638,10 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-13 reference ARM build links 30 designs at 491,284/443,856 bytes
+The 2026-12-13 reference ARM build links 30 designs at 493,328/445,900 bytes
 flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 181,592-byte display allowance in `check_ported.py`, based on
-the measured right delta of 181,316 bytes over stock plus 276 bytes.
+compiler use the 183,636-byte display allowance in `check_ported.py`, based on
+the measured right delta of 183,360 bytes over stock plus 276 bytes.
 Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
 estimated renderer call chain uses 1,504 bytes on each half through Ramiel.

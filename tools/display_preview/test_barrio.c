@@ -127,6 +127,50 @@ static void fishery(void){
     }
     puts("Fishing: raised rod on panga and pier, clearance at both edges, both banks and widths");
 }
+/* On the last open lot the end wall and its chamfer must obscure the
+ * background, with a level footing that bends back towards the street.
+ * Probe mx_wall itself so omitting the end wall cannot pass this test. */
+static void corners(void){
+    uint8_t p[FLAN_FRAME_BYTES];
+    int joins=0,columns=0;
+    for(int pair=0;pair<=1;pair++)for(int dark=0;dark<=1;dark++){
+        struct flan_panorama ctx={.pixels=p,.ink=dark,.art_bottom=160};
+        struct alley a={.ctx=&ctx,.f=pair?85:61,.night=dark,.cx=pair?68:34,.cy=99};
+        for(int dir=-1;dir<=1;dir+=2){
+            ctx.ox=pair&&dir>0?68:0;
+            for(unsigned n=1;n<=160;n++){
+                int face=mx_face(mx_lot(n),dir);
+                if(face==ABIERTO||mx_face(mx_lot(n-1),dir)!=ABIERTO)continue;
+                int roof=mx_roof(mx_lot(n),face),last=0;
+                for(int range=192;range>=112;range-=40){
+                    a.dist=n*ACELL-range;a.sub=7;
+                    int z=range*16-a.sub,foot=alley_y(&a,0,z);
+                    assert(foot>last);last=foot;
+                    int inside=0,outside=0;
+                    for(int d=1;d<a.cx;d++){
+                        int x=a.cx+dir*d;
+                        int across=d*z/(a.f*16)-AW;
+                        if(across>=76)break;
+                        int cut=(z+16*(AW+MX_CUT))*a.f/(a.f+d);
+                        if(cut>=z+16*(MX_CUT-1))continue;
+                        int plane=cut>z?cut:z;
+                        memset(p,dark?0:255,sizeof p);
+                        mx_wall(&a,dir,d);
+                        int offset=160*(x-ctx.ox)+159;
+                        assert(fd_bit(p,offset-alley_y(&a,roof,plane))==dark);
+                        assert(fd_bit(p,offset-alley_y(&a,0,plane))==dark);
+                        if(plane>z)inside++;else outside++;
+                        columns++;
+                    }
+                    assert(inside>=4&&outside>=4);
+                }
+                joins++;
+            }
+        }
+    }
+    assert(joins>60);
+    printf("Corners: %d wall ends, %d columns with projected roof and footing\n",joins,columns);
+}
 /* A receding cornice must rise and its base drop as the eye gets closer.
  * Compare columns on the same side of the square at two projected depths. */
 static void perspective(void){
@@ -308,4 +352,4 @@ static void frames(void){
         }
     }
 }
-int main(void){route();crossing();fishery();perspective();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}
+int main(void){route();crossing();fishery();perspective();corners();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}

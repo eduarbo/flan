@@ -1,5 +1,44 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Esquinas y recorridos de Fractales · 13 de diciembre de 2026
+
+Partida local `ff3c0ff`. Eduardo sigue viendo fachadas planas en los
+cambios de escena. Revisar la unión entre calle cerrada y claros en
+movimiento. Exigir caras de esquina con profundidad real, visibles desde
+lejos y hasta salir del encuadre en ambos anchos. Conservar el paso por las
+diez zonas, los pescadores, la sincronía y las políticas de energía. Capturar
+Fractales en MP4 con el renderizador nativo y mantener el instalador local.
+
+En la versión anterior el edificio se terminaba en una arista. Desde los
+claros se seguía viendo el fondo en lugar del muro perpendicular. La
+nueva prueba de píxeles reprodujo la ausencia del techo en `ff3c0ff`.
+Ahora el muro y la entrada en diagonal se proyectan hasta la calle
+lateral. Las medianeras continúan por encima de las casas más bajas.
+El barandal del balcón y la cara inferior de la losa se separan de las
+ventanas al acercarse.
+
+La prueba nativa con sanitizadores comprobó 72 esquinas a tres distancias
+en 6,588 columnas, 80 cambios de zona, 216 entradas y salidas y la pesca
+en ambas orillas. Se mantuvieron los 128,928 puntos de control del riel.
+La referencia ARM suma 2,044 bytes de flash por mitad. En el par de Eduardo
+el incremento es de 2,048 bytes a la izquierda y 2,044 a la derecha.
+La RAM enlazada no cambió. La mayor cadena de llamadas estimada del
+renderizador de referencia sigue en 1,504 bytes por mitad.
+
+Con `python3 -B tools/display_preview/motion_samples.py --fractales` se
+generó `build/display-preview/fractales.mp4`. Dura 60 s a 8 fps con tres
+pulsaciones simuladas para visitar las cuatro rutas. La comparación de
+seis tramos en `barrio-esquinas.mp4` usa los mismos instantes del recorrido
+a 60 ppm antes y después del cambio. La receta está en
+`tools/display_preview/README.md`. Los recorridos a 60 y 150 ppm pasaron
+las comparaciones de cuadros consecutivos. Se inspeccionaron las entradas,
+las salidas y los mayores cambios de píxeles de ambos videos.
+
+El navegador reprodujo 7,252 cuadros idénticos a la referencia nativa.
+El par de Eduardo pasó las pruebas ARM, la comprobación del respaldo y las
+descargas del instalador local. Sin publicación ni flasheo. La lectura en
+los paneles físicos y el consumo quedan sin medir.
+
 ## Pesca y profundidad · 13 de diciembre de 2026
 
 Partida local `977b4af`. Eduardo pide pescadores y estructuras con volumen.
