@@ -121,7 +121,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-13. Street blocks, continuous Julia dives, physical gaze and
 # aquarium fixes. Linked flash 470,000 / 422,572 (+6,744 / +6,648 B).
 # RAM 65,872 / 49,004. Right delta 160,032 B, keeping 276 B headroom.
-DISPLAY_ALLOWANCE = 160_308
+# 2026-12-13. Ten neighborhoods, local stories and surprise visits.
+# Flash 486,052 / 438,624 (+16,052 / +16,052 B), RAM unchanged at 65,872 / 49,004.
+# Right delta 176,084 B plus the same 276 B of headroom.
+DISPLAY_ALLOWANCE = 176_360
 
 
 def resources(path, nm):

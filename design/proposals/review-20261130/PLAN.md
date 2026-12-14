@@ -1,5 +1,47 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Callejón mexicano · 13 de diciembre de 2026
+
+Partida local `7495142`. El circuito de 28 fachadas repite el orden de los
+encuentros. Sustituirlo por tramos de longitud variable con aperturas,
+desniveles, historias breves y sorpresas relacionadas con el entorno.
+Priorizar siluetas y movimiento legibles en una ventana de 68 × 160 y en dos
+de 68 × 160. Comprobar a tamaño nativo con ambos temas, tecleo, pausas,
+aceleración, acciones y reencuentro de las dos mitades. Conservar cabecera,
+indicadores, Eco, límite de fotogramas y formato de sincronización.
+Actualizar el simulador local y el par compatible con el perfil de Eduardo.
+Mantener la publicación y el flasheo fuera de este cambio.
+
+**Verificado en local.** Diez zonas, 48 encuentros y dos secuencias por
+zona. El reloj del panorama conserva la distancia al cambiar de una a dos
+ventanas. La piñata que invoca la tecla de sorpresa antes se partía en la
+unión. Ahora la estrella y la salida de los dulces caben en una pantalla.
+`test_barrio.c` comprueba ese límite, las 48 tiradas y la distribución de
+8,000 fachadas. Solo 7 de 3,000 encuentros coinciden con el situado 28
+fachadas después. Se comprobaron 200 fachadas a tres distancias en ambos
+temas y anchos, 5,354 comparaciones entre mitades y 7,252 cuadros de todo
+el catálogo en el navegador frente al código nativo.
+
+Eduardo detectó que se cortaba la vía. Los rieles se limitaban al ancho
+del callejón y el tren usaba una distancia distinta. La proyección del
+cruce ocupa todo el claro y las ruedas llegan al riel cercano. La prueba
+comprueba 128,928 píxeles de riel y la entrada y salida completas del tren.
+La plaza, la cancha y la feria abren sus propios espacios. La cámara se
+vuelve hacia una panga en el malecón o una trajinera en el canal. El kiosco,
+la portería y la rueda se encuadran según haya una o dos pantallas.
+
+Con los binarios nativos de `companions`, ejecutar
+`python3 -B tools/display_preview/motion_samples.py --barrio`.
+En `build/display-preview/` quedan la lámina de diez zonas y los GIF del paseo,
+de la orilla, del cruce y de las sorpresas. Ver tamaños y pruebas en `tools/display_preview/README.md`.
+El par de Flan36 pasó las pruebas ARM de diseños, bloqueo, refresco y consumo
+por modo y fuente simulada. El instalador local entregó los dos UF2
+verificados. Se validó el ZIP con el respaldo anterior. Las pruebas de
+consumo se limitan a la política de energía y a instrucciones ejecutadas.
+No se midieron corriente, autonomía ni legibilidad física. Sin publicación
+ni flasheo.
+
+
 ## Continuidad vigente — Claude, 3 de diciembre: configurador bilingüe y cuatro tamaños
 
 **partial: listo en local, sin publicar.** Encargo de Eduardo, recibido por la sesión que publica: el

@@ -162,9 +162,9 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
     case FLAN_FOREST:
         for(int i=0;i<6;++i)stamp(p,treasures[32],x-10*i,y+i*8,1,ink);
         break;
-    case FLAN_ALLEY:case FLAN_ALLEY_MX:case FLAN_RIDE:case FLAN_EXPRESS:
+    case FLAN_ALLEY:case FLAN_RIDE:case FLAN_EXPRESS:
         /* A roadside cameo follows the same pass across the two viewports. */
-        stamp(p,treasures[id==FLAN_ALLEY_MX?(n&1?9:11):id==FLAN_RIDE?13:id==FLAN_EXPRESS?20:34],x,122+fd_sin(t/6)/24,2,ink);
+        stamp(p,treasures[id==FLAN_RIDE?13:id==FLAN_EXPRESS?20:34],x,122+fd_sin(t/6)/24,2,ink);
         break;
     }
     /* Legendary crossovers travel through the shared coordinate system. */

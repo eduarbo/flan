@@ -50,6 +50,7 @@ static unsigned panorama_target(unsigned id,unsigned wpm,bool active){
  unsigned burst=wpm*wpm;
  return id==1?(active?224+(wpm>112?112:wpm)*2:180):
         id==43?(active?(unsigned)fd_clamp(RIDE_ROUSED+wpm*6+burst/14,RIDE_ROUSED,RIDE_PEAK):RIDE_CALM):
+        id==44&&!active?0:
         (id==42||id==44)?(active?(unsigned)fd_clamp(180+wpm*5+burst/7,180,PANORAMA_MAX):72):
         id==2?(active?(unsigned)fd_clamp(256+wpm*8+burst/11,256,2560):0):
         id==3?(active?256+(wpm*4>384?384:wpm*4):192):active?180+2*(wpm>150?150:wpm):100;
@@ -111,5 +112,19 @@ void flan_panorama_draw(struct flan_panorama *ctx,uint8_t *frame,const struct fl
   /* How far the ride has come is its clock; how strange it looks is its speed. */
   case 43:ride_home(ctx,flan_panorama_time(ctx,id,t),t,(int)panorama_speed(&ctx->clocks[7],t),s->shared==2);break;
  }
+ ctx->pixels=NULL;
+}
+
+/* Choose the street only on entry. The distance is part of the existing
+ * clock snapshot, so joining late needs neither another message nor a seed. */
+void flan_barrio_enter(struct flan_panorama *ctx,uint32_t distance){
+ ctx->clocks[panorama_slot(44)].phase=(uint64_t)distance*256;
+}
+uint32_t flan_barrio_start(uint32_t wall){
+ return ((wall?noise(wall)%480:0)*ACELL+37)*55u;
+}
+void flan_barrio_action(struct flan_panorama *ctx,uint8_t *frame,bool pair,unsigned t,unsigned n){
+ ctx->pixels=frame;
+ mx_visit(ctx,pair?136:68,(int)t,(int)n);
  ctx->pixels=NULL;
 }

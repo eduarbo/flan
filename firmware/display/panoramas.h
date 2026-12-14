@@ -20,3 +20,6 @@ bool flan_panorama_checkpoint(const struct flan_panorama *,unsigned study,uint8_
 bool flan_panorama_import(struct flan_panorama *,unsigned study,const uint8_t *,size_t);
 /* Pure query of the input timeline. Caller supplies its framebuffer and status bands. */
 void flan_panorama_draw(struct flan_panorama *,uint8_t *,const struct flan_input *,unsigned study,uint32_t now,uint32_t key_age);
+uint32_t flan_barrio_start(uint32_t wall);
+void flan_barrio_enter(struct flan_panorama *,uint32_t distance);
+void flan_barrio_action(struct flan_panorama *,uint8_t *frame,bool pair,unsigned elapsed,unsigned prize);

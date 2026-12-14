@@ -182,7 +182,10 @@ void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase,
     render_scene(p, s, phase, age, feed, world, marine_mask, duo, now, scene);
     foreground(p,s,phase,scene);
     if(flan_surprise_active(duo,now)&&!flan_design_is_pet(s->design)&&
-       (s->usb||s->battery>=10))scene_surprise(p,s,duo,now);
+       (s->usb||s->battery>=10)){
+        if(s->design==FLAN_ALLEY_MX)flan_barrio_action(&scene->art.panorama,p,s->shared==2,now-duo->toss_ms,duo->prize);
+        else scene_surprise(p,s,duo,now);
+    }
     flan_cell_notice(p, s);
     struct flan_header header = flan_header_of(s);
     flan_header_draw(p, &header, s->dark);
@@ -363,6 +366,10 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
     bool pair=s->shared==2, authority=!s->side||!pair;
     bool reset=switched||!h->configured||h->combo!=pair||h->authority!=authority;
     if (reset) {
+        uint32_t street=0;
+        if(s->design==FLAN_ALLEY_MX&&authority){
+            street=switched?flan_barrio_start(wall):flan_panorama_time(&d->scene.art.panorama,44,d->phase_ms);
+        }
         /* Preserve already queued wires: a browser or split can send before the first frame. */
         h->configured=true; h->design=s->design; h->combo=pair; h->authority=authority;
         h->epoch=(h->epoch+1u)&127u; h->seq=0; h->tx.kind=0; h->offered=false;
@@ -378,6 +385,7 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
         flan_habitat_event_make(&first,6000,s->design,s->wpm,s->pet_stage&3u,s->active&&powered,0);
         h->accepted_word=first.word;
         if (authority) habitat_apply(d,first);
+        if (authority&&s->design==FLAN_ALLEY_MX) flan_barrio_enter(&d->scene.art.panorama,street);
     }
     if (authority && (s->keys!=h->desired_keys || (s->active&&!h->was_active))) {
         if (h->failures>=3) { h->need_snapshot=pair; h->failed=false; }
@@ -410,7 +418,7 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
      * The same accepted input timeline drives both panels, including recovery. */
     unsigned speed=s->wpm;
     if(s->design!=FLAN_NUTRIA&&s->shared&&flan_surprise_active(&d->duo,wall)){
-        unsigned boost=130+d->duo.prize%6*20;
+        unsigned boost=s->design==FLAN_ALLEY_MX?46+d->duo.prize%4*6:130+d->duo.prize%6*20;
         speed=(d->duo.prize&1)&&speed>20?0:boost;
     }
     h->desired_word=flan_habitat_tag(s->design)|(uint32_t)speed<<5|(uint32_t)(s->pet_stage&3u)<<13|

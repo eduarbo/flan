@@ -364,6 +364,8 @@ publishing changes the site's firmware downloads.
   done
   clang "${flags[@]}" "$root/tools/display_preview/test_food.c" $(printf '%s\n' ./*.o | grep -v '/aquarium.o$') -o food
   ./food
+  clang "${flags[@]}" "$root/tools/display_preview/test_barrio.c" $(printf '%s\n' ./*.o | grep -v '/panoramas.o$') -o barrio
+  ./barrio
 )
 python3 tools/display_preview/check_ported.py "${CROSS_COMPILE}nm"
 FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_ported.cjs
@@ -1354,6 +1356,26 @@ Run `python3 -B tools/display_preview/motion_samples.py` with ImageMagick
 and the current native companions build. It checks frame counts and dimensions
 and saves `barrio.gif` (day and night), `fractales.gif`, `ojos.gif` and
 `acuario.gif` under `build/display-preview/`. These are simulated panel pixels.
+Add `--barrio` to capture only the new samples at 1:1 and 8 fps. The native
+pair walks at 60 WPM for 85.5 s in `barrio-paseo.gif` (day beside night).
+`barrio-escenas.png` shows twelve moments from the same walk.
+`barrio-orilla.gif` joins two five-second extracts of the panga and trajinera.
+`barrio-cruce.gif` slows to 36 WPM to compare the rail crossing on two
+panels and one. `barrio-sorpresas.gif` compares the pair with one panel beside a different
+design. Selected press times exercise nine outcomes using the normal draw.
+The four gray columns separate samples and aren't part of the displays.
+
+`test_barrio.c` checks ten zones per shuffle, three separated encounters per
+block of 6–10 lots, both themes and widths, reentry and rest. It also checks
+that the surprise piñata and the start of the candy shower stay on one panel.
+The crossing test follows both projected rails across the viewport, then
+checks the first and last occupied columns of the train. The camera turns
+toward the water to make space for the fishing panga and the trajinera.
+The route derives from distance in the existing panorama clock. Entering the
+design chooses a starting point on the authority. Pairing mid-walk preserves
+that distance. At rest the camera coasts to a stop while the ambient clock
+moves the dog and weather subject to the existing power policy.
+
 `test_ported.c` checks distinct gaze frames on all four layouts, 2× outward
 motion and the transitions between successive depths on all four Julia paths.
 
@@ -1560,15 +1582,14 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-Reference ARM: 452,676/404,976 bytes flash and 65,864/48,996 RAM, left/right
-(28 designs, 2026-12-02). The 142,712-byte flash allowance over stock covers all
-ports and split protocols and is itemized in `check_ported.py`; the local
-compiler's own verification uses the same figure.
-Linked RAM remains more than 11 KiB below stock. Configured game bindings add a
-bounded optional driver/queue, checked in their own build. The renderer call-chain
-estimate is 1,496 bytes per half through Ramiel, 1,468 through Callejón and
-1,180 through Viaje en bici; it excludes callers, interrupts and library
-internals. Physical current, radio, keyboard and LCD behavior remain unverified.
+The 2026-12-13 reference ARM build links 30 designs at 486,052/438,624 bytes
+flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
+compiler use the 176,360-byte display allowance in `check_ported.py`, based on
+the measured right delta of 176,084 bytes over stock plus 276 bytes.
+Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
+a bounded optional driver/queue, checked in their own build. The largest
+estimated renderer call chain uses 1,572 bytes on each half through Callejón.
+This excludes callers, interrupts and library internals. Physical current, radio, keyboard and LCD behavior remain unverified.
 Deep sleep is enabled and suspends the animation timer.
 The boot treatment is a setting (`"boot": "seal"`, `"flash"` or `"meet"`; left
 out, none) that both halves are built with as `CONFIG_FLAN_DISPLAY_BOOT`. The

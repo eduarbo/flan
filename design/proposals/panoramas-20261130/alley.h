@@ -266,9 +266,11 @@ static void alley_props(struct alley *a,uint32_t cell,int dir,uint32_t t){
  alley_pole_draw(a,cell,dir,z0);
 }
 /* Cables zigzag from pole to pole with their own weight; they are always dark. */
-static void alley_wires(struct alley *a){
+static bool mx_wired(unsigned n,int dir);
+static void alley_wires(struct alley *a,bool mexico){
  uint32_t pole=a->dist/ACELL/3*3;if(pole>=3)pole-=3;
  for(int n=0;n<5;++n,pole+=3){int dir=(pole/3)&1?1:-1;
+  if(mexico&&(!mx_wired(pole,dir)||!mx_wired(pole+3,-dir)))continue;
   int za=(int)(pole*ACELL-a->dist)*16-a->sub+32,zb=za+3*ACELL*16;
   for(int wire=0;wire<2;++wire){int px=0,py=0,have=0,off=wire?7:-7;
    for(int q=0;q<=8;++q){int z=za+(zb-za)*q/8;
@@ -289,7 +291,7 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
  a.cx=width/2+fd_sin((int)(t%1540u)*256/1540)/200;a.cy=99+fd_sin((int)(t%770u)*256/770)/171;
  int x0=ctx->ox,x1=ctx->ox+68;uint32_t c0=a.dist/ACELL;
  if(speed>950){a.cx=width/2;a.cy=99+wave((int)(wall/2),1);}
- if(mexico){if(a.night)mx_lights(&a,c0);}
+ if(mexico){mx_camera(&a,mx_lot(c0));if(a.night)mx_lights(&a,c0);}
  else if(a.night)for(int i=0;i<9;++i)for(int dir=-1;dir<=1;dir+=2)alley_lights(&a,c0+(unsigned)i,dir);
  else for(int i=0;i<7;++i)for(int dir=-1;dir<=1;dir+=2)if(alley_cell(c0+(unsigned)i,dir).type==5)a.tree=1;
  /* Day sky, or the glow of the city under a few stars; paving below the horizon. */
@@ -298,7 +300,8 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
   alley_px(&a,x,y,b);
  }
  /* Towers of the city beyond the far end of the street. */
- for(unsigned k=0;k<7;++k){unsigned s=noise(k+4409u);int w=5+(int)(s%4),h=9+(int)(s>>4)%26,x=a.cx-25+(int)k*7;
+ if(mexico)mx_distance(&a,mx_lot(c0),wall);
+ else for(unsigned k=0;k<7;++k){unsigned s=noise(k+4409u);int w=5+(int)(s%4),h=9+(int)(s>>4)%26,x=a.cx-25+(int)k*7;
   for(int yy=a.cy-h;yy<=a.cy;++yy)for(int xx=x;xx<x+w;++xx){
    int pane=(xx-x)%2==1&&(a.cy-yy)%3==1,edge=xx==x||yy==a.cy-h;
    alley_px(&a,xx,yy,a.night?(pane&&noise(s+(unsigned)(xx*7+(a.cy-yy)*13))%3==0?16:0):edge?0:pane?4:12);
@@ -319,6 +322,7 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
    if(y>=l->y1-2)for(int x=l->sx-1;x<=l->sx+1;++x)alley_px(&a,x,y,16);
    else if((y-l->y0)%3!=2)alley_px(&a,l->sx,y,16);
   }
+  if(mexico&&dy>2&&mx_ground(&a,fd_clamp(left,x0,x1),fd_clamp(right+1,x0,x1),z16,y))continue;
   /* Far courses merge in pairs, fours and eights: seams stay 3 px apart or more. */
   int zz=z>1024?1<<20:z*z,far=zz<resolved?0:zz<2*resolved?1:zz<4*resolved?2:zz<8*resolved?3:4;
   uint32_t course=(a.dist*16u+(uint32_t)(a.sub+z16))/(10*16)>>far;
@@ -331,8 +335,10 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
   }
   last=course;
  }
- for(int dir=-1;dir<=1;dir+=2)for(int d=1;d<=width/2+2;++d){int x=a.cx+dir*d;if(x>=x0&&x<x1){if(mexico)mx_wall(&a,dir,d);else alley_column(&a,dir,d);}}
- alley_wires(&a);
+ if(mexico)mx_tracks(&a,mx_lot(c0));
+ int extent=mexico?width/2+abs(a.cx-width/2):width/2+2;
+ for(int dir=-1;dir<=1;dir+=2)for(int d=1;d<=extent;++d){int x=a.cx+dir*d;if(x>=x0&&x<x1){if(mexico)mx_wall(&a,dir,d);else alley_column(&a,dir,d);}}
+ alley_wires(&a,mexico);
  if(speed>1150){
   int reach=fd_clamp((int)(speed-1050)/140,1,16);
   for(int k=0;k<6;++k){
@@ -341,7 +347,7 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
    line(ctx,a.cx+side*dx,y,a.cx+side*(dx-reach),y+(a.cy-y)*reach/dx,ctx->ink);
   }
  }
- if(mexico){mx_street(&a,c0,wall);return;}
+ if(mexico){mx_street(&a,c0,wall);mx_weather(&a,mx_lot(c0),wall,speed);return;}
  /* Projecting things from far to near: they cover the street behind them. */
  for(int i=9;i>=0;--i)for(int dir=-1;dir<=1;dir+=2)alley_props(&a,c0+(unsigned)i,dir,t);
  /* Petals only drift where a cherry is near. */
