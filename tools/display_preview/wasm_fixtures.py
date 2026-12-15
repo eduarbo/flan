@@ -74,7 +74,9 @@ def main():
     # keys idle while changing the remote words so an ignored transport field fails parity.
     # Three timed exchanges across mismatched designs, at battery cadence.
     for left_id, right_id, taps in ((14, 0, ()), (0, 14, ()), (4, 6, (2, 7, 12)),
-                                    (2, 10, (2, 14, 18)), (6, 32, (2, 22, 27))):
+                                    (2, 10, (2, 14, 18)), (6, 32, (2, 22, 27)),
+                                    (4, 12, (2, 7, 12, 16, 19, 22, 33, 54, 75)),
+                                    (2, 10, (2, 15, 20, 24, 29, 39, 45, 50, 60))):
         states, expected = {}, {}
         for side, design in (('left', left_id), ('right', right_id)):
             names45 = shared + ['peerHeat0', 'peerHeat1']
@@ -84,7 +86,7 @@ def main():
                 row = dict(battery=76, active=1, link=1, design=design, lastKey=255, shared=1,
                            now=now, syncMs=now, header=8|(68<<8), dark=1)
                 if taps:
-                    row['toss'] = sum(i >= at for at in taps)
+                    row['toss'] = sum(i >= at for at in taps) % 8
                 else:
                     row.update(peerHeat0=(7 << (3*i)), peerHeat1=(6 << (3*(8-i))))
                 rows.append([row.get(name, 0) for name in names45])

@@ -30,14 +30,18 @@ struct flan_duo {
     bool started;
     uint8_t marine_mask;             /* aquarium admissions at last.ms; occupies alignment padding */
     uint16_t load[2];                 /* recent presses of each hand, fading: which works more */
-    uint8_t typed; uint32_t typed_ms; /* the hand that typed last, and when */
+    uint8_t typed, streak; uint32_t typed_ms; /* the hand that typed last, and when */
     uint32_t scene_ms, active_ms, drive_ms, launch_ms, otter_ms; /* continuous scene and typing clocks at the last burst */
     uint8_t encore, previous_prize;   /* second press window and the object it interrupted */
     uint8_t fed, feed_mask; uint32_t fed_ms; /* fed half and fish present when this portion fell */
     uint8_t home;                     /* the half the pet rests on: the one in less use */
     uint8_t relay;                    /* third and later taps, in existing padding */
-    int16_t walk_from, walk_to; uint32_t walk_ms;
-    int16_t toss_from; uint32_t toss_ms; bool tossed; uint8_t prize, dial;
+    int16_t walk_from, walk_to;
+    uint16_t boost_ms;                /* time within this flight, plus one */
+    uint32_t walk_ms;
+    int16_t toss_from;
+    uint16_t catch_age;               /* finish this much of the previous return */
+    uint32_t toss_ms; bool tossed; uint8_t prize, dial, escorts;
 };
 /* A complete food event survives skipped/coalesced activity messages. */
 struct flan_feed { uint32_t ms,word; };
@@ -58,6 +62,7 @@ static inline void flan_feed_restore(struct flan_duo *d, struct flan_feed f) {
     d->fed_ms=f.ms; d->fed=f.word & 1u; d->feed_mask=(uint8_t)(f.word >> 1 & 255u);
 }
 #define FLAN_SURPRISE_MS 3200u
+#define FLAN_CATCH_MS 2350u  /* inbound arc crosses the mixed seam at 2300 */
 static inline unsigned flan_encore_window(uint32_t age){
     return age<1200 ? 1 : age<2200 ? 2 : age<FLAN_SURPRISE_MS ? 3 : 0;
 }

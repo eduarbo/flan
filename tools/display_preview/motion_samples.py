@@ -79,20 +79,31 @@ RELAY_PRESSES = (625, 1375, 2250, 5875, 7375, 8250, 11875, 14375, 15250,
                  18886, 22514, 26180, 29907)
 
 
-def mascotas(presses=PET_PRESSES, name='mascotas.mp4', pairs=((2, 2), (4, 4), (6, 6), (4, 6))):
-    """Record four pairs. No overlays or frame interpolation."""
+# A full streak. Each return comes 2,625 ms after launch and the
+# first three flights receive help. Invitations do not move the clock.
+RALLY_PRESSES = (625, 1375, 2250, 2750, 3125, 3625, 4875, 5500,
+                 5875, 6250, 7500, 8125, 8500, 8875, 10125)
+
+
+def mascotas(presses=PET_PRESSES, name='mascotas.mp4', pairs=((2, 2), (4, 4), (6, 6), (4, 6)),
+             sequential=False):
+    """Four native pairs. Show the rows together or one after the other."""
     count = (presses[-1]+3800)//125
+    height, zoom = (160, 5) if sequential else (324, 3)
     with tempfile.TemporaryDirectory(prefix='flan-motion-') as tmp:
         raw = Path(tmp)/'mascotas.gray'
         workers = Workers()
         try:
             with raw.open('wb') as stream:
-                for i in range(count):
+                for frame in range(count*(2 if sequential else 1)):
+                    shot, i = divmod(frame, count)
                     now = i*125
                     taps = sum(t <= now for t in presses)
                     sync = presses[taps-1] if taps and now-presses[taps-1] < 125 else now
                     tiles = []
                     for j, (left, right) in enumerate(pairs):
+                        if sequential and j//2 != shot:
+                            continue
                         state = dict(battery=76, usb=0, ble=1, profile=0, bonded=1,
                                      connected=1, layer=0, link=1, wpm=0, dark=int(j in (0, 2)),
                                      active=1, keys=0, paw=0, now=now, shared=1, syncMs=sync,
@@ -102,16 +113,17 @@ def mascotas(presses=PET_PRESSES, name='mascotas.mp4', pairs=((2, 2), (4, 4), (6
                         l, r = (portrait(base64.b64decode(result[side]['frame']))
                                 for side in ('left', 'right'))
                         tiles.append([a+b for a, b in zip(l, r)])
-                    for j in (0, 2):
+                    for j in range(0, len(tiles), 2):
                         if j:
                             stream.write(bytes([112])*276*4)
                         for a, b in zip(tiles[j], tiles[j+1]):
                             stream.write(bytes(a+[112]*4+b))
         finally:
             workers.close()
-        assert raw.stat().st_size == count*276*324
-        encode(raw, name, 276, 324, 3)
-        print(name, count, 'frames')
+        frames = count*(2 if sequential else 1)
+        assert raw.stat().st_size == frames*276*height
+        encode(raw, name, 276, height, zoom)
+        print(name, frames, 'frames')
 
 
 def fractales():
@@ -231,6 +243,7 @@ if __name__ == '__main__':
     if args.mascotas:
         mascotas()
         mascotas(RELAY_PRESSES, 'relevos.mp4', ((4, 6), (2, 2), (2, 4), (6, 10)))
+        mascotas(RALLY_PRESSES, 'devoluciones.mp4', ((4, 6), (2, 2), (6, 10), (2, 12)), sequential=True)
         if not (args.fractales or args.recorrido or args.barrio):
             raise SystemExit
     if args.fractales:

@@ -28,6 +28,7 @@ static void prizes(void){
         assert(!i||old!=a.dial);
         assert(a.prize==b.prize&&a.dial==b.dial);
         assert(a.relay==b.relay&&(i<2||a.prize!=a.previous_prize));
+        assert(a.escorts==b.escorts&&a.streak==b.streak&&a.boost_ms==b.boost_ms&&a.catch_age==b.catch_age);
         for(unsigned t=0;t<=4800;t+=125){
             struct flan_pet_place x=flan_duo_pet(&a,m.ms+t),y=flan_duo_pet(&b,m.ms+t);
             assert(x.x==y.x&&x.pose==y.pose&&x.left==y.left&&x.jump==y.jump&&x.mark==y.mark);
@@ -103,16 +104,49 @@ static void relays(void){
             if(t>=2750)assert(a.x==51&&a.y==89);
         }
         assert(old==d.walk_to);
-        m.ms+=600;m.toss=2;flan_duo_apply(&d,&m);
-        assert(d.relay==1+kind%3);
+        /* Sample the actual interruption on both sides of each boundary.
+         * Early taps must neither restart the flight nor choose a new object. */
+        unsigned ages[]={1,550,999,1450,1720,2090,2349,2350,2380,2490,2579,2650,2750,3010,3199,3200};
+        for(unsigned i=0;i<sizeof ages/sizeof *ages;i++){
+            unsigned age=ages[i];
+            struct flan_sync hit=m;hit.ms+=age;hit.toss=2;
+            struct flan_duo b=d;
+            struct flan_pet_place before=flan_duo_pet(&b,hit.ms);
+            flan_duo_apply(&b,&hit);
+            if(age==3200){assert(!b.relay&&!b.streak&&!b.escorts&&!b.encore);continue;}
+            struct flan_pet_place after=flan_duo_pet(&b,hit.ms);
+            assert(before.x==after.x&&before.jump==after.jump);
+            if(age<2350){
+                assert(b.toss_ms==d.toss_ms&&b.prize==d.prize&&b.relay==kind);
+                assert(b.escorts==1&&b.boost_ms==age+1&&!b.streak);
+            }else{
+                assert(b.relay==1+kind%3&&b.streak==1&&b.catch_age==age);
+                assert(!b.escorts&&b.previous_prize==d.prize);
+            }
+            for(int reach=17;reach<=34;reach+=17){
+                int from=side?85:51,to=68+(side?-reach:reach);
+                struct relay_point p=in_flight(&d,from,to,age);
+                struct relay_point q=in_flight(&b,from,to,hit.ms-b.toss_ms);
+                assert(p.x==q.x&&p.y==q.y);
+            }
+        }
+        for(int volley=0;volley<4;volley++){
+            unsigned launch=m.ms;
+            for(int j=1;j<=4;j++){
+                m.ms+=500;m.toss=(m.toss+1)&7;flan_duo_apply(&d,&m);
+                assert(d.toss_ms==launch&&d.escorts==(j>3?3:j));
+            }
+            m.ms+=600;m.toss=(m.toss+1)&7;flan_duo_apply(&d,&m);
+            assert(d.streak==1+volley%3&&d.relay==1+(kind+volley)%3&&!d.escorts);
+        }
         m.ms+=125;m.toss=4;flan_duo_apply(&d,&m);
-        assert(!d.relay&&!d.encore);
+        assert(!d.relay&&!d.encore&&!d.escorts&&!d.streak&&!d.catch_age);
         m.ms+=100;m.toss=5;flan_duo_apply(&d,&m);
         assert(!d.relay&&d.encore==1);
         m.ms+=FLAN_SURPRISE_MS;m.toss=6;flan_duo_apply(&d,&m);
         assert(!d.relay&&!d.encore);
     }
-    puts("PASS: three guests, mirrored catches, wrap, missed serial and expiry");
+    puts("PASS: mirrored mid-flight assists, catches, landings, crowns, wrap, missed serial and expiry");
 }
 static void scenes(void){
     for(int id=0;id<FLAN_DESIGN_COUNT;++id)for(int side=0;side<2;++side)
@@ -121,6 +155,7 @@ static void scenes(void){
         struct flan_input s={.design=id,.side=side,.dark=dark,.shared=shared,.link=1,.battery=80,.active=1};
         struct flan_duo plain={.started=true,.walk_from=34,.walk_to=34},act=plain;
         act.tossed=true;act.toss_from=34;act.dial=1;act.prize=41;act.relay=relay;act.previous_prize=3;
+        if(relay){act.escorts=relay;act.streak=3;act.boost_ms=200;act.catch_age=2420;}
         struct flan_scene_state sa={0},sb={0};
         if(flan_design_is_game(id)){assert(gr_prepare(&sa.art.game,!side,id,shared==2,0));sb=sa;}
         uint8_t a[1360],b[1360];unsigned visible=0;

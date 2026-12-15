@@ -211,13 +211,26 @@ static void eyes(uint8_t *p,const struct flan_input *s,const struct flan_duo *du
     int blink = !awake ? 8 : beat < 128 ? (int)beat / 16 : beat < 256 ? 8 : beat < 384 ? (384 - (int)beat) / 16 : 0;
     if (awake && s->battery < 10 && !s->usb) blink = 0;
     int squint=flan_modifiers_merged(s->modifiers)?3:0,focus=s->wpm>=80?4:s->wpm>=50?2:0;
-    if(awake&&flan_surprise_active(duo,now)){
-        int a=(int)(now-duo->toss_ms)/(duo->prize&1?6:10);
-        dx=fd_sin(a)*11/256;dy=fd_sin(a+64)*7/256;
-        blink=duo->prize%3==1&&s->side&&a%160<36?8:0;
+    bool play=awake&&(s->usb||s->battery>=10)&&flan_surprise_active(duo,now);
+    if(play&&duo->relay){
+        /* Fixate on one moving object. In a split view each pupil has a
+         * different angle, even when the prize is on the other display. */
+        int dir=duo->toss_from<68?1:-1;
+        struct relay_point a=in_flight(duo,68-dir*17,68+dir*(pair?34:17),now-duo->toss_ms);
+        int x=a.x-flan_world_x(s->side);
+        dy=fd_clamp((a.y-86)/2,-13,13);
+        if(pair)eye(p,s,34,86,27,40,fd_clamp((x-34)/2,-13,13),dy,0,squint,focus);
+        else for(int cx=17;cx<68;cx+=34)
+            eye(p,s,cx,86,14,30,fd_clamp((x-cx)/3,-6,6),dy/2,0,squint,focus);
+    }else{
+        if(play){
+            int a=(int)(now-duo->toss_ms)/(duo->prize&1?6:10);
+            dx=fd_sin(a)*11/256;dy=fd_sin(a+64)*7/256;
+            blink=duo->prize%3==1&&s->side&&a%160<36?8:0;
+        }
+        if(pair)eye(p,s,34,86,27,40,dx,dy,blink,squint,focus);
+        else{eye(p,s,17,86,14,30,dx/2,dy/2,blink,squint,focus);eye(p,s,51,86,14,30,dx/2,dy/2,blink,squint,focus);}
     }
-    if(pair)eye(p,s,34,86,27,40,dx,dy,blink,squint,focus);
-    else{eye(p,s,17,86,14,30,dx/2,dy/2,blink,squint,focus);eye(p,s,51,86,14,30,dx/2,dy/2,blink,squint,focus);}
     if(!awake)fd_center(p,"ZZZ",pair?120:122,2,fg);
     else if (!right_panel(s)) flan_sparkline(p,s,8,133,52,10,fg);
 }

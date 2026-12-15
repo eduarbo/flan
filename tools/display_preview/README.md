@@ -511,10 +511,18 @@ message took to arrive: the quickest message sets it (`flan_clock_offset`).
   2,199 ms it fuses the two prizes in a firework. From 2,200 through 3,199 ms
   a saucer takes the previous prize. At 3,200 ms the next draw stands alone.
   A third tap within 3,200 ms of the second sends the prize across the
-  seam and back with the selected guest. Further taps rotate the guests.
-  The common clock drives both arcs. A serial gap starts over, including
-  after a reconnect. Each consecutive draw avoids the previous silhouette
-  within its selected tier. Three bytes of history use existing padding.
+  seam and back with the selected guest. Before 2,350 ms of flight, tap
+  once for a companion, twice for a pair and three times to merge them.
+  The portal brings an axolotl, fireworks a bat and the saucer an octopus.
+  Extra taps add sparks. Assists keep the prize, its trajectory and the
+  original deadline. The eyes track the moving prize and water releases
+  bubbles where it passed.
+  When the arrow lights up (2,350–3,199 ms), tap to return the prize.
+  An early catch finishes the old arc and landing before the next serve.
+  Each catch rotates the guest. Three catches bring a crown and a star shower.
+  A serial gap or timeout starts over. New draws avoid the last silhouette
+  within the selected tier. The extra state fits the 76-byte duo structure
+  without growing the shared packet.
   Airborne poses, strides, prizes and the shadow use the trail at row 119.
   Crumbs attract birds, a carrot sprouts and a puppy comes for the hot dog.
   The Displays step has a test button with a countdown and a cue for the
@@ -530,7 +538,12 @@ message took to arrive: the quickest message sets it (`flan_clock_offset`).
   records `build/display-preview/relevos.mp4` at the same size and rate.
   Check for 269 decoded frames with the command above and that filename.
   Three triples exercise the portal, fireworks and UFO. Four single taps
-  then show the carrot, bread, hot dog and flan. The sanitizer checks above
+  then show the carrot, bread, hot dog and flan.
+  `build/display-preview/devoluciones.mp4` runs for 222 frames at 1380 × 800
+  and 8 fps. The two takes show three catches each. First come Bunny/Frog
+  and Luna/Luna, then Frog/Aquarium and Luna/Eyes. Use the same ffprobe
+  command with this filename to validate the size and decoded frame count.
+  The sanitizer checks above
   cover all objects, both directions, clock wrap, lost serials, HUD and games.
   The tests use the original sprite sheets and the firmware renderer.
 
@@ -1683,10 +1696,10 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-14 reference ARM build links 30 designs at 503,284/455,888 bytes
+The 2026-12-14 reference ARM build links 30 designs at 505,260/457,912 bytes
 flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 193,624-byte display allowance in `check_ported.py`, based on
-the measured right delta of 193,348 bytes over stock plus 276 bytes.
+compiler use the 195,648-byte display allowance in `check_ported.py`, based on
+the measured right delta of 195,372 bytes over stock plus 276 bytes.
 Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
 estimated renderer call chain uses 1,440 bytes on both halves through Ramiel.

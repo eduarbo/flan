@@ -1,5 +1,41 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Devoluciones en vuelo · 14 de diciembre de 2026
+
+Partida local `d4b0f36`. La cuarta pulsación repetía el despegue aunque
+el objeto ya estuviera por llegar a la otra pantalla. Mantener la posición
+y el reloj al intervenir en pleno vuelo. Permitir devolver el premio al
+regresar, premiar la precisión y mostrar la oportunidad en ambas mascotas y
+en el configurador. Dar a los visitantes y a las vistas mixtas reacciones
+propias sin tapar el tablero. Verificar trayectorias, cadencia, memoria,
+teclado personalizado, configuración y descargas, sin publicar ni flashear.
+
+Se conservaron el lanzamiento y las tres ventanas de invitación. Durante
+el vuelo, pulsar añade un ajolote, murciélago o pulpo según el invitado,
+luego otro y por último los fusiona sin reiniciar el reloj. La flecha
+invertida y el botón naranja indican la devolución entre 2 350 y 3 199 ms.
+Tres aciertos seguidos coronan el premio. Ojos sigue su trayectoria y el
+paso por Acuario, Abismo y Paraíso deja burbujas que suben por su cuenta.
+
+Se comprobó continuidad de la posición y del salto en 15 instantes del vuelo
+y caducidad a los 3 200 ms en ambos sentidos, los tres recorridos y dos
+anchuras. Se probaron rachas, pérdidas de mensajes y vuelta del contador. Los sanitizadores pasaron y los
+7 926 fotogramas de referencia coincidieron en el navegador. Se reprodujo
+una racha completa en el configurador sin cambiar el mapa.
+`python3 -B tools/display_preview/motion_samples.py --mascotas` genera
+`build/display-preview/devoluciones.mp4`, 222 cuadros a 8 fps. La guía del
+simulador incluye composición y validación.
+
+Par local `054108de913e37609e1bcaf0eafb23cbfbcf1fa518118f31fa978b6c71978cef`.
+Flash de 522 400 y 462 928 B. Sin aumento de RAM, paquetes adicionales
+por cuadro ni cambios de cadencia. Se verificaron las 216 asignaciones,
+matriz, modos, cuatro descargas y respaldo de ambos UF2 mediante
+`firmware/v1/README.md` con `check-update` e `ID_ECO_ANTERIOR` igual a
+`5d9057d43e57010272644617e93b1ef4494f663d59193c9d9260c82da2ee17eb`.
+Las vistas simuladas del instalador se comprobaron a 1 365 y 390 px.
+Sin publicación. La aceptación física queda pendiente de instalar ambas
+mitades, probar la devolución por radio y medir consumo en el teclado.
+
 ## Sorpresas encadenadas · 14 de diciembre de 2026
 
 Partida local `988569a`. Una ráfaga repetía el portal desde el segundo

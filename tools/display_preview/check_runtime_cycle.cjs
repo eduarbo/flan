@@ -89,8 +89,17 @@ const h=require('./firmware_page.cjs');
  const first=await serial();
  await dice.click();await cue('Abrir portal');
  await dice.click();await cue('Pasar el premio');
- await dice.click();await cue('Pasar el premio');
+ await dice.click();await cue('Invitar al ajolote');
  await p.waitForFunction(n=>flanPorted.inspect().sync.toss===n,(first+3)&7,{timeout:2000});
+ await dice.click();await cue('Invitar a otro');
+ await dice.click();await cue('Fusionar');
+ await dice.click();await cue('Lanzar destellos');
+ for(const [i,next] of ['Invitar al murciélago','Invitar al pulpo','Invitar al ajolote'].entries()){
+   await cue('¡Devolver! '+i+'/3');
+   await dice.click();await cue(next);
+ }
+ assert.equal(await serial(),(first+9)&7);
+ await cue('¡Devolver! 3/3');
  await cue('Lanzar sorpresa');
  await dice.click();await cue('Fuegos artificiales');await cue('Llamar al ovni');
  await p.locator('[data-preview="low"]').click();

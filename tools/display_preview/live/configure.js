@@ -69,25 +69,43 @@ let preview='use',bootStart=null,mode='eco',power='none',noticeTimer=null;
 // Use the renderer's clock. A paused tab cannot run down a combo.
 const tossButton=$('display-toss');
 const cues=[tr('Lanzar sorpresa','Toss a surprise'),tr('Abrir portal','Open a portal'),
-  tr('Fuegos artificiales','Fireworks'),tr('Llamar al ovni','Call a UFO'),tr('Pasar el premio','Pass the prize')];
-let serial=0,lastToss=null,chain=false;
+  tr('Fuegos artificiales','Fireworks'),tr('Llamar al ovni','Call a UFO'),tr('Pasar el premio','Pass the prize'),
+  tr('Invitar al ajolote','Invite the axolotl'),tr('Invitar al murciélago','Invite the bat'),tr('Invitar al pulpo','Invite the octopus'),
+  tr('Invitar a otro','Invite another'),tr('Fusionar','Merge'),tr('Lanzar destellos','Sparkle'),tr('¡Devolver!','Return it!')];
+// Match flan_duo_apply, including a missed serial and a 32-bit clock wrap.
+// Only a catch starts a new flight. Inviting a visitor leaves its clock alone.
+const catchAt=2350,flightMs=3200;
+let serial=0,lastToss=null,encore=0,guest=0,escorts=0,streak=0;
 function previewToss(now,sync){
-  if(now===0){serial=sync.toss;lastToss=null;chain=false;}
+  if(now===0){serial=sync.toss;lastToss=null;encore=guest=escorts=streak=0;}
   if(sync.toss!==serial){
-    chain=lastToss!==null&&((sync.ms-lastToss)>>>0)<3200&&sync.toss===((serial+1)&7);
-    serial=sync.toss;lastToss=sync.ms;
+    const age=(sync.ms-lastToss)>>>0;
+    const next=lastToss!==null&&age<flightMs&&sync.toss===((serial+1)&7);
+    if(next&&guest&&age<catchAt)escorts=Math.min(3,escorts+1);
+    else{
+      streak=next&&guest?1+streak%3:0;
+      guest=!next?0:guest?1+guest%3:encore;
+      encore=!next?0:age<1200?1:age<2200?2:3;
+      lastToss=sync.ms;
+      escorts=0;
+    }
+    serial=sync.toss;
   }
   if(document.body.dataset.step!=='displays'||comparing())return;
-  const age=lastToss===null?3200:(now-lastToss)>>>0;
+  const age=lastToss===null?flightMs:(now-lastToss)>>>0;
   let at=0;
-  if(age<3200){
+  if(age<flightMs){
     const ids=sides.map(side=>nativeId(design(side)));
-    if(chain&&ids.some(id=>id<26||id>28))at=4;
+    if(guest&&ids.some(id=>id<26||id>28))at=age>=catchAt?11:escorts?7+escorts:4+guest;
+    else if(encore&&ids.some(id=>id<26||id>28))at=4;
     else if(ids.some(id=>[2,4,6].includes(id)))at=age<1200?1:age<2200?2:3;
   }
-  const label=tossButton.querySelector('span');
-  if(label.textContent!==cues[at])label.textContent=cues[at];
-  if(at)tossButton.style.setProperty('--remaining',(100-age/32)+'%');
+  const label=tossButton.querySelector('span'),returning=at===11;
+  const text=returning?cues[at]+' '+streak+'/3':cues[at];
+  if(label.textContent!==text)label.textContent=text;
+  tossButton.classList.toggle('returning',returning);
+  const remaining=returning?(flightMs-age)/(flightMs-catchAt):guest?(catchAt-age)/catchAt:(flightMs-age)/flightMs;
+  if(at)tossButton.style.setProperty('--remaining',(100*remaining)+'%');
   else if(tossButton.style.length)tossButton.style.removeProperty('--remaining');
   const paused=off.left||off.right||['rest','low','empty'].includes(preview)||!!booting;
   if(tossButton.disabled!==paused)tossButton.disabled=paused;

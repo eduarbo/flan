@@ -142,7 +142,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-14. Cross-panel exchanges and prize-specific reactions.
 # Flash 503,284 / 455,888 (+2,912 / +2,976), RAM unchanged at 65,872 / 49,004.
 # Right delta 193,348 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 193_624
+# 2026-12-14. Airborne assists and timed returns, three animated visitors.
+# Flash 505,260 / 457,912 (+1,976 / +2,024), RAM unchanged at 65,872 / 49,004.
+# Right delta 195,372 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 195_648
 
 
 def resources(path, nm):

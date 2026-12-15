@@ -53,26 +53,36 @@ void flan_duo_apply(struct flan_duo *d, const struct flan_sync *m) {
          * Six tiers of eight. Another press launches from the current position. */
         uint32_t x=m->ms ^ ((uint32_t)m->hand[1]<<20) ^ ((uint32_t)m->hand[0]<<10) ^ m->toss;
         x^=x>>16; x*=0x7feb352du; x^=x>>15; x*=0x846ca68bu; x^=x>>16;
-        d->toss_from = (int16_t)flan_duo_pet(d,m->ms).x;
         uint32_t age = m->ms - d->toss_ms;
         /* The second tap selects the guest. A missed serial breaks the
          * chain instead of combining unrelated objects after a reconnect. */
         bool next = d->tossed && m->toss == ((d->last.toss + 1) & 7);
         unsigned window = next ? flan_encore_window(age) : 0;
-        d->relay = !window ? 0 : d->relay ? 1 + d->relay%3 : d->encore;
-        d->encore = window;
-        d->previous_prize = d->prize;
-        d->prize = flan_prize_draw(x);
+        uint8_t draw = flan_prize_draw(x);
         /* Solid and fractal selection depend only on the raw event. */
-        d->dial = (d->dial + 1 + d->prize%3) & 3;
-        /* A repeat draws a different silhouette within the same tier.
-         * The rarity probabilities and the radio payload stay unchanged. */
-        if(next && d->prize==d->previous_prize)
-            d->prize=(d->prize&~7u)|((d->prize+1+(x>>11)%7)&7);
-        d->toss_ms = m->ms; d->tossed = true;
-        /* Resume an interrupted walk where the pet returns, not where time alone put it. */
-        d->walk_from = d->relay ? flan_world_center(d->toss_from>=68) : d->toss_from;
-        d->walk_ms = m->ms + FLAN_SURPRISE_MS;
+        d->dial = (d->dial + 1 + draw%3) & 3;
+        if (window && d->relay && age < FLAN_CATCH_MS) {
+            /* An assist never rewinds the passenger, pet or clock. */
+            if (d->escorts < 3) ++d->escorts;
+            d->boost_ms = age + 1;
+        } else {
+            bool caught = window && d->relay;
+            d->toss_from = (int16_t)flan_duo_pet(d,m->ms).x;
+            d->catch_age = caught ? age : 0;
+            d->streak = caught ? 1 + d->streak%3 : 0;
+            d->escorts = 0;
+            d->boost_ms = 0;
+            d->relay = !window ? 0 : caught ? 1 + d->relay%3 : d->encore;
+            d->encore = window;
+            d->previous_prize = d->prize;
+            d->prize = draw;
+            /* Keep the same rarity when avoiding a consecutive duplicate. */
+            if (next && draw == d->previous_prize)
+                d->prize=(draw&~7u)|((draw+1+(x>>11)%7)&7);
+            d->toss_ms = m->ms; d->tossed = true;
+            d->walk_from = d->relay ? flan_world_center(d->toss_from>=68) : d->toss_from;
+            d->walk_ms = m->ms + FLAN_SURPRISE_MS;
+        }
     }
     /* The pet rests where less is going on. It moves when one hand clearly outworks the other, not
      * on every key, and never in the middle of a fetch. */
@@ -110,6 +120,8 @@ struct flan_pet_place flan_pet_play(const struct flan_duo *d, int origin, int de
         bool sending=pair||((dir>0)==(sender==34));
         int x=walked(origin,mark,ms,60);
         int jump=sending?ms-2380:ms-1370;
+        /* A well-timed hit can precede the landing. Finish that jump. */
+        if(sending&&d->catch_age&&ms<600)jump+=d->catch_age;
         return (struct flan_pet_place){.x=x,.mark=mark,.dir=dir,.trick=FLAN_RELAY,
             .stick=true,.pose=x!=mark,.left=x!=mark?mark<x:dir<0,
             .jump=jump>=0&&jump<600?jump+1:0};

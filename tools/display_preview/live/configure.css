@@ -45,6 +45,9 @@ body[data-step=displays] #display-toss:enabled:hover { border-color: var(--accen
 #display-toss:active svg { transform: rotate(10deg); }
 #display-toss::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px;
   width: var(--remaining, 0%); background: var(--accent); }
+body[data-step=displays] #display-toss.returning { background: var(--accent); color: var(--bg0); border-color: var(--accent); }
+#display-toss.returning svg { color: inherit; }
+#display-toss.returning::after { background: currentColor; }
 #display-toss:disabled { opacity: .5; cursor: default; }
 /* a half the power-off key turned off */
 .screen-pair figure[data-off=true] canvas { filter: brightness(0); }
