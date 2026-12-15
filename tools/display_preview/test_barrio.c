@@ -448,4 +448,32 @@ static void visits(void){
     }
     puts("Visits: 48 different tracks, both widths and themes, entry and exit clear");
 }
-int main(void){visits();route();pitch();crossing();fishery();perspective();corners();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}
+static void water(void){
+    for(int beach=0;beach<=1;++beach)for(int pair=0;pair<=1;++pair)
+    for(int dark=0;dark<=1;++dark){
+        uint64_t seen[48];
+        for(int n=0;n<48;++n){
+            uint64_t hash=14695981039346656037ull;
+            int visible=0;
+            for(int k=0;k<=26;++k)for(int side=0;side<=pair;++side){
+                struct flan_shoal event={k==26?3199:k*125,n,pair?136:68};
+                uint8_t p[FLAN_FRAME_BYTES];
+                memset(p,dark?0:255,sizeof p);
+                int origin=pair?side*68:34+bob_pixel(k*9)*30;
+                struct flan_panorama ctx={.ink=dark,.pixels=p,.ox=origin,.art_bottom=160};
+                coastal_shoal(&ctx,&event,beach);
+                for(int x=0;x<68;++x)for(int y=0;y<160;++y)if(fd_bit(p,160*x+159-y)==dark){
+                    assert(k&&k!=26);
+                    assert(beach?paradise_water(origin+x,y):y>=94&&y<136);
+                    visible|=1<<side;
+                }
+                for(unsigned j=0;j<sizeof p;++j)hash=(hash^p[j])*1099511628211ull;
+            }
+            assert(visible==(pair?3:1));
+            for(int j=0;j<n;++j)assert(hash!=seen[j]);
+            seen[n]=hash;
+        }
+    }
+    puts("Shoals: 48 routes on each coast. Both widths, both themes, water only.");
+}
+int main(void){water();visits();route();pitch();crossing();fishery();perspective();corners();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}

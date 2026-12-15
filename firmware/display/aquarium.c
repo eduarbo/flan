@@ -391,7 +391,12 @@ static void shark(const struct view *v, uint32_t age, bool pair) {
             if(!head&&!dorsal&&!fin&&!jaw)continue;
             int tone=4;
             if(head){
-                tone=ry< -7+rx*rx/210?6:16;
+                /* Cross-light over a rounded snout, then a curved, pale underside.
+                 * Keep the surface visible even when the eyes leave the glass. */
+                int edge=ry+9-rx*rx/112;
+                tone=edge<0?fd_clamp(10+(ry+16)/4-abs(rx+6)/4,3,11)
+                           :fd_clamp(15+edge/3-ax/7,10,16);
+                if(edge<0&&rx>=-6&&rx<=-3&&ry< -15)tone+=2;
             }
             if(jaw)tone=16;
             bool rim=(head&&ax>=width-unit)||(jaw&&ry>=chin-unit)||
@@ -401,8 +406,14 @@ static void shark(const struct view *v, uint32_t age, bool pair) {
             int brow=-6+(ax-40)*3/13;
             if(head&&ax>=40&&ax<=53&&ry>=brow&&ry<=brow+unit)color=1;
             if(head&&ax>=43-unit&&ax<=49&&ry>brow+unit&&ry<=brow+unit*2+1)color=0;
+            /* Paired nasal slits, raised rims and sensory pores. */
+            if(head&&radius>=39&&ax>=4&&ax<=16&&ry>=-4&&ry<11){
+                int dx=ax-10,dy=ry-1+dx/2;
+                if(abs(dx)<=4&&dy>=-1&&dy<=1)color=dy==1||abs(dx)+abs(dy)>4;
+                if((ax==5||ax==9||ax==14)&&ry==9-ax/3)color=0;
+            }
             if(jaw&&ax<38){
-                int lip=15+rx*rx*9/1444,gap=unit+gape*29/256*(1444-rx*rx)/1444;
+                int lip=12+rx*rx*13/1444,gap=unit+gape*29/256*(1444-rx*rx)/1444;
                 if(ry>=lip&&ry<=lip+gap){
                     color=0;
                     if(radius>=18){
@@ -418,7 +429,7 @@ static void shark(const struct view *v, uint32_t age, bool pair) {
         }
     }
 }
-void flan_aquarium_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t feed_age, uint8_t visible, bool span, int bottom, unsigned feeding) {
+void flan_aquarium_tank(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t feed_age, uint8_t visible, bool span, int bottom, unsigned feeding) {
     unsigned fed = feeding & 1u, feed_mask = feeding >> 8;
     struct view v = {.p = p, .top = FLAN_HEADER_ROWS, .bottom = bottom, .ink = s->dark, .dark = s->dark};
     const int top = v.top;
@@ -549,7 +560,14 @@ void flan_aquarium_render(uint8_t *p, const struct flan_input *s, uint32_t phase
         put(&v, x - window, y, v.ink);
         if (feed_age < 29000) put(&v, x - window + 1, y, v.ink);
     }
-    shark(&v,hunt,span);
+}
+
+/* The foreground pass hides visitors and residents together during the bite. */
+void flan_aquarium_shark(uint8_t *p,const struct flan_input *s,uint32_t phase,bool span,int bottom) {
+    if(phase<HUNT_AT)return;
+    struct view v={.p=p,.ox=span?flan_world_x(s->side):0,.top=FLAN_HEADER_ROWS,
+                   .bottom=bottom,.ink=s->dark,.dark=s->dark};
+    shark(&v,(phase-HUNT_AT)%HUNT_PERIOD,span);
 }
 
 struct otter_pose {

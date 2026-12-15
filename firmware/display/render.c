@@ -61,7 +61,13 @@ static void render_scene(uint8_t *p, const struct flan_input *s, uint32_t phase,
         if (s->design == FLAN_NUTRIA) {
             flan_otter_viewport(&scene->art.nutria, s->side, s->shared == 2);
             flan_otter_draw(&scene->art.nutria, p, s->dark, phase);
-        } else flan_panorama_draw(&scene->art.panorama, p, s, flan_habitat_study(s->design), phase, age);
+        } else {
+            struct flan_shoal shoal;
+            bool fish=(s->design==FLAN_CANALS||s->design==FLAN_PARADISE)&&!low&&
+                      flan_surprise_active(duo,now)&&!duo->relay;
+            if(fish)shoal=(struct flan_shoal){now-duo->toss_ms,duo->prize,s->shared==2?136:68};
+            flan_panorama_render(&scene->art.panorama,p,s,flan_habitat_study(s->design),phase,age,fish?&shoal:NULL);
+        }
         return;
     }
     if (s->design != FLAN_BONGO && s->design != FLAN_AQUARIUM) {
@@ -72,7 +78,7 @@ static void render_scene(uint8_t *p, const struct flan_input *s, uint32_t phase,
         flan_pinball_draw(p,&scene->art.pinball,now,s->dark);
         return;
     }
-    if (s->design == FLAN_AQUARIUM) flan_aquarium_render(p, s, phase, low ? FLAN_FEED_MS : feed, marine_mask, span, FLAN_CONTENT_END, (span ? duo->fed | (unsigned)duo->feed_mask << 8 : s->side | (unsigned)motion->feed_mask << 8));
+    if (s->design == FLAN_AQUARIUM) flan_aquarium_tank(p, s, phase, low ? FLAN_FEED_MS : feed, marine_mask, span, FLAN_CONTENT_END, (span ? duo->fed | (unsigned)duo->feed_mask << 8 : s->side | (unsigned)motion->feed_mask << 8));
     else {
         uint8_t *sprite = scene->art.bongo.pixels;
         fd_decode(flan_bongo_data,flan_bongo_offsets,(low?3:0)*2+!!s->dark,sprite,512);
@@ -106,7 +112,12 @@ static void render_scene(uint8_t *p, const struct flan_input *s, uint32_t phase,
             else{fd_circle(p,x,y,2,s->dark);fd_stroke(p,x-5,y+1,x-3,y,s->dark);}
         }
     }
-    if (s->design == FLAN_AQUARIUM) { flan_metric_line(p, s, true); return; }
+    if (s->design == FLAN_AQUARIUM) {
+        if(!low&&flan_surprise_active(duo,now)&&!duo->relay)scene_surprise(p,s,duo,now);
+        flan_aquarium_shark(p,s,phase,span,FLAN_CONTENT_END);
+        flan_metric_line(p,s,true);
+        return;
+    }
     /* At speed the wind stays beside the cat. A milestone rises and expires even if typing stops. */
     if (s->wpm >= 60 && age < 280) for (int i = 0; i < 3; ++i) {
         int x = (int)((phase / 50 + (unsigned)i * 9) % 20) - 7;
@@ -229,7 +240,7 @@ void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase,
     if(flan_surprise_active(duo,now)&&(s->usb||s->battery>=10)){
         if(duo->relay&&!flan_design_is_game(s->design))relay_draw(p,s,duo,now);
         else if(s->design==FLAN_ALLEY_MX)flan_barrio_action(&scene->art.panorama,p,s->shared==2,now-duo->toss_ms,duo->prize);
-        else if(!flan_design_is_pet(s->design))scene_surprise(p,s,duo,now);
+        else if(s->design!=FLAN_AQUARIUM&&!flan_design_is_pet(s->design))scene_surprise(p,s,duo,now);
     }
     display_status(p,s);
 }

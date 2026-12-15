@@ -14,7 +14,33 @@ static void city_facade(struct flan_panorama *ctx,int x,int y,int w,int h,unsign
   if(!ctx->ink||n%4){rect(ctx,x+xx,y+yy,2,3,ctx->ink);if(!ctx->ink)dot(ctx,x+xx,y+yy,1);}}
  line(ctx,x+1,y+h-2,x+w-1,y+h-2,ctx->ink);
 }
-static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
+static int paradise_shore(int x);
+static int paradise_water(int x,int y);
+/* Draw in the water pass. Foreground poles, boats, palms and the bridge
+ * can occlude these swimmers. The two screens use one moving formation. */
+static void coastal_shoal(struct flan_panorama *ctx,const struct flan_shoal *s,int beach){
+ if(!s)return;
+ int n=s->prize,dir=n&1?-1:1,t=s->ms,count=3+n/16,spacing=10+(n/2)%3;
+ int lead=t*(s->width+spacing*(count-1)+26)/3200-13;
+ for(int i=0;i<count;++i){
+  int x=lead-i*spacing;
+  if(dir<0)x=s->width-1-x;
+  if(s->width==68)x+=ctx->ox;
+  if(x+7<ctx->ox||x-7>=ctx->ox+68)continue;
+  int phase=t/(9+(n/2)%4)+n*23-i*34;
+  int y=(beach?90:111)+wave(phase,4+n/12)+(i%2?3:-2);
+  if(beach&&x>=0&&x<136)y+=(paradise_shore(x)-104)/4;
+  int size=i?2:3,tail=bob_pixel(t/19-i*20);
+  for(int j=-size-1;j<=size+1;++j)for(int k=-6;k<=4;++k){
+   int u=x+dir*k,v=y+j;
+   if(u<ctx->ox||u>=ctx->ox+68||(beach&&!paradise_water(u,v)))continue;
+   int body=k*k*4+j*j*9<=size*size*4,fin=k<=-3&&abs(j-tail)<=-k-3;
+   if(body||fin)dot(ctx,u,v,k==size-1&&!j?!ctx->ink:ctx->ink);
+   else if(k*k*4+j*j*9<=(size+1)*(size+1)*4)dot(ctx,u,v,!ctx->ink);
+  }
+ }
+}
+static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age,const struct flan_shoal *shoal){
  city_sky(ctx,t);
  /* Rare hot-air balloon, far behind the tower, has a long bounded crossing. */
  unsigned event=t%61000;if(event>31000&&event<44000){int x=-12+(int)(event-31000)*162/13000,y=40+wave(event/130,3);oval(ctx,x,y,5,7,0);ring(ctx,x,y,5,7,ctx->ink);line(ctx,x-3,y+6,x-1,y+10,ctx->ink);line(ctx,x+3,y+6,x+1,y+10,ctx->ink);rect(ctx,x-1,y+10,3,2,ctx->ink);}
@@ -30,9 +56,10 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
   int shimmer=mod(source+(int)t/270+(int)(noise(y+19)%31),29);
   if(y%3==0&&shimmer<(ctx->ink?7:4)&&(!ctx->ink||n%4))dot(ctx,x,y,ctx->ink);
  }
+ coastal_shoal(ctx,shoal,0);
  /* Each hull, passenger and wake stays together until the last ripple exits. */
  unsigned turn=t/19080u,boat=(turn+2*((turn/4)&1))&3;
- int dir=(turn&2)?-1:1,bx=(int)(t/90%212)-38,by=121+wave((int)(t/130),1);
+ int dir=(turn&2)?-1:1,bx=(int)(t/90%212)-38,by=121+bob_pixel((int)(t/130));
  if(dir<0)bx=135-bx;
  P(16,bx-15,by,bx+15,by,bx+9,by+5,bx-10,by+5);
  line(ctx,bx-12,by+1,bx+11,by+1,!ctx->ink);
@@ -141,7 +168,7 @@ static int paradise_night(int x,int y,int paper){
  }
  return 0;
 }
-static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age){
+static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age,const struct flan_shoal *shoal){
  /* Preserve the coast and its occluding foliage; no rectangular replacement. */
  for(int y=28;y<144;++y)for(int x=ctx->ox;x<ctx->ox+68;++x){
   int c=fd_bit(paradise_texture,(y-28)*136+x),shore=paradise_shore(x);
@@ -168,7 +195,8 @@ static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age){
    if(mod(x+segment*3,7)<4&&(q<4300||x%3==0)){dot(ctx,x+dx,y,1);if(q<2600&&x%4<2)dot(ctx,x+dx,y+1,0);}}
  }
  int saved_ink=ctx->ink;ctx->ink=1;
- unsigned sail=t%73000;if(sail>6000&&sail<49000){int x=-18+(int)(sail-6000)*176/43000,y=91+wave((int)t/170,1);
+ coastal_shoal(ctx,shoal,1);
+ unsigned sail=t%73000;if(sail>6000&&sail<49000){int x=-18+(int)(sail-6000)*176/43000,y=91+bob_pixel((int)t/170);
   P(16,x-9,y,x+9,y,x+6,y+3,x-6,y+3);line(ctx,x,y-16,x,y,1);
   P(16,x-1,y-15,x-1,y-2,x-8,y-2);P(8,x+2,y-11,x+7,y-2,x+2,y-2);
   line(ctx,x-15,y+3,x-10,y+3,1);line(ctx,x-21,y+4,x-17,y+4,1);

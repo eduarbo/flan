@@ -14,10 +14,14 @@ static void orbital_annulus(struct flan_panorama *ctx,int cx,int cy,int radius,i
  ellipse_arc(ctx,cx,cy,radius+8,(radius+8)/4,slope,from,to,ctx->ink);
 }
 static void orbital_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
- unsigned era=t/71000u,age=t%71000u;int cx=(pair?102:35)+wave((int)t/220,1),cy=68+wave((int)t/240,3),r=(pair?23:19)+wave((int)t/330,1);
+ unsigned era=t/71000u,age=t%71000u;int cx=(pair?102:35)+bob_pixel((int)t/220),cy=68+wave((int)t/240,3),r=(pair?23:19)+bob_pixel((int)t/330);
  int slope=-20+wave((int)t/360,9),spin=(int)t/50;
  for(unsigned i=0;i<23;++i){unsigned h=noise(i+118);int x=h%136,y=30+h/136%91;
-  dot(ctx,x,y,ctx->ink);if(i%11==0){dot(ctx,x-1,y,ctx->ink);dot(ctx,x+1,y,ctx->ink);}}
+  dot(ctx,x,y,ctx->ink);
+  /* Stagger diffraction spikes across the sky behind the planet and dish. */
+  unsigned glint=(t/185+i*17)%47;
+  if(i%11==0||glint<4){dot(ctx,x-1,y,ctx->ink);dot(ctx,x+1,y,ctx->ink);}
+  if(glint==1||glint==2){dot(ctx,x,y-1,ctx->ink);dot(ctx,x,y+1,ctx->ink);}}
  int orbit=(int)(t%12500)*256/12500,sx=cx+wave(orbit,pair?37:27),sy=cy+wave(orbit+64,22),near=fd_sin(orbit+64)>=0;
  if(!near){oval(ctx,sx,sy,4,4,9);ring(ctx,sx,sy,4,4,ctx->ink);}
  if(age>21000&&age<42000){int q=(int)(age-21000),x=-14+q*162/21000,y=44+wave(q/220,4);
@@ -32,7 +36,7 @@ static void orbital_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
  orbital_annulus(ctx,cx,cy,r,slope,0);
  for(int y=-r;y<=r;++y)for(int x=-r;x<=r;++x)if(x*x+y*y<=r*r){
   int z=root_i(r*r-x*x-y*y),light=fd_clamp(5+(z-x-y)*12/27,1,16);
-  int belt=mod(y+(x*9-z*12)/64+wave(x*2+spin,1),10);
+  int belt=mod(y+(x*9-z*12)/64+bob_pixel(x*2+spin),10);
   if(belt<2&&light>5)light-=4;
   if(abs(y-x*slope/64+4)<2&&x>-18&&light>4)light=2;
   shade(ctx,cx+x,cy+y,light);
@@ -376,7 +380,7 @@ static void abyss_chain(struct flan_panorama *ctx,int x,int y,uint32_t t){
  }
 }
 static void abyss_angler(struct flan_panorama *ctx,int x,int y,uint32_t t){
- int gape=1+wave((int)(t/45),1);
+ int gape=1+bob_pixel((int)(t/45));
  P(16,x-21,y-4,x-13,y-14,x+5,y-18,x+17,y-10,x+27,y+12+gape,x-5,y+19,x-18,y+10);
  /* Open jaws, uneven needle teeth and a small forward eye. */
  P(0,x-6,y+3,x+24,y-5,x+27,y+9+gape);
@@ -402,7 +406,7 @@ static void abyss_eel(struct flan_panorama *ctx,int x,int y,uint32_t t){
  ring(ctx,px,py,2,2,ctx->ink);
 }
 static void abyss_comb(struct flan_panorama *ctx,int x,int y,uint32_t t){
- int r=15+wave((int)(t/18),1),h=23;
+ int r=15+bob_pixel((int)(t/18)),h=23;
  ring(ctx,x,y,r,h,ctx->ink);
  for(int k=-2;k<=2;++k){int px=0,py=0;
   for(int yy=-h+2;yy<h-1;++yy){int xx=x+k*root_i(h*h-yy*yy)*r/(h*3);
@@ -562,7 +566,7 @@ static void abyss_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
  /* A small school flees a pursuing eel; spacing opens gradually during the chase. */
  unsigned chase=t%41000;
  if(chase>8000&&chase<21000){int lead=-38+(int)(chase-8000)*220/13000;
-  for(int k=0;k<5;++k){int x=lead+k*8,y=114+(k%3)*5+wave((int)t/90+k*29,1);line(ctx,x-3,y,x+2,y,ctx->ink);dot(ctx,x+2,y-1,ctx->ink);dot(ctx,x-5,y-1,ctx->ink);dot(ctx,x-5,y+1,ctx->ink);}
+  for(int k=0;k<5;++k){int x=lead+k*8,y=114+(k%3)*5+bob_pixel((int)t/90+k*29);line(ctx,x-3,y,x+2,y,ctx->ink);dot(ctx,x+2,y-1,ctx->ink);dot(ctx,x-5,y-1,ctx->ink);dot(ctx,x-5,y+1,ctx->ink);}
   for(int k=0;k<26;++k){int x=lead-14-k,y=119+wave((int)t/35-k*6,2);dot(ctx,x,y,ctx->ink);if(k<15)dot(ctx,x,y+1,ctx->ink);}
  }
 

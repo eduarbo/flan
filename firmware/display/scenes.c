@@ -550,7 +550,12 @@ void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint
                 for(int k=1;k<5&&lag<60;++k)if(k<3||lag<30)fd_pixel(p,34+fd_sin(bearing-k*3+64)*r/256,80+fd_sin(bearing-k*3)*r/256,fg);
             }
         }else{
-            int last=80;for(int x=8;x<=60;++x){int y=80+fd_sin(x*106/10+(int)(t/6 & 255u))*fd_sin(x*448/100-(int)(t/24 & 255u))/256*s->wpm*23/25600;
+            /* Compress high rates and taper the trace inside the scope rim. */
+            int gain=38*s->wpm/(125+s->wpm);
+            int last=80;for(int x=8;x<=60;++x){
+                int wave=fd_sin(x*106/10+(int)(t/6 & 255u))*fd_sin(x*448/100-(int)(t/24 & 255u))/256;
+                int dx=x-34,span=gain*(729-dx*dx)/729;
+                int y=80+wave*span/256;
                 if(x>8)fd_stroke(p,x-1,last,x,y,fg);last=y;}
             flan_metric_line(p,s,false);
         }

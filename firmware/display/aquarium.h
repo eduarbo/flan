@@ -17,7 +17,12 @@ enum flan_swimmer { FLAN_GOLD, FLAN_BLUE, FLAN_TURTLE, FLAN_PUFFER, FLAN_JELLY, 
 /* `phase`: the tank's clock in ms (shared by both halves across both displays). `feed_age`: ms since
  * a key fed this half, FLAN_FEED_MS or more for none. `bottom`: the first row the tank must leave alone. */
 /* feeding: bit 0 is the fed half; bits 8+ retain admissions at the portion's birth. */
-void flan_aquarium_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t feed_age, uint8_t visible, bool span, int bottom, unsigned feeding);
+void flan_aquarium_tank(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t feed_age, uint8_t visible, bool span, int bottom, unsigned feeding);
+void flan_aquarium_shark(uint8_t *p, const struct flan_input *s, uint32_t phase, bool span, int bottom);
+static inline void flan_aquarium_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t feed_age, uint8_t visible, bool span, int bottom, unsigned feeding) {
+    flan_aquarium_tank(p,s,phase,feed_age,visible,span,bottom,feeding);
+    flan_aquarium_shark(p,s,phase,span,bottom);
+}
 /* The swimmers whose round began, off-screen, after `before` and up to `after`: the moments to let
  * one in or keep it out. */
 uint8_t flan_aquarium_arrivals(uint32_t before, uint32_t after, bool span);

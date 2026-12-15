@@ -151,7 +151,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-15. Continuous exits, staggered brick return and 48 street actions.
 # Flash 511,748 / 464,428 (+2,768 / +2,780), RAM unchanged at 65,872 / 49,004.
 # Right delta 201,888 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 202_164
+# 2026-12-15. Distinct visit paths, water occlusion and sonar envelope.
+# Flash 513,616 / 466,248 (+1,868 / +1,820), RAM unchanged at 65,872 / 49,004.
+# Right delta 203,708 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 203_984
 
 
 def resources(path, nm):

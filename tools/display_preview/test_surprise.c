@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "render.h"
+#include "scenes.h"
 #include "drawing.h"
 #include "surprise.h"
 #include <assert.h>
@@ -173,6 +174,42 @@ static void endpoints(void){
     }
     printf("Surprises: %u original frames intact on entry and exit\n",count);
 }
+/* Compare only what the command adds. A live background can conceal a
+ * repeated animation. Coastal shoals and Barrio are tested at their own layer. */
+static void variety(void){
+    unsigned designs=0;
+    for(int id=0;id<FLAN_DESIGN_COUNT;++id){
+        if(flan_design_is_pet(id)||id==FLAN_SOLID||id==FLAN_FRACTALS||id==FLAN_EYES||
+           id==FLAN_CANALS||id==FLAN_PARADISE||id==FLAN_ALLEY_MX)continue;
+        ++designs;
+        for(int pair=0;pair<=1;++pair)for(int dark=0;dark<=1;++dark){
+            uint64_t seen[48];
+            for(int n=0;n<48;++n){
+                struct flan_duo d={.started=true,.tossed=true,.prize=n};
+                uint64_t h=14695981039346656037ull;
+                unsigned changed=0;
+                for(int t=0;t<3200;t+=125)for(int side=0;side<=pair;++side){
+                    struct flan_input s={.design=id,.side=side,.dark=dark,.shared=pair+1};
+                    uint8_t out[FLAN_FRAME_BYTES];
+                    memset(out,dark?0:255,sizeof out);
+                    scene_surprise(out,&s,&d,t);
+                    for(unsigned k=0;k<sizeof out;++k){
+                        changed|=out[k]^(dark?0:255);
+                        h=(h^out[k])*1099511628211ull;
+                    }
+                }
+                assert(changed);
+                for(int i=0;i<n;++i){
+                    if(seen[i]==h)fprintf(stderr,"Repeated action %d and %d, design %d, width %d\n",i,n,id,68*(1+pair));
+                    assert(seen[i]!=h);
+                }
+                seen[n]=h;
+            }
+        }
+    }
+    printf("Actions: %u designs, 48 distinct tracks each, both widths and polarities\n",designs);
+}
+
 static void scenes(void){
     for(int id=0;id<FLAN_DESIGN_COUNT;++id)for(int side=0;side<2;++side)
     for(int dark=0;dark<2;++dark)for(unsigned shared=1;shared<=2;++shared)
@@ -229,6 +266,6 @@ static void abyss(void){
 }
 int main(void){
     setbuf(stdout,NULL);
-    endpoints();abyss();prizes();choreography();relays();scenes();
+    endpoints();variety();abyss();prizes();choreography();relays();scenes();
     puts("PASS: 48 distinct prizes, exact weights, shared draws, every scene on both sides, HUD and game protection");
 }

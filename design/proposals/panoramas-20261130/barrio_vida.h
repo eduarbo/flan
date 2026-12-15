@@ -265,7 +265,7 @@ static void mx_boat(struct alley *a,struct mx_lot l,int z0,int beat){
  if(l.side>0)x=w-x;
  /* Reserve a few more columns for the line beyond the bow. */
  if(l.event==LANCHA)x-=q/2;
- int y=a->cy+q/2+wave(beat*11,1);
+ int y=a->cy+q/2+bob_pixel(beat*11);
  if(q<3){
   line(a->ctx,x-q*2,y,x+q*2,y,a->ctx->ink);return;
  }
@@ -672,7 +672,7 @@ static void mx_visit(struct flan_panorama *ctx,int w,int t,int n){
      mx_trade(m,PANADERO,beat);
      /* A baker pedals behind the bread basket. Tie the stroke to
       * wheel travel so a slower solo pass also slows the rider. */
-     int phase=abs(x+37)*9,bob=wave(phase*2,1);
+     int phase=abs(x+37)*9,bob=bob_pixel(phase*2);
      mx_line(&m,-10,-15,-8,-23+bob,c);mx_line(&m,-9,-15,-7,-23+bob,c);
      mx_oval(&m,-7,-26+bob,3,3,c);mx_box(&m,-9,-29+bob,7,1,c);
      mx_box(&m,-6,-27+bob,1,1,!c);

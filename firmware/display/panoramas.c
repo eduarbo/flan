@@ -6,6 +6,8 @@
 static const unsigned char bayer[4][4]={{0,8,2,10},{12,4,14,6},{3,11,1,9},{15,7,13,5}};
 static int mod(int a,int m){return (a%m+m)%m;}
 static int wave(int a,int h){return fd_sin(a)*h/256;}
+/* Truncation moves a one-pixel bob on just 10 of 256 phases. */
+static int bob_pixel(int phase){int v=fd_sin(phase);return (v>=128)-(v<=-128);}
 static unsigned noise(unsigned a){a^=a>>16;a*=0x7feb352d;a^=a>>15;a*=0x846ca68b;return a^(a>>16);}
 static void dot(struct flan_panorama *ctx,int x,int y,int c){if(y>=28&&y<ctx->art_bottom)fd_pixel(ctx->pixels,x-ctx->origin-ctx->ox,y,c);}
 static void line(struct flan_panorama *ctx,int x,int y,int a,int b,int c){int dx=abs(a-x),sx=x<a?1:-1,dy=-abs(b-y),sy=y<b?1:-1,e=dx+dy;for(;;){dot(ctx,x,y,c);if(x==a&&y==b)break;int z=2*e;if(z>=dy){e+=dy;x+=sx;}if(z<=dx){e+=dx;y+=sy;}}}
@@ -99,6 +101,10 @@ bool flan_panorama_import(struct flan_panorama *ctx,unsigned id,const uint8_t *p
 
 void flan_panorama_draw(struct flan_panorama *ctx,uint8_t *frame,const struct flan_input *s,
                         unsigned id,uint32_t t,uint32_t age){
+ flan_panorama_render(ctx,frame,s,id,t,age,NULL);
+}
+void flan_panorama_render(struct flan_panorama *ctx,uint8_t *frame,const struct flan_input *s,
+                          unsigned id,uint32_t t,uint32_t age,const struct flan_shoal *shoal){
  ctx->pixels=frame;ctx->ink=s->dark;ctx->origin=0;ctx->ox=flan_world_x(s->side);ctx->art_bottom=FLAN_CONTENT_END;
  bool pair=s->shared==2;
  uint32_t scene=flan_panorama_time(ctx,id,t);
@@ -117,8 +123,8 @@ void flan_panorama_draw(struct flan_panorama *ctx,uint8_t *frame,const struct fl
   case 1:forest_selected(ctx,scene);break;
   case 2:train_selected(ctx,scene,t,pair);break;
   case 3:abyss_selected(ctx,scene,pair);break;
-  case 36:canal_city(ctx,scene,age);break;
-  case 38:paradise(ctx,scene,age);break;
+  case 36:canal_city(ctx,scene,age,shoal);break;
+  case 38:paradise(ctx,scene,age,shoal);break;
   case 42:case 44:alley_walk(ctx,scene,pair,id==44,t,
                             panorama_speed(&ctx->clocks[panorama_slot(id)],t));break;
   /* Distance follows the scene clock. Distortion follows current speed. */

@@ -1392,6 +1392,10 @@ timing the chase along the horizontal axis and underestimating the shark's
 silhouette. The pursuit now accounts for both axes and drift. The final rush
 fills the scene before residents leave. The 4-pixel/125 ms and full-occlusion
 checks run for both the original 145-row limit and the full 160 rows.
+A summoned school now joins the tank before the shark and the WPM label.
+`test_ported.c` compares the covered frame with and without every prize,
+on both panels and polarities. It also checks the left sonar trace at
+60–255 WPM against the radius of the outer ring.
 
 Run `python3 -B tools/display_preview/motion_samples.py` with ImageMagick
 and the current native companions build. It checks frame counts and dimensions
@@ -1428,7 +1432,13 @@ that the surprise piñata and the start of the candy shower stay on one panel.
 The 48 visitor tracks must be distinct with the street removed at each
 width and polarity. Mirrored variants count as separate tracks. The first
 and last millisecond must leave a patterned framebuffer untouched.
-`test_surprise.c` checks both endpoints across the rest of the catalog.
+`test_surprise.c` checks both endpoints and compares 48 action-only tracks
+in each of the 24 generic scenes. `test_barrio.c` checks the two shoals
+against the canal and island water boundaries before boats and scenery
+occlude them. Along with the Mexican street these cover 27 designs. Pets
+have their own encounters. Eyes, solids and fractals use direct controls.
+Variations in speed, direction or formation are separate tracks, even
+when they use the same artwork.
 `test_game_display.c` checks that the new brick rows assemble behind the
 descending ball in the Rebote demo at both widths.
 
@@ -1673,7 +1683,7 @@ protecting asynchronous ZMK acknowledgements during scene changes.
 
 For a lossless local motion review, build and check the companions references
 above before capturing. To compare two revisions, save the old pair before
-rebuilding. The December 15 second-pass baseline is `21a03c8`. In the staged prior
+rebuilding. The December 15 full-pass baseline is `e8ad6d9`. In the staged prior
 display-preview directory retain `companions-left/preview` and
 `companions-right/preview` with their relative names. Run from the current
 checkout after rebuilding both sides.
@@ -1753,13 +1763,13 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-15 reference ARM build links 30 designs at 511,748/464,428 bytes
+The 2026-12-15 reference ARM build links 30 designs at 513,616/466,248 bytes
 flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 202,164-byte display allowance in `check_ported.py`, based on
-the measured right delta of 201,888 bytes over stock plus 276 bytes.
+compiler use the 203,984-byte display allowance in `check_ported.py`, based on
+the measured right delta of 203,708 bytes over stock plus 276 bytes.
 Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
-estimated renderer call chain uses 1,564 bytes on both halves through the Abyss hunt.
+estimated renderer call chain uses 1,580 bytes on both halves through the Abyss hunt.
 The street light list uses the existing scene union on each display. The
 skyline and storefront routines have separate stack frames on ARM.
 This excludes callers, interrupts and library internals. Physical current, radio, keyboard and LCD behavior remain unverified.

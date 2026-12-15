@@ -1,5 +1,57 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Revisión completa después de e8ad6d9 · 15 de diciembre de 2026
+
+Revisar las 33 vistas unidas y por separado, en movimiento continuo,
+con cambios de ritmo, alimentación, reposo, sorpresas y reanudación.
+Buscar cortes, repeticiones, congelamientos y errores de trayectoria en
+los píxeles de cada mitad. Si se reproduce un defecto, corregir la causa
+y repetir el conjunto completo. Mantener los controles y el perfil local.
+
+### Hallazgos y correcciones
+
+El fondo cambiaba aunque el premio repitiera la misma secuencia. Al aislar
+la acción, Vida solo daba tres recorridos y las franjas de Rebote y Pong
+daban cuatro. Se variaron las formaciones, velocidades, fases y direcciones.
+Las 24 vistas de efectos generales, las dos costas y Callejón mexicano dan
+48 secuencias distintas cada una a 8 fps en ambos anchos y contrastes.
+Se cuentan variantes del mismo motivo. Las mascotas, Ojos, 3D y Fractales
+conservan sus controles propios.
+
+- Sonar salía del aro y cruzaba la velocidad a 240 ppm. La amplitud ahora
+  se reduce hacia el borde. Se verificó de 60 a 255 ppm.
+- Canales y Paraíso dibujaban nadadores encima de edificios y tierra. El
+  agua limita sus trayectorias y los primeros planos vuelven a taparlos.
+  En Acuario, el tiburón oculta al cardumen durante la mordida. Se corrigió
+  el sombreado del primer plano y se compararon los 48 premios con el tanque
+  sin visita en ese instante.
+- El balanceo de un píxel solo se movía en 10 de 256 fases por truncamiento.
+  Se redondearon los movimientos de las embarcaciones, el panadero, Órbita
+  y Abismo. En Órbita, los destellos de las estrellas redujeron la pausa
+  máxima de la escena izquierda de 153 a 33 intervalos en esta prueba.
+
+### Pasada completa tras las correcciones
+
+Se repitió la carga de la base en los 33 diseños. Por diseño se registraron
+1 680 pares cada 125 ms y 1 200 pares con diseños distintos cada 67 ms,
+usando a la derecha el índice izquierdo más 11, módulo 33. Se incluyeron
+ráfagas de hasta 240 ppm, acciones consecutivas, pausas, reanudación y
+cambios de USB. En los 190 080 cuadros de panel de la repetición no se
+detectó un cuerpo vacío ni un cambio de más de 400 píxeles que se revirtiera
+por completo en el siguiente cuadro. El análisis de píxeles cubre las filas
+28–143. Se inspeccionaron las secuencias, los cambios máximos y las pausas
+por mitad. En Snake, Rebote y las mascotas el movimiento continuaba en la
+otra pantalla. No surgió otro defecto reproducible en esta pasada.
+
+Pasaron las 18 pruebas de escenas y las diez de renderizado con sanitizadores,
+7 926 cuadros de paridad web y las 8 712 combinaciones de diseños, modos y
+alimentación en ARM emulado. El perfil local usa 530 756 y 471 264 B de flash,
+con 68 992 y 51 508 B de RAM. La cadena estática máxima de referencia aumentó
+de 1 564 a 1 580 B. El [comparador local](../../../tools/display_preview/README.md)
+conserva 66 tomas sincronizadas de la base y la revisión. Se comprobaron los
+cuatro archivos descargables y el ZIP con la pareja anterior. No se publicó
+ni se instaló en el teclado. Radio, consumo y refresco físico quedan sin medir.
+
 ## Segunda pasada de movimiento · 15 de diciembre de 2026
 
 Partida local `21a03c8`. Buscar cortes que un muestreo regular ocultaría.

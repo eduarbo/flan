@@ -94,6 +94,25 @@ static void motion_checks(void) {
     assert(d.scene.art.pinball.flip[0]==205&&d.scene.art.pinball.flip[1]==205);
 
     d = (struct flan_display){0};
+    /* Compare to the flat baseline. The trace must stay inside the
+     * 28-pixel radius, even at full typing speed. */
+    for(int speed=60;speed<=255;speed+=15){
+        uint8_t quiet[FLAN_FRAME_BYTES],wave[FLAN_FRAME_BYTES];
+        struct flan_scene_state scene={.motion={.event_age=1000}};
+        struct flan_input input={.design=FLAN_SONAR,.active=1,.dark=1,.battery=80};
+        flan_display_render(quiet,&input,0,1000,1000,NULL,0,NULL,0,&scene);
+        input.wpm=speed;
+        int moved=0;
+        for(unsigned ms=0;ms<6000;ms+=67){
+            flan_display_render(wave,&input,ms,1000,1000,NULL,0,NULL,ms,&scene);
+            for(int x=0;x<68;++x)for(int y=28;y<FLAN_METRIC_Y;++y){
+                if(white(wave,x,y)==white(quiet,x,y))continue;
+                assert((x-34)*(x-34)+(y-80)*(y-80)<=28*28);
+                ++moved;
+            }
+        }
+        assert(moved);
+    }
     s.design = FLAN_SONAR;s.shared=0;
     s.side = 1;
     s.last_key = 0;
@@ -124,6 +143,19 @@ static void aquarium_bite(void) {
         assert(ink>100&&ink<6000); /* Readable head, eyes and water, never a solid frame. */
         flan_aquarium_render(after,&s,49000,3200,FLAN_SWIMMERS_ALL,pair,FLAN_CONTENT_END,side);
         assert(memcmp(full,after,sizeof full));
+        /* A newly summoned school swims behind the shark just like residents. */
+        for(int dark=0;dark<2;++dark){
+            s.dark=dark;s.active=1;s.battery=80;s.shared=pair+1;
+            struct flan_scene_state scene={0};
+            struct flan_duo d={.started=true,.toss_ms=45000};
+            flan_display_render(empty,&s,46750,3200,3200,NULL,0,&d,46750,&scene);
+            d.tossed=true;
+            for(int n=0;n<48;++n){
+                d.prize=n;
+                flan_display_render(full,&s,46750,3200,3200,NULL,0,&d,46750,&scene);
+                assert(!memcmp(full,empty,sizeof full));
+            }
+        }
     }
 }
 

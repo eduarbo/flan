@@ -21,6 +21,9 @@ uint32_t flan_panorama_time(const struct flan_panorama *,unsigned study,uint32_t
 #define FLAN_PANORAMA_CHECKPOINT_BYTES 20
 bool flan_panorama_checkpoint(const struct flan_panorama *,unsigned study,uint8_t out[FLAN_PANORAMA_CHECKPOINT_BYTES]);
 bool flan_panorama_import(struct flan_panorama *,unsigned study,const uint8_t *,size_t);
+/* Optional water-layer event. It never enters the clock snapshot. */
+struct flan_shoal {int ms,prize,width;};
+void flan_panorama_render(struct flan_panorama *,uint8_t *,const struct flan_input *,unsigned study,uint32_t now,uint32_t key_age,const struct flan_shoal *);
 /* Pure query of the input timeline. Caller supplies its framebuffer and status bands. */
 void flan_panorama_draw(struct flan_panorama *,uint8_t *,const struct flan_input *,unsigned study,uint32_t now,uint32_t key_age);
 uint32_t flan_barrio_start(uint32_t wall);
