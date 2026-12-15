@@ -26,7 +26,7 @@ static unsigned hash(unsigned a) { a ^= a >> 9; a *= 0x9e3779b1u; a ^= a >> 15; 
 static int min(int a, int b) { return a < b ? a : b; }
 
 /* Rare deterministic visitors share world coordinates across the adjoining viewports. */
-static void visitor(uint8_t *p, uint32_t t, int off, int ink, int top) {
+static void visitor(uint8_t *p, uint32_t t, int off, int width, int ink, int top) {
     unsigned round=t/47000, seed=hash(round*719u+31u);
     uint32_t a=t%47000, start=18000+seed*23;
     if(a<start||a>start+11000)return;
@@ -34,11 +34,11 @@ static void visitor(uint8_t *p, uint32_t t, int off, int ink, int top) {
     static const uint8_t orders[6][3]={{0,1,2},{1,2,0},{2,0,1},{0,2,1},{1,0,2},{2,1,0}};
     unsigned kind=orders[hash(round/3*719u)%6][round%3];
     if(kind==0){
-        int hover=85;
-        int x=a<2800?-30+(int)a*(hover+30)/2800:a<7600?hover:hover+(int)(a-7600)*(FLAN_WORLD+30-hover)/3400;
+        int hover=width==68?38:85;
+        int x=a<2800?-30+(int)a*(hover+30)/2800:a<7600?hover:hover+(int)(a-7600)*(width+30-hover)/3400;
         int y=top+15+fd_sin((int)a/18)*2/256;
         if(a>=3400&&a<7600){
-            int open=fd_clamp((int)(a-3400)/5,0,256),base=94;
+            int open=fd_clamp(min((int)a-3400,7600-(int)a)/4,0,256),base=94;
             for(int yy=y+6;yy<base;++yy){int w=(yy-y)*open/500;
                 for(int dx=-w;dx<=w;++dx)if((dx+yy)%(ink?4:7)==0)fd_pixel(p,x+dx-off,yy,ink);}
             int lift=(base-y+3)*fd_smooth((int)(a-3400)*256/3800)/256;
@@ -53,7 +53,7 @@ static void visitor(uint8_t *p, uint32_t t, int off, int ink, int top) {
         for(int dx=-10;dx<=10;dx+=5)fd_pixel(p,x+dx-off,y+1+(a/220+dx)%2,ink);
     }else if(kind==1){
         /* A silent art-deco airship passes behind the skyline. No monster silhouette. */
-        int x=-35+(int)a*(FLAN_WORLD+70)/11000,y=top+21+fd_sin((int)a/33)*2/256;
+        int x=-35+(int)a*(width+70)/11000,y=top+21+fd_sin((int)a/33)*2/256;
         for(int dx=-26;dx<=26;++dx){int h=(676-dx*dx)/82;
             fd_rect(p,x+dx-off,y-h,1,h*2+1,!ink);fd_pixel(p,x+dx-off,y-h,ink);fd_pixel(p,x+dx-off,y+h,ink);
             if(dx%9==0)fd_stroke(p,x+dx-off,y-h+1,x+dx-off,y+h-1,ink);
@@ -64,11 +64,11 @@ static void visitor(uint8_t *p, uint32_t t, int off, int ink, int top) {
         for(int k=0;k<3;++k)fd_pixel(p,x-2+k*3-off,y+10,ink);
         int rotor=(a/120)&1;fd_stroke(p,x+12-off,y+9-rotor*2,x+12-off,y+11+rotor*2,ink);
     }else{
-        int cx=FLAN_WORLD/2-off,cy=top+23,open=a<2200?(int)a/110:a>8800?(int)(11000-a)/110:20;
-        for(int k=0;k<256;k+=3){int x=fd_sin(k)*open/256,y=fd_sin(k+64)*11/256;fd_pixel(p,cx+x,cy+y,ink);}
+        int cx=width/2-off,cy=top+23,open=a<2200?(int)a/110:a>8800?(int)(11000-a)/110:20;
+        for(int k=0;k<256;k+=3){int x=fd_sin(k)*open/256,y=fd_sin(k+64)*open*11/5120;if(open)fd_pixel(p,cx+x,cy+y,ink);}
         if(a>2200&&a<8800)for(int i=0;i<4;++i){
-            int x=FLAN_WORLD/2+(int)(a-2200)*20/1000-i*19-off,y=cy+fd_sin((int)a/12+i*44)*8/256;
-            if(x+off<FLAN_WORLD/2)continue;
+            int x=cx+(int)(a-2200)*20/1000-i*19,y=cy+fd_sin((int)a/12+i*44)*8/256;
+            if(x<cx)continue;
             fd_rect(p,x,y,7,3,ink);fd_pixel(p,x+5,y,!ink);fd_stroke(p,x,y+1,x-3,y-2,ink);fd_stroke(p,x,y+1,x-3,y+4,ink);}
     }
 }
@@ -178,6 +178,9 @@ static const uint8_t stars[][2] = {{4, 62}, {12, 58}, {31, 59}, {44, 64}, {57, 6
 void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32_t age, const struct flan_duo *duo, const struct flan_motion *motion, int bottom) {
     uint32_t now = t;
     int ink = s->dark, night = s->dark, off = flan_world_x(s->side), sky = FLAN_HEADER_ROWS;
+    /* Keep the local rooftop. Give an unpaired scene its own sky so
+     * the action and the location of its trigger share a viewport. */
+    int width=s->shared==2?FLAN_WORLD:68, sky_off=s->shared==2?off:0;
     int e = energy(s, age, duo);
     int16_t tops[72];
     if (night) {
@@ -190,16 +193,16 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
         /* now and then a falling star, across both skies */
         uint32_t fall = now % 17000;
         if (fall < 900) {
-            int hx = FLAN_WORLD-4 - (int)fall * 120 / 900, hy = 33 + (int)fall * 26 / 900;
-            for (int k = 0; k < 8; ++k) { int x = hx + k * 2 - off, y = hy - k / 2 - (k > 3); if (y >= sky && (k < 4 || (k & 1))) fd_pixel(p, x, y, ink); }
+            int hx = width+4 - (int)fall * (width+22) / 900, hy = 33 + (int)fall * 26 / 900;
+            for (int k = 0; k < 8; ++k) { int x = hx + k * 2 - sky_off, y = hy - k / 2 - (k > 3); if (y >= sky && (k < 4 || (k & 1))) fd_pixel(p, x, y, ink); }
         }
-        moon(p, flan_world_center(1)+10 - off, 54, ink);
+        moon(p, width-24-sky_off, 54, ink);
         /* Typing hard: fireworks behind the towers, a burst every few seconds, each with its own
          * place, size and spin. */
         if (motion->event_age < 1800) {
             uint32_t round = motion->origin, into = motion->event_age;
             unsigned h = hash(round * 7 + 3);
-            int fx = 9 + (int)(h % (FLAN_WORLD-18))-off, fy = 49 + 9 + (int)(hash(round + 11) % 14);
+            int fx = 9 + (int)(h % (width-18))-sky_off, fy = 49 + 9 + (int)(hash(round + 11) % 14);
             int r = 1 + (int)into * (10 + (int)(h % 5)) / 1800;
             for (int k = 0; r && k < 12; ++k) {
                 int a = k * 256 / 12 + (int)(h % 21), x = fx + fd_sin(a + 64) * r / 256, y = fy + fd_sin(a) * r / 256;
@@ -211,7 +214,7 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
         /* Typing hard: a balloon rises from behind the roofs, from a new place each time. */
         if (motion->event_age < 7000) {
             uint32_t round = motion->origin, into = motion->event_age;
-            int bx = 16 + (int)(hash(round * 5 + 1) % (FLAN_WORLD-32))-off, by = 119 - (int)into / 66;
+            int bx = 16 + (int)(hash(round * 5 + 1) % (width-32))-sky_off, by = 119 - (int)into / 66;
             if (by + 12 >= sky) {
                 for (int dy = -7; dy <= 11; ++dy) {
                     int y=by+dy;if(y<sky)continue;
@@ -222,7 +225,7 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
                 }
             }
         }
-        sun(p, flan_world_center(1)+11 - off, 77, 22, (int)(t / 180 % 6), ink);
+        sun(p, width-23-sky_off, 77, 22, (int)(t / 180 % 6), ink);
         /* clouds and birds cross both skies at the heights both have free */
         for (unsigned i = 0; i < 3; ++i) {
             int x = (int)((i * 71 + now / (400 + i * 130)) % 210) - 24;
@@ -233,7 +236,7 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
             bird(p, x - off - (int)i * 9, y, (now / 160 + i) & 1, sky, ink);
         }
     }
-    visitor(p,t,off,ink,FLAN_HEADER_ROWS);
+    visitor(p,t,sky_off,width,ink,FLAN_HEADER_ROWS);
     /* the far skyline, and its windows: at night the more lit the more the hands type */
     skyline(p, far_blocks, sizeof(far_blocks) / sizeof(far_blocks[0]), off, bottom, ink, tops);
     windows(p, tops, off, bottom, 7, 6, 0x36, 0x0c, 3, night, 40 + e / 2, now, ink);

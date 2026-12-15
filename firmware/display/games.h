@@ -218,6 +218,15 @@ static inline void fg_demo_ball(int w,int pong,uint32_t now,int *x,int *y,int ba
   int x1=fg_target(cols,step+1,&b,NULL),prev=fg_target(cols,step-1,&c,NULL);
   *x=x0+(x1-x0)*t/1600;
   *y=t<800?a+(134-a)*t/800:134+(b-134)*(t-800)/800;
+  /* Rebuild behind the descending ball. A finished wall used to flash
+   * back in a single frame exactly when the next brick was hit. */
+  if(step%(cols*5-6)==cols*5-7){
+   for(int row=0;row<5;++row){
+    int k=fd_clamp((t-310-row*154)/29,0,cols);
+    unsigned fill=(1u<<k)-1;
+    removed[row]&=~(row&1?fill<<(cols-k):fill);
+   }
+  }
   int target=(x0+x1)/2,old=(prev+x0)/2;
   bat[0]=fd_clamp(old+(target-old)*fd_smooth(fd_clamp(t*256/730,0,256))/256,14,w-15);
  }

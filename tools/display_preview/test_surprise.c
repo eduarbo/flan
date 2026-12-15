@@ -148,6 +148,31 @@ static void relays(void){
     }
     puts("PASS: mirrored mid-flight assists, catches, landings, crowns, wrap, missed serial and expiry");
 }
+/* Save both ink and paper. A sprite whose ink has left may still
+ * punch a hole in a textured background with its outline. */
+static void endpoints(void){
+    unsigned count=0;
+    for(int id=0;id<FLAN_DESIGN_COUNT;++id)for(int side=0;side<2;++side)
+    for(int dark=0;dark<2;++dark)for(int shared=1;shared<=2;++shared){
+        struct flan_input s={.design=id,.side=side,.dark=dark,.shared=shared,.link=1,.battery=80,.active=1};
+        struct flan_duo d={.started=true,.tossed=true,.toss_ms=UINT32_MAX-1600};
+        for(unsigned n=0;n<48;n++){
+            d.prize=n;
+            uint8_t original[FLAN_FRAME_BYTES],out[FLAN_FRAME_BYTES];
+            memset(original,0x5a,sizeof original);
+            for(int edge=0;edge<2;edge++){
+                memcpy(out,original,sizeof out);
+                scene_surprise(out,&s,&d,d.toss_ms+(edge?FLAN_SURPRISE_MS-1:0));
+                if(memcmp(out,original,sizeof out)){
+                    fprintf(stderr,"Clipped surprise id=%d side=%d dark=%d prize=%d edge=%d\n",id,side,dark,n,edge);
+                    assert(0);
+                }
+                ++count;
+            }
+        }
+    }
+    printf("Surprises: %u original frames intact on entry and exit\n",count);
+}
 static void scenes(void){
     for(int id=0;id<FLAN_DESIGN_COUNT;++id)for(int side=0;side<2;++side)
     for(int dark=0;dark<2;++dark)for(unsigned shared=1;shared<=2;++shared)
@@ -204,6 +229,6 @@ static void abyss(void){
 }
 int main(void){
     setbuf(stdout,NULL);
-    abyss();prizes();choreography();relays();scenes();
+    endpoints();abyss();prizes();choreography();relays();scenes();
     puts("PASS: 48 distinct prizes, exact weights, shared draws, every scene on both sides, HUD and game protection");
 }

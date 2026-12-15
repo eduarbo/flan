@@ -148,7 +148,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-15. Independent scenes, pet excursions and physical game demos.
 # Flash 508,980 / 461,648 (+3,720 / +3,736), RAM unchanged at 65,872 / 49,004.
 # Right delta 199,108 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 199_384
+# 2026-12-15. Continuous exits, staggered brick return and 48 street actions.
+# Flash 511,748 / 464,428 (+2,768 / +2,780), RAM unchanged at 65,872 / 49,004.
+# Right delta 201,888 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 202_164
 
 
 def resources(path, nm):

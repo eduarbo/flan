@@ -288,8 +288,11 @@ static void pinata(void){
         for(int t=0;t<=1700;t+=25){
             memset(a,0,sizeof a);memset(b,0,sizeof b);
             flan_barrio_action(&p,a,true,t,16+flip*4);
-            p.pixels=b;mx_confetti(&p,68,29,t/9,136);
-            assert((memcmp(a,b,sizeof a)!=0)==(side==flip));
+            p.pixels=b;mx_sweets(&p,136,t);
+            /* The star descends from behind the top edge. It never bleeds
+             * into the other panel, including during the candy burst. */
+            if(side!=flip||t==0)assert(!memcmp(a,b,sizeof a));
+            else if(t>=300)assert(memcmp(a,b,sizeof a));
         }
     }
 }
@@ -421,4 +424,28 @@ static void frames(void){
         }
     }
 }
-int main(void){route();pitch();crossing();fishery();perspective();corners();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}
+/* Compare only the action. A moving street could hide identical takes. */
+static void visits(void){
+    uint8_t a[FLAN_FRAME_BYTES],blank[FLAN_FRAME_BYTES];
+    memset(blank,0x5a,sizeof blank);
+    for(int pair=0;pair<2;++pair)for(int dark=0;dark<2;++dark){
+        uint64_t hashes[48];
+        for(int n=0;n<48;++n){
+            uint64_t h=14695981039346656037ull;
+            for(int i=0;i<=26;++i)for(int side=0;side<=pair;++side){
+                struct flan_panorama p={.ink=dark,.ox=68*side,.art_bottom=160};
+                memcpy(a,blank,sizeof a);
+                flan_barrio_action(&p,a,pair,i==26?3199:i*125,n);
+                if(i==0||i==26)assert(!memcmp(a,blank,sizeof a));
+                for(unsigned k=0;k<sizeof a;k++)h=(h^a[k])*1099511628211ull;
+            }
+            for(int k=0;k<n;k++){
+                if(h==hashes[k])fprintf(stderr,"Repeated visits %d and %d, pair=%d dark=%d\n",k,n,pair,dark);
+                assert(h!=hashes[k]);
+            }
+            hashes[n]=h;
+        }
+    }
+    puts("Visits: 48 different tracks, both widths and themes, entry and exit clear");
+}
+int main(void){visits();route();pitch();crossing();fishery();perspective();corners();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}

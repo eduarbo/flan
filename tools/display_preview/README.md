@@ -1425,6 +1425,37 @@ Use the reported peak frames for visual inspection.
 `test_barrio.c` checks ten zones per shuffle, three separated encounters per
 block of 6–10 lots, both themes and widths, reentry and rest. It also checks
 that the surprise piñata and the start of the candy shower stay on one panel.
+The 48 visitor tracks must be distinct with the street removed at each
+width and polarity. Mirrored variants count as separate tracks. The first
+and last millisecond must leave a patterned framebuffer untouched.
+`test_surprise.c` checks both endpoints across the rest of the catalog.
+`test_game_display.c` checks that the new brick rows assemble behind the
+descending ball in the Rebote demo at both widths.
+
+For a 42 s contact sheet of all 48 visitors, run from the project root in
+Bash or Zsh. Each column uses the same native projection twice, first on
+black, then over the moving street. The labels count from 01, the test IDs
+from zero. The host program bypasses the random draw and the HUD. Verify
+336 frames at 1668 × 846. Step through the two rows together to check
+contrast, crossings and departures.
+
+```sh
+(
+  set -eu
+  work=$(mktemp -d)
+  trap 'python3 -B -c "import pathlib,sys; p=pathlib.Path(sys.argv[1]); (p/\"reel\").unlink(missing_ok=True); p.rmdir()" "$work"' EXIT
+  out=build/display-preview/movimiento
+  mkdir -p "$out"
+  clang -std=c11 -O2 -Ifirmware/display tools/display_preview/barrio_reel.c \
+    firmware/display/{panoramas,drawing,assets}.c -o "$work/reel"
+  "$work/reel" | ffmpeg -loglevel error -f rawvideo -pix_fmt gray -s 556x282 \
+    -framerate 8 -i - -vf scale=1668:846:flags=neighbor -c:v libx264 -threads 2 \
+    -crf 13 -pix_fmt yuv420p -movflags +faststart -y "$out/barrio-48.mp4"
+  ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,duration \
+    "$out/barrio-48.mp4"
+)
+```
+
 The court test follows the two posts and crossbar at three distances along
 the sidewalk. The final open lot places the net behind the goal line. The
 pavement stays outside the playing surface on both sides of the street.
@@ -1642,7 +1673,7 @@ protecting asynchronous ZMK acknowledgements during scene changes.
 
 For a lossless local motion review, build and check the companions references
 above before capturing. To compare two revisions, save the old pair before
-rebuilding. The December 15 baseline is `ae95d20`. In the staged prior
+rebuilding. The December 15 second-pass baseline is `21a03c8`. In the staged prior
 display-preview directory retain `companions-left/preview` and
 `companions-right/preview` with their relative names. Run from the current
 checkout after rebuilding both sides.
@@ -1654,12 +1685,14 @@ python3 -B tools/display_preview/motion_review.py --previous "$PRIOR"
 Omit `--previous "$PRIOR"` for the current renderer alone.
 Open `build/display-preview/movimiento/revision.html` offline. Check a joined
 view and a mixed view with single stepping at the same time in both versions.
-`motion.json` records 33 paired and 33 mixed sequences per build. Each contains
-544 frame pairs at 125 ms intervals. The LCD body comparison covers rows
+`motion.json` records 33 paired and 33 mixed sequences per build. At 125 ms intervals,
+65 tracks contain 544 frame pairs each. The paired Rebote track runs
+for 1,024 frame pairs to cover the return of the wall. Select Rebote,
+Mismo diseño and Último ladrillo to jump to 116.25 seconds. The LCD body comparison covers rows
 28–143. `held` includes deliberate holds. `repeat` gives the length and the two
 zero-based starts of a repeated passage containing movement. `blocks` gives
-distinct body counts in consecutive 128-frame windows and the last 32 frames.
-The first three windows have no typing, 60 WPM and 150 WPM. The final 20 s
+distinct body counts in consecutive 128-frame windows and any partial final window.
+The first three windows have no typing, 60 WPM and 150 WPM. The next 20 s
 exercise single actions and timed exchanges. Replaying the same keys and
 timestamps deliberately produces the same shared visitors. The native capture
 keeps both panels awake. It does not model radio latency or physical refresh.
@@ -1720,13 +1753,13 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-15 reference ARM build links 30 designs at 508,980/461,648 bytes
+The 2026-12-15 reference ARM build links 30 designs at 511,748/464,428 bytes
 flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 199,384-byte display allowance in `check_ported.py`, based on
-the measured right delta of 199,108 bytes over stock plus 276 bytes.
+compiler use the 202,164-byte display allowance in `check_ported.py`, based on
+the measured right delta of 201,888 bytes over stock plus 276 bytes.
 Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
-estimated renderer call chain uses 1,572 bytes on both halves through the Abyss hunt.
+estimated renderer call chain uses 1,564 bytes on both halves through the Abyss hunt.
 The street light list uses the existing scene union on each display. The
 skyline and storefront routines have separate stack frames on ARM.
 This excludes callers, interrupts and library internals. Physical current, radio, keyboard and LCD behavior remain unverified.

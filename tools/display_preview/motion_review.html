@@ -53,7 +53,7 @@ footer{margin:16px auto 0;text-align:center;max-width:67ch}
 <button id="forward" aria-label="Avanzar un cuadro">+1</button>
 <select id="speed" aria-label="Velocidad"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
 </div>
-<section><button>Sin teclear</button><button>60 ppm</button><button>150 ppm</button><button>Sorpresas</button></section>
+<section><button>Sin teclear</button><button>60 ppm</button><button>150 ppm</button><button>Sorpresas</button><button id="wall" hidden>Último ladrillo</button></section>
 </main>
 <footer>Las dos versiones reciben las mismas teclas. Las flechas recorren los cuadros y la barra espaciadora pausa. En los juegos se ve la demostración previa a la partida. El final de cada toma vuelve al inicio.</footer>
 <!-- CAPTURES -->
@@ -67,12 +67,12 @@ const canvases=[...document.querySelectorAll('canvas')].map(c=>{
 const order=tracks.filter(t=>t.mode==='pair').map(t=>t.left);
 for(const i of order)$('catalog').add(new Option(names[i],i));
 $('catalog').value='4';
-let token=0, raws=[], time=256, playing=true, last=0, drawn=-1;
-async function read(id){
+let token=0, raws=[], frames=544, time=256, playing=true, last=0, drawn=-1;
+async function read(id,count){
  const bytes=Uint8Array.from(atob($(id).textContent),c=>c.charCodeAt(0));
  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
  const raw=new Uint8Array(await new Response(stream).arrayBuffer());
- if(raw.length!==544*2720)throw Error('Captura incompleta');
+ if(raw.length!==count*2720)throw Error('Captura incompleta');
  return raw;
 }
 async function choose(){
@@ -80,9 +80,13 @@ async function choose(){
  const track=tracks.find(t=>t.mode===mode&&t.left===left);
  const key=mode+'-'+left;
  raws=[];drawn=-1;document.body.dataset.track='';
+ frames=track.frames;
+ $('time').max=frames-1;
+ $('wall').hidden=left!==27||mode!=='pair';
+ if(time>=frames)time=0;
  $('designs').textContent='Cargando…';
  try{
-  const data=await Promise.all((compare?['base','after']:['after']).map(v=>read(v+'-'+key)));
+  const data=await Promise.all((compare?['base','after']:['after']).map(v=>read(v+'-'+key,frames)));
   if(request!==token)return;
   raws=data;
   $('designs').textContent=mode==='pair'?names[left]:names[left]+'  /  '+names[track.right];
@@ -102,25 +106,25 @@ function paint(){
   ctx.putImageData(pixels,0,0);
  });
  $('time').value=n;
- $('pos').textContent=(n/8).toFixed(3)+' s  ·  '+(n+1)+' / 544';
- document.querySelectorAll('section button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===Math.min(n>>7,3)));
+ $('pos').textContent=(n/8).toFixed(3)+' s  ·  '+(n+1)+' / '+frames;
+ document.querySelectorAll('section button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===(n>=930?4:n>=544?-1:Math.min(n>>7,3))));
 }
 function run(now){
  if(playing&&raws.length&&!document.hidden){
-  time=(time+Math.max(0,now-last)*Number($('speed').value)/125)%544;
+  time=(time+Math.max(0,now-last)*Number($('speed').value)/125)%frames;
   paint();
  }
  last=now;requestAnimationFrame(run);
 }
 function toggle(v){playing=v;$('play').textContent=v?'Pausa':'Reproducir';last=performance.now()}
-function seek(n){time=(n+544)%544;last=performance.now();paint()}
+function seek(n){time=(n+frames)%frames;last=performance.now();paint()}
 function step(d){toggle(false);seek(Math.floor(time)+d)}
 function move(d){$('catalog').selectedIndex=($('catalog').selectedIndex+d+order.length)%order.length;choose()}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('catalog').onchange=$('mode').onchange=choose;
 $('time').oninput=()=>{toggle(false);seek(+$('time').value)};
 $('back').onclick=()=>step(-1);$('forward').onclick=()=>step(1);$('play').onclick=()=>toggle(!playing);
-document.querySelectorAll('section button').forEach((b,i)=>b.onclick=()=>seek(i*128));
+document.querySelectorAll('section button').forEach((b,i)=>b.onclick=()=>seek(b.id==='wall'?930:i*128));
 document.addEventListener('visibilitychange',()=>last=performance.now());
 document.addEventListener('keydown',e=>{
  if(['SELECT','INPUT'].includes(e.target.tagName))return;

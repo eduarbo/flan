@@ -35,7 +35,7 @@ TAPS = (384, 412, 440, 446, 452, 456, 459, 462, 473, 494, 515)
 
 def inputs(i, design, side, dark):
     # 16 seconds with no keys, 16 at 60 WPM, 16 at 150, then a burst of actions.
-    pace = (0, 60, 150, 0, 0)[i // 128]
+    pace = (0, 60, 150, 0)[min(i // 128, 3)]
     n = 5 * min(128, max(0, i - 128)) // 8 + 25 * min(128, max(0, i - 256)) // 16
     # Real positions on a 36-key layout. Alternate hands in short clusters.
     left = n // 12 * 6 + min(6, n % 12)
@@ -142,14 +142,15 @@ def capture(folder, selected=IDS):
     try:
         for a in selected:
             for mode, b, dark, length in (
-                ("pair", a, 1, 544),
+                # Rebote clears its last brick after 116.8 seconds.
+                ("pair", a, 1, 1024 if a == 27 else 544),
                 ("mixed", IDS[(IDS.index(a) + 1) % len(IDS)], 0, 544),
             ):
                 raw = list(pair(workers, a, b, dark, length))
                 target = folder / f"{mode}-{a}.bin"
                 target.write_bytes(b"".join(raw))
                 st = stats(raw)
-                report.append(dict(mode=mode, left=a, right=b, **st))
+                report.append(dict(mode=mode, left=a, right=b, frames=length, **st))
                 print(a, mode, st["blocks"], st["held"], st["peak"], st["at"], st["repeat"], flush=True)
     finally:
         workers.close()
@@ -178,10 +179,10 @@ def publish(work, output, versions):
         html.write('<script type="application/json" id="index">' + json.dumps(index) + "</script>\n")
         for version, tracks in versions.items():
             for tr, current in zip(tracks, records, strict=True):
-                assert all(tr[k] == current[k] for k in ("left", "right", "mode"))
+                assert all(tr[k] == current[k] for k in ("left", "right", "mode", "frames"))
                 stem = f"{tr['mode']}-{tr['left']}"
                 raw = (work / version / (stem + ".bin")).read_bytes()
-                assert len(raw) == 544 * 2720
+                assert len(raw) == tr['frames'] * 2720
                 encoded = base64.b64encode(zlib.compress(raw, 6)).decode()
                 html.write(
                     f'<script type="application/octet-stream" id="{version}-{stem}">{encoded}</script>\n'

@@ -134,12 +134,24 @@ static void demo_motion(void){
   CHECK(apart>500);
   struct flan_game g;flan_game_init(&g,1,w==136,0);
   int count=5*((w-8)/8)-6;
+  int filled=0;
   for(unsigned t=0;t<1600u*count;t+=8){
    memset(gone,0,sizeof gone);
    fg_demo_ball(w,0,t,&x,&y,bat,gone);
    if(t)CHECK(abs(x-last_x)<=2&&abs(y-last_y)<=2&&abs(bat[0]-old)<=3);
    last_x=x;last_y=y;old=bat[0];
    if(t%1600==800)CHECK(y==134&&abs(bat[0]-x)<=12);
+   if(t/1600==count-1){
+    int next=0;
+    for(int k=0;k<5;++k){
+     int mask=g.state.ball.bricks[k]&~gone[k];
+     if(mask)CHECK(49+k*7+5<y-2);
+     next+=__builtin_popcount(mask);
+    }
+    CHECK(next>=filled&&next<=filled+2);
+    filled=next;
+    if(t%1600==1592)CHECK(filled==count);
+   }
    if(t%1600==0){
     int omitted=0;
     for(int k=0;k<5;k++)omitted+=__builtin_popcount(gone[k]&g.state.ball.bricks[k]);

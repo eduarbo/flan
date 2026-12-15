@@ -586,25 +586,39 @@ static __attribute__((noinline)) void relay_draw(uint8_t *p,const struct flan_in
 static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const struct flan_duo *d,uint32_t now){
     int t=(int)(now-d->toss_ms),n=d->prize,id=s->design,ink=s->dark;
     int off=s->shared==2?flan_world_x(s->side):0,w=s->shared==2?136:68;
-    int x=t*(w+30)/3200-off-15,y=52+fd_sin(t/6+n*11)/20;
+    /* A formation leaves by its last member. Use world space on the two
+     * panels, including the instant one actor straddles the bezel. */
+    int tail=15;
+    switch(id){
+    case FLAN_LIFE:tail=72;break;
+    case FLAN_BONGO:tail=56;break;
+    case FLAN_FOREST:tail=40;break;
+    case FLAN_SNAKE:tail=50;break;
+    case FLAN_FIELD:case FLAN_ORBIT:case FLAN_CITY:tail=52;break;
+    case FLAN_ALLEY:case FLAN_RIDE:case FLAN_EXPRESS:tail=28;break;
+    case FLAN_NUTRIA:case FLAN_OTTER:case FLAN_OTTER_PORTRAIT:case FLAN_OTTER_FAMILY:tail=23;break;
+    }
+    int life=fd_clamp(t<1600?t:3200-t,0,480);
+    int x=t*(w+tail+22)/3200-off-22,y=52+fd_sin(t/6+n*11)/20;
     int hand=n&1?1:-1,beat=t/135;
     if(flan_design_is_game(id)){
         /* A tiny encore below the playing field, including paused games. */
         int u=hand>0?x:w-1-2*off-x;
-        fd_rect(p,0,145,68,15,!ink);
+        /* Leave the band alone outside the passing effect. */
         if(id==FLAN_SNAKE){
             int food=w/2+hand*12-off,ate=hand*(u-food)>=-2;
             for(int i=0;i<5+n%5+3*ate;++i)
                 fd_rect(p,u-hand*4*i,151+fd_sin(t/7-i*22)/76,3,3,ink);
-            if(!ate)stamp(p,treasures[n],food,152,1,ink);
+            if(!ate)stamp_part(p,treasures[n],food,152,1,ink,8-fd_clamp(t/42,0,8));
         }else{
             int period=610+n%4*80,phase=t%period;
             int v=155-arc(phase,period,id==FLAN_PONG?7:5);
             fd_circle(p,u,v,2,ink);
             if(id==FLAN_PONG)fd_rect(p,u-5,158,11,2,ink);
             else for(int i=0;i<w;i+=8){
-                int when=(hand>0?i+15:w+14-i)*3200/(w+30);
-                if(t<when||arc(when%period,period,5)<4)fd_rect(p,i-off,145,6,3,ink);
+                int when=(hand>0?i+25:w+18-i)*3200/(w+tail+22);
+                int height=fd_clamp((life-36*(i/8%5))/90,0,3);
+                if(height&&(t<when||arc(when%period,period,5)<4))fd_rect(p,i-off,145,6,height,ink);
             }
         }
         return;
@@ -612,7 +626,10 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
     switch(id){
     case FLAN_EYES:case FLAN_SOLID:case FLAN_FRACTALS:return;
     case FLAN_MAGI:
-        for(int k=0;k<8;++k)fd_rect(p,3+k*8,146,5,1+((k*7+beat+n)%12),ink);
+        for(int k=0;k<8;++k){
+            int h=(1+(k*7+beat+n)%12)*life/480;
+            fd_rect(p,3+k*8,158-h,5,h,ink);
+        }
         break;
     case FLAN_FIELD:case FLAN_ORBIT:case FLAN_CITY:
         if(n%3==0){
@@ -634,26 +651,44 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
         for(int k=0;k<6;++k)stamp(p,treasures[k%2?35:18],x-k*13,64+(x+off)/4+k*5,1,ink);
         break;
     case FLAN_SONAR:case FLAN_TOPO:
-        for(int k=0;k<3;++k)fd_circle(p,16+n%35,75+n%21,(beat*3+k*17)%48,ink);
+        /* Stagger outgoing pings. Split a fading ring into shorter arcs,
+         * without restarting the outer circle in the centre. */
+        for(int k=0;k<3;++k){
+            int age=t-k*540,center=16+n%35,level=75+n%21;
+            if(age<60||age>=2000)continue;
+            int r=age/41;
+            if(age<1100)fd_circle(p,center,level,r,ink);
+            else for(int a=0;a<256;a+=2){
+                if((a+k*7)%32>=(2000-age)*32/900)continue;
+                fd_pixel(p,center+fd_sin(a)*r/256,level+fd_sin(a+64)*r/256,ink);
+            }
+        }
         break;
     case FLAN_HEAT:
-        for(int k=0;k<8;++k)fd_rect(p,3+k*8,128+(int)(fd_sin(beat*20+k*18+n)/23),4,3,ink);
+        for(int k=0;k<8;++k){
+            int strength=fd_clamp((life-k*30)/80,0,3);
+            fd_rect(p,3+k*8,128+fd_sin(beat*20+k*18+n)/23,4,strength,ink);
+        }
         break;
     case FLAN_SEESAW:
         stamp(p,treasures[n],x,94-fd_sin((x+off+15)*128/(w+30))*41/256,2,ink);break;
     case FLAN_BONGO:
-        for(int i=0;i<4;++i)stamp(p,treasures[s->side?0:6],x-i*16,y+i*6,1,ink);
+        for(int i=0;i<4;++i){
+            /* Alternate notes and balls by position in the train, never by panel. */
+            stamp(p,treasures[(n+i)%2?0:6],x-i*16,y+i*6,1,ink);
+        }
         break;
     case FLAN_ABYSS:case FLAN_AQUARIUM:case FLAN_NUTRIA:case FLAN_CANALS:
     case FLAN_OTTER:case FLAN_OTTER_PORTRAIT:case FLAN_OTTER_FAMILY:case FLAN_PARADISE:
         if(flan_design_is_otter(id)||id==FLAN_NUTRIA){
             /* Drift along the water below the animal. */
-            stamp(p,treasures[n%3==1?18:10],x,132+fd_sin(t/6)/60,hand,ink);
+            stamp(p,treasures[n%3==1?18:10],x,132+fd_sin(t/6+n*11)/60,hand,ink);
             for(int i=0;i<3;++i)fd_circle(p,x-7-i*5,129-i*4,1+i%2,ink);
         }else if(n%3==0){
-            int j=w/2-off+fd_sin(t/11)/28;
-            stamp(p,treasures[id==FLAN_ABYSS?42:26],j,174-t/19,2,ink);
-            for(int i=0;i<4;++i)fd_circle(p,j+fd_sin(t/6+i*28)/25,174-t/19+9+i*7,i%3+1,ink);
+            int j=w/2-off+fd_sin(t/11+n*13)/28;
+            int surface=176-t*216/3200;
+            stamp(p,treasures[id==FLAN_ABYSS?42:26],j,surface,2,ink);
+            for(int i=0;i<4;++i)fd_circle(p,j+fd_sin(t/6+i*28)/25,surface+9+i*7,i%3+1,ink);
         }else{
             int count=n%3==1?3:5;
             int lead=t*(w+count*13+21)/3200-10;
@@ -666,13 +701,13 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
         break;
     case FLAN_PLASMA:
         for(int i=0;i<5;++i){
-            int a=t/6+i*51;
-            fd_circle(p,34+fd_sin(a)/12,85+fd_sin(a+64)/7,3+n%8,ink);
+            int a=hand*t/6+i*51+n*13,r=(3+n%8)*life/480;
+            if(r)fd_circle(p,34+fd_sin(a)/12,85+fd_sin(a+64)/7,r,ink);
         }
         break;
     case FLAN_FOREST:
         for(int i=0;i<8;++i){
-            int u=x-5*i,v=67+fd_sin(t/8-i*35)/10;
+            int u=x-5*i,v=67+fd_sin(t/8-i*35+n*11)/10;
             spark(p,u,v,(i+beat)%3,ink);
         }
         break;
@@ -684,7 +719,7 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
             stamp(p,treasures[id==FLAN_EXPRESS?20:18],x-4,112-t/58,1,ink);
         }else if(n%3==1){
             for(int i=-2;i<=2;++i){
-                int a=i<0?-i:i,u=x-a*10,v=56+i*8+fd_sin(t/8-a*24)/46;
+                int a=i<0?-i:i,u=x-a*10,v=56+i*8+fd_sin(t/8-a*24+n*5)/46;
                 for(int j=-1;j<=1;j+=2)fd_stroke(p,u,v,u+j*4,v-1+fd_sin(t/3-a*18)/75,ink);
             }
         }else{
@@ -694,5 +729,5 @@ static inline void scene_surprise(uint8_t *p,const struct flan_input *s,const st
         break;
     }
     /* Legendary crossovers travel through the shared coordinate system. */
-    if(n>=32)stamp(p,treasures[n>=40?42:29],w-1-x-2*off,46+fd_sin(t/14)/20,2,ink);
+    if(n>=32)stamp(p,treasures[n>=40?42:29],w+14-off-t*(w+30)/3200,46+fd_sin(t/14)/20,2,ink);
 }

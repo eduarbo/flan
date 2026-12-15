@@ -1,5 +1,51 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Segunda pasada de movimiento · 15 de diciembre de 2026
+
+Partida local `21a03c8`. Buscar cortes que un muestreo regular ocultaría.
+Comprobar la entrada y salida de las 48 sorpresas, finales de ciclo, cambios
+de mano, vistas individuales y enlazadas, pulsaciones durante las transiciones
+y sesiones prolongadas. Conservar mapa, controles, reposo, nivel de detalle
+y las entregas locales. Reproducir los hallazgos, corregir y contrastar la
+misma carga contra la base hasta que pase la verificación afectada.
+
+### Resultado local
+
+- Se compararon los 33 diseños del motor (30 actuales y tres de archivo)
+  con la misma entrada antes y después. La prueba prolongada recorrió
+  1 280 pares de cuadros por diseño a 8 fps, con ráfagas de hasta 228 ppm,
+  reposo, alimentación mixta y retirada del USB. Ninguno de los 84 480
+  cuadros individuales de la nueva versión dejó el área central en blanco.
+- El recorte de las sorpresas borraba de golpe hasta 180 píxeles en Abismo
+  y 168 en Vida. Se ajustó la salida de las formaciones y sus estelas. Las
+  notas de Bongo Cat conservan su forma al cruzar. Ciudad encuadra el cielo
+  y las visitas en el panel disponible. Pasaron 25 344 comprobaciones de
+  extremos sobre fondo tramado, con las dos polaridades y anchos.
+- Callejón mexicano daba 24 secuencias para 48 premios al quitar el fondo.
+  Ahora hay 48 recorridos distintos en cada ancho y contraste. Incluyen
+  variantes de dirección de una misma familia. Se comprobaron el balanceo
+  y los dulces de la piñata, el carrito del tinaco, el regreso del perro,
+  la orientación de la camioneta y el pedaleo del panadero. Se inspeccionaron
+  los cambios máximos de los recorridos a 60 y 150 ppm, día y noche.
+- En la demostración de Rebote, la pared reaparecía en un cuadro. El máximo
+  cambio entre cuadros en las filas 28–143 bajó de 2 127 a 752 píxeles
+  en el recorrido prolongado. La prueba de colisión examina cada 8 ms que
+  la pelota deje libre cada fila antes de reconstruirla. La comparación
+  interactiva, con otra secuencia de teclas, pasó de 2 123 a 408 píxeles.
+  El botón **Último ladrillo** salta a 116,25 s en la toma de 128 s.
+- Se contrastaron 66 tomas de las dos versiones con los píxeles nativos
+  y 7 926 cuadros web con C. Pasaron las 18 pruebas de escenas, las diez
+  de renderizado con sanitizadores y las 8 712 combinaciones de diseños,
+  modos y alimentación en ARM emulado. Flash del perfil de Eduardo
+  528 888 y 469 444 B, RAM sin cambios en 68 992 y 51 508 B. La cadena
+  estática máxima estimada en la referencia es de 1 564 B por lado.
+
+El [procedimiento de reproducción](../../../tools/display_preview/README.md)
+genera el comparador, las métricas y el video de 48 acciones. Se probaron
+las cuatro descargas locales y se cotejaron ambos pares de UF2 del ZIP con
+la nueva exportación y la anterior. Quedan fuera de la simulación el
+refresco físico, la radio y la autonomía medida. Sin publicación ni flasheo.
+
 ## Revisión del movimiento · 15 de diciembre de 2026
 
 Base local `ae95d20`. Revisar los 30 diseños del perfil de Eduardo y las

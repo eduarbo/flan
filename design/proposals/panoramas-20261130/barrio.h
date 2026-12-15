@@ -527,8 +527,9 @@ static __attribute__((noinline)) void mx_wall(struct alley *a,int dir,int d){
  alley_span(a,x,base+1,base+d/10+1,j%16?12:0,0);
  alley_px(a,x,base+d/10+1,0);
 }
-struct mx_actor{struct flan_panorama *ctx;int x,y,q,outline;};
+struct mx_actor{struct flan_panorama *ctx;int x,y,q,outline;bool mirror;};
 static void mx_box(const struct mx_actor *m,int x,int y,int w,int h,int ink){
+ if(m->mirror)x=1-x-w;
  int x0=m->x+alley_fd(x*m->q,16),y0=m->y+alley_fd(y*m->q,16);
  int dx=m->x+alley_fd((x+w)*m->q,16)-x0,dy=m->y+alley_fd((y+h)*m->q,16)-y0;
  if(dx<=0||dy<=0)return;
@@ -636,6 +637,7 @@ static void mx_cart(struct mx_actor m,bool tacos,unsigned beat,int side){
 }
 /* Tiny silhouettes and outlines projected in the same units as the stalls. */
 static void mx_line(const struct mx_actor *m,int x,int y,int u,int v,int ink){
+ if(m->mirror){x=-x;u=-u;}
  int a=m->x+alley_fd(x*m->q,16),b=m->y+alley_fd(y*m->q,16);
  int i=m->x+alley_fd(u*m->q,16),j=m->y+alley_fd(v*m->q,16);
  if(!m->outline){line(m->ctx,a,b,i,j,ink);return;}
@@ -645,6 +647,7 @@ static void mx_line(const struct mx_actor *m,int x,int y,int u,int v,int ink){
  }
 }
 static void mx_oval(const struct mx_actor *m,int x,int y,int w,int h,int ink){
+ if(m->mirror)x=-x;
  oval(m->ctx,m->x+alley_fd(x*m->q,16),m->y+alley_fd(y*m->q,16),
       w*m->q/16+m->outline,h*m->q/16+m->outline,!m->outline&&ink==m->ctx->ink?16:0);
 }
