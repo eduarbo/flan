@@ -368,6 +368,7 @@ publishing changes the site's firmware downloads.
   ./barrio
 )
 python3 tools/display_preview/check_ported.py "${CROSS_COMPILE}nm"
+python3 -B tools/display_preview/test_motion_review.py
 FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_ported.cjs
 FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_input.cjs
 ```
@@ -1432,13 +1433,16 @@ that the surprise piñata and the start of the candy shower stay on one panel.
 The 48 visitor tracks must be distinct with the street removed at each
 width and polarity. Mirrored variants count as separate tracks. The first
 and last millisecond must leave a patterned framebuffer untouched.
-`test_surprise.c` checks both endpoints and compares 48 action-only tracks
-in each of the 24 generic scenes. `test_barrio.c` checks the two shoals
-against the canal and island water boundaries before boats and scenery
-occlude them. Along with the Mexican street these cover 27 designs. Pets
-have their own encounters. Eyes, solids and fractals use direct controls.
-Variations in speed, direction or formation are separate tracks, even
-when they use the same artwork.
+The variety checks use the drawing path of each design. `test_surprise.c`
+compares 48 overlay tracks in each of 24 general scenes. Its 18,944 endpoint
+checks include secondary visitors on the two coasts for draws 32–47.
+`test_barrio.c` checks 48 visits on the Mexican street and 48 shoal paths
+per coast against the water boundaries before boats and scenery occlude them.
+For the remaining six designs, `test_surprise.c` compares the entire scene
+at identical timestamps, changing only the prize or dial. Each pet has 48
+object sequences across 13 shared routines. Eyes has two speeds, with an
+optional blink on the right. Solids and fractals have four choices each.
+Different speeds, directions or formations count as separate sequences.
 `test_game_display.c` checks that the new brick rows assemble behind the
 descending ball in the Rebote demo at both widths.
 
@@ -1680,6 +1684,37 @@ Two halves run independent C contexts; the worker only delivers their wire recor
 Input transitions keep their timestamps and sequence, including short taps.
 Immutable offers are committed after transport enqueue, with a generation token
 protecting asynchronous ZMK acknowledgements during scene changes.
+
+### Palo
+
+Both `check_ported.py` and the full motion review below require visible
+responses for every slot in the firmware enum and live catalog. To regenerate
+just this comparison with the current native companions build, run
+
+```sh
+python3 -B tools/display_preview/motion_review.py --actions-only
+python3 -B tools/display_preview/test_motion_review.py
+```
+
+Open `build/display-preview/movimiento/palo.html` offline. The table links
+each slot to its expected effect, paired or mixed recordings and changed
+frame counts for each half. The mixed view uses the next slot in review
+order on the right, wrapping at the end. Each design appears on both sides.
+Select the first press to compare zero with one, or the second to compare
+one with two. Independent workers replay the same clock, at 8 fps with no
+typing. The only different input is the press at 1 s or 1.75 s. Changes
+before the press, in the header or on the playing field fail the check.
+Each half must change visibly. Compare the recordings to judge the artwork.
+
+Use the adjacent `palo.json` from the current run. Only `status=passed`
+with matching native hashes and timestamp qualifies. A failed run preserves
+the previous dated HTML and reports the failure in JSON. The negative tests
+exercise missing slots, duplicates, swapped neighbors, a missing comparison
+and a suppressed second press on the right. The 528 checks cover both
+presses, hands, contrasts and layouts across 33 slots, including three
+legacy slots. The separate C tests above measure variety.
+
+### Motion review
 
 For a lossless local motion review, build and check the companions references
 above before capturing. To compare two revisions, save the old pair before

@@ -149,6 +149,13 @@ static void relays(void){
     }
     puts("PASS: mirrored mid-flight assists, catches, landings, crowns, wrap, missed serial and expiry");
 }
+/* The primary animation for these designs lives inside the scene. */
+static bool direct(int id){
+    return flan_design_is_pet(id)||id==FLAN_SOLID||id==FLAN_FRACTALS||id==FLAN_EYES;
+}
+static bool general(int id){
+    return !direct(id)&&id!=FLAN_CANALS&&id!=FLAN_PARADISE&&id!=FLAN_ALLEY_MX;
+}
 /* Save both ink and paper. A sprite whose ink has left may still
  * punch a hole in a textured background with its outline. */
 static void endpoints(void){
@@ -156,11 +163,21 @@ static void endpoints(void){
     for(int id=0;id<FLAN_DESIGN_COUNT;++id)for(int side=0;side<2;++side)
     for(int dark=0;dark<2;++dark)for(int shared=1;shared<=2;++shared){
         struct flan_input s={.design=id,.side=side,.dark=dark,.shared=shared,.link=1,.battery=80,.active=1};
+        /* Coastal shoals are checked in test_barrio. Only prizes 32–47
+         * add a second visitor through the generic overlay on those coasts. */
+        int coast=id==FLAN_CANALS||id==FLAN_PARADISE;
+        if(!general(id)&&!coast)continue;
         struct flan_duo d={.started=true,.tossed=true,.toss_ms=UINT32_MAX-1600};
-        for(unsigned n=0;n<48;n++){
+        for(unsigned n=coast?32:0;n<48;n++){
             d.prize=n;
             uint8_t original[FLAN_FRAME_BYTES],out[FLAN_FRAME_BYTES];
             memset(original,0x5a,sizeof original);
+            if(coast){
+                memcpy(out,original,sizeof out);
+                unsigned middle=shared==2?(side?800:2400):1600;
+                scene_surprise(out,&s,&d,d.toss_ms+middle);
+                assert(memcmp(out,original,sizeof out));
+            }
             for(int edge=0;edge<2;edge++){
                 memcpy(out,original,sizeof out);
                 scene_surprise(out,&s,&d,d.toss_ms+(edge?FLAN_SURPRISE_MS-1:0));
@@ -179,8 +196,7 @@ static void endpoints(void){
 static void variety(void){
     unsigned designs=0;
     for(int id=0;id<FLAN_DESIGN_COUNT;++id){
-        if(flan_design_is_pet(id)||id==FLAN_SOLID||id==FLAN_FRACTALS||id==FLAN_EYES||
-           id==FLAN_CANALS||id==FLAN_PARADISE||id==FLAN_ALLEY_MX)continue;
+        if(!general(id))continue;
         ++designs;
         for(int pair=0;pair<=1;++pair)for(int dark=0;dark<=1;++dark){
             uint64_t seen[48];
@@ -207,7 +223,51 @@ static void variety(void){
             }
         }
     }
-    printf("Actions: %u designs, 48 distinct tracks each, both widths and polarities\n",designs);
+    assert(designs==24);
+    printf("General actions: %u designs, 48 distinct tracks each, both widths and polarities\n",designs);
+}
+
+/* The six direct controls render inside the scene. Keep time, background
+ * and pose identical across choices. Count a joined pet on the whole stage. */
+static void direct_actions(void){
+    int designs=0;
+    for(int id=0;id<FLAN_DESIGN_COUNT;id++){
+        if(!direct(id))continue;
+        ++designs;
+        int choices=flan_design_is_pet(id)?48:4;
+        for(int dark=0;dark<2;dark++)for(int mode=0;mode<3;mode++){
+            /* Solo left, solo right, joined. Only the right eye can wink. */
+            int expected=id==FLAN_EYES&&!mode?2:choices;
+            uint64_t seen[48];
+            for(int n=0;n<expected;n++){
+                /* Prizes 0 and 3 orbit, 4 and 1 add the blink. */
+                static const uint8_t eyes[]={0,3,4,1};
+                struct flan_duo d={.started=true,.walk_from=34,.walk_to=34,.toss_from=34,.tossed=true};
+                if(id==FLAN_SOLID||id==FLAN_FRACTALS)d.dial=n;
+                else d.prize=id==FLAN_EYES?eyes[n]:n;
+                uint64_t h=14695981039346656037ull;
+                for(int side=0;side<2;side++){
+                    if(mode!=2&&side!=mode)continue;
+                    struct flan_input s={.design=id,.side=side,.dark=dark,.shared=1+(mode==2),
+                                         .link=1,.battery=80,.active=1};
+                    struct flan_scene_state scene={0};
+                    for(unsigned t=0;t<FLAN_SURPRISE_MS;t+=125){
+                        uint8_t frame[FLAN_FRAME_BYTES];
+                        flan_display_render(frame,&s,t,t,t,NULL,0,&d,t,&scene);
+                        for(unsigned k=0;k<sizeof frame;k++)h=(h^frame[k])*1099511628211ull;
+                    }
+                }
+                for(int prev=0;prev<n;prev++){
+                    if(seen[prev]==h)fprintf(stderr,"Repeated direct action %d/%d, design %d, mode %d, dark %d\n",prev,n,id,mode,dark);
+                    assert(seen[prev]!=h);
+                }
+                seen[n]=h;
+            }
+        }
+        printf("Direct action %d: %d distinct tracks%s, both polarities\n",id,choices,
+               id==FLAN_EYES?" (two on solo left)":"");
+    }
+    assert(designs==6);
 }
 
 static void scenes(void){
@@ -266,6 +326,6 @@ static void abyss(void){
 }
 int main(void){
     setbuf(stdout,NULL);
-    endpoints();variety();abyss();prizes();choreography();relays();scenes();
+    endpoints();variety();direct_actions();abyss();prizes();choreography();relays();scenes();
     puts("PASS: 48 distinct prizes, exact weights, shared draws, every scene on both sides, HUD and game protection");
 }

@@ -31,6 +31,17 @@ section button{padding:6px 10px;font-size:14px}
 footer{margin:16px auto 0;text-align:center;max-width:67ch}
 @media(min-width:890px) and (min-height:910px){canvas{width:408px}}
 @media(max-width:580px){body{padding:12px 8px}header,nav{justify-content:center;gap:6px}button,select{padding:8px;font-size:14px}#catalog{max-width:68%}nav select:last-child{width:100%}.row{gap:5px}canvas{width:calc(48vw - 10px)}section button{font-size:13px;padding:6px}small{display:none}}
+[hidden]{display:none!important}
+#effect,#detail{text-align:center;margin:9px auto;max-width:62ch}
+#detail,td{color:#c1d2cc;font-variant-numeric:tabular-nums;font-size:14px}
+#summary{margin:24px auto;max-width:740px}
+#summary p{color:#b5c5bf}
+table{border-collapse:collapse;width:100%}
+td,th{padding:7px 3px;border-block:1px solid #344949;text-align:right}
+th:first-child{text-align:left}
+th button{border:0;padding:5px;text-align:left;color:#b5efcc}
+tr.current{background:#233a36}
+@media(max-width:580px){nav.palo select{width:auto;max-width:92%}#summary table,#summary td,#summary button{font-size:12px}}
 </style>
 <header><h1>Flan36 · Movimiento</h1><small>Captura del motor C · 68 × 160 por mitad · 8 fps</small></header>
 <nav>
@@ -40,11 +51,13 @@ footer{margin:16px auto 0;text-align:center;max-width:67ch}
 <select id="mode" aria-label="Combinación"><option value="pair">Mismo diseño</option><option value="mixed">Diseños distintos</option></select>
 </nav>
 <main>
+<p id="effect" hidden></p>
 <article>
 <figure id="old"><figcaption>Antes</figcaption><canvas width="136" height="160"></canvas></figure>
 <figure><figcaption>Ahora</figcaption><canvas width="136" height="160"></canvas></figure>
 </article>
 <p id="designs" aria-live="polite">Preparando las pantallas…</p>
+<p id="detail" hidden></p>
 <output id="pos"></output>
 <input id="time" type="range" min="0" max="543" value="256" aria-label="Fotograma">
 <div class="row">
@@ -56,18 +69,58 @@ footer{margin:16px auto 0;text-align:center;max-width:67ch}
 <section><button>Sin teclear</button><button>60 ppm</button><button>150 ppm</button><button>Sorpresas</button><button id="wall" hidden>Último ladrillo</button></section>
 </main>
 <footer>Las dos versiones reciben las mismas teclas. Las flechas recorren los cuadros y la barra espaciadora pausa. En los juegos se ve la demostración previa a la partida. El final de cada toma vuelve al inicio.</footer>
+<div id="summary" hidden>
+<h2>Resultados por diseño</h2>
+<p id="total"></p>
+<p>Cada columna indica el mínimo de cuadros que cambiaron al pulsar, entre los dos contrastes y las dos pulsaciones. Se compara el mismo instante en ambas grabaciones. Elige un diseño para ver los píxeles.</p>
+<table><thead><tr><th>Diseño</th><th colspan="2">En pareja</th><th colspan="2">Distintos</th></tr>
+<tr><th></th><th>Izq.</th><th>Der.</th><th>Izq.</th><th>Der.</th></tr></thead><tbody></tbody></table>
+</div>
 <!-- CAPTURES -->
 <script>
-const $=id=>document.getElementById(id), {names,tracks,compare}=JSON.parse($('index').textContent);
+const $=id=>document.getElementById(id), {names,tracks,compare,actions,presses,checks,started}=JSON.parse($('index').textContent);
 if(!compare)$('old').remove();
 const canvases=[...document.querySelectorAll('canvas')].map(c=>{
  const ctx=c.getContext('2d'), pixels=ctx.createImageData(136,160);
  return {ctx,pixels,words:new Uint32Array(pixels.data.buffer)};
 });
-const order=tracks.filter(t=>t.mode==='pair').map(t=>t.left);
+const order=tracks.filter(t=>t.mode==='pair'&&!t.dark).map(t=>t.left);
 for(const i of order)$('catalog').add(new Option(names[i],i));
-$('catalog').value='4';
+$('catalog').value=actions?'2':'4';
 let token=0, raws=[], frames=544, time=256, playing=true, last=0, drawn=-1;
+const nav=document.querySelector('nav');
+function optionMenu(label,options){
+ const select=document.createElement('select');
+ select.setAttribute('aria-label',label);
+ options.forEach((text,i)=>select.add(new Option(text,i)));
+ select.onchange=choose;nav.append(select);return select;
+}
+let theme,tap;
+if(actions){
+ document.title=document.querySelector('h1').textContent='Flan36 · Palo';
+ nav.className='palo';
+ $('catalog').setAttribute('aria-label','Diseño a comprobar');
+ $('mode').options[1].text='Distintos · a la izquierda';
+ $('mode').add(new Option('Distintos · a la derecha','right'));
+ theme=optionMenu('Contraste del diseño',['Claro','Oscuro']);theme.value=1;
+ tap=optionMenu('Pulsación',['Primera pulsación','Segunda pulsación']);
+ document.querySelector('section').hidden=true;
+ document.querySelector('footer').textContent='Una pulsación al segundo y otra a los 1.75 s. Cada par de grabaciones se diferencia solo por la pulsación seleccionada. Al terminar, la secuencia vuelve al inicio. Prueba local del motor, sin teclado físico.';
+ $('summary').hidden=$('effect').hidden=$('detail').hidden=false;
+ $('total').textContent=names.length+' diseños · '+checks+' respuestas visibles en las dos mitades, en claro y oscuro. Captura del '+new Date(started).toLocaleString('es-MX')+'.';
+ names.forEach((name,id)=>{
+  const row=document.querySelector('tbody').insertRow();
+  const heading=document.createElement('th'),button=document.createElement('button');
+  heading.scope='row';button.textContent=name;
+  button.onclick=()=>{$('catalog').value=id;choose();nav.scrollIntoView();$('catalog').focus({preventScroll:true})};
+  heading.append(button);row.append(heading);
+  for(const mode of ['pair','mixed'])for(const hand of ['left','right']){
+   const tests=tracks.filter(t=>t.mode===mode&&t[hand]===id).flatMap(t=>t.effects[hand]);
+   row.insertCell().textContent=Math.min(...tests.map(v=>v.changed));
+  }
+ });
+ time=0;
+}
 async function read(id,count){
  const bytes=Uint8Array.from(atob($(id).textContent),c=>c.charCodeAt(0));
  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
@@ -76,9 +129,25 @@ async function read(id,count){
  return raw;
 }
 async function choose(){
- const request=++token, mode=$('mode').value, left=Number($('catalog').value);
- const track=tracks.find(t=>t.mode===mode&&t.left===left);
- const key=mode+'-'+left;
+ const request=++token,id=Number($('catalog').value),right=$('mode').value==='right';
+ const mode=right?'mixed':$('mode').value,side=right?'right':'left';
+ const dark=actions?(Number(theme.value)^Number(right)):undefined;
+ const track=tracks.find(t=>t.mode===mode&&t[side]===id&&t.dark===dark);
+ const left=track.left,n=actions?Number(tap.value):0;
+ const key=mode+'-'+left+(actions?'-'+dark:'');
+ const versions=actions?[n,n+1]:(compare?['base','after']:['after']);
+ if(actions){
+  document.querySelectorAll('figcaption').forEach((node,i)=>node.textContent=['Sin pulsar','Una pulsación','Dos pulsaciones'][n+i]);
+  $('effect').textContent=names[id]+' · '+actions[id];
+  document.querySelectorAll('tbody tr').forEach((row,i)=>row.classList.toggle('current',i===id));
+  const v=track.effects[side][n];
+  const info=hand=>{
+   const test=track.effects[hand][n];
+   return (hand==='left'?'Izq. ':'Der. ')+test.changed+' cuadros con cambios, hasta '+test.peak+' píxeles';
+  };
+  $('detail').textContent=mode==='pair'?info('left')+' · '+info('right'):info(side);
+  time=playing?presses[n]-4:v.peak_frame;
+ }
  raws=[];drawn=-1;document.body.dataset.track='';
  frames=track.frames;
  $('time').max=frames-1;
@@ -86,7 +155,7 @@ async function choose(){
  if(time>=frames)time=0;
  $('designs').textContent='Cargando…';
  try{
-  const data=await Promise.all((compare?['base','after']:['after']).map(v=>read(v+'-'+key,frames)));
+  const data=await Promise.all(versions.map(v=>read(v+'-'+key,frames)));
   if(request!==token)return;
   raws=data;
   $('designs').textContent=mode==='pair'?names[left]:names[left]+'  /  '+names[track.right];
@@ -107,6 +176,10 @@ function paint(){
  });
  $('time').value=n;
  $('pos').textContent=(n/8).toFixed(3)+' s  ·  '+(n+1)+' / '+frames;
+ if(actions){
+  $('pos').textContent+=n<presses[+tap.value]?' · Antes de pulsar':' · Después de pulsar';
+  return;
+ }
  document.querySelectorAll('section button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===(n>=930?4:n>=544?-1:Math.min(n>>7,3))));
 }
 function run(now){

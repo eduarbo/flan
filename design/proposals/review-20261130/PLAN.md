@@ -1,5 +1,60 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Control actual de las pantallas · 15 de diciembre de 2026
+
+El resto del documento conserva el historial. Para retomar la revisión,
+usar este bloque y la evidencia de la versión correspondiente. Registrar
+cada petición con su alcance, efecto esperado y prueba. Si falla o falta
+un caso, mantenerlo abierto con el ID, la mitad y la acción que lo
+reproduce. Corregir y repetir la revisión completa afectada. Separar la
+respuesta al comando, la variedad y el juicio visual sobre la escena.
+
+| Resultado solicitado | Estado local | Evidencia y límite |
+| --- | --- | --- |
+| Movimiento continuo | Revisado en `df57c31` | 33 parejas y 33 combinaciones mixtas en `revision.html`. El detalle de la pasada sigue abajo. |
+| Palo en cada diseño | Verificado en el mismo motor | 528 de 528 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
+| Variedad de Palo | Verificada por tipo de acción | Las pruebas en C distinguen las secuencias del cuadro siguiente. Diferencias de velocidad o trayectoria cuentan como variantes. |
+| Detección de omisiones | Verificada | Los cinco casos de `test_motion_review.py` fallan si el control acepta una omisión o conserva un éxito anterior como vigente. |
+
+### Palo · alcance y resultados
+
+El alcance es el catálogo entero del firmware, incluidos los perfiles de
+archivo. Cada diseño debe tener una respuesta esperada y evidencia visible
+de la primera y la segunda pulsación en las dos mitades, tanto en pareja
+como con diseños distintos, en claro y oscuro. Comparar a igual tiempo con
+la misma escena sin esa pulsación. Un total de grabaciones o de variantes
+no acredita estas respuestas. Si falta un caso o aparece un defecto,
+identificarlo por diseño y repetir el conjunto después de corregirlo.
+
+El recuento anterior de 27 correspondía a efectos aislados en tres
+grupos. Dejaba sin acreditar la variedad de seis controles propios. Esta
+es la distribución completa de los 33 ID, con 30 actuales y tres de archivo.
+
+| Controles | ID del motor | Resultado en C |
+| --- | --- | --- |
+| Efectos generales | 0, 1, 3, 5, 7–11, 13–15, 17–23, 26–30 | 24 diseños con 48 secuencias por diseño |
+| Canales y Paraíso | 24, 25 | 48 rutas por costa dentro del agua |
+| Callejón mexicano | 31 | 48 secuencias de visitantes |
+| Luna, Conejito y Ninja Frog | 2, 4, 6 | 48 secuencias por mascota con 13 rutinas compartidas |
+| Ojos | 12 | Dos ritmos de giro. Con el parpadeo de la derecha se distinguen cuatro secuencias en pareja o a la derecha, dos a la izquierda por separado |
+| 3D | 16 | Cuatro figuras |
+| Fractales | 32 | Cuatro rutas de Julia |
+
+La antigua cifra de 25 344 extremos incluía 6 400 comprobaciones sin un
+efecto aplicable en esa capa. Quedan 18 944 extremos de la capa general,
+incluidos 512 de visitas adicionales sobre las costas. Los cardúmenes y
+el barrio se verifican en su propia capa. Las acciones directas se prueban
+en la escena completa con la misma base de tiempo para cada elección.
+
+La [guía de reproducción](../../../tools/display_preview/README.md#palo)
+vincula las pruebas con los resultados de `build/display-preview/movimiento/`.
+Cada ID tuvo 16 comparaciones de respuesta. Se usó un vecino por lado en
+modo mixto. Se observaron al menos nueve cuadros distintos al comparar
+cada toma con su control. Se probaron omisiones, duplicados, vecinos
+intercambiados y pérdida de la segunda pulsación en una mitad. La prueba
+del motor local no acredita el refresco físico, la radio ni el consumo.
+Se conservaron el firmware y el configurador.
+
 ## Revisión completa después de e8ad6d9 · 15 de diciembre de 2026
 
 Revisar las 33 vistas unidas y por separado, en movimiento continuo,

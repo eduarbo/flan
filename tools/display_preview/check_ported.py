@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 
+from motion_review import check_actions
 from ported import Workers
 from serve import integer
 
@@ -256,7 +257,8 @@ def main():
                     step(31000 + speed * 125)
     finally:
         w.close()
-    report = {'pass': True, 'arm': stats, 'host': {side: {
+    actions = check_actions(out / 'movimiento')
+    report = {'pass': True, 'arm': stats, 'palo': actions, 'host': {side: {
         'mean_render_and_lvgl_us': round(sum(x['host_us'] for x in samples) / len(samples), 1),
         'max_render_and_lvgl_us': max(x['host_us'] for x in samples),
         'heap_peak_bytes': max(x['heap_peak_host_bytes'] for x in samples),
