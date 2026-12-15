@@ -1,4 +1,5 @@
 #include "render.h"
+#include "drawing.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -121,7 +122,28 @@ static void critical_inputs(void) {
         assert(!d.next_ms&&!memcmp(frame,d.image+8,sizeof frame));
     }
 }
-int main(void){critical_inputs();
+/* No empty body or missing layer/key band while a joined scene is in flight. */
+static void joining(void){
+    for(unsigned i=0;i<sizeof designs/sizeof *designs;i++)for(unsigned dark=0;dark<2;dark++)for(unsigned side=0;side<2;side++){
+        struct flan_display d={0};
+        struct flan_input s={.design=designs[i],.battery=76,.shared=2,.side=side,.active=1,.dark=dark,.modifiers=3};
+        flan_display_step(&d,&s,0);
+        assert(!d.habitat.ready);
+        memset(image_a,dark?0:255,sizeof image_a);
+        if(side){struct flan_keys k=flan_keys_of(&s);flan_keys_draw(image_a,&k,dark);}
+        else{struct flan_layer l=flan_layer_of(&s);flan_layer_draw(image_a,&l,dark);}
+        unsigned sign=0,band=0;
+        for(int x=0;x<68;x++)for(int y=28;y<160;y++){
+            int bit=x*160+159-y,a=fd_bit(d.image+8,bit);
+            if(y>=FLAN_BAND_Y){assert(a==fd_bit(image_a,bit));band+=a==dark;}
+            else sign+=a==dark;
+        }
+        assert(sign>100&&band>0);
+        unsigned changes=d.changes;
+        flan_display_step(&d,&s,25);assert(d.changes==changes);
+    }
+}
+int main(void){joining();critical_inputs();
     first_and_failures();
     for(unsigned di=0;di<sizeof designs/sizeof *designs;++di)for(unsigned i=0;i<3;++i){unsigned cadence[]={50,125,250};scenario(designs[di],cadence[i],cadence[2-i]);}
     printf("PASS: %u two-context checkpoints, %u packets, %u pixel comparisons; session=%zu display=%zu\n",checks,packets,pixels,sizeof(struct flan_habitat_session),sizeof(struct flan_display));

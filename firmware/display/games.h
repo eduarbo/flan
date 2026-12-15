@@ -155,16 +155,81 @@ static inline void fg_paddle(uint8_t *p,int x,int y,int vertical,int ink){
 static inline int fg_sweep(uint32_t now,unsigned per_second,int range){
  int v=(int)((uint64_t)now*per_second/1000u%(unsigned)(2*range));return v<range?v:2*range-v;
 }
-/* The waiting snake laps the board one cell inside its rim, clear of the title. */
-static inline unsigned fg_lap(int cols,uint32_t now,unsigned k,int *dir){
- int w=cols-3,h=13,lap=2*(w+h),i=(int)((now/160u+(unsigned)lap*2u-k)%(unsigned)lap);
- if(i<w){*dir=1;return (unsigned)(cols+1+i);}
- i-=w;if(i<h){*dir=2;return (unsigned)((1+i)*cols+cols-2);}
- i-=h;if(i<w){*dir=3;return (unsigned)(14*cols+cols-2-i);}
- i-=w;*dir=0;return (unsigned)((14-i)*cols+1);
+/* Each lap has two detours. Their total depth stays constant so that
+ * queries for the head, the tail and the next apple agree across laps. */
+static inline unsigned fg_route(int cols,unsigned step,int *dir){
+ int span=cols-3,lap=2*(span+13)+10;
+ unsigned round=step/lap;
+ int i=(int)(step%lap),h=2+(round&1);
+ for(int half=0;half<2;++half,h=5-h){
+  int sign=half?-1:1,x=half?cols-2:1,y=half?14:1;
+  int turn=1+(int)((round*7+half*3)%(span-4)),run=span/3;
+  if(turn+run>=span)turn=span-run-1;
+  if(i<span+2*h){
+   *dir=half?3:1;
+   if(i<turn)x+=sign*i;
+   else if(i<turn+h){x+=sign*turn;y+=sign*(i-turn);*dir=half?0:2;}
+   else if(i<turn+h+run){x+=sign*(i-h);y+=sign*h;}
+   else if(i<turn+2*h+run){x+=sign*(turn+run);y+=sign*(turn+2*h+run-i);*dir=half?2:0;}
+   else x+=sign*(i-2*h);
+   return (unsigned)(y*cols+x);
+  }
+  i-=span+2*h;
+  if(i<13){*dir=half?0:2;return (unsigned)((y+sign*i)*cols+x+sign*span);}
+  i-=13;
+ }
+ return 0;
+}
+/* Visit a permutation of each row, bottom up. The entire demonstration
+ * is reconstructed from a single clock, even after a skipped frame. */
+static inline int fg_target(int cols,int step,int *y,uint16_t *removed){
+ int wave=cols*5-6;
+ step%=wave;
+ for(int row=4;row>=0;--row){
+  int edge=row>2?row-2:0,n=cols-2*edge;
+  if(step<n){
+   int stride=n==5?3:5;
+   for(int j=0;j<=step;++j){
+    int col=edge+(j*stride+row+1)%n;
+    if(removed)removed[row]|=1u<<col;
+    if(j==step){*y=56+7*row;return 7+8*col;}
+   }
+  }
+  if(removed)removed[row]=0xffff;
+  step-=n;
+ }
+ return 0;
+}
+static inline void fg_demo_ball(int w,int pong,uint32_t now,int *x,int *y,int bat[2],uint16_t removed[5]){
+ if(pong){
+  int dist=w-21;
+  *x=10+fg_sweep(now,80,dist);
+  *y=50+fg_sweep(now,43,88);
+  /* The receiving player anticipates the intercept. The far player
+   * recovers toward centre. Both meet the ball on the paddle face. */
+  for(int i=0;i<2;++i){
+   int gap=i?w-11-*x:*x-10;
+   int target=50+fg_sweep(now+gap*7,43,88);
+   bat[i]=fd_clamp(target+(94-target)*gap/(dist*2),58,130);
+  }
+ }else{
+  int cols=(w-8)/8,step=now/1600u+cols*5-6,t=now%1600u;
+  int a=0,b=0,c=0,x0=fg_target(cols,step,&a,removed);
+  int x1=fg_target(cols,step+1,&b,NULL),prev=fg_target(cols,step-1,&c,NULL);
+  *x=x0+(x1-x0)*t/1600;
+  *y=t<800?a+(134-a)*t/800:134+(b-134)*(t-800)/800;
+  int target=(x0+x1)/2,old=(prev+x0)/2;
+  bat[0]=fd_clamp(old+(target-old)*fd_smooth(fd_clamp(t*256/730,0,256))/256,14,w-15);
+ }
+}
+static inline void fg_draw_ball(uint8_t *p,int x,int y,int ink){
+ fd_rect(p,x-3,y-3,7,7,!ink);
+ for(int yy=-2;yy<=2;++yy)for(int xx=-2;xx<=2;++xx)if(xx*xx+yy*yy<=5)fd_pixel(p,x+xx,y+yy,ink);
+ fd_pixel(p,x-1,y-1,!ink);
 }
 static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned side,unsigned dark,uint32_t now){
  int off=g->width==136?side*68:0,ink=dark,paper=!ink,w=g->width,demo=!g->running&&!g->played&&!g->over;
+ int ball_x=0,ball_y=0;
  /* Low rim and corner brackets leave the playing field open. */
  fd_stroke(p,3-off,44,w-4-off,44,ink);fd_stroke(p,3-off,144,w-4-off,144,ink);
  for(int k=0;k<2;++k){int x=(k?w-2:1)-off;
@@ -173,21 +238,23 @@ static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned 
  if(!g->mode){
   if(g->width==136&&side){fd_text(p,"LONG",3,32,1,ink);fg_number(p,g->state.snake.length,35,32,1,ink);}
   else{fg_apple(p,3,32,ink);fg_number(p,g->score[0],15,32,1,ink);}
-  int cols=fg_cols(g);
+  int cols=fg_cols(g),unused=0;
+  unsigned step=now/160u+4*(cols+15);
   for(unsigned k=g->state.snake.length;k-->0;){int heading=g->state.snake.dir;
-   unsigned c=demo?fg_lap(cols,now,k,&heading):g->state.snake.cell[(g->state.snake.head+k)%384];int x=2+(c%cols)*6-off,y=47+(c/cols)*6;
+   unsigned c=demo?fg_route(cols,step-k,&heading):g->state.snake.cell[(g->state.snake.head+k)%384];int x=2+(c%cols)*6-off,y=47+(c/cols)*6;
    fd_rect(p,x,y,6,6,ink);fd_pixel(p,x,y,paper);fd_pixel(p,x+5,y+5,paper);
    if(k){if(k%3==1)fd_stroke(p,x+1,y+1,x+3,y+1,paper);}
    else{int d=heading;
     if(d%2){int eye_x=x+(d==1?3:1);fd_stroke(p,eye_x,y+1,eye_x+1,y+1,paper);fd_stroke(p,eye_x,y+4,eye_x+1,y+4,paper);}
     else{int eye_y=y+(d==2?3:1);fd_stroke(p,x+1,eye_y,x+1,eye_y+1,paper);fd_stroke(p,x+4,eye_y,x+4,eye_y+1,paper);}}
   }
-  unsigned c=g->state.snake.food;int x=2+c%cols*6-off,y=47+c/cols*6;
+  unsigned c=demo?fg_route(cols,step+13-step%13,&unused):g->state.snake.food;int x=2+c%cols*6-off,y=47+c/cols*6;
   fd_rect(p,x-1,y-1,8,9,paper);fg_apple(p,x,y-1,ink);
  }else{
-  int ball_x=g->state.ball.x/256,ball_y=g->state.ball.y/256,bat[2]={g->state.ball.paddle[0]/256,g->state.ball.paddle[1]/256};
-  if(demo&&g->mode==2){ball_x=10+fg_sweep(now,80,w-21);ball_y=50+fg_sweep(now,43,88);bat[0]=bat[1]=fd_clamp(ball_y,58,130);}
-  else if(demo){ball_x=6+fg_sweep(now,45,w-13);ball_y=86+fg_sweep(now,65,48);bat[0]=fd_clamp(ball_x,14,w-14);}
+  int bat[2]={g->state.ball.paddle[0]/256,g->state.ball.paddle[1]/256};
+  uint16_t removed[5]={0};
+  ball_x=g->state.ball.x/256;ball_y=g->state.ball.y/256;
+  if(demo)fg_demo_ball(w,g->mode==2,now,&ball_x,&ball_y,bat,removed);
   if(g->mode==2){
    unsigned player=g->width==136?side:0;fd_text(p,player?"J2":"J1",4,32,1,ink);fg_number(p,g->score[player],45,29,2,ink);
    if(g->width==68){fg_number(p,g->score[1],25,32,1,ink);}
@@ -203,7 +270,7 @@ static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned 
    }
 
    int cols=(w-8)/8;
-   for(int row=0;row<5;++row)for(int col=0;col<cols;++col)if(g->state.ball.bricks[row]&(1u<<col)){
+   for(int row=0;row<5;++row)for(int col=0;col<cols;++col)if((g->state.ball.bricks[row]&~removed[row])&(1u<<col)){
     int x=4+col*8-off,y=49+row*7;
     fd_rect(p,x,y,7,5,ink);fd_pixel(p,x,y,paper);fd_pixel(p,x+6,y+4,paper);
     fd_stroke(p,x+1,y+1,x+4,y+1,paper);if(row&1)fd_pixel(p,x+5,y+2,paper);
@@ -215,9 +282,7 @@ static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned 
    for(int k=0;k<4;++k){int a=k*64+32,dx=fd_sin(a)*r/256,dy=fd_sin(a+64)*r/256;fd_stroke(p,x+dx,y+dy,x+dx+(dx>0?1:-1),y+dy+(dy>0?1:-1),ink);}}
   int x=ball_x-off,y=ball_y;
   if(g->running&&g->ms>=g->serve){fd_pixel(p,x-g->state.ball.vx/60,y-g->state.ball.vy/60,ink);fd_pixel(p,x-g->state.ball.vx/32,y-g->state.ball.vy/32,ink);}
-  fd_rect(p,x-3,y-3,7,7,paper);
-  for(int yy=-2;yy<=2;++yy)for(int xx=-2;xx<=2;++xx)if(xx*xx+yy*yy<=5)fd_pixel(p,x+xx,y+yy,ink);
-  fd_pixel(p,x-1,y-1,paper);
+  if(!demo)fg_draw_ball(p,x,y,ink);
  }
  if(!g->running){
   const char *text=g->over?(g->mode==2?(g->over==1?"J1 GANA":"J2 GANA"):g->over==2?"GANASTE":"FIN"):g->played?"PAUSA":g->mode==0?"SNAKE":g->mode==1?"REBOTE":"PONG";
@@ -225,5 +290,7 @@ static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned 
   int len=(int)strlen(text),box=len*6+8,x=(68-box)/2;
   fd_rect(p,x-1,92,box+2,15,paper);fd_rect(p,x,93,box,13,ink);fd_text(p,text,x+4,96,1,paper);
  }
- (void)now;
+ /* Keep the moving demonstration ball visible across the title. A real
+  * paused game retains its modal label above the stationary ball. */
+ if(g->mode&&demo)fg_draw_ball(p,ball_x-off,ball_y,ink);
 }

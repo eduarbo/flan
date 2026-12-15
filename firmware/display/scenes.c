@@ -53,7 +53,7 @@ static void landmark(uint8_t *p, int tile, int x, int y, int scale, int ink) {
 }
 enum { TRAIL_Y = 119 };
 static int terrain_ridge(int world,unsigned id){int wx=world+200000;return 83+fd_sin(wx*2+id*39)*6/256+fd_sin(wx*5)*2/256;}
-static void terrain(uint8_t *p, unsigned id, unsigned side, int ink, int camera, bool span) {
+static void terrain(uint8_t *p, unsigned id, unsigned side, int ink, int camera, bool span, uint32_t clock) {
     int world = flan_world_x(side) + camera;
     for (int x=0; x<68; ++x) {
         int wx = x+world+200000;
@@ -72,15 +72,60 @@ static void terrain(uint8_t *p, unsigned id, unsigned side, int ink, int camera,
             else if(id==1)fd_pixel(p,x+1,y-1,ink);
         }
     }
-    /* One moon/cloud/flock in the world, with slower parallax than the ground. */
-    int sky_x=51-(span?flan_world_x(side):0)-(camera/4+16000)%160;
-    if(sky_x < -16)sky_x+=160;
-    if(id==0&&!ink){fd_circle(p,sky_x+7,46,5,ink);for(int a=0;a<256;a+=32)fd_stroke(p,sky_x+7+fd_sin(a)*7/256,46+fd_sin(a+64)*7/256,sky_x+7+fd_sin(a)*9/256,46+fd_sin(a+64)*9/256,ink);}
-    else landmark(p,id+3,sky_x,id==0?39:49,id==2?1:2,ink);
-    for(int x=8-((world%37+37)%37)-37; x<68; x+=37) {
-        int base = id==0 ? terrain_ridge(x+3+world,id) : TRAIL_Y;
+    /* The far bank scrolls more slowly than the trail. A motif is
+     * anchored in one world, including when it straddles the bezel. */
+    int off=span?flan_world_x(side):0,width=span?136:68;
+    int sky_x=40-off-(camera/4+16000+(id==1?(int)(clock/235u):0))%160;
+    if(sky_x < -20)sky_x+=160;
+    if(id==0){
+        if(ink)landmark(p,3,sky_x,39,2,ink);
+        else{
+            fd_circle(p,sky_x+7,46,5,ink);
+            for(int a=0;a<256;a+=32)
+                fd_stroke(p,sky_x+7+fd_sin(a)*7/256,46+fd_sin(a+64)*7/256,
+                            sky_x+7+fd_sin(a)*9/256,46+fd_sin(a+64)*9/256,ink);
+        }
+        if(ink)for(int i=0;i<12;++i){
+            int x=(i*41+12)%width-off,y=33+i*31%32;
+            if(x<sky_x-2||x>sky_x+17)spark(p,x,y,fd_sin(clock/19+i*53)>201,ink);
+        }
+    }else if(id==1){
+        landmark(p,4,sky_x,45,2,ink);
+        landmark(p,4,(sky_x+off+85)%160-off,55,1,ink);
+    }
+    for(int tile=(world+74000)/37-1;tile<=(world+74068)/37;tile++){
+        unsigned seed=(unsigned)tile*2654435761u;
+        int x=tile*37-74000-world+3+(seed>>24)%13;
+        int base=id==0?terrain_ridge(x+3+world,id):TRAIL_Y;
         landmark(p,id,x,base-7,1,ink);
-        if(id==0){int foot=terrain_ridge(x+13+world,id);landmark(p,id,x+7,foot-15,2,ink);}
+        if(id==0){
+            int step=7+(seed>>15)%8,sz=(seed&2)?2:1;
+            int foot=terrain_ridge(x+step+3*sz+world,id);
+            landmark(p,id,x+step,foot+1-8*sz,sz,ink);
+        }
+    }
+    /* Birds fly over Luna, butterflies visit the flowers and the pond
+     * has dragonflies. Each visits a different lane and at its own pace. */
+    unsigned pass=clock/11200u,age=clock%11200u;
+    int dir=(pass+id)&1?-1:1;
+    int progress=-28+(int)age*(width+56)/11200;
+    for(int i=0;i<1+(int)(pass%3);++i){
+        int x=(dir>0?progress:width-progress)-off-dir*10*i;
+        int y=39+(pass*13+id*21)%25+i*4+fd_sin(clock/(id?14:45)+i*53)*(id?8:3)/256;
+        int beat=(clock/(id?137:216)+i)%3;
+        if(id==0){
+            for(int k=-1;k<=1;k+=2)fd_stroke(p,x,y,x+k*3,y+(beat-1)*2,ink);
+        }else if(id==1){
+            fd_rect(p,x,y-1,1,4,ink);
+            for(int k=-1;k<=1;k+=2){
+                fd_stroke(p,x,y,x+k*(1+beat),y-2,ink);
+                fd_stroke(p,x,y,x+k*(1+beat),y+1,ink);
+            }
+        }else{
+            fd_stroke(p,x-4*dir,y,x+2*dir,y,ink);
+            fd_rect(p,x+dir,y-1,2,2,ink);
+            for(int k=-1;k<=1;k+=2)fd_stroke(p,x,y,x-2*dir,y+k*(beat+1),ink);
+        }
     }
 }
 static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t key_age,uint32_t action_age,const struct flan_duo *duo,uint32_t now,uint8_t *plane,uint32_t travel){
@@ -124,7 +169,7 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
     int off=span?flan_world_x(right_panel(s)):0,centre=place.x-off;
     int ox=centre-width/2,oy=TRAIL_Y-(sole+1)*art->scale-jump+drop;
     int camera=span?0:(int)((travel>>8)%50000)*(id==1?-1:1);
-    terrain(p,id,right_panel(s),s->dark,camera,span);
+    terrain(p,id,right_panel(s),s->dark,camera,span,awake?clock:0);
     bool flip=place.left!=(id==1);
     if(ox+width<=0||ox>=68){
         if(!playing){

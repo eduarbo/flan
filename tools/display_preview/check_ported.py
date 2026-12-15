@@ -145,7 +145,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-14. Airborne assists and timed returns, three animated visitors.
 # Flash 505,260 / 457,912 (+1,976 / +2,024), RAM unchanged at 65,872 / 49,004.
 # Right delta 195,372 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 195_648
+# 2026-12-15. Independent scenes, pet excursions and physical game demos.
+# Flash 508,980 / 461,648 (+3,720 / +3,736), RAM unchanged at 65,872 / 49,004.
+# Right delta 199,108 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 199_384
 
 
 def resources(path, nm):

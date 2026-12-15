@@ -1640,6 +1640,30 @@ Input transitions keep their timestamps and sequence, including short taps.
 Immutable offers are committed after transport enqueue, with a generation token
 protecting asynchronous ZMK acknowledgements during scene changes.
 
+For a lossless local motion review, build and check the companions references
+above before capturing. To compare two revisions, save the old pair before
+rebuilding. The December 15 baseline is `ae95d20`. In the staged prior
+display-preview directory retain `companions-left/preview` and
+`companions-right/preview` with their relative names. Run from the current
+checkout after rebuilding both sides.
+
+```sh
+python3 -B tools/display_preview/motion_review.py --previous "$PRIOR"
+```
+
+Omit `--previous "$PRIOR"` for the current renderer alone.
+Open `build/display-preview/movimiento/revision.html` offline. Check a joined
+view and a mixed view with single stepping at the same time in both versions.
+`motion.json` records 33 paired and 33 mixed sequences per build. Each contains
+544 frame pairs at 125 ms intervals. The LCD body comparison covers rows
+28–143. `held` includes deliberate holds. `repeat` gives the length and the two
+zero-based starts of a repeated passage containing movement. `blocks` gives
+distinct body counts in consecutive 128-frame windows and the last 32 frames.
+The first three windows have no typing, 60 WPM and 150 WPM. The final 20 s
+exercise single actions and timed exchanges. Replaying the same keys and
+timestamps deliberately produces the same shared visitors. The native capture
+keeps both panels awake. It does not model radio latency or physical refresh.
+
 Snake uses arrows; Rebote uses one paddle across both panels, controlled by
 A/D or ←/→; combo Pong uses W/S versus ↑/↓. Enter starts, Space pauses and R
 restarts. Until somebody starts it, a game demonstrates itself: a pure function
@@ -1696,13 +1720,13 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-14 reference ARM build links 30 designs at 505,260/457,912 bytes
+The 2026-12-15 reference ARM build links 30 designs at 508,980/461,648 bytes
 flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 195,648-byte display allowance in `check_ported.py`, based on
-the measured right delta of 195,372 bytes over stock plus 276 bytes.
+compiler use the 199,384-byte display allowance in `check_ported.py`, based on
+the measured right delta of 199,108 bytes over stock plus 276 bytes.
 Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
-estimated renderer call chain uses 1,440 bytes on both halves through Ramiel.
+estimated renderer call chain uses 1,572 bytes on both halves through the Abyss hunt.
 The street light list uses the existing scene union on each display. The
 skyline and storefront routines have separate stack frames on ARM.
 This excludes callers, interrupts and library internals. Physical current, radio, keyboard and LCD behavior remain unverified.

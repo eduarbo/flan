@@ -36,7 +36,8 @@ struct flan_duo {
     uint8_t fed, feed_mask; uint32_t fed_ms; /* fed half and fish present when this portion fell */
     uint8_t home;                     /* the half the pet rests on: the one in less use */
     uint8_t relay;                    /* third and later taps, in existing padding */
-    int16_t walk_from, walk_to;
+    uint8_t walk_from, walk_to;        /* 0..135 world pixels */
+    uint8_t excursion, pace;           /* out-and-back run, pixels and px/s */
     uint16_t boost_ms;                /* time within this flight, plus one */
     uint32_t walk_ms;
     int16_t toss_from;

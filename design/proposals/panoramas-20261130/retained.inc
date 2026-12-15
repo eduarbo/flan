@@ -13,12 +13,12 @@ static void orbital_annulus(struct flan_panorama *ctx,int cx,int cy,int radius,i
  ellipse_arc(ctx,cx,cy,radius+3,(radius+3)/4,slope,from,to,ctx->ink);
  ellipse_arc(ctx,cx,cy,radius+8,(radius+8)/4,slope,from,to,ctx->ink);
 }
-static void orbital_selected(struct flan_panorama *ctx,uint32_t t){
- unsigned era=t/71000u,age=t%71000u;int cx=102+wave((int)t/220,1),cy=68+wave((int)t/240,3),r=23+wave((int)t/330,1);
+static void orbital_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
+ unsigned era=t/71000u,age=t%71000u;int cx=(pair?102:35)+wave((int)t/220,1),cy=68+wave((int)t/240,3),r=(pair?23:19)+wave((int)t/330,1);
  int slope=-20+wave((int)t/360,9),spin=(int)t/50;
  for(unsigned i=0;i<23;++i){unsigned h=noise(i+118);int x=h%136,y=30+h/136%91;
   dot(ctx,x,y,ctx->ink);if(i%11==0){dot(ctx,x-1,y,ctx->ink);dot(ctx,x+1,y,ctx->ink);}}
- int orbit=(int)(t%12500)*256/12500,sx=cx+wave(orbit,37),sy=cy+wave(orbit+64,22),near=fd_sin(orbit+64)>=0;
+ int orbit=(int)(t%12500)*256/12500,sx=cx+wave(orbit,pair?37:27),sy=cy+wave(orbit+64,22),near=fd_sin(orbit+64)>=0;
  if(!near){oval(ctx,sx,sy,4,4,9);ring(ctx,sx,sy,4,4,ctx->ink);}
  if(age>21000&&age<42000){int q=(int)(age-21000),x=-14+q*162/21000,y=44+wave(q/220,4);
   /* Distant plane, above the foreground instrument. The globe occludes it. */
@@ -43,7 +43,7 @@ static void orbital_selected(struct flan_panorama *ctx,uint32_t t){
  unsigned start=6000+noise(era+90)%3500;
  if(age>start&&age<start+7200){int q=(int)(age-start),x=-26+q*189/7200,y=34+q*19/7200;
   for(int k=1;k<25;++k){dot(ctx,x-k,y-k/5,ctx->ink);if(k<13&&k%2)dot(ctx,x-k,y-k/5+1,ctx->ink);}oval(ctx,x,y,2,2,16);}
- if(age>50000&&age<61500){int q=fd_smooth((int)(age-50000)*256/11500),x=cx-41+q*82/256,y=cy-8;
+ if(age>50000&&age<61500){int q=fd_smooth((int)(age-50000)*256/11500),x=-12+q*(pair?160:92)/256,y=cy-8;
   oval(ctx,x,y,8,8,0);ellipse_arc(ctx,x,y,8,8,0,8,135,ctx->ink);ellipse_arc(ctx,x-1,y+2,3,2,0,30,210,ctx->ink);}
  /* Continuous ground sits behind every foreground object. Crater rims belong
   * to that plane rather than floating above a baseline. */
@@ -51,14 +51,14 @@ static void orbital_selected(struct flan_panorama *ctx,uint32_t t){
   for(int y=horizon;y<ctx->art_bottom;++y)shade(ctx,x,y,3);
   dot(ctx,x,horizon,ctx->ink);
  }
- for(int k=0;k<2;++k){int x=k?116:88,y=k?140:137,rx=k?6:11;
+ for(int k=0;k<2;++k){int x=pair?(k?116:88):(k?61:47),y=k?140:137,rx=k?6:11;
   oval(ctx,x,y,rx,2,ctx->ink?0:10);
   ellipse_arc(ctx,x,y-1,rx,3,0,130,253,ctx->ink);
   ellipse_arc(ctx,x+1,y+1,rx-2,1,0,3,118,!ctx->ink);
  }
  /* Foreground radio telescope: curved reflector, offset feed, solid azimuth mount.
   * No triangular support across the aperture. All hardware occludes the sky. */
- int dx=29,dy=108,tilt=-12+wave((int)t/620,4);
+ int dx=pair?29:24,dy=108,tilt=-12+wave((int)t/620,4);
  for(int x=-22;x<=22;++x){int rim=dy+x*tilt/64,depth=(484-x*x)*15/484;
   for(int y=-3;y<=depth+2;++y){
    int tone=y<0?0:fd_clamp(3+(x+22)/5+y/2,2,13);
@@ -109,15 +109,29 @@ static void forest_bird(struct flan_panorama *ctx,int x,int y,int direction,unsi
  dot(ctx,x+direction*2,y-2,1);
  if(fish){int X=x+direction*5;line(ctx,X,y-1,X,y+3,ctx->ink);dot(ctx,X-1,y+3,ctx->ink);dot(ctx,X+1,y+3,ctx->ink);}
 }
+/* Each group includes all four encounters. Odd strides prevent a repeat at a seam. */
+static unsigned forest_kind(unsigned cycle){
+ unsigned seed=noise(cycle/4+0x641);
+ return ((cycle&3)*(1+(seed&2))+((seed>>1)&2))&3;
+}
+static int forest_camera(uint32_t t){
+ unsigned cycle=t/39000u;
+ int to=forest_kind(cycle)<2?7:68;
+ int from=cycle?(forest_kind(cycle-1)<2?7:68):to;
+ return from+(to-from)*fd_smooth((int)(t%39000u)*256/2400)/256;
+}
 static void forest_fauna(struct flan_panorama *ctx,uint32_t t){
- unsigned cycle=t/39000u,seed=noise(cycle+0x641),kind=seed%4,begin=2500+seed%4200,u=t%39000u;
+ unsigned cycle=t/39000u,seed=noise(cycle+0x641),kind=forest_kind(cycle),begin=2500+seed%4200,u=t%39000u;
  if(u<begin||u>begin+25500)return;unsigned age=u-begin;
  if(kind<2){
   int leaving=age>18000,walk=age<6500||leaving;
   int q=age<6500?fd_smooth((int)age*256/6500):leaving?256-fd_smooth((int)(age-18000)*256/7500):256;
   int x=-18+65*q/256,feet=140,frame;
   if(walk)frame=(abs(x+18)/2)%4;
-  else{unsigned a=(age-6500)%4600;frame=a<700?4:a<1200?5:a<3400?6+(a/250)%2:a<3900?5:4;}
+  else{unsigned a=age-6500,again=5000+(seed>>12)%2200;
+   if(a>=again)a-=again;
+   unsigned end=age-6500>=again?2600:3750;
+   frame=a<700?4:a<1200?5:a<end?6+(a/250)%2:a<end+500?5:4;}
   if(kind)forest_pose(ctx,fox_poses[frame],FOX_W,FOX_H,FOX_N,x,feet,leaving,0);
   else forest_pose(ctx,deer_poses[frame],DEER_W,DEER_H,DEER_N,x,feet,leaving,0);
   if(!walk&&frame>=6){int r=1+(age/280)%4;ellipse_arc(ctx,61,140,r,1,0,0,256,ctx->ink);}
@@ -125,7 +139,12 @@ static void forest_fauna(struct flan_panorama *ctx,uint32_t t){
   int x=121,y=118,phase=(int)age,direction=-1;
   if(phase>=6000&&phase<10000){int q=(phase-6000)*256/4000;x=121-17*q/256;y=118-20*wave(q/2,256)/256+6*q/256;}
   else if(phase>=10000&&phase<14000){int q=(phase-10000)*256/4000;x=104+17*q/256;y=124-6*q/256-18*wave(q/2,256)/256;direction=1;}
-  int flying=phase>=6000&&phase<14000;
+  if(phase<2200||phase>=20000){
+   int q=fd_smooth((phase<2200?2200-phase:phase-20000)*256/2200);
+   x+=27*q/256;y-=31*q/256;
+  }
+  if(phase>=14000)direction=1;
+  int flying=phase<2200||(phase>=6000&&phase<14000)||phase>=20000;
   forest_bird(ctx,x,y,direction,flying?1+(age/100)%3:0,phase>=10000&&phase<18000);
   if(phase>=9900&&phase<11700)ellipse_arc(ctx,104,124,2+(phase-9900)/250,1+(phase-9900)/700,0,0,256,ctx->ink);
  }else{
@@ -488,37 +507,38 @@ static void abyss_hunt(struct flan_panorama *ctx,uint32_t t,unsigned age){
  if(grapple)for(int k=0;k<8;++k){int a=((int)age+k*170)%1400,x=contact_x-a/65,y=contact_y+(k-4)*3;line(ctx,x,y,x-2,y,ctx->ink);}
 }
 #undef H
-static void abyss_selected(struct flan_panorama *ctx,uint32_t t){
+static void abyss_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
+ int edge=pair?135:67;
  unsigned cycle=t/22000u,kind=(cycle*7u+(cycle/12u)*3u)%12u,age=t%22000u;
  /* Constant descent. No bottom, reverse, or camera reset between encounters. */
  int cam=(int)(cycle*122u)+(int)age*122/22000,far=cam/3;
  /* Rock veining is world-locked, so descent reveals geology instead of shimmering noise. */
  for(int x=ctx->ox;x<ctx->ox+68;++x)for(int y=28;y<ctx->art_bottom;++y){int wy=y+cam,w=3+wave(wy*3,2)+wave(wy*9,1),back=7+wave((y+far)*2,3);
-  if(x<back||x>135-back)dot(ctx,x,y,bayer[(y+far)&3][x&3]<3?ctx->ink:!ctx->ink);
-  if(x<w||x>135-w){dot(ctx,x,y,ctx->ink);if(mod(wy+x/2,17)==0)dot(ctx,x,y,!ctx->ink);}
+  if(x<back||x>edge-back)dot(ctx,x,y,bayer[(y+far)&3][x&3]<3?ctx->ink:!ctx->ink);
+  if(x<w||x>edge-w){dot(ctx,x,y,ctx->ink);if(mod(wy+x/2,17)==0)dot(ctx,x,y,!ctx->ink);}
  }
- for(int i=0;i<18;++i){unsigned n=noise(i+81);dot(ctx,9+n%118,28+mod((int)(n/118)-cam,132),ctx->ink);}
+ for(int i=0;i<18;++i){unsigned n=noise(i+81);dot(ctx,9+n%(pair?118:50),28+mod((int)(n/118)-cam,132),ctx->ink);}
  /* Both ends of each track are outside the visible window, including tails. */
- int cy=216-(int)age*250/22000,cx=cycle&1?94:40;
- if(kind==3||kind==4){cx=-54+(int)age*270/22000;cy=95+wave((int)t/120,5);}
+ int cy=216-(int)age*250/22000,cx=pair?(cycle&1?94:40):(cycle&1?39:29);
+ if(kind==3||kind==4){cx=-54+(int)age*(pair?270:202)/22000;cy=95+wave((int)t/120,5);}
  switch(kind){
   case 0:abyss_jelly(ctx,cx,cy,t);break;case 1:abyss_squid(ctx,cx,cy,t);break;
   case 2:abyss_chain(ctx,cx,cy,t);break;case 3:abyss_angler(ctx,cx-2,cy,t);break;
   case 4:abyss_eel(ctx,cx+9,cy,t);break;case 5:abyss_comb(ctx,cx,cy,t);break;
   case 6:abyss_dumbo(ctx,cx,cy,t);break;case 7:abyss_ribbon(ctx,cx,cy,t);break;
   case 8: /* Two small bells travel as a loose pair. */
-   abyss_jelly(ctx,44+wave((int)(t/40),9),cy-12,t);
-   abyss_jelly(ctx,92+wave((int)(t/37),8),cy+22,t+1900);break;
+   abyss_jelly(ctx,(pair?44:19)+wave((int)(t/40),9),cy-12,t);
+   abyss_jelly(ctx,(pair?92:49)+wave((int)(t/37),8),cy+22,t+1900);break;
   case 9: /* A shoal bends around the current. */
    for(int i=0;i<14;++i){
-    int x=68+wave((int)(t/30)+i*13,44),y=cy+i*5-32+wave((int)(t/20)+i*37,3);
+    int x=(pair?68:34)+wave((int)(t/30)+i*13,pair?44:22),y=cy+i*5-32+wave((int)(t/20)+i*37,3);
     line(ctx,x-3,y,x+3,y,ctx->ink);line(ctx,x-2,y-1,x+1,y-1,ctx->ink);
     line(ctx,x-4,y-2,x-4,y+1,ctx->ink);dot(ctx,x+2,y-1,ctx->ink);
    }break;
-  case 11:abyss_hunt(ctx,t,age);break;
+  case 11:if(!pair)ctx->ox=34;abyss_hunt(ctx,t,age);if(!pair)ctx->ox=0;break;
   case 10: {
    /* A ciliary light wave propagates through a cloud of plankton, never a screen flash. */
-   for(unsigned i=0;i<45;++i){unsigned n=noise(i+671);int x=47+n%82,y=cy-30+(n>>8)%65,travel=(int)(age%6000)*145/6000;
+   for(unsigned i=0;i<45;++i){unsigned n=noise(i+671);int x=pair?47+n%82:7+n%54,y=cy-30+(n>>8)%65,travel=(int)(age%6000)*145/6000;
     if(abs(x-travel)<28||(n&7)==0){dot(ctx,x,y,ctx->ink);if(abs(x-travel)<7){dot(ctx,x-1,y,ctx->ink);dot(ctx,x+1,y,ctx->ink);dot(ctx,x,y-1,ctx->ink);}}
    }break;
   }
@@ -528,7 +548,7 @@ static void abyss_selected(struct flan_panorama *ctx,uint32_t t){
  {unsigned turn=cycle+(age>=11000u),since=(age+11000u)%22000u;
   static const uint8_t swimmer[6]={5,0,6,2,7,1};
   unsigned other=swimmer[(turn*5u+1u)%6u];
-  int x=(turn&1?101:35)+wave((int)(t/76),4),y=216-(int)since*250/22000;
+  int x=(pair?(turn&1?101:35):(turn&1?49:19))+wave((int)(t/76),4),y=216-(int)since*250/22000;
   switch(other){
    case 0:abyss_jelly(ctx,x,y,t+7000u);break;case 1:abyss_squid(ctx,x,y,t+7000u);break;
    case 2:abyss_chain(ctx,x,y,t+7000u);break;case 5:abyss_comb(ctx,x,y,t+7000u);break;

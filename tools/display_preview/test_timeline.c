@@ -62,7 +62,28 @@ static void ride_clock(void){
  for(uint32_t t=1000;t<=6000;t+=250)CHECK(flan_panorama_time(&p,43,t)==flan_panorama_time(&restored,43,t));
  CHECK(flan_panorama_checkpoint(&restored,43,after)&&!memcmp(before,after,sizeof before));
 }
+/* A mixed pair must show the full solo composition on either physical side. */
+static void solo_panels(void){
+ static const unsigned ids[]={0,1,2,3,36,38};
+ struct flan_panorama p={0};
+ uint8_t a[1360],b[1360];
+ for(unsigned k=0;k<sizeof(ids)/sizeof(*ids);k++){
+  for(unsigned i=0;i<139;i++){
+   uint32_t ms=i==138?10800000:i*2113;
+   p.clocks[k==5?6:k]=(struct flan_panorama_clock){.phase=(uint64_t)ms*256,.started=true};
+   unsigned id=ids[k];CHECK(flan_panorama_time(&p,id,0)==ms);
+   struct flan_input s={.dark=i&1,.shared=1};
+   memset(a,s.dark?0:255,sizeof a);memcpy(b,a,sizeof b);
+   flan_panorama_draw(&p,a,&s,id,0,3000);
+   s.side=1;flan_panorama_draw(&p,b,&s,id,0,3000);
+   CHECK(!memcmp(a,b,sizeof a));
+   CHECK(p.ox>=0&&p.ox<=68);
+   if(id==0||id==3)CHECK(p.ox==0);
+  }
+ }
+}
 int main(void){
+ solo_panels();
  alley_clock();ride_clock();
  static const unsigned studies[]={0,1,2,3,36,38,42,43,44},cadences[]={50,125,250};
  for(unsigned i=0;i<sizeof studies/sizeof *studies;++i)for(unsigned c=0;c<3;++c){

@@ -1,5 +1,45 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Revisión del movimiento · 15 de diciembre de 2026
+
+Base local `ae95d20`. Revisar los 30 diseños del perfil de Eduardo y las
+tres variantes históricas del motor. Capturar pantallas unidas y distintas,
+pausas y escritura a distintas velocidades, sorpresas y juegos. Distinguir
+los ciclos deliberados de escenas clonadas, saltos, cortes y falta de
+respuesta. Conservar legibilidad, mapa, consumo en reposo y entrega local.
+Comparar las correcciones con la misma secuencia en la versión anterior.
+
+Se reprodujeron 68 s por secuencia a 8 Hz en los dos motores C independientes.
+Cada diseño apareció en pareja, a la izquierda con otro y a la derecha con
+otro. Son 33 parejas iguales y 33 combinaciones distintas por versión.
+Se midieron los 71 808 fotogramas por versión y se inspeccionaron series
+de cuadros, cruces y cambios de ritmo. El visor compara los mismos instantes.
+La ruta Bluetooth de la captura debe estar definida para que la derecha
+acepte la velocidad recibida. Se vio el pico de MAGI pasar por 60 y 150.
+
+| Grupo | Hallazgo y resultado local |
+| --- | --- |
+| Luna, Conejito y Ninja Frog | La carga equilibrada dejaba la mascota en su destino. Ahora hay recorridos de ida y vuelta con giro, pausa y regreso, además de movimiento ambiental. A 150 ppm se pasó de 2, 8 y 5 imágenes distintas en 128 cuadros a 119, 128 y 113. Hubo contacto con el suelo en 5 508 cuadros de marcha. |
+| Snake, Rebote y Pong | Las demostraciones ignoraban la comida, los ladrillos y el papel de cada jugador. Ahora se ve la captura de la manzana, se retiran filas por impacto y cada pala cubre su devolución. Se conservaron las partidas y sus controles. |
+| Órbita, Bosque, Expreso, Abismo, Canales y Paraíso | La mitad física decidía qué parte del mundo sobrevivía en modo individual. Se recompuso la vista de 68 columnas. El ave aterriza y sale, la luna cruza el borde, cambian las embarcaciones y las entradas de los delfines. Se corrigió el desbordamiento del pedaleo con una prueba a las tres horas. |
+| Viaje en bici, Callejón, Callejón mexicano y Nutria | Hay zonas arboladas y claros entre pueblos. Los pétalos conservan trayectoria. Se verificaron 80 transiciones de manzana, vías, pesca y 48 acciones. Los diez panoramas enlazados ahora mantienen capa y modificadores y un distintivo propio al esperar el estado inicial. |
+| Bongo Cat, MAGI, Balanza, Mapa de calor, Sonar y Topografía | Se preservaron los ciclos que expresan datos. Mapa de calor reproduce 15 cuadros al repetir el patrón de teclas. La quietud con las manos en reposo no se contó como una animación duplicada. |
+| Vida, Acuario, Ojos, Ramiel, Plasma, Ciudad, 3D, Fractales y tres Nutrias de archivo | Se inspeccionaron las secuencias. En pareja se mantuvieron idénticas a la base. Se comprobaron la mirada por tecla, cuatro rutas de zoom, cruces, acciones y reanudación. |
+
+Se verificaron las tres entradas de arranque, 7 926 fotogramas del motor
+web frente a C, las acciones en batería baja y la cadencia Eco/Normal.
+La compilación de Eduardo usa 526 104 y 466 680 B de flash y conserva
+68 992 y 51 508 B de RAM. La cadena estática máxima del renderizador de
+referencia pasó de 1 440 a 1 572 B por Abismo. La medición excluye
+llamadores externos y no sustituye la medición física de pila o consumo.
+
+El [procedimiento de reproducción](../../../tools/display_preview/README.md)
+genera `build/display-preview/movimiento/revision.html` y `motion.json`.
+Se comprobaron sin red los dos lienzos y 66 selecciones. El instalador
+entregó los cuatro archivos del perfil. El ZIP incluye como respaldo la
+pareja de la revisión anterior. El resultado es local. La prueba física
+de radio, pantalla y consumo requiere el teclado con ambas mitades instaladas.
+
 ## Devoluciones en vuelo · 14 de diciembre de 2026
 
 Partida local `d4b0f36`. La cuarta pulsación repetía el despegue aunque

@@ -100,17 +100,29 @@ bool flan_panorama_import(struct flan_panorama *ctx,unsigned id,const uint8_t *p
 void flan_panorama_draw(struct flan_panorama *ctx,uint8_t *frame,const struct flan_input *s,
                         unsigned id,uint32_t t,uint32_t age){
  ctx->pixels=frame;ctx->ink=s->dark;ctx->origin=0;ctx->ox=flan_world_x(s->side);ctx->art_bottom=FLAN_CONTENT_END;
+ bool pair=s->shared==2;
+ uint32_t scene=flan_panorama_time(ctx,id,t);
+ /* A lone panel has a full composition, independent of its physical side. */
+ if(!pair){
+  if(id==0||id==2||id==3)ctx->ox=0;
+  else if(id==1)ctx->ox=forest_camera(scene);
+  else if(id==36)ctx->ox=34+wave((int)(scene/200),34);
+  else if(id==38){
+   int ev=(int)(scene%29000u);
+   ctx->ox=4+60*fd_smooth((ev<15000?ev:29000-ev)*256/8800)/256;
+  }
+ }
  switch(id){
-  case 0:orbital_selected(ctx,flan_panorama_time(ctx,id,t));break;
-  case 1:forest_selected(ctx,flan_panorama_time(ctx,id,t));break;
-  case 2:train_selected(ctx,flan_panorama_time(ctx,id,t),t,s->shared==2);break;
-  case 3:abyss_selected(ctx,flan_panorama_time(ctx,id,t));break;
-  case 36:canal_city(ctx,flan_panorama_time(ctx,id,t),age);break;
-  case 38:paradise(ctx,flan_panorama_time(ctx,id,t),age);break;
-  case 42:case 44:alley_walk(ctx,flan_panorama_time(ctx,id,t),s->shared==2,id==44,t,
+  case 0:orbital_selected(ctx,scene,pair);break;
+  case 1:forest_selected(ctx,scene);break;
+  case 2:train_selected(ctx,scene,t,pair);break;
+  case 3:abyss_selected(ctx,scene,pair);break;
+  case 36:canal_city(ctx,scene,age);break;
+  case 38:paradise(ctx,scene,age);break;
+  case 42:case 44:alley_walk(ctx,scene,pair,id==44,t,
                             panorama_speed(&ctx->clocks[panorama_slot(id)],t));break;
-  /* How far the ride has come is its clock; how strange it looks is its speed. */
-  case 43:ride_home(ctx,flan_panorama_time(ctx,id,t),t,(int)panorama_speed(&ctx->clocks[7],t),s->shared==2);break;
+  /* Distance follows the scene clock. Distortion follows current speed. */
+  case 43:ride_home(ctx,scene,t,(int)panorama_speed(&ctx->clocks[7],t),pair);break;
  }
  ctx->pixels=NULL;
 }

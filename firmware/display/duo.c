@@ -68,6 +68,7 @@ void flan_duo_apply(struct flan_duo *d, const struct flan_sync *m) {
         } else {
             bool caught = window && d->relay;
             d->toss_from = (int16_t)flan_duo_pet(d,m->ms).x;
+            d->excursion = 0;
             d->catch_age = caught ? age : 0;
             d->streak = caught ? 1 + d->streak%3 : 0;
             d->escorts = 0;
@@ -84,13 +85,24 @@ void flan_duo_apply(struct flan_duo *d, const struct flan_sync *m) {
             d->walk_ms = m->ms + FLAN_SURPRISE_MS;
         }
     }
-    /* The pet rests where less is going on. It moves when one hand clearly outworks the other, not
-     * on every key, and never in the middle of a fetch. */
+    /* Rest on the less busy side. With two busy hands, make a short
+     * round trip instead of staying on one idle pose for the whole burst. */
     unsigned left = d->load[0], right = d->load[1];
-    uint8_t home = left > right + right / 4 + 32 ? 1 : right > left + left / 4 + 32 ? 0 : d->home;
-    if ((delta[0] || delta[1]) && home != d->home && flan_since(m->ms, d->walk_ms) > 4000 && !flan_surprise_active(d, m->ms)) {
-        d->walk_from = (int16_t)resting(d, m->ms); d->walk_to = (int16_t)flan_world_center(home);
-        d->walk_ms = m->ms; d->home = home;
+    bool go_right = left > right + right / 4 + 32, go_left = right > left + left / 4 + 32;
+    uint8_t home = go_right ? 1 : go_left ? 0 : d->home;
+    unsigned age = flan_since(m->ms,d->walk_ms);
+    if ((delta[0] || delta[1]) && age>4000 && !flan_surprise_active(d,m->ms)) {
+        if (home!=d->home) {
+            d->walk_from=flan_duo_pet(d,m->ms).x;
+            d->walk_to=flan_world_center(home);
+            d->walk_ms=m->ms;d->home=home;d->excursion=0;
+        } else if (!go_left && !go_right && left>=64 && right>=64 &&
+                   age>5400u+d->walk_ms%2201u && !(m->life&FLAN_LIFE_REST)) {
+            unsigned seed=m->ms^(m->hand[0]*137u+m->hand[1]*59u);
+            d->walk_ms=m->ms;d->walk_from=d->walk_to;
+            d->excursion=44+seed%25;
+            d->pace=(delta[0]+delta[1]>1?43:31)+(seed>>6)%10;
+        }
     }
     d->last = *m;
 }
@@ -164,6 +176,17 @@ struct flan_pet_place flan_pet_play(const struct flan_duo *d, int origin, int de
 struct flan_pet_place flan_duo_pet(const struct flan_duo *d, uint32_t now) {
     if (flan_surprise_active(d, now))
         return flan_pet_play(d, d->toss_from, flan_world_center(d->toss_from < 68), now - d->toss_ms);
+    if(d->excursion){
+        unsigned t=flan_since(now,d->walk_ms),leg=(1000u*d->excursion+d->pace-1)/d->pace;
+        unsigned turn=leg+230+d->excursion*3;
+        int far=d->walk_to+(d->home?-d->excursion:d->excursion);
+        if(t<turn+leg){
+            bool back=t>=turn;
+            int x=back?walked(far,d->walk_to,t-turn,d->pace):walked(d->walk_to,far,t,d->pace);
+            return (struct flan_pet_place){.x=x,.left=back?!d->home:d->home,
+                .pose=(t<leg||back)?(d->pace>=43?2:1):0};
+        }
+    }
     struct flan_pet_place place = {.x = resting(d, now)};
     place.pose = place.x != d->walk_to;
     place.left = place.pose ? d->walk_to < d->walk_from : d->home;

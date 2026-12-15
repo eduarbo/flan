@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+#include <stdlib.h>
 /* Subtract a frame of the same landscape so flowers and reeds cannot pass
  * for feet. Only score grounded gaits, never the dedicated aerial frames. */
 static void footfalls(void){
@@ -46,8 +47,32 @@ static void footfalls(void){
     printf("Grounded gaits: %u of %u frames without contact in the 7 px foot band\n",gaps,strides);
     assert(strides&&gaps==0);
 }
+static void balanced(void){
+ for(int side=0;side<2;++side){
+  uint32_t start=UINT32_MAX-9200;
+  struct flan_duo d={.started=true,.walk_ms=start,.home=side,.walk_from=34+68*side,.walk_to=34+68*side,
+                      .last={.ms=start}};
+  int before=d.walk_from,passes=0;
+  for(unsigned t=25;t<=40000;t+=25){
+   struct flan_sync m=d.last;m.ms=start+t;
+   if(t%250==0){++m.hand[0];++m.hand[1];flan_duo_apply(&d,&m);}
+   int x=flan_duo_pet(&d,m.ms).x;
+   assert(x>=34&&x<=102&&abs(x-before)<=2);
+   if((x<68)!=(before<68)){
+    ++passes;
+    struct flan_duo copy=d; ++m.toss;flan_duo_apply(&copy,&m);
+    assert(flan_duo_pet(&copy,m.ms).x==x);
+    assert(flan_duo_pet(&copy,m.ms+6500).x==d.walk_to);
+   }
+   before=x;
+  }
+  assert(passes>=8);
+  assert(flan_duo_pet(&d,start+47000).x==34+side*68);
+ }
+ puts("Balanced typing: round trips, seam interruptions and return home");
+}
 int main(void){
- setbuf(stdout,NULL);footfalls();
+ setbuf(stdout,NULL);footfalls();balanced();
  unsigned failures=0,total=0;
  const unsigned designs[]={FLAN_LUNA,FLAN_BUNNY,FLAN_FROG};
  for(int a=0;a<3;++a)for(int dark=0;dark<2;++dark)for(int direction=0;direction<2;++direction)for(int centre=34;centre<=102;++centre)for(int rest=0;rest<3;++rest){

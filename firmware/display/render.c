@@ -177,15 +177,7 @@ static void foreground(uint8_t *p,const struct flan_input *s,uint32_t phase,cons
         }
     }
 }
-void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t age, uint32_t feed, const struct flan_world *world, uint8_t marine_mask,
-                         const struct flan_duo *duo, uint32_t now, struct flan_scene_state *scene) {
-    render_scene(p, s, phase, age, feed, world, marine_mask, duo, now, scene);
-    foreground(p,s,phase,scene);
-    if(flan_surprise_active(duo,now)&&(s->usb||s->battery>=10)){
-        if(duo->relay&&!flan_design_is_game(s->design))relay_draw(p,s,duo,now);
-        else if(s->design==FLAN_ALLEY_MX)flan_barrio_action(&scene->art.panorama,p,s->shared==2,now-duo->toss_ms,duo->prize);
-        else if(!flan_design_is_pet(s->design))scene_surprise(p,s,duo,now);
-    }
+static void display_status(uint8_t *p,const struct flan_input *s) {
     flan_cell_notice(p, s);
     struct flan_header header = flan_header_of(s);
     flan_header_draw(p, &header, s->dark);
@@ -200,6 +192,46 @@ void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase,
     if (s->side) { struct flan_keys keys = flan_keys_of(s); flan_keys_draw(p, &keys, s->dark); }
     else if (!flan_design_owns_layer(s)) { struct flan_layer layer = flan_layer_of(s); flan_layer_draw(p, &layer, s->dark); }
 #endif
+}
+
+/* The second half cannot draw a panorama until the initial snapshot is complete.
+ * Show a static sign on both panels without moving the clock or requesting a refresh. */
+static void habitat_sign(uint8_t *p,const struct flan_input *s) {
+    static const struct { char title[12]; uint16_t glyph[12]; } signs[]={
+        {"ORBITA",{0x2000,0x73c0,0x27e0,0x0df3,0x1bf5,0x17ce,0x1f38,0x3cf8,0x73f0,0x8ff0,0xf7e0,0x03c0}},
+        {"BOSQUE",{0x0100,0x0380,0x07c0,0x0388,0x07dc,0x2ffe,0x77dc,0xfffe,0x7fff,0xf7dc,0x2108,0x2108}},
+        {"EXPRESO",{0x07e0,0x1818,0x37ec,0x2004,0x2004,0x3ffc,0x381c,0x2ff4,0x3ffc,0x0810,0x1ff8,0x2004}},
+        {"ABISMO",{0x03c0,0x0ff0,0x1c38,0x33fc,0x27fc,0x3ffc,0x1550,0x4aab,0x1494,0x2952,0x0540,0x0890}},
+        {"NUTRIA",{0x0000,0x0ff0,0x781e,0x9009,0x6006,0x2664,0x2004,0xdbdb,0x2584,0x9a59,0x43c2,0x3ffc}},
+        {"CANALES",{0x1000,0x3920,0x7ab8,0x3bda,0x2f7f,0x394b,0x0000,0x0ff0,0x381c,0xc003,0x1980,0x033c}},
+        {"PARAISO",{0x0cc0,0x13f0,0x1f08,0x2244,0x0444,0x0840,0x0870,0x1060,0x10ff,0x3fc0,0x01bc,0x1e00}},
+        {"CALLEJON",{0x0180,0x07e0,0x0810,0x15a8,0x15a8,0x15a8,0x15a8,0x0810,0x07e0,0x0180,0x03c0,0x0240}},
+        {"EN BICI",{0x0038,0x0020,0x1c20,0x0820,0x0fe0,0x1450,0x3a9c,0x4d2a,0x9f25,0x8421,0x4812,0x300c}},
+        {"CALLEJON MX",{0x3ffc,0x5556,0xaaaa,0x2004,0x2104,0x2384,0xfffe,0x8002,0xfffe,0x2828,0x2828,0x1010}}
+    };
+    unsigned i=s->design<=FLAN_PARADISE?s->design-FLAN_ORBIT:7+s->design-FLAN_ALLEY;
+    int ink=s->dark;
+    memset(p,ink?0:255,FLAN_FRAME_BYTES);
+    for(int y=0;y<12;++y)for(int x=0;x<16;++x)
+        if(signs[i].glyph[y]&(0x8000u>>x))fd_rect(p,18+2*x,60+2*y,2,2,ink);
+    fd_center(p,signs[i].title,93,1,ink);
+    for(int k=0;k<2;++k){
+        fd_box(p,25+12*k,109,6,10,ink);
+        if(k==s->side)fd_rect(p,27+12*k,111,2,6,ink);
+    }
+    fd_rect(p,32,113,4,1,ink);
+    display_status(p,s);
+}
+void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t age, uint32_t feed, const struct flan_world *world, uint8_t marine_mask,
+                         const struct flan_duo *duo, uint32_t now, struct flan_scene_state *scene) {
+    render_scene(p, s, phase, age, feed, world, marine_mask, duo, now, scene);
+    foreground(p,s,phase,scene);
+    if(flan_surprise_active(duo,now)&&(s->usb||s->battery>=10)){
+        if(duo->relay&&!flan_design_is_game(s->design))relay_draw(p,s,duo,now);
+        else if(s->design==FLAN_ALLEY_MX)flan_barrio_action(&scene->art.panorama,p,s->shared==2,now-duo->toss_ms,duo->prize);
+        else if(!flan_design_is_pet(s->design))scene_surprise(p,s,duo,now);
+    }
+    display_status(p,s);
 }
 static int approach(int value, int target, int limit) {
     return value + fd_clamp(target - value, -limit, limit);
@@ -552,7 +584,7 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         uint32_t since = d->last_ms - d->press_ms;
         if (flan_design_is_pet(s->design) && since < 1200 && !flan_surprise_active(duo,shared)) {
             uint32_t walk = elapsed < 1200 - since ? elapsed : 1200 - since;
-            unsigned speed = s->design == FLAN_LUNA && s->wpm >= 40 ? 40 : 24;
+            unsigned speed = 24 + (s->wpm<144?s->wpm:144)/4;
             m->travel_q8 += walk * speed * 256 / 1000;
         }
         if (since < 420) m->drive_ms += elapsed < 420 - since ? elapsed : 420 - since;
@@ -703,8 +735,7 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         uint32_t feed = span && s->design == FLAN_AQUARIUM ? flan_since(shared, duo->fed_ms) : s->design == FLAN_AQUARIUM ? d->phase_ms - d->feed_ms : now - d->feed_ms;
         if (flan_design_is_habitat(s->design)) age = phase-d->habitat.activity_world;
         if (flan_design_is_habitat(s->design) && d->habitat.combo && !d->habitat.ready) {
-            memset(d->scratch, s->dark ? 0 : 255, FLAN_FRAME_BYTES);
-            struct flan_header header = flan_header_of(view); flan_header_draw(d->scratch,&header,s->dark);
+            habitat_sign(d->scratch,view);
         } else flan_display_render(d->scratch, view, phase, flan_design_is_habitat(s->design) ? phase-d->habitat.activity_world : allowed ? (s->design == FLAN_HEAT ? now - d->local_press_ms : age) : duration, feed, d->world.begun ? &d->world : NULL, d->marine_mask,
                             duo, shared, &d->scene);
         ++d->renders; d->drawn_ms = now;

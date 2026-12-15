@@ -108,7 +108,49 @@ static void seam(void){
 /* A game nobody started shows itself: both halves draw the same moment of the
  * shared clock, frames keep coming at the panel cadence, and the state a player
  * will start from is never touched. Starting, pausing or losing power ends it. */
+static void demo_motion(void){
+ for(int w=68;w<=136;w+=68){
+  int cols=(w-4)/6,dir=0;
+  for(unsigned step=100;step<2100;step++){
+   int a=fg_route(cols,step-1,&dir),b=fg_route(cols,step,&dir);
+   CHECK(abs(a%cols-b%cols)+abs(a/cols-b/cols)==1);
+   CHECK(b>=0&&b<16*cols);
+   int meal=fg_route(cols,step+13-step%13,&dir);
+   for(unsigned i=0;i<8;i++){
+    int c=fg_route(cols,step-i,&dir);
+    CHECK(c!=meal);
+    if(i)CHECK(c!=b);
+   }
+   if(step%13==0)CHECK(b==(int)fg_route(cols,(step-1)+13-(step-1)%13,&dir));
+  }
+  int x,y,bat[2]={0},last_x=-1,last_y=-1,old=-1;
+  unsigned apart=0;
+  uint16_t gone[5]={0};
+  for(unsigned t=0;t<20000;t+=8){
+   fg_demo_ball(w,1,t,&x,&y,bat,gone);
+   if(x==10||x==w-11)CHECK(abs(y-bat[x!=10])<=10);
+   apart+=abs(bat[0]-bat[1])>4;
+  }
+  CHECK(apart>500);
+  struct flan_game g;flan_game_init(&g,1,w==136,0);
+  int count=5*((w-8)/8)-6;
+  for(unsigned t=0;t<1600u*count;t+=8){
+   memset(gone,0,sizeof gone);
+   fg_demo_ball(w,0,t,&x,&y,bat,gone);
+   if(t)CHECK(abs(x-last_x)<=2&&abs(y-last_y)<=2&&abs(bat[0]-old)<=3);
+   last_x=x;last_y=y;old=bat[0];
+   if(t%1600==800)CHECK(y==134&&abs(bat[0]-x)<=12);
+   if(t%1600==0){
+    int omitted=0;
+    for(int k=0;k<5;k++)omitted+=__builtin_popcount(gone[k]&g.state.ball.bricks[k]);
+    CHECK(omitted==(int)(1+t/1600));
+    CHECK(gone[(y-56)/7]&(1u<<((x-7)/8)));
+   }
+  }
+ }
+}
 static void demonstration(void){
+ demo_motion();
  for(unsigned id=26;id<=28;++id){struct lab l;init(&l,id);until(&l,8400);
   struct gr_runtime *a=&l.d[0].scene.art.game,*b=&l.d[1].scene.art.game;
   CHECK(gr_waiting(a)&&gr_waiting(b)&&gr_clock(a)==gr_clock(b));

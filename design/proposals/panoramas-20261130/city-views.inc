@@ -30,11 +30,34 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
   int shimmer=mod(source+(int)t/270+(int)(noise(y+19)%31),29);
   if(y%3==0&&shimmer<(ctx->ink?7:4)&&(!ctx->ink||n%4))dot(ctx,x,y,ctx->ink);
  }
- /* A boat enters, passes under the arch, then reappears downstream. */
- int bx=mod((int)(t/90),212)-38,by=121+wave((int)t/130,1);
- {P(16,bx-15,by,bx+15,by,bx+9,by+5,bx-10,by+5);line(ctx,bx-12,by+1,bx+11,by+1,!ctx->ink);rect(ctx,bx-6,by-4,12,4,!ctx->ink);line(ctx,bx-7,by-4,bx+7,by-4,ctx->ink);
-  line(ctx,bx-4,by-5,bx+3,by-5,ctx->ink);dot(ctx,bx,by-7,ctx->ink);line(ctx,bx+1,by-4,bx+5,by+2,ctx->ink);
-  for(int k=0;k<3;++k)line(ctx,bx-19-k*4,by+4+k,bx-16-k*4,by+4+k,ctx->ink);}
+ /* Each hull, passenger and wake stays together until the last ripple exits. */
+ unsigned turn=t/19080u,boat=(turn+2*((turn/4)&1))&3;
+ int dir=(turn&2)?-1:1,bx=(int)(t/90%212)-38,by=121+wave((int)(t/130),1);
+ if(dir<0)bx=135-bx;
+ P(16,bx-15,by,bx+15,by,bx+9,by+5,bx-10,by+5);
+ line(ctx,bx-12,by+1,bx+11,by+1,!ctx->ink);
+ if(boat==0){
+  int oar=wave((int)(t/11),5);
+  oval(ctx,bx,by-6,2,2,16);rect(ctx,bx-1,by-4,3,4,ctx->ink);
+  line(ctx,bx,by-3,bx+oar,by-2,ctx->ink);
+  line(ctx,bx+oar,by-2,bx+oar*2,by+5,ctx->ink);
+  if(oar<0)line(ctx,bx+oar*2-2,by+6,bx+oar*2+1,by+6,ctx->ink);
+ }else if(boat==1){
+  rect(ctx,bx-9,by-6,18,6,ctx->ink);rect(ctx,bx-11,by-7,21,1,ctx->ink);
+  for(int k=-7;k<=5;k+=4)rect(ctx,bx+k,by-5,3,3,!ctx->ink);
+  rect(ctx,bx-7,by-10,3,3,ctx->ink);
+ }else if(boat==2){
+  for(int k=-8;k<7;k+=6){
+   rect(ctx,bx+k,by-5,5,5,ctx->ink);
+   line(ctx,bx+k+1,by-4,bx+k+3,by-2,!ctx->ink);
+  }
+  rect(ctx,bx-2,by-10,5,5,ctx->ink);rect(ctx,bx-1,by-9,3,1,!ctx->ink);
+ }else{
+  line(ctx,bx-9,by-6,bx+9,by-6,ctx->ink);
+  for(int k=-7;k<=7;k+=14)line(ctx,bx+k,by-6,bx+k,by,ctx->ink);
+  for(int k=-3;k<=3;k+=6){oval(ctx,bx+k,by-3,1,1,16);rect(ctx,bx+k-1,by-2,3,2,ctx->ink);}
+ }
+ for(int k=0;k<3;++k)line(ctx,bx-dir*(19+k*4),by+4+k,bx-dir*(16+k*4),by+4+k,ctx->ink);
  /* One arched footbridge; its opening exposes the same water, never a flat black hole. */
  for(int x=58;x<101;++x){int dx=x-79,deck=99+dx*dx/67;rect(ctx,x,deck,1,4,ctx->ink);dot(ctx,x,deck-5,ctx->ink);if(x%5==0)line(ctx,x,deck-5,x,deck,ctx->ink);}
  rect(ctx,58,104,4,20,ctx->ink);rect(ctx,97,104,4,20,ctx->ink);
@@ -43,7 +66,7 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
  for(int x=3;x<136;x+=27){line(ctx,x,130,x,138,ctx->ink);dot(ctx,x-1,130,ctx->ink);dot(ctx,x+1,130,ctx->ink);}line(ctx,3,132,135,132,ctx->ink);
  line(ctx,10,115,10,137,ctx->ink);P(0,6,113,14,113,12,120,8,120);line(ctx,8,111,12,111,ctx->ink);line(ctx,10,109,10,111,ctx->ink);
  if(ctx->ink&&age<1500){for(int a=0;a<128;a+=16)dot(ctx,10+wave(a,8),117+wave(a+64,4),ctx->ink);}
- int bike=mod((int)(t/55),202)-29,crank=(int)t*256/700;
+ int bike=mod((int)(t/55),202)-29,crank=(int)(t%700)*256/700;
  /* Wheels touch the quay; a paper halo separates the moving rider from the railing. */
  for(int pass=0;pass<2;++pass){int c=pass?ctx->ink:!ctx->ink;
   for(int dy=pass?0:-1;dy<=(pass?0:1);++dy){
@@ -54,6 +77,7 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
    line(ctx,bike+10,124+dy,bike+9,122+dy,c);line(ctx,bike+4,127+dy,bike+7,127+dy,c);
   }
  }
+ if((t/11110u)%3==1){rect(ctx,bike-3,126,6,4,ctx->ink);line(ctx,bike-2,127,bike+1,127,!ctx->ink);}
  oval(ctx,bike+9,120,2,2,16);dot(ctx,bike+11,121,ctx->ink);
  int pedalx=bike+7+wave(crank,2),pedaly=133+wave(crank+64,2);
  line(ctx,bike+7,125,bike+3,129,ctx->ink);line(ctx,bike+3,129,pedalx,pedaly,ctx->ink);
@@ -151,13 +175,14 @@ static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age){
  }
  /* Whole silhouettes pitch through a ballistic breach, masked by the water at entry/exit. */
  unsigned round=t/29000,ev=t%29000,begin=9000+noise(round+181)%5000;
- for(int k=0;k<2;++k){int u=(int)ev-(int)begin-k*900;if(u<0||u>=2800)continue;
-  int base=72+k*22;
-  if(u<1500){int q=u*256/1500,x=base+q*18/256,y=108-16*4*q*(256-q)/65536,angle=-24+48*q/256;
+ int count=1+(int)((round+1)%3),dir=round&1?-1:1;
+ for(int k=0;k<count;++k){int u=(int)ev-(int)begin-k*920;if(u<0||u>=2800)continue;
+  int base=dir>0?72+k*16:119-k*16;
+  if(u<1500){int q=u*256/1500,x=base+dir*q*18/256,y=114-(22-k*3)*4*q*(256-q)/65536,angle=-24+48*q/256;
    static const int8_t body[]={-10,1,-5,-3,0,-4,1,-8,4,-4,7,-2,10,0,7,1,2,1,-4,4,-6,2,-11,5,-9,0,-12,-3};
-   int points[28];for(int i=0;i<14;++i){int X=body[2*i],Y=body[2*i+1];points[2*i]=x+(X*fd_sin(angle+64)-Y*fd_sin(angle))/256;points[2*i+1]=y+(X*fd_sin(angle)+Y*fd_sin(angle+64))/256;}
+   int points[28];for(int i=0;i<14;++i){int X=body[2*i],Y=body[2*i+1];points[2*i]=x+dir*(X*fd_sin(angle+64)-Y*fd_sin(angle))/256;points[2*i+1]=y+(X*fd_sin(angle)+Y*fd_sin(angle+64))/256;}
    int limit=ctx->art_bottom;ctx->art_bottom=106;poly(ctx,points,14,12);ctx->art_bottom=limit;
-  }else{int q=u-1500;ellipse_arc(ctx,base+18,106,2+q/230,1+q/600,0,0,256,1);}
+  }else{int q=u-1500;ellipse_arc(ctx,base+dir*18,106,2+q/230,1+q/600,0,0,256,1);}
  }
  ctx->ink=saved_ink;
  unsigned bird=t%47000;if(bird>17000&&bird<35000){int q=bird-17000,x=q<5000?146-q*49/5000:q>12500?97+(q-12500)*49/5500:97,y=paradise_shore(x)+4;

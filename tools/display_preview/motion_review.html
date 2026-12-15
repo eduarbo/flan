@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flan36 · Revisión de movimiento</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:18px 14px 36px;max-width:965px;background:#111919;color:#f6f5ed;font:15px/1.4 system-ui,sans-serif}
+header,nav,section,article,.row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}
+h1{font-size:19px;letter-spacing:-.4px;margin:0}
+small,footer{color:#b5c5bf;font-size:13px}
+button,select{font:inherit;padding:8px 10px;border:1px solid #3d5151;border-radius:8px;color:inherit;background:#213030;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#344949}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fbbe89}
+button[aria-pressed=true],#play{background:#b5efcc;color:#112825;border-color:transparent}
+#play{min-width:96px;font-weight:600}
+nav{padding:12px 0;border-block:1px solid #344949}
+main{margin:14px 0}
+article{align-items:flex-start;flex-wrap:nowrap;gap:clamp(8px,3vw,28px)}
+figure{margin:0;min-width:0;flex:0 1 auto}
+canvas{display:block;image-rendering:pixelated;width:min(272px,calc(48vw - 15px));height:auto;border-radius:2px;background:#101010}
+figcaption{text-align:center;margin-bottom:8px;font-weight:600}
+figure:last-child figcaption,#designs{color:#b5efcc}
+#designs{text-align:center;font-weight:600;margin:12px 0 4px}
+#pos{display:block;margin:0 auto 8px;color:#c3d1cd;text-align:center;font-variant-numeric:tabular-nums}
+input{accent-color:#a6eabc;width:100%;height:25px;margin:2px 0 10px;cursor:pointer}
+section{gap:6px;margin-top:10px}
+section button{padding:6px 10px;font-size:14px}
+footer{margin:16px auto 0;text-align:center;max-width:67ch}
+@media(min-width:890px) and (min-height:910px){canvas{width:408px}}
+@media(max-width:580px){body{padding:12px 8px}header,nav{justify-content:center;gap:6px}button,select{padding:8px;font-size:14px}#catalog{max-width:68%}nav select:last-child{width:100%}.row{gap:5px}canvas{width:calc(48vw - 10px)}section button{font-size:13px;padding:6px}small{display:none}}
+</style>
+<header><h1>Flan36 · Movimiento</h1><small>Captura del motor C · 68 × 160 por mitad · 8 fps</small></header>
+<nav>
+<button id="prev" aria-label="Diseño anterior">←</button>
+<select id="catalog" aria-label="Diseño izquierdo"></select>
+<button id="next" aria-label="Siguiente diseño">→</button>
+<select id="mode" aria-label="Combinación"><option value="pair">Mismo diseño</option><option value="mixed">Diseños distintos</option></select>
+</nav>
+<main>
+<article>
+<figure id="old"><figcaption>Antes</figcaption><canvas width="136" height="160"></canvas></figure>
+<figure><figcaption>Ahora</figcaption><canvas width="136" height="160"></canvas></figure>
+</article>
+<p id="designs" aria-live="polite">Preparando las pantallas…</p>
+<output id="pos"></output>
+<input id="time" type="range" min="0" max="543" value="256" aria-label="Fotograma">
+<div class="row">
+<button id="back" aria-label="Retroceder un cuadro">−1</button>
+<button id="play">Pausa</button>
+<button id="forward" aria-label="Avanzar un cuadro">+1</button>
+<select id="speed" aria-label="Velocidad"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+<section><button>Sin teclear</button><button>60 ppm</button><button>150 ppm</button><button>Sorpresas</button></section>
+</main>
+<footer>Las dos versiones reciben las mismas teclas. Las flechas recorren los cuadros y la barra espaciadora pausa. En los juegos se ve la demostración previa a la partida. El final de cada toma vuelve al inicio.</footer>
+<!-- CAPTURES -->
+<script>
+const $=id=>document.getElementById(id), {names,tracks,compare}=JSON.parse($('index').textContent);
+if(!compare)$('old').remove();
+const canvases=[...document.querySelectorAll('canvas')].map(c=>{
+ const ctx=c.getContext('2d'), pixels=ctx.createImageData(136,160);
+ return {ctx,pixels,words:new Uint32Array(pixels.data.buffer)};
+});
+const order=tracks.filter(t=>t.mode==='pair').map(t=>t.left);
+for(const i of order)$('catalog').add(new Option(names[i],i));
+$('catalog').value='4';
+let token=0, raws=[], time=256, playing=true, last=0, drawn=-1;
+async function read(id){
+ const bytes=Uint8Array.from(atob($(id).textContent),c=>c.charCodeAt(0));
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+ const raw=new Uint8Array(await new Response(stream).arrayBuffer());
+ if(raw.length!==544*2720)throw Error('Captura incompleta');
+ return raw;
+}
+async function choose(){
+ const request=++token, mode=$('mode').value, left=Number($('catalog').value);
+ const track=tracks.find(t=>t.mode===mode&&t.left===left);
+ const key=mode+'-'+left;
+ raws=[];drawn=-1;document.body.dataset.track='';
+ $('designs').textContent='Cargando…';
+ try{
+  const data=await Promise.all((compare?['base','after']:['after']).map(v=>read(v+'-'+key)));
+  if(request!==token)return;
+  raws=data;
+  $('designs').textContent=mode==='pair'?names[left]:names[left]+'  /  '+names[track.right];
+  last=performance.now();paint();document.body.dataset.track=key;
+ }catch(e){if(request===token)$('designs').textContent='No se pudo leer la captura. Abre el archivo en un navegador actualizado.';throw e}
+}
+function paint(){
+ const n=Math.floor(time);
+ if(!raws.length||drawn===n)return;
+ drawn=n;
+ raws.forEach((bytes,k)=>{
+  const {ctx,pixels,words}=canvases[k];
+  for(let y=0;y<160;y++)for(let x=0;x<136;x++){
+   const v=bytes[n*2720+x*20+19-(y>>3)];
+   words[y*136+x]=v&(128>>(y&7))?0xffffffff:0xff000000;
+  }
+  ctx.putImageData(pixels,0,0);
+ });
+ $('time').value=n;
+ $('pos').textContent=(n/8).toFixed(3)+' s  ·  '+(n+1)+' / 544';
+ document.querySelectorAll('section button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===Math.min(n>>7,3)));
+}
+function run(now){
+ if(playing&&raws.length&&!document.hidden){
+  time=(time+Math.max(0,now-last)*Number($('speed').value)/125)%544;
+  paint();
+ }
+ last=now;requestAnimationFrame(run);
+}
+function toggle(v){playing=v;$('play').textContent=v?'Pausa':'Reproducir';last=performance.now()}
+function seek(n){time=(n+544)%544;last=performance.now();paint()}
+function step(d){toggle(false);seek(Math.floor(time)+d)}
+function move(d){$('catalog').selectedIndex=($('catalog').selectedIndex+d+order.length)%order.length;choose()}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('catalog').onchange=$('mode').onchange=choose;
+$('time').oninput=()=>{toggle(false);seek(+$('time').value)};
+$('back').onclick=()=>step(-1);$('forward').onclick=()=>step(1);$('play').onclick=()=>toggle(!playing);
+document.querySelectorAll('section button').forEach((b,i)=>b.onclick=()=>seek(i*128));
+document.addEventListener('visibilitychange',()=>last=performance.now());
+document.addEventListener('keydown',e=>{
+ if(['SELECT','INPUT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle(!playing)}
+});
+choose();requestAnimationFrame(run);
+</script>
+</html>

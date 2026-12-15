@@ -20,7 +20,16 @@ static int ride_road(const struct ride *r,int x){
 static int ride_town(int wx,int h){
  if(h<0)return 0;
  int cell=wx/17,u=wx%17-8,side=u<0?-u:u;unsigned n=noise((unsigned)cell+7001u);
- if(cell%9==4){int off=side>4?side-4:4-side;
+ /* Keep the horizon open between towns. Trees grow from a continuous hedgerow. */
+ int region=cell%31;
+ if(region<5||region>=25){
+  int tall=10+(int)(n%10);
+  if(h<2||(side==0&&h<tall))return 1;
+  if(region<5)return h>=6&&h<tall+7&&side<=1+(tall+7-h)/5;
+  return u*u+(h-tall)*(h-tall)<=25;
+ }
+ if(region>=16&&region<19)return h<2||(side==7&&h<5);
+ if(region==9||region==22){int off=side>4?side-4:4-side;
   if(h<15)return side>7?0:h>=7&&h<=10&&side<=1?2:1;
   return off<=2&&h<36-off*9;
  }

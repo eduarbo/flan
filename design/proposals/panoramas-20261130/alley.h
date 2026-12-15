@@ -350,7 +350,7 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
  /* Projecting things from far to near: they cover the street behind them. */
  for(int i=9;i>=0;--i)for(int dir=-1;dir<=1;dir+=2)alley_props(&a,c0+(unsigned)i,dir,t);
  /* Petals only drift where a cherry is near. */
- if(a.tree)for(unsigned i=0;i<5;++i){unsigned seed=noise((a.dist/211u+i)*47u+61u),life=(t+i*1901u)%9100u;
+ if(a.tree)for(unsigned i=0;i<5;++i){unsigned tick=t+i*1901u,seed=noise((tick/9100u+i)*47u+61u),life=tick%9100u;
   int x=(int)(seed%(unsigned)width)+wave((int)life/30+(int)i*31,8),y=30+(int)life*112/9100;
   dot(ctx,x,y,a.night);dot(ctx,x+1,y+1,a.night);
  }
