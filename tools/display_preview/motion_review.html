@@ -66,7 +66,7 @@ tr.current{background:#233a36}
 <button id="forward" aria-label="Avanzar un cuadro">+1</button>
 <select id="speed" aria-label="Velocidad"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
 </div>
-<section><button>Sin teclear</button><button>60 ppm</button><button>150 ppm</button><button>Sorpresas</button><button id="wall" hidden>Último ladrillo</button></section>
+<section><button>Sin teclear</button><button>60 ppm</button><button>150 ppm</button><button>Sorpresas</button><button id="wall" hidden>Último ladrillo</button><button id="cloud" hidden>Salida de la nube</button></section>
 </main>
 <footer>Las dos versiones reciben las mismas teclas. Las flechas recorren los cuadros y la barra espaciadora pausa. En los juegos se ve la demostración previa a la partida. El final de cada toma vuelve al inicio.</footer>
 <div id="summary" hidden>
@@ -152,6 +152,7 @@ async function choose(){
  frames=track.frames;
  $('time').max=frames-1;
  $('wall').hidden=left!==27||mode!=='pair';
+ $('cloud').hidden=left!==4||mode!=='pair';
  if(time>=frames)time=0;
  $('designs').textContent='Cargando…';
  try{
@@ -198,6 +199,7 @@ $('catalog').onchange=$('mode').onchange=choose;
 $('time').oninput=()=>{toggle(false);seek(+$('time').value)};
 $('back').onclick=()=>step(-1);$('forward').onclick=()=>step(1);$('play').onclick=()=>toggle(!playing);
 document.querySelectorAll('section button').forEach((b,i)=>b.onclick=()=>seek(b.id==='wall'?930:i*128));
+$('cloud').onclick=()=>{toggle(false);seek(237)};
 document.addEventListener('visibilitychange',()=>last=performance.now());
 document.addEventListener('keydown',e=>{
  if(['SELECT','INPUT'].includes(e.target.tagName))return;

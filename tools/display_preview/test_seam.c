@@ -71,8 +71,35 @@ static void balanced(void){
  }
  puts("Balanced typing: round trips, seam interruptions and return home");
 }
+/* The small cloud takes eight more steps to clear the left edge after
+ * its origin reaches x=0. Compare each column with the uncut frame. */
+static void cloud_exit(void){
+ for(int dark=0;dark<2;++dark)for(int mode=0;mode<3;++mode){
+  struct flan_input s={.design=FLAN_BUNNY,.side=mode==1,.dark=dark,.shared=mode==2?2:1,
+                       .active=1,.battery=75};
+  struct flan_scene_state scene={0};
+  struct flan_duo d={.started=true,.walk_from=200,.walk_to=200};
+  uint8_t original[FLAN_FRAME_BYTES],frame[FLAN_FRAME_BYTES];
+  /* Solo butterflies cross this corner on the first lap. */
+  unsigned before=(mode==2?125:125+160)*235;
+  flan_display_render(original,&s,before,3000,4000,NULL,0,&d,before,&scene);
+  for(int step=0;step<=8;step++){
+   unsigned now=before+step*235;
+   flan_display_render(frame,&s,now,3000,4000,NULL,0,&d,now,&scene);
+   int visible=0;
+   for(int y=56;y<=60;y++)for(int x=0;x<8;x++){
+    bool expected=x+step<8&&fd_bit(original,(x+step)*160+159-y)==dark;
+    assert((fd_bit(frame,x*160+159-y)==dark)==expected);
+    visible+=expected;
+   }
+   static const int counts[]={15,14,12,9,7,5,3,1,0};
+   assert(visible==counts[step]);
+  }
+ }
+ puts("Bunny: small cloud leaves column by column in both themes and all layouts");
+}
 int main(void){
- setbuf(stdout,NULL);footfalls();balanced();
+ setbuf(stdout,NULL);cloud_exit();footfalls();balanced();
  unsigned failures=0,total=0;
  const unsigned designs[]={FLAN_LUNA,FLAN_BUNNY,FLAN_FROG};
  for(int a=0;a<3;++a)for(int dark=0;dark<2;++dark)for(int direction=0;direction<2;++direction)for(int centre=34;centre<=102;++centre)for(int rest=0;rest<3;++rest){

@@ -11,10 +11,33 @@ respuesta al comando, la variedad y el juicio visual sobre la escena.
 
 | Resultado solicitado | Estado local | Evidencia y límite |
 | --- | --- | --- |
-| Movimiento continuo | Revisado en `df57c31` | 33 parejas y 33 combinaciones mixtas en `revision.html`. El detalle de la pasada sigue abajo. |
+| Movimiento continuo | Segunda pasada completa sin otro defecto reproducible | 33 de 33 en ambas mitades, en pareja y mezclados. La primera pasada encontró un corte en Conejito. Las 66 secuencias comparables están en `continuidad/revision.html`. |
 | Palo en cada diseño | Verificado en el mismo motor | 528 de 528 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
 | Variedad de Palo | Verificada por tipo de acción | Las pruebas en C distinguen las secuencias del cuadro siguiente. Diferencias de velocidad o trayectoria cuentan como variantes. |
 | Detección de omisiones | Verificada | Los cinco casos de `test_motion_review.py` fallan si el control acepta una omisión o conserva un éxito anterior como vigente. |
+
+### Movimiento · revisión sobre `8ecdb85` y después de la corrección
+
+En Conejito (ID 4), la nube pequeña desaparecía a los 29.625 s con sus
+15 píxeles todavía visibles. El ciclo de desplazamiento se reiniciaba
+al llegar el origen de la nube al borde izquierdo. Ahora se reserva el
+ancho del dibujo. La prueba de `test_seam.c` reprodujo el corte y comprueba
+la salida columna por columna en ambos contrastes, en pareja y por separado.
+
+En cada pasada se analizaron 280 272 cuadros individuales de panel.
+Las 66 secuencias del [comparador](../../../tools/display_preview/README.md#motion-review)
+aportan 72 768 cuadros en reposo, al teclear a 60 y 150 ppm y con acciones.
+Otras 66 secuencias temporales aportaron 207 504 cuadros con pausas,
+reanudación, ráfagas hasta 252 ppm, distintas combinaciones de USB y
+un segundo vecino en modo mixto. Se revisaron visualmente secuencias de
+los 33 diseños y los cambios bruscos, pausas y repeticiones señalados por
+el análisis. En Snake se comprobó además el cruce en partida con pérdida
+simulada de paquetes.
+
+Al repetir todo, solo cambiaron 217 cuadros de Conejito en las columnas
+0–6 y filas 56–60. Los otros 32 diseños coinciden bit a bit. El configurador
+local y el ZIP de V1.2 se regeneraron con la corrección. La evidencia
+corresponde al motor local y no mide el refresco en el teclado físico.
 
 ### Palo · alcance y resultados
 
@@ -53,7 +76,7 @@ modo mixto. Se observaron al menos nueve cuadros distintos al comparar
 cada toma con su control. Se probaron omisiones, duplicados, vecinos
 intercambiados y pérdida de la segunda pulsación en una mitad. La prueba
 del motor local no acredita el refresco físico, la radio ni el consumo.
-Se conservaron el firmware y el configurador.
+La revisión inicial de Palo en `8ecdb85` conservó el firmware y el configurador.
 
 ## Revisión completa después de e8ad6d9 · 15 de diciembre de 2026
 

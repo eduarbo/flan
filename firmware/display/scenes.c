@@ -91,7 +91,8 @@ static void terrain(uint8_t *p, unsigned id, unsigned side, int ink, int camera,
         }
     }else if(id==1){
         landmark(p,4,sky_x,45,2,ink);
-        landmark(p,4,(sky_x+off+85)%160-off,55,1,ink);
+        /* Keep the full 8 px cloud in the wrap margin as it leaves. */
+        landmark(p,4,(sky_x+off+85+8)%160-8-off,55,1,ink);
     }
     for(int tile=(world+74000)/37-1;tile<=(world+74068)/37;tile++){
         unsigned seed=(unsigned)tile*2654435761u;

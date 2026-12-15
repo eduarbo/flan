@@ -1384,7 +1384,9 @@ Both halves must run this revision together; the radio packet format is unchange
 
 `test_seam.c` compares every covered original sprite pixel in both themes and
 directions, one pixel at a time across the join, including forced standby and low-cell
-parking. Quiet sync packets cannot start a new walk. Rest always places the
+parking. For Conejito it also compares the small cloud against the original
+sprite shifted left by 0–8 columns in both themes, paired and on either side
+alone. Quiet sync packets cannot start a new walk. Rest always places the
 complete sprite in its destination window. These are digital checks. Radio
 delivery and physical displays require a keyboard.
 
@@ -1726,6 +1728,19 @@ checkout after rebuilding both sides.
 ```sh
 python3 -B tools/display_preview/motion_review.py --previous "$PRIOR"
 ```
+
+For the subsequent cloud correction, use the same procedure with both
+prior workers from `8ecdb85` and keep the earlier review intact.
+
+```sh
+python3 -B tools/display_preview/motion_review.py --previous "$PRIOR" --out build/display-preview/movimiento/continuidad
+```
+
+Open `continuidad/revision.html` inside the motion folder. Select **Conejito**,
+**Mismo diseño**, then **Salida de la nube**. Frame 237 pauses at 29.625 s.
+Step through the left edge. The old cloud vanishes in one step. The new one
+leaves 15, 14, 12, 9, 7, 5, 3, 1 and 0 pixels as it moves across the edge.
+Check that both versions in `continuidad/motion.json` contain all 66 tracks.
 
 Omit `--previous "$PRIOR"` for the current renderer alone.
 Open `build/display-preview/movimiento/revision.html` offline. Check a joined
