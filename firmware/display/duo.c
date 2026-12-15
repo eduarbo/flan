@@ -55,13 +55,23 @@ void flan_duo_apply(struct flan_duo *d, const struct flan_sync *m) {
         x^=x>>16; x*=0x7feb352du; x^=x>>15; x*=0x846ca68bu; x^=x>>16;
         d->toss_from = (int16_t)flan_duo_pet(d,m->ms).x;
         uint32_t age = m->ms - d->toss_ms;
-        d->encore = !flan_surprise_active(d,m->ms) ? 0 : age < 1200 ? 1 : age < 2200 ? 2 : 3;
+        /* The second tap selects the guest. A missed serial breaks the
+         * chain instead of combining unrelated objects after a reconnect. */
+        bool next = d->tossed && m->toss == ((d->last.toss + 1) & 7);
+        unsigned window = next ? flan_encore_window(age) : 0;
+        d->relay = !window ? 0 : d->relay ? 1 + d->relay%3 : d->encore;
+        d->encore = window;
         d->previous_prize = d->prize;
         d->prize = flan_prize_draw(x);
+        /* Solid and fractal selection depend only on the raw event. */
         d->dial = (d->dial + 1 + d->prize%3) & 3;
+        /* A repeat draws a different silhouette within the same tier.
+         * The rarity probabilities and the radio payload stay unchanged. */
+        if(next && d->prize==d->previous_prize)
+            d->prize=(d->prize&~7u)|((d->prize+1+(x>>11)%7)&7);
         d->toss_ms = m->ms; d->tossed = true;
         /* Resume an interrupted walk where the pet returns, not where time alone put it. */
-        d->walk_from = d->toss_from;
+        d->walk_from = d->relay ? flan_world_center(d->toss_from>=68) : d->toss_from;
         d->walk_ms = m->ms + FLAN_SURPRISE_MS;
     }
     /* The pet rests where less is going on. It moves when one hand clearly outworks the other, not
@@ -91,12 +101,28 @@ struct flan_pet_place flan_pet_play(const struct flan_duo *d, int origin, int de
     };
     int dir = destination > origin ? 1 : -1;
     int range = (destination - origin) * dir;
+    if(d->relay){
+        /* One shared pet steps back to its mark. Two different pets stay
+         * on their respective stages, facing each other throughout. */
+        bool pair=range>16;
+        int sender=flan_world_center(d->toss_from>=68);
+        int mark=pair?sender:origin;
+        bool sending=pair||((dir>0)==(sender==34));
+        int x=walked(origin,mark,ms,60);
+        int jump=sending?ms-2380:ms-1370;
+        return (struct flan_pet_place){.x=x,.mark=mark,.dir=dir,.trick=FLAN_RELAY,
+            .stick=true,.pose=x!=mark,.left=x!=mark?mark<x:dir<0,
+            .jump=jump>=0&&jump<600?jump+1:0};
+    }
     int act = d->encore==1 ? GATE : d->encore==2 ? LAUNCH : d->encore==3 ? VISIT : tricks[d->prize];
     /* Leave the object in front of the animal, with room to turn around. */
     int distance = range > 16 ? range - 16 : 0;
     int start = 350, turn = 1250, back = 2150, end = 3050, takeoff = -1;
     switch (act) {
-    case BITE: distance = 0; break;
+    case BITE:
+        distance = 0;
+        if(d->prize==8||d->prize==20)takeoff=2030;
+        break;
     case BAT: distance /= 3; takeoff = 1050; break;
     case GLIDE: distance = 0; takeoff = 1250; break;
     case TETHER: distance /= 2; takeoff = 1450; break;
@@ -108,7 +134,7 @@ struct flan_pet_place flan_pet_play(const struct flan_duo *d, int origin, int de
     case VISIT: distance /= 2; back = 1750; end = 2320; takeoff = 2350; break;
     case DIVE: distance /= 2; takeoff = 1350; break;
     case GATE: distance /= 3; takeoff = 1420; break;
-    case DIG: case FETCH: case LAUNCH: case HATCH: break;
+    case DIG: case FETCH: case LAUNCH: case HATCH: case FLAN_RELAY: break;
     }
     int step = ms < start ? 0 : ms < turn ? distance * (ms-start) / (turn-start) :
                ms < back ? distance : ms < end ? distance * (end-ms) / (end-back) : 0;

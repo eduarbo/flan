@@ -73,10 +73,15 @@ PET_PRESSES = (602, 4222, 7854, 14056, 17665, 21273, 24889, 28490, 32092,
                59739, 63346, 65727)
 
 
-def mascotas():
-    """Three panoramas and one mixed pair. No overlays or frame interpolation."""
-    pairs = ((2, 2), (4, 4), (6, 6), (4, 6))
-    count = (PET_PRESSES[-1]+3800)//125
+# Three triples, then the carrot, bread, hot dog and flan. Use normal
+# event packets so this also exercises wrapping the 3-bit toss counter.
+RELAY_PRESSES = (625, 1375, 2250, 5875, 7375, 8250, 11875, 14375, 15250,
+                 18886, 22514, 26180, 29907)
+
+
+def mascotas(presses=PET_PRESSES, name='mascotas.mp4', pairs=((2, 2), (4, 4), (6, 6), (4, 6))):
+    """Record four pairs. No overlays or frame interpolation."""
+    count = (presses[-1]+3800)//125
     with tempfile.TemporaryDirectory(prefix='flan-motion-') as tmp:
         raw = Path(tmp)/'mascotas.gray'
         workers = Workers()
@@ -84,8 +89,8 @@ def mascotas():
             with raw.open('wb') as stream:
                 for i in range(count):
                     now = i*125
-                    taps = sum(t <= now for t in PET_PRESSES)
-                    sync = PET_PRESSES[taps-1] if taps and now-PET_PRESSES[taps-1] < 125 else now
+                    taps = sum(t <= now for t in presses)
+                    sync = presses[taps-1] if taps and now-presses[taps-1] < 125 else now
                     tiles = []
                     for j, (left, right) in enumerate(pairs):
                         state = dict(battery=76, usb=0, ble=1, profile=0, bonded=1,
@@ -105,8 +110,8 @@ def mascotas():
         finally:
             workers.close()
         assert raw.stat().st_size == count*276*324
-        encode(raw, 'mascotas.mp4', 276, 324, 3)
-        print('mascotas.mp4', count, 'frames')
+        encode(raw, name, 276, 324, 3)
+        print(name, count, 'frames')
 
 
 def fractales():
@@ -225,6 +230,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.mascotas:
         mascotas()
+        mascotas(RELAY_PRESSES, 'relevos.mp4', ((4, 6), (2, 2), (2, 4), (6, 10)))
         if not (args.fractales or args.recorrido or args.barrio):
             raise SystemExit
     if args.fractales:

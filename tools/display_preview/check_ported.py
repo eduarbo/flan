@@ -139,7 +139,10 @@ from firmware_inputs import verify_attestation
 # 2026-12-13. Pet choreography, timed follow-ups and grounded cameos.
 # Flash 500,372 / 452,912 (+5,284 / +5,252), RAM unchanged at 65,872 / 49,004.
 # Right delta 190,372 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 190_648
+# 2026-12-14. Cross-panel exchanges and prize-specific reactions.
+# Flash 503,284 / 455,888 (+2,912 / +2,976), RAM unchanged at 65,872 / 49,004.
+# Right delta 193,348 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 193_624
 
 
 def resources(path, nm):

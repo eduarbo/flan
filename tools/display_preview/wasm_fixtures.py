@@ -72,15 +72,21 @@ def main():
         fixtures['ported'].append({'design': design, 'dark': 1, 'shared': True, 'states': [dict(zip(shared, row)) for row in states], 'expected': expected})
     # A mixed pair exercises both directions of the two-hand heat map. Keep the local
     # keys idle while changing the remote words so an ignored transport field fails parity.
-    for left_id, right_id in ((14, 0), (0, 14)):
+    # Three timed exchanges across mismatched designs, at battery cadence.
+    for left_id, right_id, taps in ((14, 0, ()), (0, 14, ()), (4, 6, (2, 7, 12)),
+                                    (2, 10, (2, 14, 18)), (6, 32, (2, 22, 27))):
         states, expected = {}, {}
         for side, design in (('left', left_id), ('right', right_id)):
             names45 = shared + ['peerHeat0', 'peerHeat1']
             rows = []
-            for i in range(7):
+            for i in range(taps[-1]+29 if taps else 7):
+                now = i*(125 if taps else 250)
                 row = dict(battery=76, active=1, link=1, design=design, lastKey=255, shared=1,
-                           now=i*250, syncMs=i*250, header=8|(68<<8), dark=1,
-                           peerHeat0=(7 << (3*i)), peerHeat1=(6 << (3*(8-i))))
+                           now=now, syncMs=now, header=8|(68<<8), dark=1)
+                if taps:
+                    row['toss'] = sum(i >= at for at in taps)
+                else:
+                    row.update(peerHeat0=(7 << (3*i)), peerHeat1=(6 << (3*(8-i))))
                 rows.append([row.get(name, 0) for name in names45])
             states[side] = [dict(zip(names45, row)) for row in rows]
             frames = packets(out / f'companions-{side}/preview', rows)

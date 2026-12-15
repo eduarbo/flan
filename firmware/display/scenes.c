@@ -95,7 +95,8 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
             place=(struct flan_pet_place){.x=flan_world_center(duo->home),.left=duo->home};
     }else if(playing){
         /* A different design cannot render the missing half of this actor. */
-        place=flan_pet_play(duo,34,id==1?30:38,now-duo->toss_ms);
+        bool left=duo->relay?right_panel(s):id==1;
+        place=flan_pet_play(duo,34,left?30:38,now-duo->toss_ms);
     }
     bool staged=span||playing;
     bool moving=staged?place.pose:awake&&s->active&&key_age<1200;

@@ -80,6 +80,24 @@ const h=require('./firmware_page.cjs');
  const before=await p.evaluate(()=>flanPorted.inspect().sync.toss);
  await press(4);await p.waitForFunction(old=>flanPorted.inspect().sync.toss!==old,before,{timeout:5000});
  assert.deepEqual(await h.current(p),extra);
+ // Rehearse on a temporary pair without saving it or assigning the key.
+ await p.goto(h.base+'/configure/?left=4&right=6#displays');
+ await p.waitForFunction(()=>document.body.dataset.ready==='true'&&flanPorted.inspect().sync);
+ const dice=p.locator('#display-toss');
+ const cue=label=>p.waitForFunction(text=>document.querySelector('#display-toss span').textContent===text,label,{timeout:6000});
+ const serial=()=>p.evaluate(()=>flanPorted.inspect().sync.toss);
+ const first=await serial();
+ await dice.click();await cue('Abrir portal');
+ await dice.click();await cue('Pasar el premio');
+ await dice.click();await cue('Pasar el premio');
+ await p.waitForFunction(n=>flanPorted.inspect().sync.toss===n,(first+3)&7,{timeout:2000});
+ await cue('Lanzar sorpresa');
+ await dice.click();await cue('Fuegos artificiales');await cue('Llamar al ovni');
+ await p.locator('[data-preview="low"]').click();
+ await p.waitForFunction(()=>document.querySelector('#display-toss').disabled);
+ await p.locator('[data-preview="use"]').click();
+ await p.waitForFunction(()=>!document.querySelector('#display-toss').disabled);
+ assert.deepEqual(await h.current(p),extra);
  for(const id of [63,64]){
    await p.goto(h.base+'/configure/?left='+id+'&right='+id+'#displays');
    await p.waitForFunction(()=>document.body.dataset.ready==='true'&&flanFirmware.displays().frames?.left?.frame);

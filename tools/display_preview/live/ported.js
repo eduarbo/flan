@@ -110,7 +110,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
       }
       try{
         const data=await renderRequest('ported',payload);if(!enabled||session!==requestSession){release(requestSession);continue;}
-        onFrames(data);frames=data;rendered={left:payload.left.design,right:payload.right.design,dark:{left:payload.left.dark,right:payload.right.dark}};generation++;
+        onFrames(data,now,told.message);frames=data;rendered={left:payload.left.design,right:payload.right.design,dark:{left:payload.left.dark,right:payload.right.dark}};generation++;
         const pairs=data.designs?Object.entries(data.designs):[[null,data]];
         for(const [design,pair]of pairs)for(const side of ['left','right'])present(side,pair[side].frame,design);
         const delays=pairs.flatMap(([,pair])=>sides.map(side=>frozen[side]===null?pair[side].metrics.next_ms:0)).filter(Boolean);

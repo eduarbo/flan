@@ -66,6 +66,33 @@ const previews=[
   ['link',tr('Mitades separadas','Halves apart'),tr('La derecha no encuentra a la izquierda: no sabe por dónde van las teclas y lo marca con «?».','The right half cannot find the left: it does not know where the keys go and marks it with “?”.'),(s,side)=>side==='right'?{...s,link:0}:s],
   ['layer',tr('Otra capa','Another layer'),tr('Otra capa activa: su ticket se rellena en la izquierda. La derecha muestra solo lo que está en efecto: Shift y ⌘ pulsados y Bloq Mayús.','Another layer active: its ticket fills on the left. The right shows only what is in effect: Shift and ⌘ held, and Caps Lock.'),s=>({...s,layer:Math.min(2,store.config().layers.length-1),modifiers:0x0a,locks:2,mark:0})]];
 let preview='use',bootStart=null,mode='eco',power='none',noticeTimer=null;
+// Use the renderer's clock. A paused tab cannot run down a combo.
+const tossButton=$('display-toss');
+const cues=[tr('Lanzar sorpresa','Toss a surprise'),tr('Abrir portal','Open a portal'),
+  tr('Fuegos artificiales','Fireworks'),tr('Llamar al ovni','Call a UFO'),tr('Pasar el premio','Pass the prize')];
+let serial=0,lastToss=null,chain=false;
+function previewToss(now,sync){
+  if(now===0){serial=sync.toss;lastToss=null;chain=false;}
+  if(sync.toss!==serial){
+    chain=lastToss!==null&&((sync.ms-lastToss)>>>0)<3200&&sync.toss===((serial+1)&7);
+    serial=sync.toss;lastToss=sync.ms;
+  }
+  if(document.body.dataset.step!=='displays'||comparing())return;
+  const age=lastToss===null?3200:(now-lastToss)>>>0;
+  let at=0;
+  if(age<3200){
+    const ids=sides.map(side=>nativeId(design(side)));
+    if(chain&&ids.some(id=>id<26||id>28))at=4;
+    else if(ids.some(id=>[2,4,6].includes(id)))at=age<1200?1:age<2200?2:3;
+  }
+  const label=tossButton.querySelector('span');
+  if(label.textContent!==cues[at])label.textContent=cues[at];
+  if(at)tossButton.style.setProperty('--remaining',(100-age/32)+'%');
+  else if(tossButton.style.length)tossButton.style.removeProperty('--remaining');
+  const paused=off.left||off.right||['rest','low','empty'].includes(preview)||!!booting;
+  if(tossButton.disabled!==paused)tossButton.disabled=paused;
+}
+tossButton.onclick=()=>{ported?.activity();ported?.toss();};
 const hasSwitch=()=>keymap.layers.some(layer=>layer.bindings.some(b=>b.behavior==='pmode'));
 function chooseMode(value,feedback=false){
   mode=value;
@@ -357,6 +384,7 @@ function stepTarget(name){
   currentStep=name;document.body.dataset.step=name;if(name!=='keys')keys?.select(null);
   for(const [i,button] of steps.entries()){const active=button.dataset.jump===name;$(button.dataset.jump).hidden=!active;$(button.dataset.jump).style.setProperty('--step-label',JSON.stringify(String(i+1)));if(active)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');}
   if(editor)placeEditor();
+  if(name==='displays')ported?.draw();
   // The address names the step (Teclas, the first, needs none) once the page is ready; a shared layout's hash
   // is left for keys.js to read.
   const url=new URL(location.href);
@@ -431,7 +459,7 @@ keys=createKeys({store,onSnapshot:snapshot,onSelect:reveal,onPress:pressed=>{por
 editor=createEditor({store,keys,reload:()=>keys.reload(),onLayout:settle});
 // From the displays step: the next key chosen opens ready to become this display's light/dark shortcut.
 $('add-theme-key').addEventListener('click',()=>{stepTarget('keys');editor.prepare({type:'display',target:editing},tr(`Elige la tecla que cambiará ${editing==='both'?'ambas pantallas':'la pantalla '+sideName[editing].toLowerCase()} entre claro y oscuro.`,`Choose the key that will switch ${editing==='both'?'both displays':'the '+sideName[editing].toLowerCase()+' display'} between light and dark.`));});
-ported=createPorted({getState:inputs,getMode:()=>!comparing()&&hasSwitch()?mode:null,present:pixels,getPolarity:theme,canAdvance:()=>comparing()?comparison.running():pairVisible,getDesigns:visibleDesigns,getThemes:()=>comparing()?comparison.themes():null,getBoot:bootPreview,getPets:()=>studyControls.state(),getGames:()=>studyControls.games(),onFrames:data=>studyControls.report(data),together:comparing,autoKeys:looping,keepAwake:()=>!still,getIdleMs:()=>store.config().settings.idleMs,
+ported=createPorted({getState:inputs,getMode:()=>!comparing()&&hasSwitch()?mode:null,present:pixels,getPolarity:theme,canAdvance:()=>comparing()?comparison.running():pairVisible,getDesigns:visibleDesigns,getThemes:()=>comparing()?comparison.themes():null,getBoot:bootPreview,getPets:()=>studyControls.state(),getGames:()=>studyControls.games(),onFrames:(data,now,sync)=>{studyControls.report(data);previewToss(now,sync);},together:comparing,autoKeys:looping,keepAwake:()=>!still,getIdleMs:()=>store.config().settings.idleMs,
   isVisible:()=>comparing()?comparison.visibleIds().length>0:pairVisible,
   status(message,error=false,activity=''){
     lastActivity=error?'error':activity;status();

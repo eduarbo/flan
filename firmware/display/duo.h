@@ -35,6 +35,7 @@ struct flan_duo {
     uint8_t encore, previous_prize;   /* second press window and the object it interrupted */
     uint8_t fed, feed_mask; uint32_t fed_ms; /* fed half and fish present when this portion fell */
     uint8_t home;                     /* the half the pet rests on: the one in less use */
+    uint8_t relay;                    /* third and later taps, in existing padding */
     int16_t walk_from, walk_to; uint32_t walk_ms;
     int16_t toss_from; uint32_t toss_ms; bool tossed; uint8_t prize, dial;
 };
@@ -57,6 +58,9 @@ static inline void flan_feed_restore(struct flan_duo *d, struct flan_feed f) {
     d->fed_ms=f.ms; d->fed=f.word & 1u; d->feed_mask=(uint8_t)(f.word >> 1 & 255u);
 }
 #define FLAN_SURPRISE_MS 3200u
+static inline unsigned flan_encore_window(uint32_t age){
+    return age<1200 ? 1 : age<2200 ? 2 : age<FLAN_SURPRISE_MS ? 3 : 0;
+}
 static inline bool flan_surprise_active(const struct flan_duo *d,uint32_t now){
     return d&&d->tossed&&now-d->toss_ms<FLAN_SURPRISE_MS;
 }
@@ -67,7 +71,7 @@ static inline uint8_t flan_prize_draw(uint32_t x) {
 }
 /* One choreography per kind of play. Rarity selects the prop, not the physics. */
 enum flan_trick {
-    BAT, DIG, TETHER, BITE, GLIDE, BEAT, THREAD, DIVE, FETCH, LAUNCH, VISIT, HATCH, GATE
+    BAT, DIG, TETHER, BITE, GLIDE, BEAT, THREAD, DIVE, FETCH, LAUNCH, VISIT, HATCH, GATE, FLAN_RELAY
 };
 struct flan_pet_place {
     int x;                /* pet centre, in world pixels */

@@ -202,7 +202,9 @@ def check(folder, config, previous, *, update=False):
 
 Al cambiar ambas pantallas con listas e inicios iguales se recupera la alineación. Si las listas o los diseños iniciales difieren, cada lado avanza en su propio orden. Lanzar sorpresa elige entre 48 objetos de seis rarezas. Cada vista adapta la acción. En los juegos se dibuja debajo del tablero.
 
-Con Luna, Conejito o Ninja Frog, vuelve a pulsar durante la sorpresa. Antes de 1,2 s se abre un portal. Desde 1,2 s hasta antes de 2,2 s se combinan los premios en fuegos artificiales. Desde 2,2 s hasta antes de 3,2 s un platillo se lleva el premio anterior. Después empieza otra sorpresa. Si cada mitad tiene un diseño distinto, la mascota se queda en su propia pantalla.
+Con Luna, Conejito o Ninja Frog, vuelve a pulsar durante la sorpresa. Antes de 1,2 s se abre un portal. Desde 1,2 s hasta antes de 2,2 s se combinan los premios en fuegos artificiales. Desde 2,2 s hasta antes de 3,2 s un platillo se lleva el premio anterior. Después empieza otra sorpresa. Una tercera pulsación dentro de esos 3,2 s desde la segunda manda el premio a la otra pantalla con el invitado elegido. Las siguientes van cambiando de invitado. Si cada mitad tiene una mascota distinta, cada una se queda en su propia pantalla y se pasan el premio.
+
+Puedes ensayar en el configurador, en Pantallas → Lanzar sorpresa. El botón indica qué hará la siguiente pulsación y cuánto tiempo queda. La prueba conserva tu mapa de teclas.
 
 ## Alternar Eco y Normal
 

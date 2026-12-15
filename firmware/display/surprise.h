@@ -73,6 +73,49 @@ static void hatchling(uint8_t *p,int x,int dir,int step,int pet,int ink){
     };
     stamp(p,baby[pet*2+(step&1)],x,111,dir*2,ink);
 }
+/* A crumb falls during the last bite. Two wingbeats to land, a peck,
+ * then take off from the same patch of trail. */
+static void picnic(uint8_t *p,int x,int y,int dir,int t,bool pair,int ink){
+    static const uint8_t bird[][8]={
+        {24,12,14,199,127,27,6,0},{0,0,6,199,127,27,14,12},
+        {0,6,7,191,126,60,20,20},{0,0,128,126,63,27,23,17}
+    };
+    int crumb=x+dir*(pair?19:9);
+    for(int i=0;i<3;++i){
+        int b=fd_clamp(t-i*73,0,390);
+        if(t>i*73&&t<1030+i*170)
+            fd_rect(p,glide(x,crumb+i*dir*2,b,390),glide(y,116,b*b,390*390),2,2,ink);
+    }
+    for(int i=0;i<(pair?2:1);++i){
+        int a=t-130*i;
+        if(a<=0)continue;
+        int flight=glide(54,0,a,830)+glide(0,64,a-1360,490);
+        int u=crumb+dir*(6+14*i+(pair?flight:flight/3));
+        int v=115-flight-(flight?arc(a%260,260,3):0);
+        int tile=flight?(a/100)%2:2+(a/130)%2;
+        stamp(p,bird[tile],u,v,-dir,ink);
+    }
+}
+static void harvest(uint8_t *p,int x,int y,int dir,int a,int ink){
+    int seed=x+dir*8;
+    if(a<320){
+        fd_rect(p,glide(x,seed,a,320),glide(y,116,a*a,320*320),2,2,ink);
+        return;
+    }
+    int h=glide(0,20,a-320,480);
+    fd_stroke(p,seed,118,seed,118-h,ink);
+    for(int i=-1;i<=1;i+=2){
+        int j=seed+i*h/3;
+        fd_stroke(p,seed,117-h/2,j,117-h,ink);
+        fd_stroke(p,seed,118-h/2,j,118-h,ink);
+        fd_stroke(p,j,117-h,seed+i*h/4,119-h/2,ink);
+    }
+    if(a>720){
+        int z=arc(a-720,640,28);
+        stamp(p,treasures[3],seed,101-z,dir,ink);
+        burst(p,seed,101,a-720,7,ink);
+    }
+}
 static __attribute__((noinline)) void prize_draw(uint8_t *p,const struct flan_duo *d,
     const struct flan_pet_place *pos,uint32_t now,int off,int ink,int pet,int mx,int my){
     int t=(int)(now-d->toss_ms),n=d->prize,rank=n/8,dir=pos->dir;
@@ -82,9 +125,14 @@ static __attribute__((noinline)) void prize_draw(uint8_t *p,const struct flan_du
     int goal=mark+dir*(pair?26:23),far=pair?edge-dir*28:goal;
     int hand=x+dir*(pet==0?18:pet==1?20:13),contact=pet==0?93:pet==1?80:91;
     int u=goal,v=111,scale=2,alt=d->last.toss&1;
-    /* Rank stays below the WPM line, clear of ears and the key chips. */
-    for(int i=0;i<=rank;++i)spark(p,34-4*rank+8*i,139,1+((t/140)%6==i),ink);
+    /* Six rank marks, a draining timer and the result of another tap. */
+    int choice=d->relay?1+d->relay%3:d->encore?d->encore:(int)flan_encore_window(t);
+    fd_rect(p,1,135,66,9,!ink);
+    for(int i=0;i<=rank;++i)spark(p,4+6*i,139,2,ink);
+    fd_rect(p,40,138,16-t/200,2,ink);
+    stamp(p,treasures[choice==1?39:choice==2?21:29],62,139,1,ink);
     switch(pos->trick){
+    case FLAN_RELAY:return;
     case BITE:{
         /* Three bites, a real tongue for the frog and a different aftertaste. */
         int bite=fd_clamp((t-850)/330,0,3),chew=t<850?0:(t-850)%330;
@@ -99,11 +147,34 @@ static __attribute__((noinline)) void prize_draw(uint8_t *p,const struct flan_du
             u+=dir*arc(chew,330,4);
             for(int i=0;i<3;++i)fd_rect(p,mx+dir*(3+chew*(i+1)/55),my+chew*chew/4000+i,2,2,ink);
         }
+        if(n==4&&t>=1330)picnic(p,mx,my,dir,t-1330,pair,ink);
         if(t<1850){
             stamp_part(p,treasures[n],u,v,dir*2,ink,bite*2);return;
         }
         int a=t-1850;
-        if(n==12||n==20){
+        if(n==4)return;
+        if(n==3){
+            harvest(p,mx,my,dir,a,ink);
+        }else if(n==11){
+            int target=mx+dir*9;
+            int inbound=glide(edge,target,a,625),outbound=glide(target,edge,a-850,490);
+            int k=a<850?inbound:outbound;
+            hatchling(p,k,a<850?-dir:dir,a/118,0,ink);
+            if(a>460&&a<1100)stamp(p,treasures[18],k,97-(a-460)/31,1,ink);
+        }else if(n==8){
+            for(int i=0;i<7;++i){
+                int q=a-i*86;
+                if(q<0||q>=730)continue;
+                int px=mx+dir*(3+q/(pair?12:46));
+                int py=my-arc(q,730,12+i*4)+(114-my)*q/730;
+                fd_circle(p,px,py,1+(i%3),ink);
+            }
+        }else if(n==28){
+            int y=pet==0?69:pet==1?36:63;
+            int crown=glide(37,y,a,570)-arc(a-570,370,5);
+            stamp(p,treasures[30],x,crown,2,ink);
+            if(a>500)burst(p,x,crown,a-500,10,ink);
+        }else if(n==12||n==20){
             for(int i=0;i<9;++i){
                 int q=(a+i*91)%690;
                 int px=mx+dir*(4+q/(pair?8:23)),py=my-q*q/11000+fd_sin(t/4+47*i)/45;
@@ -111,10 +182,10 @@ static __attribute__((noinline)) void prize_draw(uint8_t *p,const struct flan_du
                 else fd_circle(p,px,py,1+q/210,ink);
             }
         }else{
-            int symbol=n==8?16:n==28?30:n==9?12:18;
-            for(int i=0;i<(n==28?1:3);++i){
+            /* Hot salsa. */
+            for(int i=0;i<3;++i){
                 int q=a-220*i;if(q<0||q>=950)continue;
-                stamp(p,treasures[symbol],mx+dir*(5+q/(pair?22:90))+fd_sin(q/4+i*45)/64,
+                stamp(p,treasures[i==2?18:12],mx+dir*(5+q/(pair?22:90))+fd_sin(q/4+i*45)/64,
                       my-7-q/22,i?1:2,ink);
             }
         }
@@ -341,6 +412,80 @@ static __attribute__((noinline)) void prize_draw(uint8_t *p,const struct flan_du
     }
     }
     stamp(p,treasures[n],u,v,scale,ink);
+}
+
+/* The same projected token crosses both panels, even over unrelated
+ * designs. At the far end it is exchanged for the new prize. */
+struct relay_point { int x,y; };
+static struct relay_point relay_point(int from,int to,int t,int kind){
+    int out=fd_clamp(t-550,0,900),back=fd_clamp(t-1850,0,900);
+    int x=glide(from,to,out-back,900);
+    int y=89-arc(out,900,kind==1?21:kind==2?43:30)
+            -arc(back,900,kind==1?38:kind==2?22:32);
+    return (struct relay_point){x,y};
+}
+static __attribute__((noinline)) void relay_draw(uint8_t *p,const struct flan_input *s,
+                                                  const struct flan_duo *d,uint32_t now){
+    int t=(int)(now-d->toss_ms),kind=d->relay,ink=s->dark;
+    int dir=d->toss_from<68?1:-1,off=flan_world_x(s->side);
+    int from=flan_world_center(dir<0)+dir*17;
+    int to=flan_world_center(dir>0)-(s->shared==2?0:dir*17);
+    int dest=to-off,age=t-1450;
+    struct relay_point token=relay_point(from,to,t,kind);
+    int u=token.x-off,v=token.y,prize=age<200?d->previous_prize:d->prize;
+    if(t<550){
+        int size=glide(1,9,t,380);
+        fd_circle(p,from-off,89,size,ink);
+        if(t>220)stamp(p,treasures[prize],u,v,1,ink);
+    }
+    /* An independent guest at the far end telegraphs the catch. */
+    if(kind==1){
+        int r=glide(0,13,t-550,620)-glide(0,13,t-2050,600);
+        if(r>0){
+            fd_circle(p,dest,89,r,ink);
+            if(r>4)fd_circle(p,dest,89,r-4,ink);
+        }
+        /* Segments follow the actual flight path through the bezel. */
+        for(int i=8;i>0;--i){
+            int past=t-i*73;
+            if(!((past>=550&&past<1450)||(past>=1850&&past<2750)))continue;
+            struct relay_point a=relay_point(from,to,past,kind);
+            fd_rect(p,a.x-off-3,a.y-3,6,6,!ink);
+            fd_rect(p,a.x-off-2,a.y-2,4,4,ink);
+            if(i==1)fd_pixel(p,a.x-off,a.y-1,!ink);
+        }
+    }else if(kind==2){
+        for(int i=1;i<=6;++i){
+            int past=t-i*52;
+            if(past<550||past>2750)continue;
+            struct relay_point a=relay_point(from,to,past,kind);
+            spark(p,a.x-off,a.y+i/2,i<3?2:1,ink);
+        }
+        if(age<0&&t>450){
+            int y=glide(45,89,t-450,1000);
+            stamp(p,treasures[32],dest,y,1,ink);
+        }
+        burst(p,dest,89,age,13,ink);
+        burst(p,dest+dir*14,63,age-260,9,ink);
+        burst(p,from-off,84,t-2680,10,ink);
+    }else{
+        int ship=dest+dir*(glide(55,0,t-300,850)+glide(0,55,t-2070,900));
+        int y=52+fd_sin(t/7)/77;
+        if(t>=1120&&t<2060){
+            int depth=glide(0,29,t-1120,330)-glide(0,29,t-1850,210);
+            for(int i=-1;i<=1;i+=2)fd_stroke(p,dest+i*3,y+8,dest+i*(3+depth/4),y+8+depth,ink);
+        }
+        stamp(p,treasures[29],ship,y,3,ink);
+        v-=arc(age,400,27);
+    }
+    if(t>=550&&t<2930){
+        int scale=(t<710||t>2580||(age>=0&&age<400))?1:2;
+        stamp(p,treasures[prize],u,v,scale,ink);
+    }
+    if(t>=2750){
+        int a=t-2750;
+        for(int i=-1;i<=1;i+=2)spark(p,u+i*(5+a/26),v-a/14,1,ink);
+    }
 }
 
 /* Scene-specific effects are composited before the header and key chips.

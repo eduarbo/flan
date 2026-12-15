@@ -27,6 +27,7 @@ static void prizes(void){
         flan_duo_apply(&a,&m);flan_duo_apply(&b,&packet);
         assert(!i||old!=a.dial);
         assert(a.prize==b.prize&&a.dial==b.dial);
+        assert(a.relay==b.relay&&(i<2||a.prize!=a.previous_prize));
         for(unsigned t=0;t<=4800;t+=125){
             struct flan_pet_place x=flan_duo_pet(&a,m.ms+t),y=flan_duo_pet(&b,m.ms+t);
             assert(x.x==y.x&&x.pose==y.pose&&x.left==y.left&&x.jump==y.jump&&x.mark==y.mark);
@@ -71,12 +72,55 @@ static void choreography(void){
     }
     puts("PASS: 13 routines, local stage, moving starts and three repeat windows");
 }
+static void relays(void){
+    const unsigned gaps[]={700,1500,2490};
+    for(int side=0;side<2;++side)for(int kind=1;kind<=3;++kind){
+        int home=side?102:34;
+        struct flan_duo d={.started=true,.home=side,.walk_from=home,.walk_to=home,
+                           .last={.ms=UINT32_MAX-2200,.toss=6}};
+        struct flan_sync m=d.last;
+        m.ms+=30;m.toss=7;flan_duo_apply(&d,&m);
+        m.ms+=gaps[kind-1];m.toss=0;flan_duo_apply(&d,&m);
+        assert(d.encore==kind&&!d.relay);
+        m.ms+=500;m.toss=1;
+        int old=flan_duo_pet(&d,m.ms).x;
+        flan_duo_apply(&d,&m);
+        assert(d.relay==kind);
+        for(int t=0;t<=4800;t+=25){
+            struct flan_pet_place p=flan_duo_pet(&d,m.ms+t);
+            assert(p.x-old<=2&&old-p.x<=2);
+            old=p.x;
+            if(t>=FLAN_SURPRISE_MS)continue;
+            assert(p.trick==FLAN_RELAY);
+            for(int dir=-1;dir<=1;dir+=2){
+                struct flan_pet_place local=flan_pet_play(&d,34,34+dir*4,t);
+                assert(local.x==34&&local.left==(dir<0));
+            }
+            struct relay_point a=relay_point(51,85,t,kind),b=relay_point(85,51,t,kind);
+            assert(a.x+b.x==136&&a.y==b.y&&a.y>=40&&a.y<=89);
+            if(t==1000||t==2300)assert(a.x==68);
+            if(t>=1450&&t<=1850)assert(a.x==85&&a.y==89);
+            if(t>=2750)assert(a.x==51&&a.y==89);
+        }
+        assert(old==d.walk_to);
+        m.ms+=600;m.toss=2;flan_duo_apply(&d,&m);
+        assert(d.relay==1+kind%3);
+        m.ms+=125;m.toss=4;flan_duo_apply(&d,&m);
+        assert(!d.relay&&!d.encore);
+        m.ms+=100;m.toss=5;flan_duo_apply(&d,&m);
+        assert(!d.relay&&d.encore==1);
+        m.ms+=FLAN_SURPRISE_MS;m.toss=6;flan_duo_apply(&d,&m);
+        assert(!d.relay&&!d.encore);
+    }
+    puts("PASS: three guests, mirrored catches, wrap, missed serial and expiry");
+}
 static void scenes(void){
     for(int id=0;id<FLAN_DESIGN_COUNT;++id)for(int side=0;side<2;++side)
-    for(int dark=0;dark<2;++dark)for(unsigned shared=1;shared<=2;++shared){
+    for(int dark=0;dark<2;++dark)for(unsigned shared=1;shared<=2;++shared)
+    for(unsigned relay=0;relay<4;++relay){
         struct flan_input s={.design=id,.side=side,.dark=dark,.shared=shared,.link=1,.battery=80,.active=1};
         struct flan_duo plain={.started=true,.walk_from=34,.walk_to=34},act=plain;
-        act.tossed=true;act.toss_from=34;act.dial=1;act.prize=41;
+        act.tossed=true;act.toss_from=34;act.dial=1;act.prize=41;act.relay=relay;act.previous_prize=3;
         struct flan_scene_state sa={0},sb={0};
         if(flan_design_is_game(id)){assert(gr_prepare(&sa.art.game,!side,id,shared==2,0));sb=sa;}
         uint8_t a[1360],b[1360];unsigned visible=0;
@@ -125,6 +169,6 @@ static void abyss(void){
 }
 int main(void){
     setbuf(stdout,NULL);
-    abyss();prizes();choreography();scenes();
+    abyss();prizes();choreography();relays();scenes();
     puts("PASS: 48 distinct prizes, exact weights, shared draws, every scene on both sides, HUD and game protection");
 }

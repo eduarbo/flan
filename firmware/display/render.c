@@ -181,10 +181,10 @@ void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase,
                          const struct flan_duo *duo, uint32_t now, struct flan_scene_state *scene) {
     render_scene(p, s, phase, age, feed, world, marine_mask, duo, now, scene);
     foreground(p,s,phase,scene);
-    if(flan_surprise_active(duo,now)&&!flan_design_is_pet(s->design)&&
-       (s->usb||s->battery>=10)){
-        if(s->design==FLAN_ALLEY_MX)flan_barrio_action(&scene->art.panorama,p,s->shared==2,now-duo->toss_ms,duo->prize);
-        else scene_surprise(p,s,duo,now);
+    if(flan_surprise_active(duo,now)&&(s->usb||s->battery>=10)){
+        if(duo->relay&&!flan_design_is_game(s->design))relay_draw(p,s,duo,now);
+        else if(s->design==FLAN_ALLEY_MX)flan_barrio_action(&scene->art.panorama,p,s->shared==2,now-duo->toss_ms,duo->prize);
+        else if(!flan_design_is_pet(s->design))scene_surprise(p,s,duo,now);
     }
     flan_cell_notice(p, s);
     struct flan_header header = flan_header_of(s);

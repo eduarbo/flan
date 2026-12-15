@@ -1,5 +1,41 @@
 # Flan36 — plan de revisión y desarrollo local
 
+## Sorpresas encadenadas · 14 de diciembre de 2026
+
+Partida local `988569a`. Una ráfaga repetía el portal desde el segundo
+toque. En vistas distintas cada mascota recibía una copia sin cruzar de
+una escena a otra. Conservar las dos primeras pulsaciones, indicar cuándo
+pulsar y dar continuidad al premio en una tercera acción. Distinguir los
+alimentos más frecuentes por lo que desencadenan. Comprobar las trayectorias
+a velocidad de batería, los dos sentidos, las partidas y la vuelta al reposo.
+Conservar los seis pesos, el mapa y la cadencia. Preparar el par de firmware,
+el configurador y una muestra de movimiento locales.
+
+La tercera pulsación en menos de 3,2 s desde la segunda cruza el premio con
+el invitado elegido. Las siguientes alternan los tres invitados. Si se pierde
+una pulsación, el contador interrumpe la cadena. Se evita repetir la silueta
+consecutiva dentro de la misma rareza. En Pantallas, el botón de prueba usa
+el reloj del simulador. En el mapa de Eduardo se conserva CFG + Retroceso.
+El pan atrae pájaros, la zanahoria germina, el dogo atrae un cachorro y
+el flan deja una corona. Hay reacciones propias al limón y al café.
+
+La prueba de trayectorias cubre ida y regreso, ambos sentidos, vuelta de
+contador, pérdida y caducidad. El área de juego queda intacta. Con
+sanitizadores se comprobaron además el apoyo en 5 508 cuadros de marcha y
+4 510 944 píxeles de cruce. El motor web coincidió en 7 540 fotogramas.
+`python3 -B tools/display_preview/motion_samples.py --mascotas` genera
+`build/display-preview/relevos.mp4` con 269 cuadros a 8 fps. La guía del
+simulador incluye las comprobaciones y la composición de las muestras.
+
+Par local `5d9057d43e57010272644617e93b1ef4494f663d59193c9d9260c82da2ee17eb`.
+Flash de 520 408 y 460 904 B. Se mantienen 68 992 y 51 508 B de RAM, las
+216 asignaciones y los tiempos de matriz. Para regenerar el ZIP se usa
+`firmware/v1/README.md` con `check-update` e `ID_ECO_ANTERIOR` igual a
+`56121c19d79efd805644eee8c9d0c4dae14d29e98daf8c60e384268455864afc`.
+Las cuatro descargas coinciden con la exportación, y los UF2 de recuperación
+con el par anterior. Se comprobó el instalador en escritorio y móvil simulado.
+Sin publicación, instalación en el teclado ni medición física de consumo.
+
 ## Suelo y sorpresas · 13 de diciembre de 2026
 
 Partida local `7692be1`. Una elevación adicional de hasta 32 px se
