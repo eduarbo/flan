@@ -30,7 +30,7 @@ static void rebase(struct gs_context *c,uint32_t target){
  c->now=c->game.ms=target;
 }
 static void suspend(struct gr_runtime *r){
- r->resume_running=r->context.game.running;r->context.game.running=0;
+ r->pristine=0;r->resume_running=r->context.game.running;r->context.game.running=0;
  clear_controls(r);r->frozen=1;r->tx_busy=r->wire_valid=r->snapshot=r->begin=0;
  r->stop=r->central&&r->pair&&r->linked;
  if(!r->central){r->context.awaiting=r->context.desynced=1;r->have_begin=0;}
@@ -42,7 +42,7 @@ static void freeze(struct gr_runtime *r){
 bool gr_prepare(struct gr_runtime *r,bool central,unsigned design,bool pair,uint32_t now){
  if(design<26||design>28)return false;
  memset(r,0,sizeof(*r));r->central=central||!pair;r->design=(uint8_t)design;r->pair=pair;
- r->ready=1;r->wall=now;r->origin=now-GR_BASE;r->frozen=1;
+ r->ready=1;r->wall=now;r->origin=now-GR_BASE;r->frozen=1;r->pristine=!r->central;
  return gs_init(&r->context,design-26,pair,(uint16_t)((now/8)&1023),GR_BASE);
 }
 bool gr_pulse(struct gr_runtime *r,uint32_t now,uint16_t held){
@@ -60,6 +60,12 @@ bool gr_pulse(struct gr_runtime *r,uint32_t now,uint16_t held){
 static struct gs_event capture_event(struct gr_runtime *r){
  const struct gr_capture *e=&r->capture[r->head];uint32_t lead=r->pair?GR_LEAD_MS:0;
  uint32_t at=gs_ceil_tick(e->wall-r->origin+lead),minimum=r->context.now+lead;
+ /* The countdown itself supplies the input lead. Start queued gestures
+  * on the first live tick, preserving the spacing of down/up edges. */
+ if(r->pair&&delta(r->wall-r->origin,r->context.now)<0){
+  uint32_t ready=gs_ceil_tick(r->wall-r->origin+lead);
+  minimum=delta(ready,r->context.now)>0?ready:r->context.now+GS_TICK_MS;
+ }
  /* Backpressure shifts the entire captured gesture: a queued down/up tap
   * retains its duration instead of being collapsed into a latest bitmap. */
  if(delta(e->wall,r->emit_wall)>=0){uint32_t after=r->emit_at+(e->wall-r->emit_wall);
@@ -83,11 +89,23 @@ static void checkpoint(struct gr_runtime *r){
 bool gr_step(struct gr_runtime *r,uint32_t now,bool powered,bool visible,bool linked){
  if(!r->ready)return false;
  bool allowed=powered&&visible&&(!r->pair||linked);
+ bool rejoined=r->pair&&!r->linked&&linked;
  if(r->allowed&&allowed&&delta(now,r->wall)<0)now=r->wall;
  r->wall=now;r->powered=powered;r->visible=visible;r->linked=linked;
  if(!allowed){bool changed=r->allowed;if(changed)suspend(r);r->allowed=0;return changed;}
  if(!r->allowed){r->allowed=1;
-  if(r->central){r->context.game.running=r->resume_running;epoch(r,now,false);r->frozen=!live(r);}
+  if(r->central){
+   r->context.game.running=r->resume_running;epoch(r,now,false);r->frozen=!live(r);
+   if(rejoined&&r->resume_running){
+    /* The link is one-way. Allow two bounded copies before the shared
+     * timeline restarts, even if a fragment in the first one is lost.
+     * Each fragment holds seven bytes and scene polling can take 50 ms. */
+    unsigned parts=(gs_encode(&r->context.game,r->io.tx.bytes)+6u)/7u;
+    uint32_t delay=gs_ceil_tick((2u*(parts+2u)+1u)*50u+GR_LEAD_MS);
+    r->origin+=delay;r->emit_wall+=delay;
+    r->snapshot=2;
+   }
+  }
   else{r->context.awaiting=r->context.desynced=1;r->have_begin=0;r->last_rx=now;}
  }
  if(r->central&&r->context.now>=GR_REBASE_AT)r->rebase_pending=1;
@@ -95,7 +113,7 @@ bool gr_step(struct gr_runtime *r,uint32_t now,bool powered,bool visible,bool li
   rebase(&r->context,GR_BASE);epoch(r,now,true);r->rebase_pending=0;
  }
  if(!r->pair)while(r->count){if(!admit(r,capture_event(r)))break;}
- if(!r->central&&r->pair&&r->context.game.running&&now-r->last_rx>1500){
+ if(!r->central&&r->pair&&r->context.game.running&&delta(now,r->last_rx)>1500){
   gs_disconnect(&r->context);r->frozen=1;r->faults|=GR_LATE;return true;
  }
  if(r->context.desynced||r->context.awaiting||!live(r))return false;
@@ -142,12 +160,12 @@ const struct flan_wire *gr_peek(struct gr_runtime *r){
    publish(r,gs_input_packet(*e,c->epoch));r->wire_kind=GR_ECHO;return &r->wire;
   }
  }
- if(c->game.running&&r->wall-r->last_heart>=500)
+ if(c->game.running&&r->wall-r->last_heart>=500&&delta(r->wall-r->origin,c->now)>=0)
   return publish(r,(struct gs_packet){c->now,(uint32_t)GS_HEART<<29|(uint32_t)c->epoch<<19|(uint32_t)c->applied<<11|c->game.held});
  if(r->tx_busy&&r->wall-r->last_snapshot>2500){r->tx_busy=0;r->snapshot=1;}
  if(!r->tx_busy&&(r->snapshot||(c->game.running&&r->wall-r->last_snapshot>=4000))){
   if(!gs_tx_begin(&r->io.tx,c,++r->snapshot_id)){r->faults|=GR_BAD_WIRE;return NULL;}
-  r->tx_busy=1;r->snapshot=0;r->last_snapshot=r->wall;
+  r->tx_busy=1;if(r->snapshot)--r->snapshot;r->last_snapshot=r->wall;
   /* Repeat the mapping once per copy, so a missed BEGIN or unilateral peer
    * wake can recover without an uplink or perpetual idle traffic. */
   return announce(r);
@@ -199,13 +217,20 @@ enum gs_result gr_receive(struct gr_runtime *r,struct flan_wire w,uint32_t now){
   if(r->have_begin&&ep==r->context.epoch)return w.param1==r->origin?GS_DUPLICATE:bad(r,GS_INVALID);
   unsigned distance_epoch=(ep-r->context.epoch)&1023;
   if(r->have_begin&&distance_epoch>=512)return GS_STALE;
+  if(shifting||(r->have_begin&&distance_epoch!=1))r->pristine=0;
   bool continuous=shifting&&r->have_begin&&r->context.game.running&&!r->context.desynced&&!r->context.awaiting;
   if(continuous){uint32_t target=(now-r->origin)&~7u;
    if(delta(target,r->context.now)<0||gs_advance(&r->context,target)!=GS_OK)continuous=false;}
   uint32_t new_tick=(now-w.param1)&~7u;
+  /* The attract animation only reads wall time. Keep the validated,
+   * untouched board across its first gesture instead of waiting for a
+   * redundant multi-packet copy. Gaps still require a full snapshot. */
+  bool launch=!shifting&&distance_epoch==1&&r->have_begin&&r->frozen&&
+   gr_waiting(r)&&!r->context.desynced&&!r->context.awaiting&&!pending(r)&&
+   new_tick-r->context.now<=GR_LEAD_MS;
   if(continuous)rebase(&r->context,new_tick);
   r->context.epoch=(uint16_t)ep;r->context.applied=0;r->context.valid=0;r->issued=0;
-  r->context.awaiting=r->context.desynced=!continuous;r->origin=w.param1;r->have_begin=1;
+  r->context.awaiting=r->context.desynced=!(continuous||launch);r->origin=w.param1;r->have_begin=1;
   r->last_rx=now;r->frozen=!continuous;memset(&r->io,0,sizeof(r->io));
   r->past[0].length=r->past[1].length=0;return GS_OK;
  }
@@ -218,11 +243,24 @@ enum gs_result gr_receive(struct gr_runtime *r,struct flan_wire w,uint32_t now){
    if(s->length&&s->tick<=p.p1&&(!base||s->tick>base->tick))base=s;
   }
   result=gs_replay_input(&r->context,p,base);
-  if(result==GS_OK){uint8_t seq=(w.param2>>11)&255;if(distance(seq,r->issued)<128)r->issued=seq;r->frozen=0;}
+  if(result==GS_OK){
+   uint8_t seq=(w.param2>>11)&255;
+   /* Enter can beat the initial copy. The first scheduled tick follows
+    * BEGIN by one input lead plus queueing. Only a pristine replica can
+    * use the deterministic initial board while its copy is in flight. */
+   if(r->pristine&&gr_waiting(r)&&seq==1&&r->context.now==GR_BASE&&
+      w.param1-GR_BASE-GR_LEAD_MS<=GR_LEAD_MS&&now-r->origin-GR_BASE<=GR_LEAD_MS)
+    r->context.awaiting=r->context.desynced=0;
+   r->pristine=0;
+   if(distance(seq,r->issued)<128)r->issued=seq;
+   r->frozen=0;
+  }
  }else if(t==GS_HEART){
+  r->pristine=0;
   result=gs_heartbeat(&r->context,w.param1,w.param2&GS_INPUT_MASK,(w.param2>>11)&255,(w.param2>>19)&1023);
  }else if(t==GS_STOP){
   if(((w.param2>>19)&1023)!=r->context.epoch)return GS_STALE;
+  r->pristine=0;
   if(!r->context.desynced&&delta(w.param1,r->context.now)>=0)result=gs_advance(&r->context,w.param1);
   else result=GS_OK;
   gs_disconnect(&r->context);r->issued=r->context.applied;r->frozen=1;
@@ -238,6 +276,7 @@ enum gs_result gr_receive(struct gr_runtime *r,struct flan_wire w,uint32_t now){
    * the copy without disabling a healthy, independently running replica. */
   if(result==GS_INVALID){r->faults|=GR_BAD_WIRE;return result;}
   if(result==GS_OK){
+   r->pristine=r->resume_running=0;
    struct gs_checkpoint *s=&r->past[0];r->past[1].length=0;
    s->tick=r->io.rx.tick;s->length=r->io.rx.length;s->applied=(uint8_t)(w.param2>>18);
    memcpy(s->bytes,r->io.rx.bytes,s->length);
@@ -246,7 +285,16 @@ enum gs_result gr_receive(struct gr_runtime *r,struct flan_wire w,uint32_t now){
    if(live(r)&&delta(target,r->context.now)>=0)result=gs_advance(&r->context,target);
   }
  }
- if(result==GS_OK||result==GS_DUPLICATE){r->last_rx=now;return result;}
+ if(result==GS_OK||result==GS_DUPLICATE){
+  /* A valid long Snake snapshot may arrive over 1500 ms before play.
+   * Count silence from the scheduled start, never from a future wire
+   * until the board has actually been restored. */
+  uint32_t start=r->origin+r->context.now;
+  bool countdown=r->context.game.running&&!r->context.awaiting&&!r->context.desynced&&
+                 start-now<=2500u;
+  r->last_rx=countdown?start:now;
+  return result;
+ }
  return bad(r,result);
 }
 bool gr_work(const struct gr_runtime *r){

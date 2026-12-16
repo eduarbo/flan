@@ -21,7 +21,7 @@ struct gr_runtime {
  uint16_t physical,inhibited,effective;
  uint8_t central,design,pair,ready,powered,visible,linked,allowed,frozen;
  uint8_t begin,stop,snapshot,tx_busy,wire_valid,wire_kind,issued,head,count;
- uint8_t snapshot_id,resume_running,rebase_pending,rebase_begin,have_begin,faults,echoed;
+ uint8_t snapshot_id,resume_running,rebase_pending,rebase_begin,have_begin,faults,echoed,pristine;
 };
 _Static_assert(sizeof(struct gr_capture)==8,"capture record");
 _Static_assert(sizeof(struct gr_runtime)<=1944,"runtime must fit existing mesh union");

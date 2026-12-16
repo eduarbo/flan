@@ -32,16 +32,18 @@ static int texel(unsigned f,int x,int y,int coverage){
  return fd_bit(feeding_poses[f-8]+(coverage?FEEDING_N:0),y*FEEDING_W+x);
 }
 /* Rigid inverse mapping keeps the ink and coverage registered while the body
- * rolls. Nothing shows below the screen row `line`, where the water stands.
+ * rolls. A waterline crops surface art below the ripples and submerged
+ * art above them. DRY disables this crop.
  * From the pose's own row `sunk` down the body is under it: a wet edge, a
  * sparse shadow for a few rows, then nothing. SHADOW leaves the whole animal
- * as its outline seen through the surface: broken lines that the water moves. */
+ * as a fine silhouette with only a little of the coat visible through it. */
 enum { DRY=255, SHADOW=-64 };
 static void pose(struct flan_otter *ctx,uint8_t *p,unsigned f,int cx,int cy,unsigned dark,int scale,int angle,int line,int sunk){
  int swim=f>=16&&f<20,w=swim?BEHAVIOR_W:FEEDING_W,h=swim?BEHAVIOR_H:FEEDING_H;
  int mx=w/2,my=h/2;
  int sn=fd_sin(angle),cs=fd_sin(angle+64),inv=65536/scale;
- for(int py=29;py<144&&py<=line;++py)for(int px=ctx->view_offset;px<ctx->view_offset+68;++px){
+ int top=sunk==SHADOW&&line!=DRY?line+1:29,bottom=sunk==SHADOW?143:line;
+ for(int py=top;py<144&&py<=bottom;++py)for(int px=ctx->view_offset;px<ctx->view_offset+68;++px){
   int dx=(px-cx)*(ctx->mirrored?-1:1),dy=py-cy;
 
   int x=mx+(((dx*cs+dy*sn)*inv/256+128)>>8),y=my+(((-dx*sn+dy*cs)*inv/256+128)>>8);
@@ -51,9 +53,18 @@ static void pose(struct flan_otter *ctx,uint8_t *p,unsigned f,int cx,int cy,unsi
   if(y>my+14&&y<my+28){int side=x<mx?-1:1;y-=motion(beat+side*64,ctx->swimming?3:2);}
   if(f<STANDS&&y>my-8&&y<my+12&&abs(x-mx)<12)y-=motion((int)(ctx->pose_time%2800)*256/2800,1);
   int inside=x>=0&&x<w&&y>=0&&y<h&&texel(f,x,y,1),edge=0;
-  if(dark&&!inside){const int d[4][2]={{0,1},{0,-1},{1,0},{-1,0}};for(int k=0;k<4;++k){int X=x+d[k][0],Y=y+d[k][1];if(X>=0&&X<w&&Y>=0&&Y<h)edge|=texel(f,X,Y,1);}}
+  if((dark||sunk==SHADOW)&&!inside&&x>=-1&&x<=w&&y>=-1&&y<=h){const int d[4][2]={{0,1},{0,-1},{1,0},{-1,0}};for(int k=0;k<4;++k){int X=x+d[k][0],Y=y+d[k][1];if(X>=0&&X<w&&Y>=0&&Y<h)edge|=texel(f,X,Y,1);}}
   static const uint8_t dissolve[16]={0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
-  if(sunk==SHADOW){if(inside&&py%3==0&&((px+py+(int)(ctx->pose_time/90))&7)<5)world_pixel(ctx,p,px,py,dark);continue;}
+  if(sunk==SHADOW){
+   if(edge)world_pixel(ctx,p,px,py,!dark);
+   if(inside){
+    int rim=x<2||x+2>=w||y<2||y+2>=h||!texel(f,x-2,y,1)||!texel(f,x+2,y,1)||
+            !texel(f,x,y-2,1)||!texel(f,x,y+2,1);
+    int coat=texel(f,x,y,0)&&dissolve[(py&3)*4+(px&3)]<4;
+    world_pixel(ctx,p,px,py,rim||coat?dark:!dark);
+   }
+   continue;
+  }
   int shown=y<sunk?16:y<sunk+3?8:y<sunk+9?3:0;
   if((inside||edge)&&dissolve[(py&3)*4+(px&3)]<shown)world_pixel(ctx,p,px,py,edge||texel(f,x,y,0));
  }
@@ -115,7 +126,8 @@ static void plunge(struct flan_otter *ctx,uint8_t *p,int x,int y,unsigned dark,u
  int tail=into>=260?12*fd_smooth(fd_clamp(((int)into-260)*256/150,0,256))*fd_smooth(fd_clamp((700-(int)into)*256/230,0,256))/65536:0;
  if(back>0)stamp(ctx,p,dive_back,DIVE_BACK_W,DIVE_BACK_H,DIVE_BACK_N,x-DIVE_BACK_W/2+dir*(2+(int)into/80),y-back+1,dark,back,dir<0);
  if(tail>0)stamp(ctx,p,dive_tail,DIVE_TAIL_W,DIVE_TAIL_H,DIVE_TAIL_N,x-DIVE_TAIL_W/2+dir*3,y-tail+1,dark,tail,dir>0);
- ring(ctx,p,dark,x+dir*3,y,12,3,256,256,0,0,1);
+ int cover=fd_clamp((700-(int)into)*256/175,0,256);
+ ring(ctx,p,dark,x+dir*3,y,12,3,256,cover,64,0,1);
 }
 static int rise(unsigned into,unsigned ms){return 24*fd_smooth(fd_clamp((int)into*256/(int)ms,0,256))/256;}
 static int surface_x(uint32_t t){return motion((int)(t%9800)*256/9800,3)+motion((int)(t%4300)*256/4300,1);}
@@ -295,14 +307,26 @@ static unsigned feeding_frame(unsigned age,unsigned stage){
 }
 /* Where the body swims while it is under: down from where it dived, across,
  * and up under the place it will surface. */
-static void under(int from,int to,unsigned into,unsigned ms,int *x,int *y,int *q){
+static void under(const struct flan_otter *ctx,int from,int to,unsigned into,unsigned ms,int *x,int *y,int *q){
  *q=fd_smooth(fd_clamp((int)into*256/(int)ms,0,256));
- *x=from+(to-from)**q/256;*y=94+motion(*q/2,13);
+ static const uint8_t depth[]={6,11,3};
+ int dive=ctx->projected.event==2,lap=ctx->projected.meals%3;
+ int glide=*q+(dive?motion(*q,lap*3):0);
+ *x=from+(to-from)*glide/256;
+ /* Keep the flippers inside a single panel at the widest part of the turn. */
+ if(dive&&ctx->view_width==68)*x-=4;
+ *y=(dive?110:129)+motion(*q/2,dive?depth[lap]:2);
 }
+static int bearing(int from,int to,int q,int dive){return (from<to?1:-1)*(dive?128-q/2:76-3*q/32);}
 static void bubbles(struct flan_otter *ctx,uint8_t *p,unsigned dark,int from,int to,unsigned into,unsigned ms){
  for(unsigned born=200;born<ms;born+=450){int x,y,q,old=(int)into-(int)born;
   if(old<0||old>=1500)continue;
-  under(from,to,born,ms,&x,&y,&q);y-=8+old/250;x+=(int)(born/450%3)-1;
+  under(ctx,from,to,born,ms,&x,&y,&q);
+  int dive=ctx->projected.event==2;
+  if(!dive&&ms==VISIT_THERE&&born>VISIT_THERE-420)continue;
+  int a=bearing(from,to,q,dive);
+  x+=motion(a,dive?16:14);y-=motion(a+64,dive?16:14);
+  y-=old/85;x+=(int)(born/450%3)-1;
   if(old<1000)world_circle(ctx,p,x,y,1+(born/450&1),dark);else{world_pixel(ctx,p,x-2,y,dark);world_pixel(ctx,p,x+2,y-1,dark);}
  }
 }
@@ -367,10 +391,17 @@ static void native_motion(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32
   int there=anchor+22,entry=anchor<68?ctx->view_width+30:-30,line=118+motion(t/11,1),x,y,q;
   rings(ctx,p,dark,there,line,(int)age,VISIT_THERE-300,VISIT_DOWN,8);
   ctx->swimming=1;
-  if(age<VISIT_THERE){under(entry,there,age,VISIT_THERE,&x,&y,&q);bubbles(ctx,p,dark,entry,there,age,VISIT_THERE);
-   pose(ctx,p,16+(age/220)%4,x,y+24,dark,176,(entry>there?-64:64)*(384-q)/256,DRY,SHADOW);}
-  if(age>=VISIT_GONE){under(there,entry,age-VISIT_GONE,14000-VISIT_GONE,&x,&y,&q);bubbles(ctx,p,dark,there,entry,age-VISIT_GONE,14000-VISIT_GONE);
-   pose(ctx,p,16+(age/220)%4,x,y+24,dark,176,(entry>there?64:-64)*(128+q)/256,DRY,SHADOW);}
+  if(age<VISIT_OUT||age>=VISIT_DOWN){
+   int leaving=age>=VISIT_DOWN,from=leaving?there:entry,to=leaving?entry:there;
+   int swum=leaving?fd_clamp((int)age-VISIT_GONE,0,14000-VISIT_GONE):(int)age;
+   int ms=leaving?14000-VISIT_GONE:VISIT_THERE;
+   under(ctx,from,to,swum,ms,&x,&y,&q);
+   bubbles(ctx,p,dark,from,to,swum,ms);
+   int r=leaving?fd_smooth(fd_clamp(((int)age-VISIT_DOWN)*256/(VISIT_GONE-VISIT_DOWN),0,256)):
+                 fd_smooth(fd_clamp((VISIT_OUT-(int)age)*256/1080,0,256));
+   int a=leaving?(from<to?128:-128):0;
+   pose(ctx,p,16+(age/220)%4,x,y-37*(256-r)/256,dark,176,a+(bearing(from,to,q,0)-a)*r/256,line,SHADOW);
+  }
   ctx->swimming=0;
   if(age>=VISIT_THERE&&age<VISIT_DOWN)
    head(ctx,p,STANDS_VISITOR,there,line,dark,208,age<VISIT_OUT?rise(age-VISIT_THERE,VISIT_OUT-VISIT_THERE):age<VISIT_DUCK?24:24-rise(age-VISIT_DUCK,VISIT_DOWN-VISIT_DUCK));
@@ -389,16 +420,27 @@ static void native_motion(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32
   * from a rock that materializes at the surface. */
  if(afloat)pose(ctx,p,f,cx,cy,dark,256,angle,DRY,sunk);
  else if(age<DIVE_DUCK)head(ctx,p,STANDS+(age>=1150&&age<1320),hx,hy,dark,256,age<DIVE_LOOK?24:24-rise(age-DIVE_LOOK,DIVE_DUCK-DIVE_LOOK));
- else if(age<DIVE_FLICK)plunge(ctx,p,hx,hy,dark,age-DIVE_DUCK,dir);
- else if(age<DIVE_SWIM){int x,y,q;
-  under(anchor+11+dir*6,dest+11-dir*6,age-DIVE_FLICK,DIVE_SWIM-DIVE_FLICK,&x,&y,&q);
-  bubbles(ctx,p,dark,anchor+11+dir*6,dest+11-dir*6,age-DIVE_FLICK,DIVE_SWIM-DIVE_FLICK);
-  ctx->swimming=1;pose(ctx,p,16+(age/220)%4,x,y+6,dark,200-motion(q/2,32),dir*(128-q/2),DRY,SHADOW);ctx->swimming=0;
- }else if(age>=DIVE_UP){
-  /* It looks one way, then the other, before it lies back. */
-  ctx->mirrored=age>=DIVE_OUT+350&&age<DIVE_OUT+800;
-  head(ctx,p,STANDS+(age>=DIVE_OUT+120&&age<DIVE_OUT+260),hx,hy,dark,256,rise(age-DIVE_UP,DIVE_OUT-DIVE_UP));
-  ctx->mirrored=0;
+ else{
+  /* The muzzle goes through the ring before the flippers. On return
+   * the submerged silhouette meets the head at the same waterline. */
+  if(age<DIVE_OUT){
+   int x,y,q,swum=fd_clamp((int)age-DIVE_FLICK,0,DIVE_SWIM-DIVE_FLICK);
+   int clearance=fd_clamp((int)age-DIVE_DUCK,0,DIVE_FLICK-DIVE_DUCK);
+   int r=fd_smooth(clearance*256/(DIVE_FLICK-DIVE_DUCK));
+   if(age>DIVE_SWIM)r=fd_smooth((DIVE_OUT-(int)age)*256/(DIVE_OUT-DIVE_SWIM));
+   under(ctx,anchor+11+dir*6,dest+11-dir*6,swum,DIVE_SWIM-DIVE_FLICK,&x,&y,&q);
+   x=hx+(x-hx)*r/256;
+   y=hy-27+(y-hy+27)*r/256;
+   if(age>=DIVE_FLICK)bubbles(ctx,p,dark,anchor+11+dir*6,dest+11-dir*6,age-DIVE_FLICK,DIVE_SWIM-DIVE_FLICK);
+   ctx->swimming=1;pose(ctx,p,16+(age/220)%4,x,y,dark,200-motion(q/2,32),bearing(anchor+11+dir*6,dest+11-dir*6,q,1),hy,SHADOW);ctx->swimming=0;
+  }
+  if(age<DIVE_FLICK)plunge(ctx,p,hx,hy,dark,age-DIVE_DUCK,dir);
+  if(age>=DIVE_UP){
+   /* It looks one way, then the other, before it lies back. */
+   ctx->mirrored=age>=DIVE_OUT+350&&age<DIVE_OUT+800;
+   head(ctx,p,STANDS+(age>=DIVE_OUT+120&&age<DIVE_OUT+260),hx,hy,dark,256,rise(age-DIVE_UP,DIVE_OUT-DIVE_UP));
+   ctx->mirrored=0;
+  }
  }
  if(event==4&&(age<CARE_ON||age>=CARE_OFF)){
   /* Open water to her flank, then over it onto the chest; back the same way.

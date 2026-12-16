@@ -42,7 +42,30 @@ static void deliver(struct pair *p, uint32_t now) {
         hear(p, 1, &p->air[first].m); p->air[first].waiting = false; }
 }
 static bool same(const struct pair *p) { return !memcmp(p->w[0].cells, p->w[1].cells, FLAN_WORLD_BYTES) && p->w[0].generation == p->w[1].generation; }
+/* Drawing at 125 ms intervals must not hide every fifth generation. */
+static void visible_steps(void) {
+    const int samples[]={67,125,177,200};
+    for(unsigned phase=0;phase<4;++phase)for(int side=0;side<2;++side)
+    for(int shared=0;shared<3;++shared){
+        struct flan_display d={0};
+        struct flan_input s={.design=FLAN_LIFE,.side=side,.active=1,.battery=90,.shared=shared,
+                             .sync={.life=FLAN_LIFE_LEFT|FLAN_LIFE_RIGHT}};
+        unsigned last=0;
+        for(unsigned now=0;now<=12000;now+=samples[phase]){
+            unsigned renders=d.renders;
+            s.sync.ms=now;
+            flan_display_step(&d,&s,now);
+            if(last!=d.world.generation){
+                assert(last+1==d.world.generation&&renders+1==d.renders);
+                last=d.world.generation;
+            }
+        }
+        assert(last>=55&&d.renders<=63);
+    }
+    puts("Life: every active generation visible at 67, 125, 177 and 200 ms sampling");
+}
 int main(void) {
+    visible_steps();
     struct flan_world counted={0};
     assert(flan_world_count(&counted,2)==0);
     memset(counted.cells,255,sizeof counted.cells);
@@ -140,9 +163,10 @@ int main(void) {
     }
     for(unsigned a=0;a<33;++a)for(unsigned b=0;b<33;++b)for(unsigned c=0;c<33;++c)for(unsigned h=0;h<4;++h){
         struct flan_link l={a,b,c}, out;
-        struct flan_sync m={UINT32_MAX,{1023,1015},7,flan_life_flags(&l,h&1,h&2)}, back;
+        struct flan_sync m={UINT32_MAX,{1023,1015},7,flan_life_flags(&l,h&1,h&2),32}, back;
         flan_sync_unpack(flan_sync_pack(&m,&l),&back,&out);
         assert(!memcmp(&l,&out,sizeof l)&&back.life==m.life&&back.ms==m.ms&&back.toss==7);
+        assert(!back.peer_design); /* Local metadata never alters the wire format. */
         assert(back.hand[0]==1023&&back.hand[1]==1015);
     }
     /* Idle is slower life, not frozen life. Input seeds still change its evolution. */

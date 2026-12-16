@@ -59,16 +59,17 @@ tr.current{background:#233a36}
 <p id="designs" aria-live="polite">Preparando las pantallas…</p>
 <p id="detail" hidden></p>
 <output id="pos"></output>
-<input id="time" type="range" min="0" max="543" value="256" aria-label="Fotograma">
+<input id="time" type="range" min="0" max="543" value="0" aria-label="Fotograma">
 <div class="row">
 <button id="back" aria-label="Retroceder un cuadro">−1</button>
 <button id="play">Pausa</button>
 <button id="forward" aria-label="Avanzar un cuadro">+1</button>
+<select id="cycle" aria-label="Al terminar"><option value="all">Recorrer las 66</option><option value="one">Repetir esta</option></select>
 <select id="speed" aria-label="Velocidad"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
 </div>
-<section><button>Sin teclear</button><button>60 ppm</button><button>150 ppm</button><button>Sorpresas</button><button id="wall" hidden>Último ladrillo</button><button id="cloud" hidden>Salida de la nube</button></section>
+<section><button>Sin teclear</button><button>60 ppm</button><button>150 ppm</button><button>Sorpresas</button><button id="wall" hidden>Último ladrillo</button><button id="cloud" hidden>Salida de la nube</button><button id="tilt" hidden>Primeras teclas</button></section>
 </main>
-<footer>Las dos versiones reciben las mismas teclas. Las flechas recorren los cuadros y la barra espaciadora pausa. En los juegos se ve la demostración previa a la partida. El final de cada toma vuelve al inicio.</footer>
+<footer>Las dos versiones reciben las mismas teclas. Las flechas recorren los cuadros y la barra espaciadora pausa. En los juegos se ve la demostración previa a la partida. El recorrido alterna parejas y diseños distintos. Se detiene al final de la última secuencia.</footer>
 <div id="summary" hidden>
 <h2>Resultados por diseño</h2>
 <p id="total"></p>
@@ -86,8 +87,8 @@ const canvases=[...document.querySelectorAll('canvas')].map(c=>{
 });
 const order=tracks.filter(t=>t.mode==='pair'&&!t.dark).map(t=>t.left);
 for(const i of order)$('catalog').add(new Option(names[i],i));
-$('catalog').value=actions?'2':'4';
-let token=0, raws=[], frames=544, time=256, playing=true, last=0, drawn=-1;
+$('catalog').value=actions?'2':order[0];
+let token=0, raws=[], frames=544, time=0, playing=true, last=0, drawn=-1, index=0, ended=false;
 const nav=document.querySelector('nav');
 function optionMenu(label,options){
  const select=document.createElement('select');
@@ -97,6 +98,7 @@ function optionMenu(label,options){
 }
 let theme,tap;
 if(actions){
+ $('cycle').hidden=true;
  document.title=document.querySelector('h1').textContent='Flan36 · Palo';
  nav.className='palo';
  $('catalog').setAttribute('aria-label','Diseño a comprobar');
@@ -149,10 +151,12 @@ async function choose(){
   time=playing?presses[n]-4:v.peak_frame;
  }
  raws=[];drawn=-1;document.body.dataset.track='';
- frames=track.frames;
+ frames=track.frames;index=tracks.indexOf(track);
+ if(ended){time=0;ended=false;toggle(false)}
  $('time').max=frames-1;
  $('wall').hidden=left!==27||mode!=='pair';
  $('cloud').hidden=left!==4||mode!=='pair';
+ $('tilt').hidden=left!==13&&track.right!==13;
  if(time>=frames)time=0;
  $('designs').textContent='Cargando…';
  try{
@@ -176,22 +180,37 @@ function paint(){
   ctx.putImageData(pixels,0,0);
  });
  $('time').value=n;
- $('pos').textContent=(n/8).toFixed(3)+' s  ·  '+(n+1)+' / '+frames;
+ $('pos').textContent=(actions?'':'Secuencia '+(index+1)+' de '+tracks.length+'  ·  ')+(n/8).toFixed(3)+' s  ·  '+(n+1)+' / '+frames;
  if(actions){
   $('pos').textContent+=n<presses[+tap.value]?' · Antes de pulsar':' · Después de pulsar';
   return;
  }
  document.querySelectorAll('section button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===(n>=930?4:n>=544?-1:Math.min(n>>7,3))));
 }
+function openTrack(i){
+ const next=tracks[i];
+ $('catalog').value=next.left;$('mode').value=next.mode;time=0;
+ return choose();
+}
 function run(now){
  if(playing&&raws.length&&!document.hidden){
-  time=(time+Math.max(0,now-last)*Number($('speed').value)/125)%frames;
-  paint();
+  // On a slow redraw let playback fall behind. Never skip a captured frame.
+  time+=Math.min(1,Math.max(0,now-last)*Number($('speed').value)/125);
+  if(time<frames)paint();
+  else if(actions||$('cycle').value==='one')seek(0);
+  else if(index+1<tracks.length)openTrack(index+1);
+  else {time=frames-1;ended=true;toggle(false)}
  }
  last=now;requestAnimationFrame(run);
 }
-function toggle(v){playing=v;$('play').textContent=v?'Pausa':'Reproducir';last=performance.now()}
-function seek(n){time=(n+frames)%frames;last=performance.now();paint()}
+function toggle(v){
+ if(v&&ended)openTrack($('cycle').value==='one'?index:0);
+ playing=v;$('play').textContent=v?'Pausa':ended?'Reiniciar':'Reproducir';last=performance.now();
+}
+function seek(n){
+ if(ended&&!playing)$('play').textContent='Reproducir';
+ ended=false;time=(n+frames)%frames;last=performance.now();paint()
+}
 function step(d){toggle(false);seek(Math.floor(time)+d)}
 function move(d){$('catalog').selectedIndex=($('catalog').selectedIndex+d+order.length)%order.length;choose()}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
@@ -200,6 +219,7 @@ $('time').oninput=()=>{toggle(false);seek(+$('time').value)};
 $('back').onclick=()=>step(-1);$('forward').onclick=()=>step(1);$('play').onclick=()=>toggle(!playing);
 document.querySelectorAll('section button').forEach((b,i)=>b.onclick=()=>seek(b.id==='wall'?930:i*128));
 $('cloud').onclick=()=>{toggle(false);seek(237)};
+$('tilt').onclick=()=>{toggle(false);seek(143)};
 document.addEventListener('visibilitychange',()=>last=performance.now());
 document.addEventListener('keydown',e=>{
  if(['SELECT','INPUT'].includes(e.target.tagName))return;

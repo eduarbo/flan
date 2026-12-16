@@ -104,7 +104,7 @@ void flan_panorama_draw(struct flan_panorama *ctx,uint8_t *frame,const struct fl
  flan_panorama_render(ctx,frame,s,id,t,age,NULL);
 }
 void flan_panorama_render(struct flan_panorama *ctx,uint8_t *frame,const struct flan_input *s,
-                          unsigned id,uint32_t t,uint32_t age,const struct flan_shoal *shoal){
+                          unsigned id,uint32_t t,uint32_t age,const struct flan_visits *shoal){
  ctx->pixels=frame;ctx->ink=s->dark;ctx->origin=0;ctx->ox=flan_world_x(s->side);ctx->art_bottom=FLAN_CONTENT_END;
  bool pair=s->shared==2;
  uint32_t scene=flan_panorama_time(ctx,id,t);

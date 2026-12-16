@@ -3,6 +3,7 @@
 #include "drawing.h"
 #include "scenes.h"
 #include "aquarium.h"
+#include "city.h"
 #include "theme.h"
 #include <assert.h>
 #include <stdio.h>
@@ -17,6 +18,37 @@ static void rows_differing(const uint8_t *a, const uint8_t *b, int *first, int *
 /* A real framebuffer must not jump just because a counter or a wall clock changes. Exercise the
  * normal step as well: a burst can steer the feature by only a few pixels in one battery frame. */
 static void motion_checks(void) {
+    /* Even under the largest speed badge, keep plasma in both free bands. */
+    for(int speed=0;speed<=150;speed+=150){
+        struct flan_input plasma={.design=FLAN_PLASMA,.wpm=speed,.active=1,.dark=1,.battery=80};
+        struct flan_scene_state scene={0};
+        for(unsigned t=0;t<128000;t+=125){
+            uint8_t img[FLAN_FRAME_BYTES];
+            flan_display_render(img,&plasma,t,t,t,NULL,0,NULL,t,&scene);
+            unsigned top=0,bottom=0;
+            for(int x=1;x<67;++x)for(int y=30;y<62;++y){
+                top+=white(img,x,y);bottom+=white(img,x,77+y);
+            }
+            assert(top>=48&&bottom>=48);
+        }
+    }
+    /* A key held near a corner can pull several contours together.
+     * Keep a clear pixel along every edge, including below the header. */
+    for(unsigned side=0;side<2;++side)for(unsigned dark=0;dark<2;++dark){
+        struct flan_input plasma={.design=FLAN_PLASMA,.side=side,.shared=2,
+            .wpm=150,.active=1,.dark=dark,.battery=80};
+        struct flan_scene_state scene={0};
+        uint8_t img[FLAN_FRAME_BYTES];
+        for(unsigned i=0;i<512;++i){
+            unsigned t=i*125;
+            scene.motion=(struct flan_motion){.x=i&1?58:10,.y=i&2?125:47,.level=28};
+            flan_display_render(img,&plasma,t,t,t,NULL,0,NULL,t,&scene);
+            for(int y=FLAN_HEADER_ROWS;y<160;++y)
+                assert(white(img,1,y)!=dark && white(img,66,y)!=dark);
+            for(int x=1;x<67;++x)
+                assert(white(img,x,FLAN_HEADER_ROWS)!=dark && white(img,x,159)!=dark);
+        }
+    }
     const unsigned designs[] = {FLAN_PLASMA, FLAN_TOPO};
     for (unsigned i = 0; i < sizeof designs / sizeof designs[0]; ++i) {
         struct flan_display d = {0};
@@ -258,6 +290,69 @@ static void food_snapshot_checks(void) {
     assert(wakeups==10);assert(!flan_feed_alive((struct flan_feed){0},0));
 }
 
+/* Six strikes were scored as 100% but could not move a compact beam by one pixel. */
+static void balance_motion_checks(void) {
+    for(int shared=1;shared<=2;++shared)for(int side=0;side<2;++side)
+    for(int dark=0;dark<2;++dark)for(int hand=0;hand<=2;++hand){
+        struct flan_display d={0};
+        struct flan_input s={.design=FLAN_SEESAW,.shared=shared,.side=side,.dark=dark,.active=1,.battery=80};
+        flan_display_step(&d,&s,0);
+        s.sync.ms=125;s.sync.hand[0]=hand!=1?6:0;s.sync.hand[1]=hand!=0?6:0;
+        for(unsigned t=125;t<=1875;t+=125){
+            flan_display_step(&d,&s,t);
+            if(t<125+FLAN_SAND_FLIGHT||hand==2)assert(d.scene.motion.tilt==50);
+        }
+        int edge=shared==2&&side, x=edge?62:5;
+        const uint8_t *frame=d.image+8;
+        if(hand==2)assert(white(frame,x,108)==dark);
+        else {
+            int offset=edge==hand?1:-1;
+            assert(white(frame,x,108)!=dark);
+            int distance=2;
+            while(distance<=16&&white(frame,x,108+distance*offset)!=dark)++distance;
+            assert(distance<=16);
+        }
+        s.active=0;
+        for(unsigned t=2000;t<=32000;t+=125)flan_display_step(&d,&s,t);
+        assert(d.scene.motion.tilt==50&&white(frame,x,108)==dark&&!d.next_ms);
+    }
+}
+
+/* A settled difference of six grains used to read 50% on both sides. */
+static void balance_readout_checks(void) {
+    static const struct {
+        unsigned left, right;
+        const char *label[2];
+    } cases[] = {
+        {0, 0, {"50.0%", "50.0%"}}, {400, 400, {"50.0%", "50.0%"}},
+        {400, 394, {"50.4%", "49.6%"}}, {399, 400, {"49.9%", "50.1%"}},
+        {3, 0, {"100%", "0.0%"}}, {0, 3, {"0.0%", "100%"}},
+    };
+    struct flan_duo duo = {0};
+    for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i)
+    for (int shared = 1; shared <= 2; ++shared) for (int side = 0; side < 2; ++side)
+    for (int dark = 0; dark < 2; ++dark) {
+        uint8_t frame[FLAN_FRAME_BYTES], expected[FLAN_FRAME_BYTES];
+        struct flan_scene_state scene = {.motion = {.tilt = 50}};
+        struct flan_input s = {.design = FLAN_SEESAW, .shared = shared, .side = side, .dark = dark,
+                               .active = 1, .battery = 80};
+        scene.art.sand.mass[0] = cases[i].left;
+        scene.art.sand.mass[1] = cases[i].right;
+        flan_display_render(frame, &s, 0, 0, 40000, NULL, 0, &duo, 0, &scene);
+        memset(expected, dark ? 0 : 255, sizeof expected);
+        if (shared == 2) {
+            fd_center(expected, cases[i].label[side], 33, 2, dark);
+        } else {
+            /* Both pans have their own reading, even on the right screen. */
+            char labels[12];
+            snprintf(labels, sizeof labels, "%5s %-5s", cases[i].label[0], cases[i].label[1]);
+            fd_tall(expected, labels, 33, 1, 2, dark);
+        }
+        for (int x = 0; x < 68; ++x) for (int y = 33; y <= 46; ++y)
+            assert(white(frame, x, y) == white(expected, x, y));
+    }
+}
+
 static void balance_contact_checks(void) {
     uint8_t frame[FLAN_FRAME_BYTES];struct flan_duo duo={0};
     struct flan_scene_state scene={.motion={.tilt=50}};
@@ -339,7 +434,125 @@ static void dive_checks(void){
     printf("Fractals: four inward paths, worst 1ms depth boundary %u of 8976 pixels\n",worst);
     assert(worst<450);
 }
+/* In the first abduction, read the open cone between the hull and the
+ * calf. The stripes must cross the clouds, moon and sun with contrast. */
+static void city_beam_checks(void) {
+    for (int pane=0; pane<3; ++pane) for (int dark=0; dark<2; ++dark) {
+        struct flan_input s = {.side=pane!=0, .shared=pane==2?2:1, .dark=dark};
+        struct flan_motion motion = {0};
+        int center = pane==2 ? 31 : 40;
+        for (unsigned t=26575; t<27175; t+=25) {
+            uint8_t p[FLAN_FRAME_BYTES];
+            memset(p, dark?0:255, sizeof p);
+            flan_city_render(p, &s, t, t, NULL, &motion, 160);
+            for (int y=52; y<=65; ++y) {
+                int half = (y-45)/2;
+                for (int dx=-half; dx<=half; ++dx) {
+                    if ((dx+y) % (dark?4:7)) continue;
+                    assert(white(p, center+dx, y)==dark);
+                    assert(white(p, center+dx+1, y)!=dark);
+                }
+            }
+        }
+    }
+}
+/* Follow the full crossing, including the stern after the 68 s mixed clip. */
+static void city_layer_checks(void) {
+    struct flan_motion motion = {.event_age=9000};
+    unsigned poses=0,fish=0;
+    for(int dark=0; dark<2; ++dark)for(int pair=0; pair<2; ++pair)for(int side=0; side<2; ++side){
+        struct flan_input s={.side=side, .shared=1+pair, .dark=dark};
+        uint8_t p[FLAN_FRAME_BYTES];
+        int off=pair*side*68;
+        for(int a=0; a<11000; a+=50){
+            unsigned t=68611+a;
+            int x=-35+a*(pair?206:138)/11000-off;
+            int y=40+fd_sin(a/33)/204;
+            memset(p,dark?0:255,sizeof p);
+            flan_city_render(p,&s,t,t,NULL,&motion,160);
+            for(int i=-26;i<=26;++i)if(x+i>=0 && x+i<68){
+                int h=i < -20 ? -i-16 : (676-i*i)/82;
+                assert(white(p,x+i,y)==dark && white(p,x+i,y-h)==dark && white(p,x+i,y+h)==dark);
+                assert(white(p,x+i,y-h-1)!=dark);
+            }
+            if(x>=-27 && x<=40)assert(white(p,x+27,y)!=dark);
+            if(x>=27 && x<95)assert(white(p,x-27,y)!=dark);
+            if(x>=12 && x<60){
+                for(int dx=-12;dx<=-5;++dx)assert(white(p,x+dx,y+10)==dark);
+                for(int dx=-5;dx<=7;++dx)assert(white(p,x+dx,y+12)==dark && white(p,x+dx,y+13)!=dark);
+                assert(white(p,x-12,y+7)!=dark && white(p,x-12,y+9)==dark);
+            }
+            for(int i=0;i<68;++i)assert(white(p,i,27)!=dark);
+            ++poses;
+        }
+        /* The rim is opaque in front of the moon. The fish enter nose first
+         * and leave tail last, even where the right screen meets the left. */
+        int cx=34*(1+pair)-off;
+        for(int a=2200;a<=8800;a+=50){
+            unsigned t=117267+a;
+            memset(p,dark?0:255,sizeof p);
+            flan_city_render(p,&s,t,t,NULL,&motion,160);
+            if(cx>=21){
+                assert(white(p,cx-20,41)==dark && white(p,cx-21,41)!=dark);
+                assert(white(p,cx-19,41)!=dark && white(p,cx-1,31)==dark);
+            }
+            if(cx<47 && (a==2200 || a==8800)){
+                assert(white(p,cx+20,41)==dark && white(p,cx+21,41)!=dark);
+                assert(white(p,cx+19,41)!=dark && white(p,cx,51)==dark);
+            }
+            if(a==2200 || a==8800)continue;
+            for(int i=0;i<4;i++){
+                int x=cx-6+(a-2200)/48-i*19,y=41+fd_sin(a/12+i*44)*7/256;
+                if(x<cx+3 || x>60)continue;
+                assert(white(p,x+3,y)==dark && white(p,x+5,y)!=dark && white(p,x+6,y)==dark);
+                assert(white(p,x-2,y)==dark && white(p,x+7,y)!=dark);
+                assert(white(p,x+3,y-3)!=dark && white(p,x+3,y+3)!=dark);
+                fish++;
+            }
+        }
+        /* No upright may enter the lane. Sample both inner feet and the two curbs. */
+        int pier=side?98-68:40;
+        for(int y=118;y<=139;++y)assert(white(p,pier+1,y)==dark);
+        for(int y=123;y<=139;++y){
+            int l=68-45*(y-120)/39, r=77+35*(y-120)/39;
+            for(int i=l+2;i<r-1;++i)if((i<69||i>73) && i/68==side)
+                assert(white(p,i%68,y)!=dark);
+        }
+    }
+    /* In solo daylight, follow a gull over the sun and the cloud behind the spire. */
+    struct flan_input s={.shared=1};
+    for(int t=3800;t<=13000;t+=25){
+        uint8_t p[FLAN_FRAME_BYTES];
+        memset(p,255,sizeof p);
+        flan_city_render(p,&s,t,t,NULL,&motion,160);
+        for(int y=56;y<=62;++y)assert(white(p,26,y)&&!white(p,27,y)&&white(p,28,y));
+        int x=t/55-30,y=60+fd_sin(t/9)*3/256;
+        if(x>=39 && x<=53)assert(!white(p,x,y)&&white(p,x,y-1)&&white(p,x,y+1));
+    }
+    assert(fish>700);
+    printf("City: %u airship and %u fish poses, clear lanes, spire and gull\n",poses,fish);
+}
+/* Compare with individual pixels across all page boundaries and clipped edges. */
+static void rect_checks(void) {
+    uint8_t ref[FLAN_FRAME_BYTES+2], got[FLAN_FRAME_BYTES+2];
+    static const int spans[][2] = {{-3,2},{-2,4},{3,1},{12,0},{65,3},{66,7},{68,1},{0,68}};
+    for (int y = -2; y <= 160; ++y) for (int end = y - 1; end <= 162; ++end)
+        for (int ink = 0; ink < 2; ++ink) {
+            unsigned i = (unsigned)(y * 3 + end) % 8;
+            int x = spans[i][0], w = spans[i][1];
+            memset(ref, 0x5a, sizeof(ref));
+            memset(got, 0x5a, sizeof(got));
+            for (int col = x; col < x + w; ++col)
+                for (int row = y; row < end; ++row) fd_pixel(ref + 1, col, row, ink);
+            fd_rect(got + 1, x, y, w, end - y, ink);
+            assert(!memcmp(ref, got, sizeof(ref)));
+        }
+}
+
 int main(void) {
+    rect_checks();
+    city_layer_checks();
+    city_beam_checks();
     gaze_checks();
     dive_checks();
     overlay_checks();
@@ -351,6 +564,8 @@ int main(void) {
     paired_clock_checks();
     food_snapshot_checks();
     balance_contact_checks();
+    balance_readout_checks();
+    balance_motion_checks();
     struct flan_sand sand={0};unsigned mass[2];
     flan_sand_hear(&sand,200,1,0);flan_sand_mass(&sand,1099,mass);assert(!mass[0]&&!mass[1]);
     flan_sand_mass(&sand,1100,mass);assert(mass[0]==3&&!mass[1]);

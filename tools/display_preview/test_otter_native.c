@@ -12,7 +12,74 @@ static void tick(uint32_t t,unsigned hits,unsigned stage){
  assert(flan_otter_input(&otter,t,hits,stage,true));
  assert(flan_otter_checkpoint(&otter,t,snapshot));
 }
+/* A submerged pose needs a connected outline in either polarity. */
+static void silhouette(void){
+ uint8_t p[1360];
+ struct flan_otter ctx={.swimming=1};
+ for(int ink=0;ink<2;ink++)for(int f=16;f<20;f++)for(int angle=0;angle<256;angle+=8){
+  memset(p,ink?0:255,sizeof p);ctx.pose_time=angle*11;
+  pose(&ctx,p,f,34,88,ink,176,angle,DRY,SHADOW);
+  int run=0,best=0;
+  for(int y=28;y<144;y++){
+   int n=0;
+   for(int x=0;x<68;x++)n+=fd_bit(p,x*160+159-y)==ink;
+   run=n?run+1:0;
+   if(run>best)best=run;
+  }
+  assert(best>=10);
+ }
+}
+/* Reject an entire shadow switching on or off in one millisecond.
+ * Both polarities include moving water and the last splash. */
+static void immersion(void){
+ static const unsigned marks[]={DIVE_DUCK,DIVE_FLICK,DIVE_SWIM,DIVE_UP,DIVE_OUT,VISIT_THERE,VISIT_GONE};
+ for(int pair=0;pair<2;++pair)for(int crossed=0;crossed<=pair;++crossed)for(int dark=0;dark<2;++dark)
+ for(unsigned m=0;m<sizeof marks/sizeof *marks;++m)for(int side=0;side<=pair;++side){
+  struct flan_otter ctx={0};
+  flan_otter_viewport(&ctx,side,pair);
+  otter_init(&ctx.pet,0,0,3,pair);ctx.pet.crossings=crossed;
+  begin(&ctx.pet,m<5?2:5,1280);
+  uint8_t frame[2][1360];
+  for(unsigned j=0;j<2;++j){
+   memset(frame[j],dark?0:255,sizeof frame[j]);
+   assert(flan_otter_draw(&ctx,frame[j],dark,1279+marks[m]+j));
+  }
+  unsigned change=0;
+  for(int x=0;x<68;x++)for(int y=29;y<144;y++)for(int j=0;j<2;j++){
+   if(fd_bit(frame[j],x*160+159-y)!=dark)continue;
+   bool matched=false;
+   for(int u=x?x-1:0;u<=x+1&&u<68;u++)for(int v=y-1;v<=y+1;v++)
+    if(fd_bit(frame[1-j],u*160+159-v)==dark)matched=true;
+   change+=!matched;
+  }
+  if(change>32)fprintf(stderr,"Otter %u ms, pair %d, crossed %d, side %d, ink %d: %u isolated pixels\n",marks[m],pair,crossed,side,dark,change);
+  assert(change<=32);
+ }
+}
+/* Draw just beyond the solo panel to catch a clipped tail during the turn.
+ * Keep the moving highlights in the reference water. */
+static void solo_turn(void){
+ for(int lap=0;lap<3;lap++)for(int dark=0;dark<2;dark++){
+  struct flan_otter ctx={0};
+  flan_otter_viewport(&ctx,0,0);
+  ctx.view_offset=68;
+  otter_init(&ctx.pet,0,0,3,false);ctx.pet.meals=lap;
+  begin(&ctx.pet,2,1000);
+  for(unsigned age=DIVE_FLICK;age<=DIVE_SWIM;age+=50){
+   uint32_t t=1000+age;
+   uint8_t p[1360],ref[1360];
+   memset(p,dark?0:255,sizeof p);memcpy(ref,p,sizeof p);
+   assert(flan_otter_draw(&ctx,p,dark,t));
+   water(&ctx,ref,dark,t,33+surface_x(t),89+surface_y(t));
+   for(int x=0;x<8;x++)for(int y=95;y<144;y++)
+    assert(fd_bit(p,x*160+159-y)==fd_bit(ref,x*160+159-y));
+  }
+ }
+}
 int main(void){
+ solo_turn();
+ immersion();
+ silhouette();
  for(unsigned stage=0;stage<4;++stage){otter=(struct flan_otter){0};current_stage=stage;otter_native_viewport(0,1);unsigned seen=0;
   for(unsigned t=0;t<1200000;t+=125){tick(t,t/1000,stage);seen|=1u<<otter.projected.event;}
   assert((seen&(1u<<1))&&(seen&(1u<<2)));assert(otter.projected.meals>8&&otter.projected.crossings>8);

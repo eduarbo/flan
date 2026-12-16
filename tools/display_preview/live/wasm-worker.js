@@ -110,6 +110,7 @@ async function ported(data){
         let petStage;
         if(pet)petStage=module._flan_ported_pet(pet.age>>>0,pet.active>>>0,pet.stage??255,pet.kind==='care'?1:pet.kind==='dive'?2:0,pet.action||0);
         values[at.design]=nativeId(mine);
+        if(values[at.shared])values[at.syncLayer]|=(nativeId(beside)??0)<<8;
         module._flan_ported_game_pair(values[at.shared]?(mine===beside?2:1):0);
         module.HEAPU32.set(values,module._flan_ported_input()>>>2);
         pointer=module._flan_ported_render(0);

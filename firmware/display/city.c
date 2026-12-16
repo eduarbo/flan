@@ -34,42 +34,103 @@ static void visitor(uint8_t *p, uint32_t t, int off, int width, int ink, int top
     static const uint8_t orders[6][3]={{0,1,2},{1,2,0},{2,0,1},{0,2,1},{1,0,2},{2,1,0}};
     unsigned kind=orders[hash(round/3*719u)%6][round%3];
     if(kind==0){
-        int hover=width==68?38:85;
+        int hover=width==68?40:99;
         int x=a<2800?-30+(int)a*(hover+30)/2800:a<7600?hover:hover+(int)(a-7600)*(width+30-hover)/3400;
         int y=top+15+fd_sin((int)a/18)*2/256;
         if(a>=3400&&a<7600){
             int open=fd_clamp(min((int)a-3400,7600-(int)a)/4,0,256),base=94;
             for(int yy=y+6;yy<base;++yy){int w=(yy-y)*open/500;
-                for(int dx=-w;dx<=w;++dx)if((dx+yy)%(ink?4:7)==0)fd_pixel(p,x+dx-off,yy,ink);}
-            int lift=(base-y+3)*fd_smooth((int)(a-3400)*256/3800)/256;
-            fd_rect(p,x-4-off,base-lift-3,11,11,!ink);
-            fd_box(p,x-3-off,base-lift,7,4,ink);fd_rect(p,x+3-off,base-lift-2,3,3,ink);
-            fd_rect(p,x-3-off,base-lift+4,1,3,ink);fd_rect(p,x+2-off,base-lift+4,1,3,ink);
+                /* Two-tone diagonals also read over the moon and the sun. */
+                int spacing = ink ? 4 : 7;
+                int stripe = (yy-w+spacing-1)/spacing*spacing;
+                for(int dx=stripe-yy; dx<=w; dx+=spacing) {
+                    fd_pixel(p,x+dx-off,yy,ink);
+                    fd_pixel(p,x+dx+1-off,yy,!ink);
+                }
+            }
+            /* Let the hooves disappear behind the hull, never through the dome. */
+            static const uint16_t calf[2][11]={
+                {0x0024,0x007e,0x40dc,0x3ffa,0x33ff,0x3339,0x3f3f,0x1ff0,0x1860,0x3458,0x2248},
+                {0x0024,0x007e,0x00dc,0x3ffa,0x33ff,0x3339,0xbf3f,0x5ff0,0x1860,0x14b0,0x1510}
+            };
+            int cy=base+4-(base+14-y)*fd_smooth((int)(a-3400)*256/3800)/256;
+            int cx=x-off+fd_sin((int)a/6)/132;
+            if(cx>=-8&&cx<77)for(int border=1;border>=0;--border)
+                for(int j=0;j<11;++j){
+                    int yy=cy+j;
+                    if(yy<=y||yy>base)continue;
+                    unsigned bits=calf[a/210%2][j];
+                    for(int i=7;bits;--i,bits>>=1)if(bits&1)
+                        fd_rect(p,cx+i-border,yy-border,2*border+1,2*border+1,border?!ink:ink);
+                }
         }
         /* Opaque dome: moon, clouds and abducted animal stay behind the hull. */
-        for(int dx=-7;dx<=7;++dx)fd_rect(p,x+dx-off,y-4-(49-dx*dx)/15,1,5+(49-dx*dx)/15,!ink);
-        for(int dx=-15;dx<=15;++dx){int h=3-dx*dx/85;fd_rect(p,x+dx-off,y-h,1,2*h+1,!ink);fd_pixel(p,x+dx-off,y+h,ink);fd_pixel(p,x+dx-off,y-h,ink);}
+        for(int dx=-8;dx<=8;++dx){
+            int h=5+(64-dx*dx)/15;
+            fd_rect(p,x+dx-off,y-h,1,h+1,!ink);
+        }
+        for(int dx=-16;dx<=16;++dx){
+            int h=4-dx*dx/85;
+            fd_rect(p,x+dx-off,y-h,1,2*h+1,!ink);
+        }
+        for(int dx=-15;dx<=15;++dx){int h=3-dx*dx/85;fd_pixel(p,x+dx-off,y+h,ink);fd_pixel(p,x+dx-off,y-h,ink);}
         for(int dx=-7;dx<=7;++dx)fd_pixel(p,x+dx-off,y-4-(49-dx*dx)/15,ink);
         for(int dx=-10;dx<=10;dx+=5)fd_pixel(p,x+dx-off,y+1+(a/220+dx)%2,ink);
     }else if(kind==1){
-        /* A silent art-deco airship passes behind the skyline. No monster silhouette. */
-        int x=-35+(int)a*(width+70)/11000,y=top+21+fd_sin((int)a/33)*2/256;
-        for(int dx=-26;dx<=26;++dx){int h=(676-dx*dx)/82;
-            fd_rect(p,x+dx-off,y-h,1,h*2+1,!ink);fd_pixel(p,x+dx-off,y-h,ink);fd_pixel(p,x+dx-off,y+h,ink);
-            if(dx%9==0)fd_stroke(p,x+dx-off,y-h+1,x+dx-off,y+h-1,ink);
+        /* Leave one clear pixel around the fins and the propeller even over the moon. */
+        int x=-35+(int)a*(width+70)/11000-off, y=top+12+fd_sin((int)a/33)/204;
+        if(x < -27 || x > 94)return;
+        int rotor=1+((a/160)&1);
+        fd_rect(p,x-6,y+7,15,7,!ink);
+        fd_rect(p,x-13,y+9,9,3,!ink);
+        fd_rect(p,x-13,y+9-rotor,3,3+2*rotor,!ink);
+        /* One pass per column. The mask includes the higher of both neighbours. */
+        for(int dx=-27;dx<=27;++dx){
+            int col=x+dx;
+            if(col<0 || col>67)continue;
+            int d=dx<0?-dx:dx;
+            int mask=dx<=-20?min(10,-dx-15):(676-(d-1)*(d-1))/82;
+            fd_rect(p,col,y-mask-1,1,2*mask+3,!ink);
+            if(d>26)continue;
+            int h=dx < -20 ? -dx-16 : (676-dx*dx)/82;
+            fd_pixel(p,col,y-h,ink);
+            fd_pixel(p,col,y+h,ink);
+            if(dx==-26 || dx%9==0)fd_rect(p,col,y-h+1,1,2*h-1,ink);
         }
-        fd_stroke(p,x-24-off,y,x+26-off,y,ink);
-        fd_stroke(p,x-16-off,y-3,x-26-off,y-10,ink);fd_stroke(p,x-26-off,y-10,x-25-off,y+7,ink);
-        fd_rect(p,x-5-off,y+8,13,5,!ink);fd_box(p,x-5-off,y+8,13,5,ink);
-        for(int k=0;k<3;++k)fd_pixel(p,x-2+k*3-off,y+10,ink);
-        int rotor=(a/120)&1;fd_stroke(p,x+12-off,y+9-rotor*2,x+12-off,y+11+rotor*2,ink);
+        fd_stroke(p,x-26,y,x+26,y,ink);
+        fd_box(p,x-5,y+8,13,5,ink);
+        for(int k=0;k<3;++k)fd_pixel(p,x-2+k*3,y+10,ink);
+        fd_rect(p,x-12,y+10,7,1,ink);
+        fd_rect(p,x-12,y+10-rotor,1,2*rotor+1,ink);
     }else{
-        int cx=width/2-off,cy=top+23,open=a<2200?(int)a/110:a>8800?(int)(11000-a)/110:20;
-        for(int k=0;k<256;k+=3){int x=fd_sin(k)*open/256,y=fd_sin(k+64)*open*11/5120;if(open)fd_pixel(p,cx+x,cy+y,ink);}
+        /* An opaque gate above the roofs. Mask each column once, including the rim. */
+        int cx=width/2-off,cy=top+13,r=min(20,min(a,11000-a)/110);
+        if(!r)return;
+        int h=(r+1)/2;
+        for(int dx=0;dx<=r+1;++dx){
+            int prev=h;
+            while(h && dx*dx+4*h*h>r*(r+1))--h;
+            for(int x=cx-dx;x<=cx+dx;x+=dx?2*dx:1){
+                if(x<0 || x>67)continue;
+                fd_rect(p,x,cy-prev-1,1,2*prev+3,!ink);
+                if(dx>r)continue;
+                int length=dx==r?prev:prev>h?prev-h:1;
+                int edge=dx==r?0:h;
+                fd_rect(p,x,cy+edge,1,length,ink);
+                fd_rect(p,x,cy-edge-length+1,1,length,ink);
+            }
+        }
+        /* Nose first through the aperture, then the tail. All four clear the edge. */
         if(a>2200&&a<8800)for(int i=0;i<4;++i){
-            int x=cx+(int)(a-2200)*20/1000-i*19,y=cy+fd_sin((int)a/12+i*44)*8/256;
-            if(x<cx)continue;
-            fd_rect(p,x,y,7,3,ink);fd_pixel(p,x+5,y,!ink);fd_stroke(p,x,y+1,x-3,y-2,ink);fd_stroke(p,x,y+1,x-3,y+4,ink);}
+            int x=cx-6+(int)(a-2200)/48-i*19;
+            if(x+6<cx||x+7<0||x>71)continue;
+            int y=cy+fd_sin((int)a/12+i*44)*7/256, fin=2+((a/160+i)&1);
+            for(int b=1;b>=0;--b)for(int dx=-fin;dx<=6;++dx)if(x+dx>=cx){
+                int half=dx<0?-dx:dx==0||dx==6?0:dx==3?2:1;
+                fd_rect(p,x+dx-b,y-half-b,1+2*b,1+2*(half+b),b?!ink:ink);
+            }
+            if(x+5>=cx)fd_pixel(p,x+5,y,!ink);
+        }
     }
 }
 
@@ -78,8 +139,10 @@ static void skyline(uint8_t *p, const struct block *b, int n, int off, int botto
     for (int x = -2; x < 70; ++x) tops[x + 2] = top_of(b, n, x + off);
     for (int x = 0; x < 68; ++x) {
         int t = tops[x + 2], l = tops[x + 1], r = tops[x + 3];
+        /* Keep the steps distinct from the bands of the sun, even across panels. */
+        int edge = b == far_blocks ? min(t, min(l, r)) - 1 : t;
+        if (edge < bottom) fd_rect(p, x, edge, 1, bottom - edge, !ink);
         if (t >= bottom) continue;
-        fd_rect(p, x, t, 1, bottom - t, !ink);
         fd_pixel(p, x, t, ink);
         if (l > t) fd_rect(p, x, t, 1, min(l, bottom) - t, ink);
         if (r > t) fd_rect(p, x, t, 1, min(r, bottom) - t, ink);
@@ -138,25 +201,28 @@ static void sun(uint8_t *p, int cx, int cy, int r, int scroll, int ink) {
         fd_rect(p, cx - half, cy + y, 2 * half + 1, 1, ink);
     }
 }
-/* A cloud: puffs over a flat base, outlined, with a pixel of sky around it so it reads over the sun. */
-static int puffed(int x, int y, int grow) {
-    static const int8_t puffs[][3] = {{0, 0, 4}, {5, -3, 5}, {11, -1, 4}, {15, 1, 3}};
-    if (y > 3 + grow) return 0;
-    for (unsigned i = 0; i < 4; ++i) {
-        int dx = x - puffs[i][0], dy = y - puffs[i][1], r = puffs[i][2] + grow;
-        if (dx * dx + dy * dy <= r * r) return 1;
-    }
-    return 0;
-}
+/* Cloud at (-5,-9), low bit first. Each column masks the sky then outlines the puffs. */
 static void cloud(uint8_t *p, int cx, int cy, int top, int ink) {
-    for (int y = -10; y <= 5; ++y) for (int x = -6; x <= 20; ++x) {
-        if (cy + y < top || !puffed(x, y, 1)) continue;
-        int in = puffed(x, y, 0), edge = in && (!puffed(x - 1, y, 0) || !puffed(x + 1, y, 0) || !puffed(x, y - 1, 0) || !puffed(x, y + 1, 0));
-        fd_pixel(p, cx + x, cy + y, edge ? ink : !ink);
+    static const uint16_t columns[25][2] = {
+        {0x0200,0x0000}, {0x1fc0,0x0200}, {0x3fe0,0x0d80}, {0x3fe0,0x1040}, {0x3fe0,0x1040},
+        {0x3ff8,0x1020}, {0x3ffc,0x1018}, {0x3ffe,0x1004}, {0x3ffe,0x0804}, {0x1ffe,0x0404},
+        {0x1fff,0x0802}, {0x0ffe,0x0404}, {0x0ffe,0x0404}, {0x1ffe,0x0404}, {0x1ffc,0x0818},
+        {0x1ff8,0x0820}, {0x3ff8,0x1010}, {0x1ff0,0x0820}, {0x3ff0,0x1020}, {0x3ff0,0x1040},
+        {0x3fe0,0x1080}, {0x3f80,0x1100}, {0x3f80,0x1b00}, {0x1f00,0x0400}, {0x0400,0x0000}
+    };
+    if (cx + 19 < 0 || cx - 5 >= 68) return;
+    for (int i = 0; i < 25; ++i) {
+        int x = cx + i - 5;
+        if (x < 0 || x >= 68) continue;
+        unsigned mask = columns[i][0], edge = columns[i][1];
+        for (int y = cy - 9; mask; ++y, mask >>= 1, edge >>= 1)
+            if ((mask & 1) && y >= top) fd_pixel(p, x, y, (edge & 1) ? ink : !ink);
     }
 }
 static void bird(uint8_t *p, int x, int y, int up, int top, int ink) {
     static const int8_t wings[2][7] = {{1, 0, -1, 0, -1, 0, 1}, {-2, -1, 0, 0, 0, -1, -2}};
+    if (x < -4 || x > 71) return;
+    for (int i = 0; i < 7; ++i) fd_rect(p, x - 4 + i, y + wings[up][i] - 1, 3, 3, !ink);
     for (int i = 0; i < 7; ++i) if (y + wings[up][i] >= top) fd_pixel(p, x - 3 + i, y + wings[up][i], ink);
 }
 /* The cat on the ledge, looking at the other display, its tail swishing. */
@@ -211,20 +277,6 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
             }
         }
     } else {
-        /* Typing hard: a balloon rises from behind the roofs, from a new place each time. */
-        if (motion->event_age < 7000) {
-            uint32_t round = motion->origin, into = motion->event_age;
-            int bx = 16 + (int)(hash(round * 5 + 1) % (width-32))-sky_off, by = 119 - (int)into / 66;
-            if (by + 12 >= sky) {
-                for (int dy = -7; dy <= 11; ++dy) {
-                    int y=by+dy;if(y<sky)continue;
-                    if(dy==-7)fd_rect(p,bx-4,y,9,1,ink);
-                    else if(dy<=6){int w=dy<0?6:6-dy/2;fd_rect(p,bx-w,y,2*w+1,1,!ink);fd_pixel(p,bx-w,y,ink);fd_pixel(p,bx+w,y,ink);fd_pixel(p,bx,y,ink);}
-                    if(dy>=6&&dy<=10){int w=3-(dy-6)/2;fd_pixel(p,bx-w,y,ink);fd_pixel(p,bx+w,y,ink);}
-                    if(dy>=10)fd_rect(p,bx-1,y,3,1,ink);
-                }
-            }
-        }
         sun(p, width-23-sky_off, 77, 22, (int)(t / 180 % 6), ink);
         /* clouds and birds cross both skies at the heights both have free */
         for (unsigned i = 0; i < 3; ++i) {
@@ -236,6 +288,34 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
             bird(p, x - off - (int)i * 9, y, (now / 160 + i) & 1, sky, ink);
         }
     }
+    if (!night && motion->event_age < 7000) {
+        /* Above the sun, below the roof line. Each launch owns its wind and silhouette. */
+        static const uint16_t air[][20]={
+            {0x03e0,0x0c18,0x1104,0x2202,0x2202,0x4401,0x4401,0x4401,0x2202,0x2202,
+             0x1104,0x1104,0x0888,0x07f0,0x0220,0x0220,0x0140,0x03e0,0x01c0,0x01c0},
+            {0x0080,0x01c0,0x02a0,0x0490,0x0888,0x1084,0x3ffe,0x1084,0x188c,0x0c98,
+             0x0490,0x06b0,0x02a0,0x01c0,0x0080,0x0080,0x01c0,0x0360,0x0080,0x0040},
+            {0x01c0,0x0220,0x0520,0x3a2e,0x45d1,0x5415,0x4411,0x4422,0x3a1c,0x1090,
+             0x0890,0x0888,0x0490,0x0450,0x0220,0x0140,0x0080,0x01c0,0x0080,0x0040}
+        };
+        unsigned kind=motion->origin%3u, age=motion->event_age;
+        int bx=16+(int)(hash(motion->origin*5+1)%(width-32))-sky_off;
+        int by=110-(int)age/59;
+        bx+=fd_sin(age/(kind==1?12:27))/(kind==1?36:67);
+        if(bx>=-8&&bx<76)for(int border=1;border>=0;--border){
+            for(int j=0;j<20;j++)if(by+j>=sky+border){
+                unsigned bits=air[kind][j];
+                if(border&&kind!=2){
+                    int left=0,right=14;
+                    while(!(bits>>left&1))++left;
+                    while(!(bits>>right&1))--right;
+                    fd_rect(p,bx-7+left,by+j,right-left+1,1,!ink);
+                }
+                for(int i=0;bits;i++,bits>>=1)if(bits&1)
+                    fd_rect(p,bx-7+i-border,by+j-border,2*border+1,2*border+1,border?!ink:ink);
+            }
+        }
+    }
     visitor(p,t,sky_off,width,ink,FLAN_HEADER_ROWS);
     /* the far skyline, and its windows: at night the more lit the more the hands type */
     skyline(p, far_blocks, sizeof(far_blocks) / sizeof(far_blocks[0]), off, bottom, ink, tops);
@@ -244,23 +324,37 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
     for(int y=120;y<bottom;++y){int left=68-45*(y-120)/(bottom-121),right=77+35*(y-120)/(bottom-121);fd_rect(p,left-off,y,right-left+1,1,!ink);}
     /* the tower's spire, its light blinking at night */
     if (!s->side) {
+        fd_rect(p, 26, 55, 3, 8, !ink);
         fd_rect(p, 27, 57, 1, 7, ink);
         if (!night || (now / 700) & 1) fd_pixel(p, 27, 56, ink);
     } else {
         /* The mast meets the roof of the block at world x92–108, y96. */
         int ax = 100 - off;
+        fd_rect(p, ax-5, 86, 11, 7, !ink);
+        fd_rect(p, ax-1, 93, 3, 3, !ink);
         fd_rect(p, ax, 87, 1, 9, ink); fd_rect(p, ax - 4, 88, 9, 1, ink); fd_rect(p, ax - 3, 91, 7, 1, ink);
         for (int k = -4; k <= 4; k += 2) fd_pixel(p, ax + k, 87, ink);
     }
     /* Elevated railway, stone piers and an avenue receding toward the same vanishing point. */
     fd_stroke(p,-off,112,135-off,112,ink);fd_stroke(p,-off,117,135-off,117,ink);
-    for(int x=12;x<136;x+=33){fd_rect(p,x-off,118,3,20,ink);fd_stroke(p,x-3-off,118,x+6-off,118,ink);}
+    /* Place the inner piers on the sidewalks, with a clear lane to the horizon. */
+    static const uint8_t piers[]={12,40,98,126};
+    for(unsigned k=0;k<sizeof piers;++k){
+        int x=piers[k]-off;
+        fd_rect(p,x-1,118,5,21,!ink);
+        fd_rect(p,x,118,3,21,ink);
+        fd_rect(p,x-3,118,9,1,ink);
+        fd_rect(p,x-1,138,5,2,ink);
+    }
     uint32_t travel=t/105+(duo?flan_duo_drive(duo,t):motion->drive_ms)/32;
     int train=(int)(travel%260)-70;
     for(int k=0;k<3;++k){int x=train-k*20-off;fd_rect(p,x,105,18,7,!ink);fd_box(p,x,105,18,7,ink);for(int w=2;w<15;w+=4)fd_rect(p,x+w,107,2,2,ink);}
-    for(int x=23;x<116;++x){int y=139+(x-70)*(x-70)/900;if(y<bottom)fd_pixel(p,x-off,y,ink);}
+    for(int x=23;x<116;++x)if(x<=46||x>=94){int y=139+(x-70)*(x-70)/900;if(y<bottom)fd_pixel(p,x-off,y,ink);}
     fd_stroke(p,68-off,120,23-off,bottom-1,ink);fd_stroke(p,77-off,120,112-off,bottom-1,ink);
-    for(int j=0;j<4;++j){int y=124+j*j,x=72+(j%2);fd_stroke(p,x-1-off,y,x+1-off,y,ink);}
+    for(int j=0;j<6;++j){
+        int y=124+j*j, x=72-(y-120)/8;
+        fd_rect(p,x-off,y,1+j/4,1+j/3,ink);
+    }
     skyline(p, near_blocks, sizeof(near_blocks)/sizeof(*near_blocks), off,bottom,ink,tops);
     windows(p,tops,off,bottom,6,7,0x36,0x0c,3,night,100+e/2,now,ink);
     /* Foreground cornices and railings frame the panorama without covering the central view. */

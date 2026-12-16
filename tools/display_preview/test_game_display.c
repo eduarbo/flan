@@ -38,7 +38,8 @@ static void exact_game_art(struct lab *l){
 }
 static void pgm(const struct lab *l,const char *path){FILE *f=fopen(path,"wb");CHECK(f!=NULL);if(!f)return;
  fprintf(f,"P5\n136 160\n255\n");for(unsigned y=0;y<160;++y)for(unsigned side=0;side<2;++side)for(unsigned x=0;x<68;++x)
-  fputc(pixel(l->d[side].image+8,x,y)?255:0,f);fclose(f);}
+  fputc(pixel(l->d[side].image+8,x,y)?255:0,f);
+ fclose(f);}
 static void path_and_idle(void){
  for(unsigned id=26;id<=28;++id){struct lab l;init(&l,id);until(&l,8512);pulse(&l,FG_ENTER);until(&l,8544);pulse(&l,0);until(&l,8904);
   CHECK(same(&l));CHECK(l.d[0].scene.art.game.context.game.running);
@@ -52,6 +53,45 @@ static void path_and_idle(void){
   pulse(&l,FG_PAUSE);until(&l,9232);pulse(&l,0);until(&l,9800);
   CHECK(!l.d[0].scene.art.game.context.game.running);uint32_t sent=l.sent,renders=l.d[0].renders;
   until(&l,14000);CHECK(l.sent==sent&&l.d[0].renders==renders&&l.d[0].next_ms==0&&l.d[1].next_ms==0);
+ }
+}
+/* At the first playable tick neither panel may still draw its demonstration.
+ * A disconnected board survives under a status line, without a pause prompt. */
+static void paired_transition(void){
+ for(unsigned id=26;id<=28;++id)for(unsigned ink=0;ink<=1;ink++){
+  struct lab l;init(&l,id);
+  for(unsigned i=0;i<2;i++)l.s[i].dark=ink;
+  until(&l,8512);pulse(&l,FG_ENTER);until(&l,8552);pulse(&l,0);
+  unsigned mismatch=0;
+  for(;l.wall<=8904;l.wall+=8){
+   pump(&l);
+   const struct gr_runtime *a=&l.d[0].scene.art.game,*b=&l.d[1].scene.art.game;
+   mismatch+=gr_waiting(a)!=gr_waiting(b);
+   if(!gr_waiting(a)){
+    uint8_t expected[1360];memset(expected,ink?0:255,sizeof expected);
+    flan_game_draw(expected,gr_game(a),1,ink,gr_clock(a));
+    for(int y=29;y<=42;y++)for(int x=0;x<68;x++)
+     mismatch+=pixel(expected,x,y)!=pixel(l.d[1].image+8,x,y);
+   }
+  }
+  CHECK(!mismatch&&same(&l)&&gr_game(&l.d[0].scene.art.game)->running);
+  for(unsigned i=0;i<2;++i)l.s[i].link=l.s[i].shared=0;
+  until(&l,9120);
+  for(unsigned side=0;side<=1;side++){
+   uint8_t p[1360];memset(p,ink?0:255,sizeof p);
+   fd_center(p,"SIN ENLACE",32,1,ink);
+   unsigned wrong=0;
+   for(int y=29;y<=42;y++)for(int x=0;x<68;x++)wrong+=pixel(p,x,y)!=pixel(l.d[side].image+8,x,y);
+   CHECK(!wrong);
+  }
+  for(unsigned i=0;i<2;++i){l.s[i].link=1;l.s[i].shared=2;}
+  until(&l,9600);CHECK(same(&l)&&gr_game(&l.d[0].scene.art.game)->running);
+  until(&l,10600);
+  pulse(&l,FG_PAUSE);until(&l,10640);pulse(&l,0);until(&l,11000);
+  CHECK(!gr_game(&l.d[1].scene.art.game)->running&&same(&l));exact_game_art(&l);
+  struct flan_game g;flan_game_init(&g,id-26,1,0);
+  flan_game_input(&g,FG_PAUSE,8);flan_game_input(&g,0,16);flan_game_input(&g,FG_PAUSE,24);
+  CHECK(g.played&&!g.running);
  }
 }
 static void loss_sleep_cell(void){struct lab l;init(&l,28);until(&l,8512);pulse(&l,FG_ENTER|FG_W);until(&l,9000);CHECK(same(&l));
@@ -111,17 +151,36 @@ static void seam(void){
 static void demo_motion(void){
  for(int w=68;w<=136;w+=68){
   int cols=(w-4)/6,dir=0;
-  for(unsigned step=100;step<2100;step++){
+  unsigned straight=0,longest=0;
+  for(unsigned step=100;step<10100;step++){
    int a=fg_route(cols,step-1,&dir),b=fg_route(cols,step,&dir);
    CHECK(abs(a%cols-b%cols)+abs(a/cols-b/cols)==1);
    CHECK(b>=0&&b<16*cols);
+   straight=a%cols==b%cols?straight+1:0;
+   if(straight>longest)longest=straight;
    int meal=fg_route(cols,step+13-step%13,&dir);
-   for(unsigned i=0;i<8;i++){
+   for(unsigned i=0;i<9;i++){
     int c=fg_route(cols,step-i,&dir);
     CHECK(c!=meal);
     if(i)CHECK(c!=b);
    }
    if(step%13==0)CHECK(b==(int)fg_route(cols,(step-1)+13-(step-1)%13,&dir));
+  }
+  CHECK(longest<=7);
+  /* Each apple holds the tail in place for one step. Follow the contrast
+   * mark along the body until the last segment, across both displays. */
+  struct flan_game snake;flan_game_init(&snake,0,w==136,0);
+  for(int ink=0;ink<=1;ink++)for(unsigned step=13*12;step<13*44;step++){
+   unsigned age=step%13;
+   int tail=fg_route(cols,step-8,&dir),food=fg_route(cols,step-age,&dir);
+   for(int side=0;side<(w/68);side++){
+    uint8_t p[1360];memset(p,ink?0:255,sizeof p);
+    flan_game_draw(p,&snake,side,ink,(step-4*(cols+15))*160u);
+    int tx=2+tail%cols*6+4-side*68,ty=47+tail/cols*6+3;
+    if(tx>=0&&tx<68)CHECK((pixel(p,tx,ty)==ink)==(age<=8));
+    int x=2+food%cols*6+2-side*68,y=47+food/cols*6+2;
+    if(x>=0&&x<68&&age>=1&&age<=8)CHECK(pixel(p,x,y)!=ink);
+   }
   }
   int x,y,bat[2]={0},last_x=-1,last_y=-1,old=-1;
   unsigned apart=0;
@@ -161,7 +220,30 @@ static void demo_motion(void){
   }
  }
 }
+/* During the attract loop the prompt must stay above the court. A player
+ * sees the actual score and no prompt as soon as the game starts. */
+static void clear_court(void){
+ for(int mode=0;mode<3;mode++)for(int pair=0;pair<2;pair++)for(int side=0;side<2;side++)for(int ink=0;ink<2;ink++){
+  struct flan_game g;flan_game_init(&g,mode,pair,0);
+  uint8_t p[1360],first[1360];memset(first,!ink?255:0,sizeof first);
+  flan_game_draw(first,&g,side,ink,0);
+  int prompt=0,blocked=0;
+  for(int y=29;y<=42;y++)for(int x=0;x<68;x++)prompt+=pixel(first,x,y)==ink;
+  CHECK(prompt>75);
+  for(int y=93;y<106;y++)for(int x=18;x<50;x++)blocked+=pixel(first,x,y)==ink;
+  CHECK(blocked<80);
+  memset(p,ink?0:255,sizeof p);flan_game_draw(p,&g,side,ink,13010);
+  unsigned changed=0;
+  for(int y=29;y<=42;y++)for(int x=0;x<68;x++)changed+=pixel(first,x,y)!=pixel(p,x,y);
+  CHECK(!changed);
+  flan_game_input(&g,FG_ENTER,13010);
+  memset(p,ink?0:255,sizeof p);flan_game_draw(p,&g,side,ink,13010);
+  for(int y=29;y<=42;y++)for(int x=0;x<68;x++)changed+=pixel(first,x,y)!=pixel(p,x,y);
+  CHECK(changed>50);
+ }
+}
 static void demonstration(void){
+ clear_court();
  demo_motion();
  for(unsigned id=26;id<=28;++id){struct lab l;init(&l,id);until(&l,8400);
   struct gr_runtime *a=&l.d[0].scene.art.game,*b=&l.d[1].scene.art.game;
@@ -193,6 +275,6 @@ static void solo_right(void){struct flan_display d={0};struct flan_input s={.des
  CHECK(d.scene.art.game.context.game.state.ball.paddle[0]>34*256&&!gr_peek(&d.scene.art.game));
 }
 int main(void){mapping();CHECK(sizeof(struct gr_runtime)<=1944);CHECK(sizeof(((struct flan_scene_state*)0)->art)<=1944);
- path_and_idle();loss_sleep_cell();moving_seam();seam();demonstration();solo_right();
+ path_and_idle();paired_transition();loss_sleep_cell();moving_seam();seam();demonstration();solo_right();
  printf("%s %u checks, %u failures; game%zuB union%zuB display%zuB. Actual flan_display mainpath + two independent models/wires.\n",
  failures?"FAIL":"PASS",checks,failures,sizeof(struct gr_runtime),sizeof(((struct flan_scene_state*)0)->art),sizeof(struct flan_display));return !!failures;}

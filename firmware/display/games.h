@@ -43,13 +43,17 @@ static inline void flan_game_init(struct flan_game *g,unsigned mode,unsigned pai
   for(int row=0;row<5;++row)for(int col=0;col<cols;++col){
    int edge=col<cols/2?col:cols-1-col;
    if(row<2||edge>=row-2)g->state.ball.bricks[row]|=(uint16_t)(1u<<col);
-  }fg_serve(g,now,0);}
+  }
+  fg_serve(g,now,0);}
 }
 static inline void flan_game_input(struct flan_game *g,unsigned bits,uint32_t now){
  unsigned down=bits&~g->held;g->held=(uint16_t)bits;
  if(down&FG_RESET){unsigned mode=g->mode,pair=g->width==136;flan_game_init(g,mode,pair,now);g->held=(uint16_t)bits;g->running=g->played=1;return;}
  if(down&FG_ENTER){if(g->over){unsigned mode=g->mode,pair=g->width==136;flan_game_init(g,mode,pair,now);g->held=(uint16_t)bits;}g->running=g->played=1;g->cell_ms=now;}
- if(down&FG_PAUSE)g->running=!g->running&&!g->over;
+ if(down&FG_PAUSE){
+  g->running=!g->running&&!g->over;
+  if(g->running&&!g->played){g->played=1;g->cell_ms=now;}
+ }
  if(!g->mode){int dir=(down&(FG_UP|FG_W))?0:(down&(FG_RIGHT|FG_D))?1:(down&(FG_DOWN|FG_S))?2:(down&(FG_LEFT|FG_A))?3:-1;
   if(dir>=0&&!g->over){if((dir+2)%4!=g->state.snake.dir)g->state.snake.next=(uint8_t)dir;if(!g->running&&!(bits&FG_PAUSE))g->running=g->played=1;}}
 }
@@ -155,28 +159,31 @@ static inline void fg_paddle(uint8_t *p,int x,int y,int vertical,int ink){
 static inline int fg_sweep(uint32_t now,unsigned per_second,int range){
  int v=(int)((uint64_t)now*per_second/1000u%(unsigned)(2*range));return v<range?v:2*range-v;
 }
-/* Each lap has two detours. Their total depth stays constant so that
- * queries for the head, the tail and the next apple agree across laps. */
+/* Each side takes a different detour into its own part of the court.
+ * Opposite depths add to a constant. Even over a lap boundary the head,
+ * a fading tail and the next apple can be found from the clock alone. */
 static inline unsigned fg_route(int cols,unsigned step,int *dir){
- int span=cols-3,lap=2*(span+13)+10;
+ int span=cols-3,reach=cols>10?8:4,lap=2*(span+13+5+reach);
  unsigned round=step/lap;
- int i=(int)(step%lap),h=2+(round&1);
- for(int half=0;half<2;++half,h=5-h){
-  int sign=half?-1:1,x=half?cols-2:1,y=half?14:1;
-  int turn=1+(int)((round*7+half*3)%(span-4)),run=span/3;
-  if(turn+run>=span)turn=span-run-1;
-  if(i<span+2*h){
-   *dir=half?3:1;
-   if(i<turn)x+=sign*i;
-   else if(i<turn+h){x+=sign*turn;y+=sign*(i-turn);*dir=half?0:2;}
-   else if(i<turn+h+run){x+=sign*(i-h);y+=sign*h;}
-   else if(i<turn+2*h+run){x+=sign*(turn+run);y+=sign*(turn+2*h+run-i);*dir=half?2:0;}
-   else x+=sign*(i-2*h);
-   return (unsigned)(y*cols+x);
+ int i=(int)(step%lap),top=2+(round&1),right=1+(round*2+1)%(reach-1);
+ for(int edge=0;edge<4;edge++){
+  int vertical=edge&1,length=vertical?13:span;
+  int h=edge==0?top:edge==1?right:edge==2?5-top:reach-right;
+  if(i>=length+2*h){i-=length+2*h;continue;}
+  unsigned seed=(round+edge*37u)*2654435761u;
+  int run=vertical?2+(int)(seed>>31):cols>10?5+(int)((seed>>16)%5):2+(int)(seed>>31);
+  int turn=vertical?5+(run==2&&((seed>>23)&1)):2+(int)((seed>>8)%(span-run-3));
+  int along=i,in=0,heading=edge+1;
+  if(i>=turn){
+   if(i<turn+h){along=turn;in=i-turn;heading++;}
+   else if(i<turn+h+run){along=i-h;in=h;}
+   else if(i<turn+2*h+run){along=turn+run;in=turn+2*h+run-i;heading--;}
+   else along=i-2*h;
   }
-  i-=span+2*h;
-  if(i<13){*dir=half?0:2;return (unsigned)((y+sign*i)*cols+x+sign*span);}
-  i-=13;
+  *dir=heading&3;
+  int x=vertical?(edge==1?cols-2-in:1+in):(edge==0?1+along:cols-2-along);
+  int y=vertical?(edge==1?1+along:14-along):(edge==0?1+in:14-in);
+  return (unsigned)(y*cols+x);
  }
  return 0;
 }
@@ -236,7 +243,26 @@ static inline void fg_draw_ball(uint8_t *p,int x,int y,int ink){
  for(int yy=-2;yy<=2;++yy)for(int xx=-2;xx<=2;++xx)if(xx*xx+yy*yy<=5)fd_pixel(p,x+xx,y+yy,ink);
  fd_pixel(p,x-1,y-1,!ink);
 }
-static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned side,unsigned dark,uint32_t now){
+/* Keep the moving court clear. In solo the whole prompt fits in one header. */
+static inline void fg_prompt(uint8_t *p,int mode,int pair,int side,int ink){
+ if(!pair||!side){
+  const char *name=!mode?"SNAKE":mode==1?"REBOTE":"PONG";
+  int start=((pair?68:39)-((int)strlen(name)*6-1))/2;
+  fd_text(p,name,start,32,1,ink);
+  if(pair)for(int i=0;i<5;i++)fd_rect(p,start-9+i,31+i,1,9-2*i,ink);
+ }
+ if(!pair||side){
+  int x=pair?15:39,w=pair?37:27;
+  fd_rect(p,x+1,30,w-2,11,ink);fd_rect(p,x,31,w,9,ink);
+  if(pair)fd_text(p,"ENTER",x+4,32,1,!ink);
+  else{
+   /* 23-pixel ENTER, with narrower E and T on the single panel. */
+   static const uint32_t enter[]={0x745dde,0x444911,0x464911,0x65499e,0x44c914,0x444912,0x7449d1};
+   for(int y=0;y<7;++y)for(int i=0;i<23;++i)if(enter[y]&(1u<<(22-i)))fd_pixel(p,x+2+i,32+y,!ink);
+  }
+ }
+}
+static inline void fg_draw_status(uint8_t *p,const struct flan_game *g,unsigned side,unsigned dark,uint32_t now,const char *status){
  int off=g->width==136?side*68:0,ink=dark,paper=!ink,w=g->width,demo=!g->running&&!g->played&&!g->over;
  int ball_x=0,ball_y=0;
  /* Low rim and corner brackets leave the playing field open. */
@@ -244,20 +270,27 @@ static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned 
  for(int k=0;k<2;++k){int x=(k?w-2:1)-off;
   fd_stroke(p,x,46,x,142,ink);fd_stroke(p,x+(k?-1:1),45,x+(k?-1:1),49,ink);
   fd_stroke(p,x+(k?-1:1),139,x+(k?-1:1),143,ink);}
+ if(demo)fg_prompt(p,g->mode,w==136,side,ink);
  if(!g->mode){
-  if(g->width==136&&side){fd_text(p,"LONG",3,32,1,ink);fg_number(p,g->state.snake.length,35,32,1,ink);}
-  else{fg_apple(p,3,32,ink);fg_number(p,g->score[0],15,32,1,ink);}
+  if(!demo&&w==136&&side){fd_text(p,"LONG",3,32,1,ink);fg_number(p,g->state.snake.length,35,32,1,ink);}
+  else if(!demo){fg_apple(p,3,32,ink);fg_number(p,g->score[0],15,32,1,ink);}
   int cols=fg_cols(g),unused=0;
-  unsigned step=now/160u+4*(cols+15);
-  for(unsigned k=g->state.snake.length;k-->0;){int heading=g->state.snake.dir;
+  /* Start partway around the circuit so the tail has a history at t=0. */
+  unsigned step=demo?now/160u+4*(cols+15):0;
+  /* The demo retains a ninth segment as the apple travels to the tail. */
+  unsigned age=demo?step%13:13,length=g->state.snake.length+(age<=8);
+  for(unsigned k=length;k-->0;){int heading=g->state.snake.dir;
    unsigned c=demo?fg_route(cols,step-k,&heading):g->state.snake.cell[(g->state.snake.head+k)%384];int x=2+(c%cols)*6-off,y=47+(c/cols)*6;
    fd_rect(p,x,y,6,6,ink);fd_pixel(p,x,y,paper);fd_pixel(p,x+5,y+5,paper);
-   if(k){if(k%3==1)fd_stroke(p,x+1,y+1,x+3,y+1,paper);}
+   if(k){
+    if(demo&&k==age)fd_rect(p,x+2,y+2,2,2,paper);
+    else if(k%3==1)fd_stroke(p,x+1,y+1,x+3,y+1,paper);
+   }
    else{int d=heading;
     if(d%2){int eye_x=x+(d==1?3:1);fd_stroke(p,eye_x,y+1,eye_x+1,y+1,paper);fd_stroke(p,eye_x,y+4,eye_x+1,y+4,paper);}
     else{int eye_y=y+(d==2?3:1);fd_stroke(p,x+1,eye_y,x+1,eye_y+1,paper);fd_stroke(p,x+4,eye_y,x+4,eye_y+1,paper);}}
   }
-  unsigned c=demo?fg_route(cols,step+13-step%13,&unused):g->state.snake.food;int x=2+c%cols*6-off,y=47+c/cols*6;
+  unsigned c=demo?fg_route(cols,step+13-age,&unused):g->state.snake.food;int x=2+c%cols*6-off,y=47+c/cols*6;
   fd_rect(p,x-1,y-1,8,9,paper);fg_apple(p,x,y-1,ink);
  }else{
   int bat[2]={g->state.ball.paddle[0]/256,g->state.ball.paddle[1]/256};
@@ -265,15 +298,21 @@ static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned 
   ball_x=g->state.ball.x/256;ball_y=g->state.ball.y/256;
   if(demo)fg_demo_ball(w,g->mode==2,now,&ball_x,&ball_y,bat,removed);
   if(g->mode==2){
-   unsigned player=g->width==136?side:0;fd_text(p,player?"J2":"J1",4,32,1,ink);fg_number(p,g->score[player],45,29,2,ink);
-   if(g->width==68){fg_number(p,g->score[1],25,32,1,ink);}
+   if(!demo){
+    if(w==136){
+     fd_text(p,side?"J2":"J1",4,32,1,ink);fg_number(p,g->score[side],45,29,2,ink);
+    }else{
+     fd_text(p,"J1",2,32,1,ink);fg_number(p,g->score[0],17,32,1,ink);
+     fd_text(p,"CPU",35,32,1,ink);fg_number(p,g->score[1],57,32,1,ink);
+    }
+   }
    for(int y=48;y<141;y+=8)fd_rect(p,w/2-1-off,y,2,3,ink);
    for(int a=0;a<256;a+=2){if((a/8)%2)continue;fd_pixel(p,w/2-off+fd_sin(a)*20/256,94+fd_sin(a+64)*20/256,ink);}
    for(int side=0;side<2;++side)for(int y=65;y<125;y+=13)fd_stroke(p,(side?w-3:2)-off,y,(side?w-5:4)-off,y,ink);
    for(int i=0;i<2;++i)fg_paddle(p,(i?w-7:3)-off,bat[i]-10,1,ink);
   }else{
-   if(g->width!=136||!side)fg_number(p,g->score[0],4,32,1,ink);
-   if(g->width!=136||side){
+   if(!demo&&(w!=136||!side))fg_number(p,g->score[0],4,32,1,ink);
+   if(!demo&&(w!=136||side)){
     if(g->width==136)fd_text(p,"VIDAS",3,32,1,ink);
     for(int k=0;k<g->lives[0];++k){int x=48+k*6;fd_circle(p,x,34,2,ink);fd_pixel(p,x-1,33,ink);}
    }
@@ -291,15 +330,20 @@ static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned 
    for(int k=0;k<4;++k){int a=k*64+32,dx=fd_sin(a)*r/256,dy=fd_sin(a+64)*r/256;fd_stroke(p,x+dx,y+dy,x+dx+(dx>0?1:-1),y+dy+(dy>0?1:-1),ink);}}
   int x=ball_x-off,y=ball_y;
   if(g->running&&g->ms>=g->serve){fd_pixel(p,x-g->state.ball.vx/60,y-g->state.ball.vy/60,ink);fd_pixel(p,x-g->state.ball.vx/32,y-g->state.ball.vy/32,ink);}
-  if(!demo)fg_draw_ball(p,x,y,ink);
+  fg_draw_ball(p,x,y,ink);
  }
- if(!g->running){
-  const char *text=g->over?(g->mode==2?(g->over==1?"J1 GANA":"J2 GANA"):g->over==2?"GANASTE":"FIN"):g->played?"PAUSA":g->mode==0?"SNAKE":g->mode==1?"REBOTE":"PONG";
-  if(g->width==136&&side&&!g->over)text=g->played?"ESPACIO":"ENTER";
+ if(status&&!g->over&&!demo){
+  fd_rect(p,0,28,68,16,paper);fd_center(p,status,32,1,ink);
+ }else if(!g->running&&!demo){
+  const char *text=w==136&&side?"ESPACIO":"PAUSA";
+  if(g->over){
+   if(g->mode==2)text=g->over==1?"J1 GANA":w==68?"CPU GANA":"J2 GANA";
+   else text=g->over==2?"GANASTE":"FIN";
+  }
   int len=(int)strlen(text),box=len*6+8,x=(68-box)/2;
   fd_rect(p,x-1,92,box+2,15,paper);fd_rect(p,x,93,box,13,ink);fd_text(p,text,x+4,96,1,paper);
  }
- /* Keep the moving demonstration ball visible across the title. A real
-  * paused game retains its modal label above the stationary ball. */
- if(g->mode&&demo)fg_draw_ball(p,ball_x-off,ball_y,ink);
+}
+static inline void flan_game_draw(uint8_t *p,const struct flan_game *g,unsigned side,unsigned dark,uint32_t now){
+ fg_draw_status(p,g,side,dark,now,NULL);
 }

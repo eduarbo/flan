@@ -112,20 +112,67 @@ static void terrain(uint8_t *p, unsigned id, unsigned side, int ink, int camera,
     int progress=-28+(int)age*(width+56)/11200;
     for(int i=0;i<1+(int)(pass%3);++i){
         int x=(dir>0?progress:width-progress)-off-dir*10*i;
+        if(x < -5||x >= 73)continue;
         int y=39+(pass*13+id*21)%25+i*4+fd_sin(clock/(id?14:45)+i*53)*(id?8:3)/256;
         int beat=(clock/(id?137:216)+i)%3;
         if(id==0){
-            for(int k=-1;k<=1;k+=2)fd_stroke(p,x,y,x+k*3,y+(beat-1)*2,ink);
+            /* The wings pass in front of the crescent or sun. */
+            int tilt=beat-1;
+            if(tilt){
+                fd_rect(p,x-1,y-1,3,3,!ink);
+                fd_rect(p,x-3,y+tilt-1,7,3,!ink);
+                for(int k=-1;k<=1;k+=2)fd_rect(p,x+3*k-1,y+2*tilt-1,3,3,!ink);
+            }else fd_rect(p,x-4,y-1,9,3,!ink);
+            for(int k=-1;k<=1;k+=2)fd_stroke(p,x,y,x+k*3,y+tilt*2,ink);
         }else if(id==1){
+            fd_rect(p,x-2-beat,y-3,5+beat*2,6,!ink);
+            fd_rect(p,x-1,y+2,3,2,!ink);
             fd_rect(p,x,y-1,1,4,ink);
             for(int k=-1;k<=1;k+=2){
                 fd_stroke(p,x,y,x+k*(1+beat),y-2,ink);
                 fd_stroke(p,x,y,x+k*(1+beat),y+1,ink);
             }
         }else{
+            fd_rect(p,x-dir-4,y-2,9,4,!ink);
+            fd_rect(p,x-dir-2,y-beat-2,5,5+2*beat,!ink);
             fd_stroke(p,x-4*dir,y,x+2*dir,y,ink);
             fd_rect(p,x+dir,y-1,2,2,ink);
             for(int k=-1;k<=1;k+=2)fd_stroke(p,x,y,x-2*dir,y+k*(beat+1),ink);
+        }
+    }
+}
+/* Read the packed source columns once per layer. A strip of paper just
+ * outside the silhouette keeps clouds, pines and insects behind the pet.
+ * Stop that strip at the trail so the feet still touch the ground. */
+static void pet_sprite(uint8_t *p,const struct flan_pet *art,const uint8_t *plane,
+                       const uint8_t *mask,int ox,int oy,bool flip,bool dark){
+    int scale=art->scale;
+    for(int layer=dark?2:1;layer>=0;--layer){
+        for(int col=0;col<art->w;++col){
+            int x=ox+scale*(flip?art->w-1-col:col);
+            if(x+scale+layer<=0||x-layer>=68)continue;
+            int start=-1;
+            for(int row=0,bit=col;row<=art->h;++row,bit+=art->w){
+                if(row<art->h&&fd_bit(mask,bit)&&(layer||!fd_bit(plane,bit))){
+                    if(start<0)start=row;
+                    continue;
+                }
+                if(start<0)continue;
+                int y=oy+start*scale,h=(row-start)*scale;
+                if(layer==2){
+                    int bottom=y+h+2;
+                    if(bottom>TRAIL_Y)bottom=TRAIL_Y;
+                    fd_rect(p,x-2,y-2,scale+4,bottom-y+2,0);
+                }else if(layer==1&&dark){
+                    /* One pixel along each normal, leaving the corners open. */
+                    fd_rect(p,x-1,y,scale+2,h,1);
+                    fd_rect(p,x,y-1,scale,h+2,1);
+                }else if(layer==1){
+                    int bottom=y+h<TRAIL_Y?y+h+1:y+h;
+                    fd_rect(p,x-1,y-1,scale+2,bottom-y+1,1);
+                }else fd_rect(p,x,y,scale,h,0);
+                start=-1;
+            }
         }
     }
 }
@@ -143,6 +190,7 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
         /* A different design cannot render the missing half of this actor. */
         bool left=duo->relay?right_panel(s):id==1;
         place=flan_pet_play(duo,34,left?30:38,now-duo->toss_ms);
+        if(gate_closing(duo,now-duo->toss_ms))place.left=id==1;
     }
     bool staged=span||playing;
     bool moving=staged?place.pose:awake&&s->active&&key_age<1200;
@@ -160,7 +208,7 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
     unsigned frame=art->starts[pose]+(awake?index:0);
     size_t bytes=(art->w*art->h+7)/8;
     fd_decode(art->data,art->offsets,frame,plane,bytes*2);
-    int width=art->w*art->scale,height=art->h*art->scale;
+    int width=art->w*art->scale;
     int jump=jumping?fd_sin((int)(action_age*128/jump_ms))*(id==0?11:id==1?10:17)/256:0;
     /* The running sheets include up to 12 px of air. Keep a small spring
      * between footfalls, not a second jump on top of the first. */
@@ -172,28 +220,22 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
     int camera=span?0:(int)((travel>>8)%50000)*(id==1?-1:1);
     terrain(p,id,right_panel(s),s->dark,camera,span,awake?clock:0);
     bool flip=place.left!=(id==1);
+    /* Jump in front of the travelling snake, keeping the silhouette whole. */
+    bool gate=playing&&(place.trick==GATE||gate_closing(duo,now-duo->toss_ms));
+    if(gate)prize_draw(p,duo,&place,now,span?off:-1,s->dark,id,0,0);
     if(ox+width<=0||ox>=68){
         if(!playing){
-            fd_rect(p,22,74,24,1,s->dark);
-            for(int i=0;i<5;++i)fd_rect(p,ox<0?22+i:45-i,74-i,1,2*i+1,s->dark);
+            /* Between the far ridge and the flowers along the trail. */
+            int y = TRAIL_Y - 17;
+            fd_rect(p,22,y,24,1,s->dark);
+            for(int i=0;i<5;++i)fd_rect(p,ox<0?22+i:45-i,y-i,1,2*i+1,s->dark);
         }
     }else{
         int shadow=14-(jump+drop)/2;
         fd_rect(p,centre-shadow,TRAIL_Y+1,2*shadow,1,s->dark);
     }
-    for(int y=-1;y<=height;++y)for(int x=-1;x<=width;++x){
-        bool inside=x>=0&&x<width&&y>=0&&y<height;
-        int u=flip?width-1-x:x;
-        int n=inside?(y/art->scale)*art->w+u/art->scale:0;
-        bool covered=inside&&fd_bit(plane+bytes,n),edge=false;
-        if(s->dark&&!covered){
-            static const int around[4][2]={{0,-1},{-1,0},{1,0},{0,1}};
-            for(int k=0;k<4;++k){int xx=x+around[k][0],yy=y+around[k][1];
-                if(xx>=0&&xx<width&&yy>=0&&yy<height)edge|=fd_bit(plane+bytes,(yy/art->scale)*art->w+(flip?width-1-xx:xx)/art->scale);}
-        }
-        if(covered||edge)fd_pixel(p,ox+x,oy+y,edge||fd_bit(plane,n));
-    }
-    if(playing){
+    pet_sprite(p,art,plane,plane+bytes,ox,oy,flip,s->dark);
+    if(playing&&!gate){
         int dir=place.left?-1:1;
         int mx=centre+dir*(id==0?18:id==1?17:10),my=oy+(id==0?20:id==1?46:34);
         if(moving&&id==0){mx=centre+dir*30;my=oy+22;}
@@ -207,7 +249,6 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
         }
         prize_draw(p,duo,&place,now,span?off:-1,s->dark,id,mx,my);
     }
-    flan_metric_line(p,s,false);
 }
 static unsigned isqrt(unsigned n){
     unsigned root=0,bit=1u<<20;while(bit>n)bit>>=2;
@@ -262,12 +303,21 @@ static void eyes(uint8_t *p,const struct flan_input *s,const struct flan_duo *du
         /* Fixate on one moving object. In a split view each pupil has a
          * different angle, even when the prize is on the other display. */
         int dir=duo->toss_from<68?1:-1;
-        struct relay_point a=in_flight(duo,68-dir*17,68+dir*(pair?34:17),now-duo->toss_ms);
+        struct relay_path path=relay_path(s,dir);
+        struct relay_point a=in_flight(duo,path.from,path.to,now-duo->toss_ms);
         int x=a.x-flan_world_x(s->side);
-        dy=fd_clamp((a.y-86)/2,-13,13);
-        if(pair)eye(p,s,34,86,27,40,fd_clamp((x-34)/2,-13,13),dy,0,squint,focus);
+        int y=relay_y(a.y,path.lane);
+        dy=path.lane==LANE_SKY||path.lane==LANE_SURFACE?
+            -8-(relay_y(89,path.lane)-y)*2/3:fd_clamp((y-86)/2,-13,13);
+        if(pair){
+            /* Give the incoming arc room above the tall eye. Keep its
+             * lower edge fixed and stay tucked through a chained catch. */
+            int t=now-duo->toss_ms;
+            int tuck=glide(0,5,duo->catch_age||t>1600?3200-t:t,250);
+            eye(p,s,34,86+tuck,27,40-tuck,fd_clamp((x-34)/2,-10,10),dy,0,squint,focus);
+        }
         else for(int cx=17;cx<68;cx+=34)
-            eye(p,s,cx,86,14,30,fd_clamp((x-cx)/3,-6,6),dy/2,0,squint,focus);
+            eye(p,s,cx,86,14,30,fd_clamp((x-cx)/3,-5,5),dy/2,0,squint,focus);
     }else{
         if(play){
             int a=(int)(now-duo->toss_ms)/(duo->prize&1?6:10);
@@ -309,10 +359,28 @@ static void sand_pan(uint8_t *p,const struct flan_sand *sand,unsigned mass,int h
         fd_pixel(p,x,y,fg);
     }
 }
+/* One decimal in at most five columns, even for a full pan. */
+static unsigned balance_label(char *b, unsigned tenths) {
+    unsigned n = 0;
+    if (tenths >= 1000) {
+        memcpy(b, "100%", 4);
+        return 4;
+    }
+    if (tenths >= 100) b[n++] = '0' + tenths / 100;
+    b[n++] = '0' + tenths / 10 % 10;
+    b[n++] = '.';
+    b[n++] = '0' + tenths % 10;
+    b[n++] = '%';
+    return n;
+}
+
 static __attribute__((noinline)) void seesaw(uint8_t *p,const struct flan_input *s,const struct flan_duo *duo,const struct flan_motion *motion,const struct flan_sand *sand,uint32_t now){
     int fg=s->dark,pair=duo&&s->shared==2,origin=pair?flan_world_x(right_panel(s)):0;
     unsigned mass[2];flan_sand_mass(sand,now,mass);
-    unsigned total=mass[0]+mass[1],share=total?(mass[0]*100+total/2)/total:50;
+    /* Even 400 vs 399 grains moves the wide beam. Tenths distinguish
+     * every unequal load without rounding the two halves separately. */
+    unsigned total = mass[0] + mass[1];
+    unsigned share = total ? (mass[0] * 1000 + total / 2) / total : 500;
     int pivot=pair?68:34,span=pair?68:31,drop=balance_round(((int)motion->tilt-50)*(pair?16:8),50),beam=108;
     for(int hand=0;hand<2;++hand){int wx=pair?flan_world_center(hand):hand?52:15;
         int cy=beam+balance_round(drop*(pivot-wx),span)-7;
@@ -321,9 +389,21 @@ static __attribute__((noinline)) void seesaw(uint8_t *p,const struct flan_input 
     for(int x=pair?0:3;x<(pair?68:65);++x)fd_rect(p,x,beam+balance_round(drop*(pivot-x-origin),span)-1,1,3,fg);
     for(int y=beam+2;y<=137;++y){int half=(y-beam-2)*(pair?17:11)/27;fd_rect(p,pivot-origin-half,y,2*half+1,1,fg);}
     fd_stroke(p,pivot-origin-20,140,pivot-origin+20,140,fg);
-    char b[8];unsigned mine=pair&&right_panel(s)?100-share:share;snprintf(b,sizeof(b),"%u%%",mine);
-    fd_center(p,b,33,2,fg);
-    if(!pair){fd_text(p,"L",10,56,1,fg);fd_text(p,"R",53,56,1,fg);}
+    char b[12];
+    if (pair) {
+        unsigned n = balance_label(b, right_panel(s) ? 1000 - share : share);
+        b[n] = 0;
+        fd_center(p, b, 33, 2, fg);
+    } else {
+        /* Keep both percentages above their pans on either physical screen. */
+        memset(b, ' ', 11);
+        balance_label(b + (share < 100 || share == 1000), share);
+        balance_label(b + 6, 1000 - share);
+        b[11] = 0;
+        fd_tall(p, b, 33, 1, 2, fg);
+        fd_text(p, "L", 10, 56, 1, fg);
+        fd_text(p, "R", 53, 56, 1, fg);
+    }
 }
 /* Each of this half's keys where it sits, shaded by how much it has been used, and under them each
  * finger's load: pinky, ring, middle, index (two columns) and thumb, from the outside in. 12 px keys,
@@ -420,7 +500,7 @@ static void magi_right(uint8_t *p,const struct flan_input *s){
     }
     fd_text(p,"AVG",4,104,1,fg);snprintf(b,sizeof b,"%u",average);
     fd_text(p,b,63-((int)strlen(b)*6-1),104,1,fg);
-    fd_text(p,"KEYS",41,116,1,fg);
+    fd_text(p,s->keys==1?"KEY":"KEYS",s->keys==1?47:41,116,1,fg);
     unsigned val=s->keys;
     if(val<10000u)snprintf(b,sizeof b,"%u",val);
     else{unsigned unit=0;while(val>=1000u){val/=1000u;++unit;}snprintf(b,sizeof b,"%u%c",val,"KMG"[unit-1]);}
@@ -429,28 +509,80 @@ static void magi_right(uint8_t *p,const struct flan_input *s){
         if(at>=0&&s->history[at]>0&&s->history[at]>=average)fd_rect(p,4+i*8,140,5,4,fg);}
 }
 
+static int sin16(uint16_t a){
+    int n=a>>8,lo=fd_sin(n);
+    return lo*256+(fd_sin(n+1)-lo)*(a&255);
+}
+static int topo_height(int x, int y, int offset) {
+    /* All Q4 squared radii here are below 2^22. Three integer Newton
+     * steps from the next power of two leave at most one unit to correct. */
+    unsigned n = (unsigned)(x*x+y*y);
+    if (!n) return offset;
+    unsigned r = 1u << ((33u - __builtin_clz(n)) / 2u);
+    r = (r+n/r)/2;
+    r = (r+n/r)/2;
+    r = (r+n/r)/2;
+    return (int)(r - (r*r > n)) + offset;
+}
 /* Original radial contours from the first C port (a7dec15). Keep their broad
  * bands and central readouts; use continuous time rather than a 16-second reset. */
 static __attribute__((noinline)) void topo(uint8_t *p,const struct flan_input *s,uint32_t phase){
-    int fg=s->dark,bg=!fg,side=right_panel(s),bottom=flan_content_bottom(s);
-    int shift=(int)(phase/67u)+side*57;
+    int fg=s->dark,side=right_panel(s),bottom=flan_content_bottom(s);
+    int shift=(int)(phase/67u%256u)+side*57;
     /* Q4 coordinates keep the original field continuous between native pixels. */
     int cx=34*16+10*fd_sin(shift)/16;
     int cy=8*fd_sin((int)(phase/96u)+side*40+64)/16;
     int drift=(int)((phase%3020u)*16u/302u)+side*42;
-    int16_t column[68],previous[68];
-    for(int x=0;x<68;++x)column[x]=7*fd_sin(x*448/100+shift)/16+480-drift;
+    int16_t column[68];
+    uint8_t previous[68];
+    /* Fractional steps keep nearly vertical or horizontal curves from
+     * sprouting teeth as they move through the edge of a panel. */
+    for(int x=0;x<68;++x)column[x]=7*sin16(x*1147+shift*256)/4096+480-drift;
+    /* Overlap the two hills at the common edge and ease between their
+     * heights across 16 columns on each side, before drawing contours. */
+    bool pair=s->shared==2;
+    int turn=shift+(side?-57:57);
+    int peer_x=34*16+10*fd_sin(turn)/16;
+    int peer_y=8*fd_sin((int)(phase/96u)+(1-side)*40+64)/16;
+    int16_t peer_col[16];
+    uint8_t weight[16];
+    if(pair)for(int d=0;d<16;++d){
+        int u=side?67+d:-d,k=16-d;
+        peer_col[d]=7*sin16(u*1147+turn*256)/4096+480-drift+(side?42:-42);
+        weight[d]=(k*k*(48-k)+32)/64; /* smoothstep, Q8 */
+    }
     /* Adjacent level crossings form connected native contours, including steep slopes. */
     for(int y=FLAN_HEADER_ROWS-1;y<bottom;++y){
         int yy=(y-80)*288/25-cy,left=0;
-        int vertical=5*fd_sin(y*367/100-shift+64)/16;
+        int vertical=5*sin16(y*940+(64-shift)*256)/4096;
+        int peer_v=pair?5*sin16(y*940+(64-turn)*256)/4096:0;
+        /* Skip the opaque plate interior. Keep its last row and column
+         * for the next crossing test outside the plate. */
+        bool covered=side?(y>=66&&y<91):(y>=54&&y<107);
         for(int x=0;x<68;++x){
-            int xx=x*16-cx;
-            int level=((int)isqrt((unsigned)(xx*xx+yy*yy))+column[x]+vertical)/160;
+            if(covered&&x==(side?8:4))x=side?59:63;
+            int h=topo_height(x*16-cx,yy,column[x]+vertical);
+            int d=side?x:67-x;
+            if(pair&&d<16){
+                int peer=topo_height((x+(side?67:-67))*16-peer_x,
+                                     (y-80)*288/25-peer_y,peer_col[d]+peer_v);
+                h=(h*256+(peer-h)*weight[d]+128)/256;
+            }
+            int level=h/160;
             if(y>=FLAN_HEADER_ROWS&&((x&&level!=left)||level!=previous[x]))fd_pixel(p,x,y,fg);
             previous[x]=left=level;
         }
     }
+}
+/* Contours, bubbles and visiting actors pass behind the instrument. */
+void flan_instrument_draw(uint8_t *p,const struct flan_input *s){
+    int side=right_panel(s),fg=s->dark,bg=!fg;
+    if(s->design==FLAN_PLASMA&&!side){
+        int width=s->wpm>=100?42:s->wpm>=10?30:26,x=34-width/2;
+        fd_rect(p,x-2,65,width+4,43,bg);fd_box(p,x,67,width,39,fg);
+        wpm_readout(p,s,70,3,fg);
+    }
+    if(s->design!=FLAN_TOPO)return;
     if(!side){
         fd_rect(p,4,54,60,54,bg);fd_box(p,4,54,60,54,fg);
         const char *name=flan_layer_label(s);fd_tall(p,name,61,strlen(name)>5?1:2,4,fg);
@@ -470,10 +602,6 @@ static bool life_cell(const struct flan_world *world,unsigned side,int x,int y){
  * and escape bands. F(v)=p+v+v²/(L²-L) makes f(F(v/L)) agree with F(v)
  * through second order. No shrinking pixel increments or frame history. */
 struct spiral { int16_t cr,ci,pr,pi,ar,ai,angle,end; };
-static int sin16(uint16_t a){
-    int n=a>>8;
-    return fd_sin(n)*256+(fd_sin(n+1)-fd_sin(n))*(a&255);
-}
 static void julia(uint8_t *p,const struct flan_input *s,uint32_t time,bool pair,unsigned dial){
     /* c and p in Q14, quadratic term in Q10, arg L in turns/65536,
      * final pixel pitch = round(.09 * 2^22 / (68 * |L|)). */
@@ -558,7 +686,6 @@ void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint
                 int dx=x-34,span=gain*(729-dx*dx)/729;
                 int y=80+wave*span/256;
                 if(x>8)fd_stroke(p,x-1,last,x,y,fg);last=y;}
-            flan_metric_line(p,s,false);
         }
         /* A key of this hand pings where it sits on the scope: columns around, rows out from the
          * centre; a blip, and a ring that thins as it spreads. */
@@ -574,18 +701,16 @@ void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint
             }}
     }else if(s->design==FLAN_PLASMA){
         uint32_t time=t+(right_panel(s)?3100u:0u);
-        const int centres[][3]={{24+12*fd_sin((int)(time/38u & 255u))/256,53+23*fd_sin((int)(time/42u & 255u)+64)/256,324},
-            {41+12*fd_sin((int)(time/51u & 255u)+81)/256,96+23*fd_sin((int)(time/36u & 255u)+64)/256,441},
-            {32+20*fd_sin((int)(time/70u & 255u)+64)/256,76+45*fd_sin((int)(time/61u & 255u))/256,169}};
-        int px=motion->x, py=motion->y, pw=motion->level*9;
+        /* Leave room for the combined contour when a keystroke pulls
+         * two drops against the same edge. Keep all work per frame. */
+        const int centres[][3]={{32+11*fd_sin((int)(time/38u & 255u))/256,56+9*fd_sin((int)(time/42u & 255u)+64)/256,289},
+            {35+10*fd_sin((int)(time/51u & 255u)+81)/256,125+14*fd_sin((int)(time/36u & 255u)+64)/256,361},
+            {33+14*fd_sin((int)(time/70u & 255u)+64)/256,89+43*fd_sin((int)(time/61u & 255u))/256,169}};
+        int px=34+(motion->x-34)*7/12,py=motion->y,pw=motion->level*6;
         for(int y=FLAN_HEADER_ROWS;y<FLAN_CONTENT_END;++y)for(int x=1;x<67;++x){unsigned value=0;
             for(int i=0;i<3;++i){int dx=x-centres[i][0],dy=y-centres[i][1];value+=centres[i][2]*256/(8+dx*dx+dy*dy);}
             if(pw){int dx=x-px,dy=y-py;value+=(unsigned)pw*256/(8+dx*dx+dy*dy);}
             if((value>486&&value<1075)||(value>=1075&&(x+y)%4==0))fd_pixel(p,x,y,fg);
-        }
-        if(!right_panel(s)){
-            fd_rect(p,10,60,48,56,bg);fd_box(p,12,62,44,52,fg);
-            wpm_readout(p,s,69,4,fg);
         }
     }else if(s->design==FLAN_LIFE){
         /* This display's land of the world: 22 of its 44 columns. Before there is a world, its first. */

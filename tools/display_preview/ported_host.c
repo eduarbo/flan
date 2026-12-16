@@ -57,7 +57,7 @@ int display_blanking_off(const struct device *dev) { (void)dev; return 0; }
 static lv_disp_draw_buf_t draw;
 static lv_disp_drv_t driver;
 static struct lvgl_disp_data display;
-/* 0-17 as before; then shared, the message (clock, left hand, right hand, layer, sticks), the shared
+/* 0-17 as before; then shared, the message (clock, left hand, right hand, layer + peer design in bits 8–15, sticks), the shared
  * clock less this half's, the heat of 18 keys as nibbles in three words, the last key, what the
  * message asks of the automaton, and what the cell watch found (cell.h). 31-40 the layers' short
  * names; 41 the header (header.h): bit 0 no cell reading, 1 a charge known to run, 2 the percentage
@@ -117,6 +117,12 @@ const uint8_t *flan_ported_render(int configured) {
     struct flan_input s = flan_preview_input(v, !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL));
     s.pet_stage = pet_preview == 255 ? otter_stage(&pet_progress) : pet_preview;
     s.game_pair=game_pair;
+#ifndef __EMSCRIPTEN__
+    /* A disconnected panel uses a compact scene but keeps the paired board
+     * for a paused game, as flan_sync_pair does on the keyboard. */
+    if (s.shared && !s.link && s.design == s.sync.peer_design && flan_design_is_game(s.design))
+        s.game_pair=2;
+#endif
     s.pet_command = pet_command; s.pet_command_serial = pet_serial;
     if (configured) {
         s.design = CONFIG_FLAN_DISPLAY_DESIGN; s.dark = IS_ENABLED(CONFIG_FLAN_DISPLAY_DARK); s.keymap = IS_ENABLED(CONFIG_FLAN_KEYMAP_EDUARBO);

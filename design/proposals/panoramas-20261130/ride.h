@@ -31,7 +31,7 @@ static int ride_town(int wx,int h){
  if(region>=16&&region<19)return h<2||(side==7&&h<5);
  if(region==9||region==22){int off=side>4?side-4:4-side;
   if(h<15)return side>7?0:h>=7&&h<=10&&side<=1?2:1;
-  return off<=2&&h<36-off*9;
+  return off<=2&&h<30-off*6;
  }
  unsigned kind=n%6;int wall=11+(int)(n>>4)%9,half=6+(int)(n>>8)%2;
  if(kind==3)return (side<1&&h<9)||u*u+(h-14)*(h-14)<=30;
@@ -96,7 +96,7 @@ static void ride_cyclist(struct ride *r,const struct ride_bike *k){
 }
 static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int speed,bool pair){
  if(!pair)ctx->ox=0;
- struct ride r={.ctx=ctx,.scroll=(int)(t/48u),.sun_x=pair?104:50,.sun_y=pair?47:45,.wall=wall,
+ struct ride r={.ctx=ctx,.scroll=(int)(t/48u),.sun_x=pair?104:50,.sun_y=42,.wall=wall,
   .q=fd_clamp((speed-(int)RIDE_CALM)*256/(int)(RIDE_PEAK-RIDE_CALM),0,256)};
  int ink=ctx->ink,x0=ctx->ox,x1=x0+68,ground=88,q=r.q;
  /* Rings leave the sun and travel outwards. At rest there are none; they
@@ -109,14 +109,15 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
   if(!on&&ink)on=noise((unsigned)x*131u+(unsigned)y*7919u)%211==0;
   dot(ctx,x,y,on?ink:!ink);
  }
- for(int k=0;k<8;++k){int a=(int)(wall/40u)+k*32,near=10,tip=13+q/40;
+ for(int k=0;k<8;++k){int a=(int)(wall/40u)+k*32,near=10,tip=13;
   line(ctx,r.sun_x+wave(a+64,near),r.sun_y+wave(a,near),r.sun_x+wave(a+64,tip),r.sun_y+wave(a,tip),ink);
  }
  if(ink){oval(ctx,r.sun_x,r.sun_y,7,7,16);oval(ctx,r.sun_x+3,r.sun_y-2,6,6,0);}
  else{oval(ctx,r.sun_x,r.sun_y,7,7,0);ring(ctx,r.sun_x,r.sun_y,7,7,ink);}
  /* The town is solid and far away. It sways from its footing like weed in a
-  * current, a wave of it passing from house to house. */
- for(int h=0;h<40;++h)for(int x=x0;x<x1;++x){
+  * current, a wave of it passing from house to house. The tallest spire
+  * reaches h=29+2, leaving y=56 clear below the rotating rays. */
+ for(int h=0;h<32;++h)for(int x=x0;x<x1;++x){
   int lean=wave((int)(wall/9u)+h*5+x*2,q*h/1800),bob=wave((int)(wall/13u)+x*4,q/90);
   int kind=ride_town(x+r.scroll/3+lean+17*4096,h+bob);
   /* By day the town is ink with paper windows; at night it is dusk-grey with lit ones. */
@@ -137,10 +138,20 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
  }
  /* Afterimages trail the rider once things are strange enough. */
  int at=pair?38:14;
- for(int g=2;g>0;--g)if(q>85+g*65){struct ride_bike ghost=ride_bike(&r,at-g*13);ghost.color=ink;ghost.ghost=1;ride_cyclist(&r,&ghost);}
+ if(q>150){
+  struct ride_bike ghost=ride_bike(&r,at-19);
+  ghost.color=ink;ghost.ghost=1;ride_cyclist(&r,&ghost);
+  if(q>215)for(int j=0;j<3;++j){
+   int x=at-24-j*4,y=ghost.y-3-j*7;
+   line(ctx,x,y,x-5-j*3,y,ink);
+  }
+ }
  struct ride_bike bike=ride_bike(&r,at);
  /* A paper margin keeps the dark figure whole in front of the dark town. */
  static const int8_t margin[4][2]={{1,0},{-1,0},{0,1},{0,-1}};
  bike.color=!ink;for(int i=0;i<4;++i){bike.dx=margin[i][0];bike.dy=margin[i][1];ride_cyclist(&r,&bike);}
  bike.dx=bike.dy=0;bike.color=ink;ride_cyclist(&r,&bike);
+ /* A short contact patch follows the actual lane under each tire. */
+ for(int hub=at;hub<=at+21;hub+=21)for(int x=hub-3;x<=hub+3;++x)
+  dot(ctx,x,ride_road(&r,x)+2,ink);
 }

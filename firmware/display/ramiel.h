@@ -26,10 +26,10 @@ static void ramiel_vertex(int form,int i,int open,int spin,int m[3]){
     case RAM_LANCE:
         a[0]=base[0]*2/5;a[2]=base[2]*2/5;a[1]=base[1]*3/2;
         if(v==3){a[0]=sx*23;a[2]=sz*23;a[1]=sy*8;}break;
-    case RAM_DRILL:{int angle=(base[1]+60)*2+spin;
-        a[0]=(base[0]*COS(angle)+base[2]*SIN(angle))/384;
-        a[2]=(base[2]*COS(angle)-base[0]*SIN(angle))/384;
-        a[1]=base[1]*4/3;break;}
+    case RAM_DRILL:
+        /* Turn the whole mesh. Interpolating opposite tips through the
+         * centre used to erase the equator halfway through a turn. */
+        a[0]=base[0]*2/3;a[2]=base[2]*2/3;a[1]=base[1]*4/3;break;
     default:break;
     }
     for(int k=0;k<3;++k)m[k]=base[k]+(a[k]-base[k])*open/256;
@@ -46,6 +46,8 @@ static int ramiel_face(int form,int f,uint8_t ids[4]){
 }
 static void ramiel_mesh(struct flan_stage *c,int form,int open,int spin){
     int n=form==RAM_CROSS?48:32;
+    int yaw=c->yaw;
+    if(form==RAM_DRILL)c->yaw+=spin;
     for(int i=0;i<n;++i){int m[3],w[3];
         if(form==RAM_CROSS){int arm=i/8,axis=arm/2,sign=arm&1?-1:1,v=i%8;
             for(int k=0;k<3;++k){int edge=v&(1<<k)?1:-1;
@@ -60,6 +62,7 @@ static void ramiel_mesh(struct flan_stage *c,int form,int open,int spin){
         turn(c,m,w);w[1]+=c->bob;
         for(int k=0;k<3;++k)c->mesh->vertices[i][k]=(int8_t)fd_clamp(w[k],-127,127);
     }
+    c->yaw=yaw;
 }
 /* CROSS unfolds non-coplanar faces. Their triangles share the same mesh as
  * the shadow; each arm's centre gives the outward normal after mirroring. */
@@ -122,7 +125,7 @@ static void ramiel_cross_facets(uint8_t *p,struct flan_stage *c,int ink){
                 if(depth<c->mesh->blend[index])continue;
                 c->mesh->blend[index]=(uint8_t)depth;
                 int outline=0;for(int k=0;k<3;++k)if(k!=diagonal&&w[k]<=edge[k])outline=1;
-                fd_pixel(p,x,y,outline?ink:lit(x,y,level));
+                raster_pixel(p,x,y,outline?ink:lit(x,y,level));
             }
         }
     }
@@ -182,24 +185,43 @@ static int ramiel_hit_age(const struct ramiel_battle *b){
     if(b->gun_at>=0&&b->phase>=b->gun_at+200&&b->gun_at+200>latest)latest=b->gun_at+200;
     return b->phase-latest;
 }
-static int ramiel_form(const struct ramiel_battle *b,int *open){
+static int ramiel_form(const struct ramiel_battle *b,int *open,int *spin){
     static const uint8_t opening[]={RAM_SPLIT,RAM_CROSS,RAM_HOURGLASS};
     static const uint8_t defense[]={RAM_PANELS,RAM_CROWN,RAM_FAN};
     static const uint8_t attack[]={RAM_STAR,RAM_LANCE,RAM_DRILL};
-    int age=-1,duration=0,form=RAM_CLOSED;
-    if(b->kind==2&&b->phase>=700&&b->phase<2250){form=attack[b->round];age=b->phase-700;duration=1550;}
-    else if(b->phase>=b->first_hit-650&&b->phase<b->last_hit+500){form=defense[(b->seed>>18)%3];age=b->phase-(b->first_hit-650);duration=b->last_hit-b->first_hit+1150;}
-    else if(b->phase>=b->charge_at&&b->phase<b->fire_at+(b->shots-1)*b->shot_gap+b->beam_hold+650){
-        form=attack[b->round];age=b->phase-b->charge_at;duration=b->fire_at-b->charge_at+(b->shots-1)*b->shot_gap+b->beam_hold+650;
-    }else if(b->phase>=300&&b->phase<b->first_hit-700){form=opening[(b->seed>>22)%3];age=b->phase-300;duration=b->first_hit-1000;}
-    *open=age<0?0:fd_smooth(fd_clamp(age<550?age:age>duration-350?duration-age:550,0,550)*256/550);
+    int start,end,form,fold=350;
+    int intro=b->kind==2?2250:300;
+    int recover=b->last_hit+500;
+    if(recover>b->charge_at)recover=b->charge_at;
+    int finish=b->fire_at+(b->shots-1)*b->shot_gap+b->beam_hold+650;
+    *spin=b->phase/20;
+    if(b->kind==2&&b->phase>=700&&b->phase<2250){
+        form=attack[b->round];start=700;end=2250;
+    }else if(b->phase>=intro&&b->phase<b->first_hit-700){
+        form=opening[(b->seed>>22)%3];start=intro;end=b->first_hit-700;
+    }else if(b->phase>=b->first_hit-650&&b->phase<recover){
+        form=defense[(b->seed>>18)%3];start=b->first_hit-650;end=recover;
+        if(end-b->last_hit<400)fold=end-b->last_hit-50;
+    }else if(b->phase>=b->charge_at&&b->phase<finish){
+        form=attack[b->round];start=b->charge_at;end=finish;
+    }else{
+        *open=0;
+        return RAM_CLOSED;
+    }
+    /* Each pose leaves the same octahedron the next one starts from. */
+    int rise=(b->phase-start)*256/550,fall=(end-b->phase)*256/fold;
+    *open=fd_smooth(rise<fall?rise:fall);
+    if(form==RAM_DRILL){
+        int duration=end-start,quarters=(duration+640)/1280;
+        *spin=((b->phase-start)*quarters*64+duration/2)/duration;
+    }
     return form;
 }
 /* Prepare once: the same posed vertices cast the shadow and draw the crystal. */
 static int ramiel_prepare(struct flan_stage *c,const struct ramiel_battle *b){
-    int open,form=ramiel_form(b,&open);
+    int open,spin,form=ramiel_form(b,&open,&spin);
     if(form==RAM_CLOSED)place(c,OCTA);
-    else ramiel_mesh(c,form,open,b->phase/20);
+    else ramiel_mesh(c,form,open,spin);
     /* Keep every form whole in its panel. The camera tracks its centre. */
     int radius=0,n=form==RAM_CLOSED?6:form==RAM_CROSS?48:32;
     for(int i=0;i<n;++i){int x,y;int8_t *v=c->mesh->vertices[i];
@@ -219,8 +241,94 @@ static void ramiel_shadow(uint8_t *p,struct flan_stage *c,int form,int dark){
         fill(p,c->mesh->hx,c->mesh->hy,n,dark?0:3,-1,c->top,c->bottom,NULL);
     }
 }
+/* Separate each moving piece from the skyline. Mark each edge once in
+ * the idle blend buffer, then clear a narrow border before shading.
+ * The depth pass is free to reuse that same buffer for the cross. */
+static __attribute__((noinline)) int ramiel_gap(uint8_t *p, struct flan_stage *c, int form, int ink) {
+    uint8_t *mask = c->mesh->blend;
+    memset(mask, 0, FLAN_FRAME_BYTES);
+    int outer = 0;
+    int left = 68, right = -1, top = c->bottom, bottom = c->top;
+    if (form == RAM_CLOSED) {
+        outer = hull(c, 0, corners(OCTA), c->mesh->hx, c->mesh->hy);
+        trace_hull(mask, c, outer, 1);
+        for (int i = 0; i < outer; ++i) {
+            int x = (c->mesh->hx[i]+8)>>4, y = (c->mesh->hy[i]+8)>>4;
+            if (x < left) left = x;
+            if (x > right) right = x;
+            if (y < top) top = y;
+            if (y > bottom) bottom = y;
+        }
+    } else {
+        int count = form == RAM_CROSS ? 6 : 8;
+        int size = form == RAM_CROSS ? 8 : 4;
+        for (int piece = 0; piece < count; ++piece) {
+            int16_t *xs = c->mesh->hx, *ys = c->mesh->hy;
+            for (int i = 0; i < size; ++i) {
+                const int8_t *v = c->mesh->vertices[piece*size+i];
+                int x, y;
+                screen(c, v[0], v[1], v[2], &x, &y);
+                xs[i] = (x+8)>>4;
+                ys[i] = (y+8)>>4;
+                if (xs[i] < left) left = xs[i];
+                if (xs[i] > right) right = xs[i];
+                if (ys[i] < top) top = ys[i];
+                if (ys[i] > bottom) bottom = ys[i];
+                for (int j = 0; j < i; ++j) {
+                    /* Tetrahedra need all six edges. Boxes also need their face diagonals. */
+                    int bits = i ^ j;
+                    if (size == 8 && (bits == 7 || (i & j) != j)) continue;
+                    line(mask, xs[j], ys[j], xs[i], ys[i], 1, c->top, c->bottom);
+                }
+            }
+        }
+        if (form == RAM_PANELS || form == RAM_HOURGLASS || form == RAM_CROWN) {
+            int x, y;
+            screen(c, 0, c->bob, 0, &x, &y);
+            x >>= 4; y >>= 4;
+            fd_circle(mask, x, y, 2, 1);
+            if (x-2 < left) left = x-2;
+            if (x+2 > right) right = x+2;
+            if (y-2 < top) top = y-2;
+            if (y+2 > bottom) bottom = y+2;
+        }
+    }
+    /* A fill samples pixel centres, so its top and left can extend
+     * one pixel past the rounded wire. Expand an extra pixel there. */
+    left = fd_clamp(left-2, 0, 67);
+    right = fd_clamp(right+1, 0, 67);
+    int first = (159-fd_clamp(bottom, c->top, c->bottom-1))/8;
+    int last = (159-fd_clamp(top, c->top, c->bottom-1))/8;
+    for (int x = left; x <= right; ++x) {
+        for (int j = first; j <= last; ++j) {
+            int i = x*20+j;
+            unsigned v = mask[i] | (x ? mask[i-20] : 0)
+                         | (x < 67 ? mask[i+20] : 0) | (x < 66 ? mask[i+40] : 0);
+            if (!v) continue;
+            unsigned span = v | (v << 1) | (v << 2) | (v << 3);
+            int row = 152 - 8*j;
+            /* Bit zero covers row-2. A partial byte can share the header. */
+            if (row-2 < c->top) span &= ~((1u << (c->top-row+2))-1);
+            if (row+9 > c->bottom) span &= (1u << (c->bottom-row+2))-1;
+            if (ink) p[i] &= ~(span >> 2);
+            else p[i] |= span >> 2;
+            if (span&3) {
+                if (ink) p[i+1] &= ~(span << 6);
+                else p[i+1] |= span << 6;
+            }
+            if (span&1024) fd_set(p, i*8-1, !ink);
+        }
+    }
+    return outer;
+}
 static void ramiel_body(uint8_t *p,struct flan_stage *c,int form,int ink){
-    if(form==RAM_CLOSED){solid(p,c,OCTA,ink,true);return;}
+    int outer = ramiel_gap(p, c, form, ink);
+    if (form == RAM_CLOSED) {
+        /* Shading leaves the projected outline of the mask in hx and hy. */
+        faces_of(p, c, OCTA, true);
+        trace_hull(p, c, outer, ink);
+        return;
+    }
     ramiel_facets(p,c,form,ink);
     if(form==RAM_PANELS||form==RAM_HOURGLASS||form==RAM_CROWN){int sx,sy;screen(c,0,c->bob,0,&sx,&sy);
         fd_circle(p,sx>>4,sy>>4,2,ink);fd_pixel(p,sx>>4,sy>>4,!ink);}
@@ -393,6 +501,23 @@ static void ramiel_city(uint8_t *p,const struct flan_stage *c,uint32_t clock,int
         if(wx%61==0)line(p,x,107,x-3,114,ink,c->top,c->bottom);
     }
     line(p,0,105,67,105,ink,c->top,c->bottom);
+    if(c->bottom>125){
+        /* The deck and its ribs travel with the road, including at the bezel. */
+        line(p,0,122,67,122,ink,c->top,c->bottom);
+        line(p,0,129,67,129,ink,c->top,c->bottom);
+        for(int x=-(camera+off)%41-41;x<68;x+=41){
+            line(p,x,123,x-3,128,ink,c->top,c->bottom);
+            line(p,x+5,125,x+25,125,ink,c->top,c->bottom);
+            line(p,x+5,127,x+17,127,ink,c->top,c->bottom);
+            for(int i=0;i<=1;i++){
+                int foot=x+6*i;
+                line(p,foot+(i?13:-13),130,foot,143,ink,c->top,c->bottom);
+                line(p,foot,143,foot,159,ink,c->top,c->bottom);
+            }
+            line(p,x+4,140,x+4,159,ink,c->top,c->bottom);
+            line(p,x-6,133,x+12,133,ink,c->top,c->bottom);
+        }
+    }
 }
 #include "../../design/proposals/ramiel-native-20261202/people.h"
 static void ramiel_shelters(uint8_t *p,const struct flan_stage *c,int camera,int off,int ink){

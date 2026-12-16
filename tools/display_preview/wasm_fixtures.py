@@ -72,9 +72,12 @@ def main():
         fixtures['ported'].append({'design': design, 'dark': 1, 'shared': True, 'states': [dict(zip(shared, row)) for row in states], 'expected': expected})
     # A mixed pair exercises both directions of the two-hand heat map. Keep the local
     # keys idle while changing the remote words so an ignored transport field fails parity.
-    # Three timed exchanges across mismatched designs, at battery cadence.
+    # Timed exchanges include the bottom strip (MAGI), a low arc beside
+    # a face and a caption, and a low arc beside a game.
     for left_id, right_id, taps in ((14, 0, ()), (0, 14, ()), (4, 6, (2, 7, 12)),
                                     (2, 10, (2, 14, 18)), (6, 32, (2, 22, 27)),
+                                    (0, 3, (2, 8, 14)), (23, 2, (2, 8, 14, 36)),
+                                    (28, 9, (2, 8, 14, 36, 57)),
                                     (4, 12, (2, 7, 12, 16, 19, 22, 33, 54, 75)),
                                     (2, 10, (2, 15, 20, 24, 29, 39, 45, 50, 60))):
         states, expected = {}, {}
@@ -91,6 +94,11 @@ def main():
                     row.update(peerHeat0=(7 << (3*i)), peerHeat1=(6 << (3*(8-i))))
                 rows.append([row.get(name, 0) for name in names45])
             states[side] = [dict(zip(names45, row)) for row in rows]
+            # The browser receives ordinary states. The native host expects
+            # the peer's firmware ID in the unused high byte of syncLayer.
+            peer = right_id if side == 'left' else left_id
+            for row in rows:
+                row[names45.index('syncLayer')] |= peer << 8
             frames = packets(out / f'companions-{side}/preview', rows)
             expected[side] = [{'frame': base64.b64encode(frame).decode(),
                                'metrics': {k: m[k] for k in ('next_ms','renders','changes','flushes','bytes','allocations','activity')}}
@@ -99,6 +107,27 @@ def main():
                 assert len({sample['frame'] for sample in expected[side]}) == len(rows)
         fixtures['ported'].append(dict(design=f'{left_id}-{right_id}', dark=1,
                                        states=states['left'], right_states=states['right'], expected=expected))
+    # Use the full native pair for a link loss and recovery. Compact scenes
+    # fall back locally while a running game keeps its two-screen board.
+    from motion_review import Workers, inputs, integer
+    workers = Workers()
+    try:
+        for design in (13, 26, 27, 28):
+            expected = {'left': [], 'right': []}
+            states = {'left': [], 'right': []}
+            for i, link in enumerate((1, 1, 0, 0, 0, 0, 1, 1)):
+                for side, name in enumerate(states):
+                    states[name].append(dict(inputs(i, design, side, 1), link=link, shared=link or 1-side))
+                result = workers.render(dict(session='recover', left=states['left'][-1],
+                                             right=states['right'][-1]), integer)
+                for name, samples in expected.items():
+                    data = result[name]
+                    samples.append(dict(frame=data['frame'], metrics={'next_ms': data['metrics']['next_ms']}))
+            workers.render(dict(session='recover', release=True), integer)
+            fixtures['ported'].append(dict(design=f'recover-{design}', dark=1,
+                                           states=states['left'], right_states=states['right'], expected=expected))
+    finally:
+        workers.close()
     for art in (1, 0, 1):
         for i in range(10):
             s = dict(battery=5 if i == 9 else 76, usb=i % 2, ble=int(i % 3 != 0), profile=i % 5,

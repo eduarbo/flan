@@ -140,10 +140,8 @@ static inline uint8_t flan_heat_level(unsigned count, unsigned most) {
 /* With USB power the sensor reads the charger's output, so the right half's scenes print that
  * voltage, "4.18V"; empty without USB or a reading. */
 void flan_usb_label(const struct flan_input *, char out[16]);
-/* The one line of figures a scene keeps under it, at FLAN_METRIC_Y: the left's WPM, the right's
- * supply when it has USB. `boxed`: on its own paper, over a scene that moves behind it. */
+/* Pet and sonar readouts below the scene. */
 #define FLAN_METRIC_Y 127
-void flan_metric_line(uint8_t *frame, const struct flan_input *, bool boxed);
 /* The WPM of the last minute as a line in the box (x, y, w, h), the newest at the right, scaled to
  * the highest WPM seen; a dotted floor under it. */
 void flan_sparkline(uint8_t *frame, const struct flan_input *, int x, int y, int w, int h, int ink);

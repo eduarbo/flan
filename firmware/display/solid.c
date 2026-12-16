@@ -122,6 +122,21 @@ static void screen(const struct flan_stage *c, int x, int y, int z, int *sx, int
 static int floor16(int v) { return v >> 4; }
 /* Whether (dx, dy) from an ellipse's centre is inside it: radii ax, ay. */
 static bool inside(int dx, int dy, int ax, int ay) { return dx * dx * ay * ay + dy * dy * ax * ax <= ax * ax * ay * ay; }
+/* Only the top takes a shadow. Keep all four sides of the one-pixel rim. */
+static bool inner_top(int dx, int dy, int ax, int ay) {
+    dx = dx < 0 ? -dx : dx;
+    dy = dy < 0 ? -dy : dy;
+    return inside(dx + 1, dy, ax, ay) && inside(dx, dy + 1, ax, ay);
+}
+/* Hot path for clipped spans and edges. Each byte holds eight vertical
+ * samples with the lowest bit at the top of its group. */
+static inline void raster_pixel(uint8_t *p, int x, int y, int white) {
+    if ((unsigned)x >= 68 || (unsigned)y >= 160) return;
+    uint8_t *byte = p + x*20 + 19 - (y>>3);
+    uint8_t bit = 1u << (y&7);
+    if (white) *byte |= bit;
+    else *byte &= ~bit;
+}
 /* A convex polygon, its corners in sixteenths of a pixel; each pixel's centre decides. `level` of 16
  * dithers it, or with `solid` 0/1 it is one colour. With `clip` (centre and radii), only inside it. */
 static void fill(uint8_t *p, const int16_t *xs, const int16_t *ys, int n, int level, int solid, int top, int bottom, const int *clip) {
@@ -133,7 +148,7 @@ static void fill(uint8_t *p, const int16_t *xs, const int16_t *ys, int n, int le
     for (int y = y0; y < y1; ++y) {
         int yc = y * 16 + 8, xl = 1 << 20, xr = -(1 << 20);
         for (int i = 0; i < n; ++i) {
-            int j = (i + 1) % n, ya = ys[i], yb = ys[j];
+            int j = i+1 == n ? 0 : i+1, ya = ys[i], yb = ys[j];
             if (ya == yb || yc < (ya < yb ? ya : yb) || yc >= (ya < yb ? yb : ya)) continue;
             int x = xs[i] + (yc - ya) * (xs[j] - xs[i]) / (yb - ya);
             if (x < xl) xl = x;
@@ -143,13 +158,13 @@ static void fill(uint8_t *p, const int16_t *xs, const int16_t *ys, int n, int le
         if (xa < 0) xa = 0;
         if (xb > 68) xb = 68;
         for (int x = xa; x < xb; ++x)
-            if (!clip || inside(x - clip[0], y - clip[1], clip[2], clip[3])) fd_pixel(p, x, y, solid >= 0 ? solid : lit(x, y, level));
+            if (!clip || inner_top(x - clip[0], y - clip[1], clip[2], clip[3])) raster_pixel(p, x, y, solid >= 0 ? solid : lit(x, y, level));
     }
 }
 static void line(uint8_t *p, int x0, int y0, int x1, int y1, int white, int top, int bottom) {
     int dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1, dy = y1 > y0 ? y0 - y1 : y1 - y0, sy = y0 < y1 ? 1 : -1, e = dx + dy;
     for (int guard = 0; guard < 400; ++guard) {
-        if (y0 >= top && y0 < bottom) fd_pixel(p, x0, y0, white);
+        if (y0 >= top && y0 < bottom) raster_pixel(p, x0, y0, white);
         if (x0 == x1 && y0 == y1) return;
         int twice = 2 * e;
         if (twice >= dy) { e += dy; x0 += sx; }
@@ -207,15 +222,13 @@ static __attribute__((noinline)) void pedestal(uint8_t *p, const struct flan_sta
         for (int x = 0; x < 68; ++x) {
             int dx = x - e[0], dy = y - e[1];
             if (inside(dx, dy, e[2], e[3])) {
-                bool rim = !inside(dx + 1, dy, e[2], e[3]) || !inside(dx - 1, dy, e[2], e[3]) || !inside(dx, dy + 1, e[2], e[3]) || !inside(dx, dy - 1, e[2], e[3]);
-                fd_pixel(p, x, y, rim ? ink : lit(x, y, level));
+                fd_pixel(p, x, y, inner_top(dx, dy, e[2], e[3]) ? lit(x, y, level) : ink);
             } else if (dy > 0 && inside(dx, dy - thick, e[2], e[3])) fd_pixel(p, x, y, ink);
         }
     }
     if (shape < 0) return;
     /* The shadow, where it lands on the slab's top. */
     int16_t *hx=c->mesh->hx,*hy=c->mesh->hy; int n = hull(c, 1, corners(shape), hx, hy);
-    e[2] -= 1;
     fill(p, hx, hy, n, 3, dark ? 0 : -1, c->top, c->bottom, e);
 }
 /* ---- The solid ---- */
@@ -229,8 +242,8 @@ static __attribute__((noinline)) void place(struct flan_stage *c, int shape) {
     }
 }
 /* The outline, in ink, so a lit face never melts into the paper. */
-static __attribute__((noinline)) void outline(uint8_t *p, const struct flan_stage *c, int shape, int ink) {
-    int16_t *hx=c->mesh->hx,*hy=c->mesh->hy; int count = hull(c, 0, corners(shape), hx, hy);
+static __attribute__((noinline)) void trace_hull(uint8_t *p, const struct flan_stage *c, int count, int ink) {
+    const int16_t *hx=c->mesh->hx, *hy=c->mesh->hy;
     for (int i = 0; i < count; ++i) {
         int j = (i + 1) % count;
         line(p, (hx[i] + 8) >> 4, (hy[i] + 8) >> 4, (hx[j] + 8) >> 4, (hy[j] + 8) >> 4, ink, c->top, c->bottom);
@@ -239,7 +252,8 @@ static __attribute__((noinline)) void outline(uint8_t *p, const struct flan_stag
 static __attribute__((noinline)) void faces_of(uint8_t *p, const struct flan_stage *c, int shape, bool edges);
 static void solid(uint8_t *p, struct flan_stage *c, int shape, int ink, bool edges) {
     faces_of(p, c, shape, edges);
-    outline(p, c, shape, ink);
+    int count = hull(c, 0, corners(shape), c->mesh->hx, c->mesh->hy);
+    trace_hull(p, c, count, ink);
 }
 static __attribute__((noinline)) void faces_of(uint8_t *p, const struct flan_stage *c, int shape, bool edges) {
     int n = corners(shape), nf = faces(shape);
@@ -318,16 +332,20 @@ static void lattice(uint8_t *p,const struct flan_stage *c,int shape,int ink) {
     }
 }
 static __attribute__((noinline)) void gallery_view(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,int shape,struct flan_mesh *mesh) {
-    bool flan=shape==FLAN_SHAPE;
+    bool flan=shape==FLAN_SHAPE, cube=shape==TESSERACT;
     struct flan_stage *c=&mesh->stage;
     *c=(struct flan_stage){.mesh=mesh,.top=FLAN_HEADER_ROWS,.bottom=bottom,.ambient=46,.diffuse=210,.gloss=150,
-        .cx=34,.cy=FLAN_HEADER_ROWS+(bottom-FLAN_HEADER_ROWS)*(flan?42:38)/100,.focal=shape==TESSERACT?118:132,.dist=300,.pitch=20,.floor=flan?-31:-78};
+        .cx=34,.cy=FLAN_HEADER_ROWS+(bottom-FLAN_HEADER_ROWS)*(flan?42:36)/100,
+        .focal=cube?106:132,.dist=300,.pitch=flan?20:5,.floor=flan?-31:cube?-123:-99};
     c->yaw=(int)(t%9000*256/9000)+(int)(drive/20&255u);
-    c->azimuth=s->side?-64:0;
-    c->tilt=flan?0:-(shape==TORUS?34:16)+(10*SIN(t%7000*256/7000)>>8);
+    /* Aim the right camera diagonally into the rings so the hole opens
+     * during the turn. The two lenses share a rim at rows 109 to 131. */
+    c->azimuth=s->side?(flan||cube?-64:-32):0;
+    int rock=SIN(t%7000*256/7000);
+    c->tilt=flan?0:shape==TORUS?-24+(19*rock>>8):shape==MOBIUS?-23+(17*rock>>8):-16+(10*rock>>8);
     c->bob=flan?0:4*SIN(t%3200*256/3200)>>8;c->scale=flan?320:256;
-    lights(c,-120,165,-150);place(c,shape);
-    pedestal(p,c,shape,flan?78:70,flan?(s->dark?4:14):s->dark?3:12,s->dark);
+    lights(c,-120,flan?165:410,-150);place(c,shape);
+    pedestal(p,c,shape,flan?78:cube?57:52,flan?(s->dark?4:14):s->dark?3:12,s->dark);
     if(flan||shape==TORUS){solid(p,c,shape,s->dark,false);if(flan)shine(p,c);}
     else lattice(p,c,shape,s->dark);
 }

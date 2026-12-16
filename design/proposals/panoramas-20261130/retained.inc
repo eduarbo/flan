@@ -14,7 +14,11 @@ static void orbital_annulus(struct flan_panorama *ctx,int cx,int cy,int radius,i
  ellipse_arc(ctx,cx,cy,radius+8,(radius+8)/4,slope,from,to,ctx->ink);
 }
 static void orbital_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
- unsigned era=t/71000u,age=t%71000u;int cx=(pair?102:35)+bob_pixel((int)t/220),cy=68+wave((int)t/240,3),r=(pair?23:19)+bob_pixel((int)t/330);
+ /* In the solo view the moon passes over the receiver. Its lowest
+  * pixel is 60 + 3 + 22 + 5 = 90, with the receiver starting at 92. */
+ unsigned era=t/71000u,age=t%71000u;
+ int cx=(pair?96:34)+bob_pixel((int)t/220),cy=(pair?68:60)+wave((int)t/240,3);
+ int r=(pair?23:19)+bob_pixel((int)t/330);
  int slope=-20+wave((int)t/360,9),spin=(int)t/50;
  for(unsigned i=0;i<23;++i){unsigned h=noise(i+118);int x=h%136,y=30+h/136%91;
   dot(ctx,x,y,ctx->ink);
@@ -22,9 +26,8 @@ static void orbital_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
   unsigned glint=(t/185+i*17)%47;
   if(i%11==0||glint<4){dot(ctx,x-1,y,ctx->ink);dot(ctx,x+1,y,ctx->ink);}
   if(glint==1||glint==2){dot(ctx,x,y-1,ctx->ink);dot(ctx,x,y+1,ctx->ink);}}
- int orbit=(int)(t%12500)*256/12500,sx=cx+wave(orbit,pair?37:27),sy=cy+wave(orbit+64,22),near=fd_sin(orbit+64)>=0;
- if(!near){oval(ctx,sx,sy,4,4,9);ring(ctx,sx,sy,4,4,ctx->ink);}
- if(age>21000&&age<42000){int q=(int)(age-21000),x=-14+q*162/21000,y=44+wave(q/220,4);
+ int orbit=(int)(t%12500)*256/12500,sx=cx+wave(orbit,pair?32:26),sy=cy+wave(orbit+64,22),near=fd_sin(orbit+64)>=0;
+ if(age>21000&&age<42000){int q=(int)(age-21000),x=-14+q*162/21000,y=(pair?44:39)+wave(q/220,4);
   /* Distant plane, above the foreground instrument. The globe occludes it. */
   rect(ctx,x-2,y-2,5,5,ctx->ink);dot(ctx,x-1,y-1,!ctx->ink);
   for(int dir=-1;dir<=1;dir+=2){int X=x+dir*5;
@@ -33,20 +36,34 @@ static void orbital_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
    line(ctx,x+dir*2,y,X,y,ctx->ink);}
   line(ctx,x,y-2,x+1,y-6,ctx->ink);dot(ctx,x+2,y-6,ctx->ink);
  }
+ if(!near){oval(ctx,sx,sy,5,5,0);oval(ctx,sx,sy,4,4,9);ring(ctx,sx,sy,4,4,ctx->ink);}
  orbital_annulus(ctx,cx,cy,r,slope,0);
- for(int y=-r;y<=r;++y)for(int x=-r;x<=r;++x)if(x*x+y*y<=r*r){
-  int z=root_i(r*r-x*x-y*y),light=fd_clamp(5+(z-x-y)*12/27,1,16);
-  int belt=mod(y+(x*9-z*12)/64+bob_pixel(x*2+spin),10);
-  if(belt<2&&light>5)light-=4;
-  if(abs(y-x*slope/64+4)<2&&x>-18&&light>4)light=2;
-  shade(ctx,cx+x,cy+y,light);
+ /* Rasterize each row as one chord. The upper limb separates the probe
+  * and the far moon from the globe even at grazing angles. */
+ if(cx-r-1<ctx->ox+68)for(int y=-r-1;y<=r;++y){
+  int rr=r*r-y*y,span=rr<0?-1:root_i(rr);
+  if(y<=0)for(int x=span+1;x*x<=rr+2*r+1;++x){
+   dot(ctx,cx-x,cy+y,!ctx->ink);dot(ctx,cx+x,cy+y,!ctx->ink);
+  }
+  for(int x=-span;x<=span;++x){
+   int z=root_i(rr-x*x),light=fd_clamp(5+(z-x-y)*12/27,1,16);
+   int belt=mod(y+(x*9-z*12)/64+bob_pixel(x*2+spin),10);
+   if(belt<2&&light>5)light-=4;
+   if(abs(y-x*slope/64+4)<2&&x>-18&&light>4)light=2;
+   shade(ctx,cx+x,cy+y,light);
+  }
  }
  orbital_annulus(ctx,cx,cy,r,slope,1);
- if(near){oval(ctx,sx,sy,5,5,0);oval(ctx,sx-1,sy-1,4,4,14);ring(ctx,sx,sy,5,5,ctx->ink);dot(ctx,sx-2,sy, !ctx->ink);dot(ctx,sx,sy-2,!ctx->ink);}
+ if(near){oval(ctx,sx,sy,6,6,0);oval(ctx,sx-1,sy-1,4,4,14);ring(ctx,sx,sy,5,5,ctx->ink);dot(ctx,sx-2,sy, !ctx->ink);dot(ctx,sx,sy-2,!ctx->ink);}
  /* Unequal encounters: a long comet, a solar probe and a moon crossing the limb. */
  unsigned start=6000+noise(era+90)%3500;
  if(age>start&&age<start+7200){int q=(int)(age-start),x=-26+q*189/7200,y=34+q*19/7200;
-  for(int k=1;k<25;++k){dot(ctx,x-k,y-k/5,ctx->ink);if(k<13&&k%2)dot(ctx,x-k,y-k/5+1,ctx->ink);}oval(ctx,x,y,2,2,16);}
+  oval(ctx,x,y,3,3,0);
+  for(int k=3;k<25;++k){int row=y-k/5,flare=k<13&&k%2;
+   dot(ctx,x-k,row-1,!ctx->ink);dot(ctx,x-k,row,ctx->ink);
+   if(flare)dot(ctx,x-k,row+1,ctx->ink);
+   dot(ctx,x-k,row+1+flare,!ctx->ink);}
+  oval(ctx,x,y,2,2,16);}
  if(age>50000&&age<61500){int q=fd_smooth((int)(age-50000)*256/11500),x=-12+q*(pair?160:92)/256,y=cy-8;
   oval(ctx,x,y,8,8,0);ellipse_arc(ctx,x,y,8,8,0,8,135,ctx->ink);ellipse_arc(ctx,x-1,y+2,3,2,0,30,210,ctx->ink);}
  /* Continuous ground sits behind every foreground object. Crater rims belong
@@ -87,16 +104,29 @@ static void orbital_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
 #include "forest.h"
 #include "deer-poses.h"
 #include "fox-poses.h"
-/* Complete authored silhouettes, with a one-pixel rim against dark vegetation. */
+#include "forest-turns.h"
+static int bridge_deck(int x){
+ return x<96?96+(96-x)*8/17:x<113?96-(x-96)*2/17:94+(x-113)*4/19;
+}
+/* Register the supporting paws on the stone arch. Use vertical runs to
+ * separate the silhouette from foliage without outlining each interior pixel. */
 static void forest_pose(struct flan_panorama *ctx,const uint8_t *a,int w,int h,int n,int cx,int feet,int flip,int bridge){
  int sole=h-1;while(sole>0){int covered=0;for(int x=0;x<w;++x)covered|=fd_bit(a+n,sole*w+x);if(covered)break;--sole;}
- for(int pass=0;pass<2;++pass)for(int y=0;y<h;++y)for(int x=0;x<w;++x){
-  if(!fd_bit(a+n,y*w+x))continue;
-  int X=cx-w/2+(flip?w-1-x:x),Y=feet-sole+y;
-  /* The real foreground trunk hides the entrance a column at a time. */
-  if(bridge ? X<62+(112-Y)/5 : X<21+(143-Y)/7)continue;
-  if(pass==0){for(int dy=-1;dy<=1;++dy)for(int dx=-1;dx<=1;++dx)if(Y+dy<=feet)dot(ctx,X+dx,Y+dy,1);}
-  else dot(ctx,X,Y,fd_bit(a,y*w+x));
+ for(int pass=0;pass<2;++pass)for(int x=0;x<w;++x){
+  int X=cx-w/2+(flip?w-1-x:x);
+  if(X<ctx->ox-2||X>ctx->ox+69)continue;
+  int floor=bridge?bridge_deck(fd_clamp(X,cx-10,cx+10)):feet;
+  for(int y=0;y<=sole;++y){
+   if(!fd_bit(a+n,y*w+x))continue;
+   int Y=floor-sole+y;
+   if(bridge ? X<62+(112-Y)/5 : X<21+(143-Y)/7)continue;
+   if(pass){dot(ctx,X,Y,fd_bit(a,y*w+x));continue;}
+   while(y<sole&&fd_bit(a+n,(y+1)*w+x))++y;
+   for(int dx=-2;dx<=2;++dx){
+    int margin=abs(dx)==2?1:2,bottom=floor-sole+y+margin;
+    line(ctx,X+dx,Y-margin,X+dx,bottom>floor?floor:bottom,1);
+   }
+  }
  }
 }
 static void forest_bird(struct flan_panorama *ctx,int x,int y,int direction,unsigned pose,int fish){
@@ -128,9 +158,17 @@ static void forest_fauna(struct flan_panorama *ctx,uint32_t t){
  unsigned cycle=t/39000u,seed=noise(cycle+0x641),kind=forest_kind(cycle),begin=2500+seed%4200,u=t%39000u;
  if(u<begin||u>begin+25500)return;unsigned age=u-begin;
  if(kind<2){
-  int leaving=age>18000,walk=age<6500||leaving;
+  int leaving=age>=18000,walk=age<6500||leaving;
   int q=age<6500?fd_smooth((int)age*256/6500):leaving?256-fd_smooth((int)(age-18000)*256/7500):256;
   int x=-18+65*q/256,feet=140,frame;
+  /* Turn toward the viewer before walking back, with planted feet.
+   * The middle view is held one beat longer so it survives a fast clock. */
+  if(age>=16800&&age<18000){
+   int step=(int)(age-16800)/200,k=step<3?step:5-step;
+   if(kind)forest_pose(ctx,fox_turn[k],FOX_TURN_W,FOX_TURN_H,FOX_TURN_N,x,feet,step>=4,0);
+   else forest_pose(ctx,deer_turn[k],DEER_TURN_W,DEER_TURN_H,DEER_TURN_N,x,feet,step>=4,0);
+   return;
+  }
   if(walk)frame=(abs(x+18)/2)%4;
   else{unsigned a=age-6500,again=5000+(seed>>12)%2200;
    if(a>=again)a-=again;
@@ -156,11 +194,7 @@ static void forest_fauna(struct flan_panorama *ctx,uint32_t t){
    * Three pixels per stance, a twelve-pixel gait. Never restart on the bridge. */
   if(age>=5200)return;
   int dist=(int)age*112/5200,x=44+dist;
-  int y=x<96?96+(96-x)*8/17:x<113?96-(x-96)*2/17:94+(x-113)*4/19;
-  forest_pose(ctx,fox_poses[(dist/3)%4],FOX_W,FOX_H,FOX_N,x,y,0,1);
-  /* The bridge parapet and right bank occlude the lower legs. */
-  for(int yy=y-2;yy<=y;++yy)for(int xx=x-16;xx<x+16;++xx)
-   if(xx>=0&&xx<136&&yy>=28&&yy<144&&fd_bit(forest_texture,(yy-28)*136+xx))dot(ctx,xx,yy,ctx->ink);
+  forest_pose(ctx,fox_poses[(dist/3)%4],FOX_W,FOX_H,FOX_N,x,0,0,1);
  }
 }
 #include "forest-weather.h"
@@ -268,16 +302,63 @@ static struct train_column train_column(int wx){
  if(k*2<gap){c.tile=left;c.u=a;}else{c.tile=right;c.u=b;}
  c.first=train_top[c.tile][c.u];return c;
 }
+/* Buildings are attached to the wooded bank. A short run of adjacent
+ * villages must still give the train a sequence of distinct silhouettes. */
+static void train_landmark(struct flan_panorama *ctx,int x,int y,int type){
+ int c=ctx->ink;
+ if(type==1){
+  for(int i=-4;i<22;i++){
+   int h=18-(i<6?6-i:(i-6)/2);
+   rect(ctx,x+i,y-h,1,h,!c);
+  }
+  P(0,x,y-9,x+17,y-9,x+17,y,x,y);
+  P(12,x-3,y-9,x+6,y-16,x+20,y-9);line(ctx,x-1,y-10,x+6,y-14,!c);
+  rect(ctx,x+3,y-5,3,5,c);rect(ctx,x+10,y-6,3,3,c);rect(ctx,x+13,y-17,2,5,c);
+ }else if(type==2){
+  /* Station clock and platform awning. */
+  rect(ctx,x-2,y-12,32,13,!c);rect(ctx,x+7,y-18,15,7,!c);
+  for(int d=-8;d<=8;d++){
+   int h=24-abs(d)*5/7;rect(ctx,x+14+d,y-h,1,h-16,!c);
+  }
+  line(ctx,x-1,y,x+28,y,c);rect(ctx,x-1,y-10,30,2,c);
+  for(int i=1;i<29;i+=5)rect(ctx,x+i,y-8,1,8,c);
+  rect(ctx,x+8,y-17,13,8,c);P(16,x+7,y-17,x+14,y-22,x+21,y-17);
+  oval(ctx,x+14,y-14,4,4,0);
+  line(ctx,x+14,y-17,x+14,y-14,c);line(ctx,x+14,y-14,x+16,y-13,c);
+ }else if(type==3){
+  /* A water tank on two braced legs. */
+  rect(ctx,x-1,y-21,17,22,!c);
+  for(int d=-9;d<=9;d++){
+   int h=28-abs(d)*5/8;rect(ctx,x+7+d,y-h,1,h-20,!c);
+  }
+  P(16,x-1,y-21,x+7,y-26,x+15,y-21);
+  rect(ctx,x+1,y-19,13,9,c);rect(ctx,x+3,y-18,2,7,!c);
+  for(int i=2;i<=12;i+=10){
+   rect(ctx,x+i,y-10,2,11,c);line(ctx,x+i,y-9,x+14-i,y-1,c);
+  }
+  line(ctx,x-1,y,x+15,y,c);
+ }else{
+  /* A low fishing pier with a skiff tied to the last post. */
+  rect(ctx,x-2,y-7,26,11,!c);
+  rect(ctx,x,y-2,23,2,c);
+  for(int i=2;i<=22;i+=10)rect(ctx,x+i,y-6,2,10,c);
+  rect(ctx,x+24,y-4,19,11,!c);
+  line(ctx,x+22,y-3,x+28,y+3,c);
+  P(16,x+26,y+2,x+41,y+2,x+37,y+5,x+29,y+5);
+  line(ctx,x+34,y+2,x+39,y-3,c);
+ }
+}
 static void train_selected(struct flan_panorama *ctx,uint32_t t,uint32_t wall_time,bool pair){
  int far=(int)(t/590),middle=(int)(t/190),near=(int)(t/49);
  /* A lone left window keeps its own sun or moon; a pair shares the one on the right. */
  int sky=pair||ctx->ox?107:47;
- if(ctx->ink){oval(ctx,sky,43,5,5,16);oval(ctx,sky+2,41,5,5,0);
-  for(unsigned k=0;k<9;++k){unsigned n=noise(k+700);dot(ctx,5+n%126,34+n/128%20,ctx->ink);}}
- else{ring(ctx,sky,43,5,5,ctx->ink);}
+ if(ctx->ink){
+  for(unsigned k=0;k<9;++k){unsigned n=noise(k+700);int x=5+n%126;if(abs(x-sky)>6)dot(ctx,x,34+n/128%20,ctx->ink);}
+  oval(ctx,sky,39,5,5,16);oval(ctx,sky+2,37,5,5,0);
+ }else ring(ctx,sky,39,5,5,ctx->ink);
  /* Clouds have soft, broken bottoms; their open sky separates distant peaks. */
  for(int k=-1;k<4;++k){int cell=(int)(wall_time/1300)/73+k;unsigned n=noise(cell+997);
-  int x=cell*73-(int)(wall_time/1300),y=40+n%10;
+  int x=cell*73-(int)(wall_time/1300),y=49+n%7;
   line(ctx,x,y,x+5,y,ctx->ink);line(ctx,x+5,y,x+8,y-3,ctx->ink);
   line(ctx,x+8,y-3,x+13,y-3,ctx->ink);line(ctx,x+13,y-3,x+16,y,ctx->ink);
   line(ctx,x+16,y,x+22,y,ctx->ink);
@@ -285,14 +366,22 @@ static void train_selected(struct flan_panorama *ctx,uint32_t t,uint32_t wall_ti
  /* Motifs are selected in world space, never reset with a screen-width loop.
   * The ridge is one connected line, also where it climbs several pixels in a
   * column: snow has an edge against the day sky and a silhouette at night. */
- struct train_column before=train_column(ctx->ox+far-1);
- for(int x=ctx->ox;x<ctx->ox+68;++x){struct train_column c=train_column(x+far);
+ /* The vertical join uses the taller peak of two columns. Its halo needs
+  * the adjacent joins as well, including those beyond the panel seam. */
+ int before=train_column(ctx->ox+far-1).ridge,west=train_column(ctx->ox+far-2).ridge;
+ struct train_column c=train_column(ctx->ox+far);
+ for(int x=ctx->ox;x<ctx->ox+68;++x){
+  struct train_column after=train_column(x+far+1);
   for(int y=c.ridge<28?28:c.ridge;y<116;++y){int row=y-c.ridge+c.first;if(row>=100)break;
    int paper=fd_bit(train_art[c.tile],row*128+c.u);
    dot(ctx,x,y,ctx->ink?paper||y==c.ridge:paper);
   }
-  for(int y=c.ridge<before.ridge?c.ridge:before.ridge,to=c.ridge<before.ridge?before.ridge:c.ridge;y<to&&y<116;++y)dot(ctx,x,y,ctx->ink);
-  before=c;
+  int top=c.ridge<before?c.ridge:before;
+  int mask=west<after.ridge?west:after.ridge;
+  if(mask>top)mask=top;
+  for(int y=mask-1;y<top&&y<=55;y++)dot(ctx,x,y,!ctx->ink);
+  for(int y=top,to=c.ridge<before?before:c.ridge;y<to&&y<116;++y)dot(ctx,x,y,ctx->ink);
+  west=before;before=c.ridge;c=after;
  }
  /* A wooded shore curves around the lake rather than making a straight band. */
  for(int x=ctx->ox;x<ctx->ox+68;++x){int wx=x+middle,bank=105+terrain(wx,81,311,6);
@@ -310,11 +399,10 @@ static void train_selected(struct flan_panorama *ctx,uint32_t t,uint32_t wall_ti
  }
  /* Inhabited details sit on their own shore. Their sparse cells never tile a strip. */
  for(int cell=middle/257-1;cell<middle/257+2;++cell){unsigned n=noise(cell+1561);int wx=cell*257+31,x=wx-middle,y=105+terrain(wx,81,311,6);
-  if(n%3==1){
-   P(0,x,y-9,x+17,y-9,x+17,y,x,y);
-   P(12,x-3,y-9,x+6,y-16,x+20,y-9);line(ctx,x-1,y-10,x+6,y-14,!ctx->ink);
-   rect(ctx,x+3,y-5,3,5,ctx->ink);rect(ctx,x+10,y-6,3,3,ctx->ink);rect(ctx,x+13,y-17,2,5,ctx->ink);
-  }else if(n%3==0){
+  if(n%3==2||x+48<ctx->ox||x>=ctx->ox+71)continue;
+  if(n%3||cell%2){
+   train_landmark(ctx,x,y,mod(cell,4));
+  }else{
    for(int xx=0;xx<47;++xx){int arch=xx%16-8,top=y-11,base=y+7;
     for(int yy=top;yy<base;++yy)if(yy<top+3||arch*arch*49+(yy-base)*(yy-base)*36>36*49)dot(ctx,x+xx,yy,ctx->ink);
    }
@@ -323,25 +411,45 @@ static void train_selected(struct flan_panorama *ctx,uint32_t t,uint32_t wall_ti
  }
  /* Close banks give depth and cross the window quickly; clear water remains between. */
  for(int cell=near/107-1;cell<near/107+3;++cell){unsigned n=noise(cell+531);if(n%4==0)continue;
-  int anchor=cell*107,wx=anchor+16,ground=134;
-  for(int j=0;j<3;++j)train_tree(ctx,wx+j*7-near,ground,20+(n>>(j*4))%13,n+j);
-  for(int dx=-13;dx<31;++dx){int y=133+(dx+13)*(dx+13)/540;line(ctx,wx+dx-near,y,wx+dx-near,135,ctx->ink);}
+  int wx=cell*107+14+(int)((n>>4)%35),trees=1+(int)((n>>12)%4),dx=0;
+  for(int j=0;j<trees;++j){
+   unsigned seed=noise(n+j);
+   if(j)dx+=6+(int)((seed>>8)%6);
+   train_tree(ctx,wx+dx-near,134,16+seed%22,seed);
+  }
+  for(int k=-11;k<=dx+11;++k){
+   int y=132+(k<0?-k:k>dx?k-dx:0)/4;
+   line(ctx,wx+k-near,y,wx+k-near,135,ctx->ink);
+  }
  }
- /* One occasional pole makes speed readable without regularly obscuring the scene. */
- for(int cell=near/383-1;cell<near/383+2;++cell){int x=cell*383-near+53;
-  rect(ctx,x,35,2,100,ctx->ink);line(ctx,x-5,39,x+7,39,ctx->ink);line(ctx,x-3,42,x+5,42,ctx->ink);
+ /* At most one pole can enter the window. Leave a pixel around the
+  * shaft and crossarms against both the snow and the dark lake. */
+ int post=53-near%383;
+ if(post+8<ctx->ox+2)post+=383;
+ if(post-6<ctx->ox+66){
+  rect(ctx,post-1,34,4,101,!ctx->ink);
+  rect(ctx,post-6,38,15,3,!ctx->ink);rect(ctx,post-4,41,11,3,!ctx->ink);
+  rect(ctx,post,35,2,100,ctx->ink);
+  line(ctx,post-5,39,post+7,39,ctx->ink);line(ctx,post-3,42,post+5,42,ctx->ink);
  }
  rect(ctx,0,28,136,3,ctx->ink);line(ctx,0,29,135,29,!ctx->ink);
  rect(ctx,0,135,136,ctx->art_bottom-135,ctx->ink);
  for(int x=ctx->ox;x<ctx->ox+68;++x)if(mod(x+near,36)<21)dot(ctx,x,152,!ctx->ink);
  line(ctx,0,137,135,137,!ctx->ink);
  for(int x=0;x<136;x+=68){rect(ctx,x,31,2,104,ctx->ink);rect(ctx,x+66,31,2,104,ctx->ink);}
- /* Rim, body, open handle and saucer read as a cup at native size. */
+ if(ctx->ox)return;
+ /* Keep the rim, handle and steam in front of the passing trees. */
+ rect(ctx,15,122,19,13,!ctx->ink);
+ rect(ctx,34,125,5,10,!ctx->ink);
  oval(ctx,24,139,12,2,0);ellipse_arc(ctx,24,139,12,2,0,0,256,ctx->ink);
- rect(ctx,16,125,16,12,!ctx->ink);line(ctx,16,125,18,136,ctx->ink);line(ctx,18,136,29,136,ctx->ink);line(ctx,29,136,31,125,ctx->ink);
+ rect(ctx,16,135,16,2,!ctx->ink);line(ctx,16,125,18,136,ctx->ink);line(ctx,18,136,29,136,ctx->ink);line(ctx,29,136,31,125,ctx->ink);
  ellipse_arc(ctx,24,125,8,2,0,0,256,ctx->ink);line(ctx,19,125,29,125,ctx->ink);
  ellipse_arc(ctx,33,130,4,4,0,0,256,ctx->ink);ellipse_arc(ctx,33,130,2,2,0,0,256,!ctx->ink);
- for(int y=112;y<122;++y){int x=23+wave((int)wall_time/130+y*14,2);if(mod(y+(int)wall_time/160,7)<5)dot(ctx,x,y,ctx->ink);}
+ for(int y=112;y<122;++y){
+  int x=23+wave((int)wall_time/130+y*14,2);
+  rect(ctx,x-1,y,3,1,!ctx->ink);
+  if(mod(y+(int)wall_time/160,7)<5)dot(ctx,x,y,ctx->ink);
+ }
 }
 /* Each encounter travels through the same water column; the camera never cuts. */
 static void abyss_jelly(struct flan_panorama *ctx,int x,int y,uint32_t t){
@@ -444,10 +552,18 @@ static void abyss_ribbon(struct flan_panorama *ctx,int x,int y,uint32_t t){
 /* Actors turn around their own body centres; the arms track the whale's jaw. */
 
 static void hunt_point(struct flan_panorama *ctx,int x,int y,int *xx,int *yy){*xx=ctx->hunt_x+(x*fd_sin(ctx->hunt_a+64)-y*fd_sin(ctx->hunt_a))/256;*yy=ctx->hunt_y+(x*fd_sin(ctx->hunt_a)+y*fd_sin(ctx->hunt_a+64))/256;}
-static void hunt_poly(struct flan_panorama *ctx,const int *p,int n,int level){int q[32];for(int k=0;k<n;++k)hunt_point(ctx,p[k*2],p[k*2+1],q+k*2,q+k*2+1);poly(ctx,q,n,level);}
+/* Keep the choreography in world coordinates. A single panel needs
+ * both animals in the shot, including the tips of the trailing arms. */
+static void hunt_project(const struct flan_panorama *ctx,int *x,int *y){
+ if(ctx->hunt_small){*x=34+(*x-68)*7/16;*y=87+(*y-85)*7/16;}
+}
+static void hunt_vertex(struct flan_panorama *ctx,int x,int y,int *u,int *v){
+ hunt_point(ctx,x,y,u,v);hunt_project(ctx,u,v);
+}
+static void hunt_poly(struct flan_panorama *ctx,const int *p,int n,int level){int q[32];for(int k=0;k<n;++k)hunt_vertex(ctx,p[k*2],p[k*2+1],q+k*2,q+k*2+1);poly(ctx,q,n,level);}
 #define H(level,...) do{const int pts[]={__VA_ARGS__};hunt_poly(ctx,pts,sizeof(pts)/sizeof(int)/2,level);}while(0)
-static void hunt_line(struct flan_panorama *ctx,int x,int y,int xx,int yy,int c){int a,b,d,e;hunt_point(ctx,x,y,&a,&b);hunt_point(ctx,xx,yy,&d,&e);line(ctx,a,b,d,e,c);}
-static void hunt_eye(struct flan_panorama *ctx,int x,int y,int r){int xx,yy;hunt_point(ctx,x,y,&xx,&yy);oval(ctx,xx,yy,r,r,0);dot(ctx,xx,yy,ctx->ink);}
+static void hunt_line(struct flan_panorama *ctx,int x,int y,int xx,int yy,int c){int a,b,d,e;hunt_vertex(ctx,x,y,&a,&b);hunt_vertex(ctx,xx,yy,&d,&e);line(ctx,a,b,d,e,c);}
+static void hunt_eye(struct flan_panorama *ctx,int x,int y,int r){int xx,yy;hunt_vertex(ctx,x,y,&xx,&yy);if(ctx->hunt_small)r/=2;oval(ctx,xx,yy,r,r,0);dot(ctx,xx,yy,ctx->ink);}
 /* Six arms pass behind the whale; two readable foreground arms retain their
  * contact at the lip and underside instead of blanketing its face. */
 static void hunt_arms(struct flan_panorama *ctx,uint32_t t,int grip,int sx,int sy,int angle,
@@ -455,13 +571,15 @@ static void hunt_arms(struct flan_panorama *ctx,uint32_t t,int grip,int sx,int s
  ctx->hunt_x=sx;ctx->hunt_y=sy;ctx->hunt_a=angle;
  for(int k=0;k<8;++k){
   int primary=k==2||k==5;if(primary!=front)continue;
+  if(ctx->hunt_small&&(k==1||k==3||k==6))continue;
   int px,py;hunt_point(ctx,-13,k-4,&px,&py);int startx=px,starty=py,endx,endy;
   hunt_point(ctx,-45-k%3*3,(k-4)*5,&endx,&endy);
   int hookx=k==2?mouth_x:k==5?lower_x:(k<4?upper_x:lower_x)-k*2;
   int hooky=k==2?mouth_y:k==5?lower_y:(k<4?upper_y:lower_y)+(k%4-1)*2;
   endx+=(hookx-endx)*grip/256;endy+=(hooky-endy)*grip/256;
+  hunt_project(ctx,&startx,&starty);hunt_project(ctx,&endx,&endy);px=startx;py=starty;
   for(int j=1;j<=24;++j){int q=j*256/24,xx=startx+(endx-startx)*q/256,yy=starty+(endy-starty)*q/256;
-   yy+=wave((int)t/12-j*7+k*31,3+j/10)*4*q*(256-q)/65536;
+   yy+=wave((int)t/12-j*7+k*31,ctx->hunt_small?2:3+j/10)*4*q*(256-q)/65536;
    if(primary){line(ctx,px,py-1,xx,yy-1,!ctx->ink);line(ctx,px,py+1,xx,yy+1,!ctx->ink);}
    line(ctx,px,py,xx,yy,ctx->ink);px=xx;py=yy;
   }
@@ -483,7 +601,7 @@ static void abyss_hunt(struct flan_panorama *ctx,uint32_t t,unsigned age){
  int jaw=1+fd_smooth(fd_clamp(((int)age-4700)*256/1300,0,256))*(256-release)/16384+abs(wave((int)t/12,3))*grip/256;
  int contact_x,contact_y,upper_x,upper_y,lower_x,lower_y;
  hunt_point(ctx,38,5,&contact_x,&contact_y);hunt_point(ctx,21,-14,&upper_x,&upper_y);hunt_point(ctx,18,12,&lower_x,&lower_y);
- int sx=196-84*enter/256-18*lunge/256+release*145/256,sy=86+wave((int)t/23,3);
+ int sx=206-94*enter/256-18*lunge/256+release*145/256,sy=86+wave((int)t/23,3);
  sx+=(contact_x+20+struggle/2-sx)*grip/256;sy+=(contact_y+wave((int)t/13,8)-sy)*grip/256;
  int free_a=5-14*release/256;
  int squid_a=free_a+(wave((int)t/14,17)-free_a)*grip/256;
@@ -506,12 +624,37 @@ static void abyss_hunt(struct flan_panorama *ctx,uint32_t t,unsigned age){
   int mouth_x,mouth_y;hunt_point(ctx,38,5,&mouth_x,&mouth_y);
   ctx->hunt_x=mouth_x+20+wave(7900/9,9)/2;ctx->hunt_y=mouth_y+wave((int)birth/13,8);ctx->hunt_a=wave((int)birth/14,17);
   int plume_x,plume_y;hunt_point(ctx,-12,6,&plume_x,&plume_y);
-  for(int k=0;k<54;++k){unsigned n=noise(k+117);int x=plume_x+wave((int)n,r)-a/1000,y=plume_y+wave((int)(n>>8),r/2);if(k%5>a/900)dot(ctx,x,y,ctx->ink);}}
+  for(int k=0;k<54;++k){unsigned n=noise(k+117);int x=plume_x+wave((int)n,r)-a/1000,y=plume_y+wave((int)(n>>8),r/2);hunt_project(ctx,&x,&y);if(k%5>a/900)dot(ctx,x,y,ctx->ink);}}
  /* Displaced marine snow follows the acceleration, without bubbles at depth. */
- if(grapple)for(int k=0;k<8;++k){int a=((int)age+k*170)%1400,x=contact_x-a/65,y=contact_y+(k-4)*3;line(ctx,x,y,x-2,y,ctx->ink);}
+ if(grapple)for(int k=0;k<8;++k){int a=((int)age+k*170)%1400,x=contact_x-a/65,y=contact_y+(k-4)*3;hunt_project(ctx,&x,&y);line(ctx,x,y,x-2,y,ctx->ink);}
 }
 #undef H
-static void abyss_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
+/* Project the school along the tangent. At the crest the back turns
+ * toward us before the snout emerges on the opposite side. */
+static void abyss_shoal(struct flan_panorama *ctx,uint32_t t,int cy,bool pair){
+ for(int i=0;i<14;++i){
+  int phase=(int)(t/46)-i*13+(i%3)*2;
+  int x=(pair?68:34)+wave(phase,pair?43:21),y=cy+6*i-39;
+  int speed=wave(phase+64,256),d=speed<0?-1:1;
+  int stroke=((t/195+i)&1)?1:2;
+  if(abs(speed)<64){
+   line(ctx,x,y-2,x,y+1,ctx->ink);
+   line(ctx,x-1,y-1,x+1,y-1,ctx->ink);
+   dot(ctx,x-1,y+2,ctx->ink);dot(ctx,x+1,y+2,ctx->ink);
+  }else{
+   int tilt=abs(speed)<(pair?144:185);
+   int fin=x-3*d;
+   line(ctx,x-2*d,y+tilt,x+3*d,y-tilt,ctx->ink);
+   line(ctx,x-d,y-1,x+2*d,y-1-tilt,ctx->ink);
+   line(ctx,x-d,y+1,x+d,y+1-tilt,ctx->ink);
+   dot(ctx,x+d,y-1,!ctx->ink);
+   dot(ctx,fin,y+tilt,ctx->ink);
+   dot(ctx,fin-d,y+stroke,ctx->ink);dot(ctx,fin-d,y-1+tilt,ctx->ink);
+   if(stroke==2)dot(ctx,fin-d,y+1,ctx->ink);
+  }
+ }
+}
+static int abyss_near(struct flan_panorama *ctx,uint32_t t,bool pair){
  int edge=pair?135:67;
  unsigned cycle=t/22000u,kind=(cycle*7u+(cycle/12u)*3u)%12u,age=t%22000u;
  /* Constant descent. No bottom, reverse, or camera reset between encounters. */
@@ -521,7 +664,6 @@ static void abyss_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
   if(x<back||x>edge-back)dot(ctx,x,y,bayer[(y+far)&3][x&3]<3?ctx->ink:!ctx->ink);
   if(x<w||x>edge-w){dot(ctx,x,y,ctx->ink);if(mod(wy+x/2,17)==0)dot(ctx,x,y,!ctx->ink);}
  }
- for(int i=0;i<18;++i){unsigned n=noise(i+81);dot(ctx,9+n%(pair?118:50),28+mod((int)(n/118)-cam,132),ctx->ink);}
  /* Both ends of each track are outside the visible window, including tails. */
  int cy=216-(int)age*250/22000,cx=pair?(cycle&1?94:40):(cycle&1?39:29);
  if(kind==3||kind==4){cx=-54+(int)age*(pair?270:202)/22000;cy=95+wave((int)t/120,5);}
@@ -531,15 +673,11 @@ static void abyss_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
   case 4:abyss_eel(ctx,cx+9,cy,t);break;case 5:abyss_comb(ctx,cx,cy,t);break;
   case 6:abyss_dumbo(ctx,cx,cy,t);break;case 7:abyss_ribbon(ctx,cx,cy,t);break;
   case 8: /* Two small bells travel as a loose pair. */
-   abyss_jelly(ctx,(pair?44:19)+wave((int)(t/40),9),cy-12,t);
-   abyss_jelly(ctx,(pair?92:49)+wave((int)(t/37),8),cy+22,t+1900);break;
-  case 9: /* A shoal bends around the current. */
-   for(int i=0;i<14;++i){
-    int x=(pair?68:34)+wave((int)(t/30)+i*13,pair?44:22),y=cy+i*5-32+wave((int)(t/20)+i*37,3);
-    line(ctx,x-3,y,x+3,y,ctx->ink);line(ctx,x-2,y-1,x+1,y-1,ctx->ink);
-    line(ctx,x-4,y-2,x-4,y+1,ctx->ink);dot(ctx,x+2,y-1,ctx->ink);
-   }break;
-  case 11:if(!pair)ctx->ox=34;abyss_hunt(ctx,t,age);if(!pair)ctx->ox=0;break;
+   cy=216-(int)age*272/22000;
+   abyss_jelly(ctx,(pair?44:23)+wave((int)(t/40),pair?9:3),cy-16,t);
+   abyss_jelly(ctx,(pair?92:44)+wave((int)(t/37),pair?8:3),cy+34,t+1900);break;
+  case 9:abyss_shoal(ctx,t,cy,pair);break;
+  case 11:ctx->hunt_small=!pair;abyss_hunt(ctx,t,age);break;
   case 10: {
    /* A ciliary light wave propagates through a cloud of plankton, never a screen flash. */
    for(unsigned i=0;i<45;++i){unsigned n=noise(i+671);int x=pair?47+n%82:7+n%54,y=cy-30+(n>>8)%65,travel=(int)(age%6000)*145/6000;
@@ -552,24 +690,61 @@ static void abyss_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
  {unsigned turn=cycle+(age>=11000u),since=(age+11000u)%22000u;
   static const uint8_t swimmer[6]={5,0,6,2,7,1};
   unsigned other=swimmer[(turn*5u+1u)%6u];
-  int x=(pair?(turn&1?101:35):(turn&1?49:19))+wave((int)(t/76),4),y=216-(int)since*250/22000;
+  int x=(pair?(turn&1?101:35):(turn&1?41:26))+wave((int)(t/76),pair?4:2),y=216-(int)since*250/22000;
   switch(other){
    case 0:abyss_jelly(ctx,x,y,t+7000u);break;case 1:abyss_squid(ctx,x,y,t+7000u);break;
    case 2:abyss_chain(ctx,x,y,t+7000u);break;case 5:abyss_comb(ctx,x,y,t+7000u);break;
    case 6:abyss_dumbo(ctx,x,y,t+7000u);break;default:abyss_ribbon(ctx,x,y,t+7000u);break;
   }
  }
+ return cam;
+}
+/* The far swimmers are 8 to 26 pixels wide. A single word holds the
+ * covered columns plus a one-pixel gap around the near silhouettes. */
+static unsigned abyss_cover(const struct flan_panorama *ctx,int x,int w,int top,int bottom){
+ unsigned covered=0;
+ int left=x-ctx->ox;
+ for(int i=fd_clamp(-left,-1,w+1);i<=w&&left+i<68;i++){
+  int bit=(left+i)*160+159;
+  for(int y=top-1;y<=bottom+1;y++)if(fd_bit(ctx->pixels,bit-y)==ctx->ink){
+   covered|=(7u<<(i+1));break;
+  }
+ }
+ return covered>>2;
+}
+static void abyss_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
+ int cam=abyss_near(ctx,t,pair);
  /* Two distant lanternfish add a different scale without competing with the encounter. */
  for(int k=0;k<2;++k){int x=mod((int)(t/(k?210:270))+k*71,196)-30,y=53+k*15+wave((int)(t/100)+k*53,2);
-  line(ctx,x-5,y,x+3,y,ctx->ink);dot(ctx,x+2,y-1,ctx->ink);dot(ctx,x-7,y-2,ctx->ink);dot(ctx,x-7,y+2,ctx->ink);if(t%2400<900)dot(ctx,x-1,y+2,ctx->ink);
+  unsigned mask=abyss_cover(ctx,x-7,11,y-2,y+2);
+  for(int i=-5;i<=3;i++)if(!(mask&(1u<<(i+7))))dot(ctx,x+i,y,ctx->ink);
+  if(!(mask&(1u<<9)))dot(ctx,x+2,y-1,ctx->ink);
+  if(!(mask&1u)){dot(ctx,x-7,y-2,ctx->ink);dot(ctx,x-7,y+2,ctx->ink);}
+  if(t%2400<900&&!(mask&(1u<<6)))dot(ctx,x-1,y+2,ctx->ink);
  }
  /* A small school flees a pursuing eel; spacing opens gradually during the chase. */
  unsigned chase=t%41000;
  if(chase>8000&&chase<21000){int lead=-38+(int)(chase-8000)*220/13000;
-  for(int k=0;k<5;++k){int x=lead+k*8,y=114+(k%3)*5+bob_pixel((int)t/90+k*29);line(ctx,x-3,y,x+2,y,ctx->ink);dot(ctx,x+2,y-1,ctx->ink);dot(ctx,x-5,y-1,ctx->ink);dot(ctx,x-5,y+1,ctx->ink);}
-  for(int k=0;k<26;++k){int x=lead-14-k,y=119+wave((int)t/35-k*6,2);dot(ctx,x,y,ctx->ink);if(k<15)dot(ctx,x,y+1,ctx->ink);}
+  for(int k=0;k<5;++k){
+   int x=lead+k*8,y=114+(k%3)*5+bob_pixel((int)t/90+k*29);
+   unsigned mask=abyss_cover(ctx,x-5,8,y-1,y+1);
+   for(int i=-3;i<=2;i++)if(!(mask&(1u<<(i+5))))dot(ctx,x+i,y,ctx->ink);
+   if(!(mask&128u))dot(ctx,x+2,y-1,ctx->ink);
+   if(!(mask&1u)){dot(ctx,x-5,y-1,ctx->ink);dot(ctx,x-5,y+1,ctx->ink);}
+  }
+  unsigned mask=abyss_cover(ctx,lead-39,26,117,122);
+  for(int k=0;k<26;k++)if(!(mask&(1u<<(25-k)))){
+   int x=lead-14-k,y=119+wave((int)t/35-k*6,2);
+   dot(ctx,x,y,ctx->ink);if(k<15)dot(ctx,x,y+1,ctx->ink);
+  }
  }
-
+ /* A snowflake drifting past a thin tail must not cut it in two. */
+ for(int i=0;i<18;i++){
+  unsigned n=noise(i+81);
+  int x=9+n%(pair?118:50),y=28+mod((int)(n/118)-cam,132);
+  if(x>=ctx->ox&&x<ctx->ox+68&&y<ctx->art_bottom-1&&!(abyss_cover(ctx,x,1,y,y)&1u))
+   dot(ctx,x,y,ctx->ink);
+ }
 }
 static void precision_wheel(struct flan_panorama *ctx,int x,int y,int radius,int teeth,int phase){
  /* Machined annulus: fixed lighting, rotating teeth and broad pierced spokes. */

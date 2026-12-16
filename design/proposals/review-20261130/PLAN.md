@@ -1,6 +1,6 @@
 # Flan36 — plan de revisión y desarrollo local
 
-## Control actual de las pantallas · 15 de diciembre de 2026
+## Control actual de las pantallas · 16 de diciembre de 2026
 
 El resto del documento conserva el historial. Para retomar la revisión,
 usar este bloque y la evidencia de la versión correspondiente. Registrar
@@ -11,10 +11,312 @@ respuesta al comando, la variedad y el juicio visual sobre la escena.
 
 | Resultado solicitado | Estado local | Evidencia y límite |
 | --- | --- | --- |
-| Movimiento continuo | Segunda pasada completa sin otro defecto reproducible | 33 de 33 en ambas mitades, en pareja y mezclados. La primera pasada encontró un corte en Conejito. Las 66 secuencias comparables están en `continuidad/revision.html`. |
+| Revisión visual de principio a fin | Once pasadas completas con correcciones, duodécima pendiente | Volver a recorrer las 66 secuencias completas después de la corrección y repetir si aparece otro defecto. |
+| Análisis de movimiento y selección visual | Segunda pasada sin otro defecto reproducible en la muestra | El análisis automático cubrió todos los cuadros. La inspección visual anterior cubrió fragmentos de cada diseño y zonas señaladas. |
 | Palo en cada diseño | Verificado en el mismo motor | 528 de 528 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
 | Variedad de Palo | Verificada por tipo de acción | Las pruebas en C distinguen las secuencias del cuadro siguiente. Diferencias de velocidad o trayectoria cuentan como variantes. |
-| Detección de omisiones | Verificada | Los cinco casos de `test_motion_review.py` fallan si el control acepta una omisión o conserva un éxito anterior como vigente. |
+| Detección de omisiones | Verificada | Los siete casos de `test_motion_review.py` cubren omisiones, duplicados, orden, duración por pista y estado después de un fallo. Cambiar entre sí los tiempos de Rebote antes pasaba inadvertido pese a recortar la partida. |
+
+### Movimiento · revisión visual completa desde `1e7eefa`
+
+La revisión anterior combinó métricas completas con muestras visuales.
+Este registro separa las dos cosas. Cada pasada visual abarca las 33
+parejas y las 33 combinaciones mixtas del recorrido, incluidos los tres
+diseños de archivo, las pausas y los cuadros idénticos.
+
+- Primera pasada completa, 66 de 66. La viga de Balanza compacta se quedaba
+  horizontal en los 384 cuadros previos a Palo. El redondeo ocultaba la
+  diferencia de carga. Se ajustó la respuesta sin cambiar los porcentajes.
+  Se diferenciaron las carreras de mascotas y los cruces de primer plano,
+  se corrigieron los saltos de generación de Vida y se acotaron las caras
+  de nutria, el encuentro de Abismo, la luna de Órbita y los vértices 3D.
+  Acuario recupera sus peces pequeños después del tiburón. Se separó el
+  sorteo compartido de la interpretación de cada vista.
+- Segunda pasada completa, 66 de 66. Algunas trayectorias cruzaban rótulos
+  y caras. Los dos lados eligen ahora la altura según los diseños que ya
+  conocen. Se diferenciaron saltos y objetos musicales, y se reforzaron
+  siluetas sobre ramas, bandas y espirales. En Canales las aletas se
+  fundían con los pilares y la cabina aunque ya se pintaban detrás.
+  Se añadió una separación de fondo. En Expreso se repetía la cabaña
+  a los 32, 37, 42 y 47 s. Ahora se distinguen estación, depósito, muelle
+  y cabaña. En el malecón, el perro cruzaba la baranda a los 50.25 s
+  porque recorría todo el ancho. Ahora usa la perspectiva de la calle.
+- Tercera pasada completa, 66 de 66. Los ojos, las mascotas compactas
+  y el ciclista perdían la cara detrás de un portal. Los peces de Acuario
+  se fundían al cruzarse. En Bosque el venado se volteaba de golpe, en
+  Abismo el cardumen nadaba de espaldas, en Ciudad el edificio ocultaba
+  la abducción y en Paraíso se cortaba la arena. Las Nutrias repetían
+  el buceo. Faltaba apoyar las ruedas del taller en el piso del callejón.
+  El título de los juegos interfería con la pelota y el regalo cambiaba
+  de altura entre Pong y Nutria.
+- Partidas con entradas. En la demostración, el título y ENTER ocupan
+  la cabecera. Al arrancar, Rebote podía conservar la pelota de muestra
+  en la otra mitad mientras recibía el tablero inicial. Se reutiliza el
+  tablero inicial intacto cuando el reloj y la secuencia lo permiten.
+  Al recuperar el enlace se perdía parte del movimiento. Ahora el reloj
+  de la partida espera la transferencia y se distingue la reconexión de
+  una pausa. Con 351 de 352 casillas, la derecha podía declarar silencio
+  a 8 ms de reanudar. El temporizador ahora cuenta a partir de la
+  reanudación programada si ya tiene una copia válida.
+  Se siguieron los cambios de imagen de seis partidas del motor en C
+  con entradas, cortes y pérdidas simulados, en los dos contrastes.
+  En cada partida de Snake hubo dos cruces de ida y dos de vuelta.
+  `test_game_runtime.c` conserva los casos de arranque, pérdida de un
+  fragmento, recuperación y serpiente larga con desbordamiento del reloj.
+- Cuarta pasada completa, 66 de 66. Las notas y los portales tapaban
+  caras, pinball, aletas y parte de la lectura de Bongo. Se separaron las
+  trayectorias y el arco de Balanza. Se suavizaron las curvas de Topografía
+  y se recuperó el borde de los discos de Plasma. La mariposa pliega las
+  alas sobre el cuerpo. La nutria que emerge entra y sale con sus burbujas.
+  El perro de Callejón mexicano mira de frente durante el giro. La fruta
+  de Snake queda fuera del candado y se aparta el rayado de los tres juegos.
+- Al encadenar Palo a los 55,75 y 56,5 s desaparecían visitas a medio camino.
+  La piñata, el perro, los bancos de peces y las demás visitas ya conservan
+  su salida. `test_surprise.c` compara el cuadro antes y después de la
+  pulsación al mismo instante. En 27 diseños usa nueve combinaciones de
+  intervalos, hasta 3 199 ms, y añade al resultado esperado solo el portal
+  de entrada cuando toca. Son 3 888 comparaciones exactas. Las tres mascotas
+  conservan el objeto sujeto al pasar a los portales y retroceden de frente.
+  Ojos, 3D y Fractales conservan la selección inmediata.
+- Quinta pasada completa, 66 de 66. En Conejito con Ninja Frog, a los
+  56,5 s la oreja atravesaba el portal. El giro ahora espera el cierre y
+  los acompañantes siguen el hombro fuera de las orejas. Al completar o
+  interrumpir el portal, el aro inferior tapaba el brazo, la culebra salía
+  del cuadro y el salto se cortaba. El recorrido se adapta al ancho,
+  conserva el aterrizaje y retira la culebra por la boca más cercana.
+  Si la mascota ya había cruzado de mitad con el objeto sujeto, el toque
+  siguiente invertía su dirección. Ahora conserva el sentido de entrada.
+  Al atrapar el premio en Acuario a los 59,125 s se perdían el ajolote y
+  su estela. A los 64,375 s también se cortaba la salida del ovni. Se
+  guarda el progreso del regreso hasta que el visitante termina de salir.
+  La prueba compara 7 392 capturas al mismo instante en las seis rutas,
+  1 200 posturas al interrumpir el salto y 46 336 posturas de Conejito.
+  El estado compartido sigue ocupando 76 bytes en ARM.
+- Sexta pasada completa, 66 de 66. En Luna con Conejito, al sumar el
+  segundo y el tercer apoyo a los 57,375 y 57,750 s se borraba el
+  primer ajolote. Ahora cada entrada conserva su tiempo. En Ramiel con
+  Plasma, del segundo 63 al 65 la franja recortaba la gota hasta a 27
+  píxeles del premio. El contorno sigue al objeto y preserva el fondo.
+  Las marcas de recepción se perdían en la nieve, edificios y follaje.
+  Se separaron del premio y recibieron su propio contorno. En una prueba
+  adicional con MAGI y Bongo, el borde del ajolote borraba parte de la
+  base del pinball a los 550 ms. El margen se limita a la franja.
+  Se comparan 4 536 apoyos a igual instante, 3 072 posiciones sobre
+  la franja, 4 032 llegadas a las marcas y 2 640 cuadros con juegos
+  o pinball a la derecha. En Callejón mexicano faltaban trazos de COPIAS
+  al acercarse entre 2,375 y 4,375 s, y la cuerda de la lona atravesaba
+  CHURROS. Los siete rótulos de fachadas y los dos de carritos usan una
+  letra de 3 × 5 píxeles a media distancia. Se comprueban las letras,
+  los huecos y el margen en 424 vistas.
+  En Madre y cría las caras se superponían hasta 28 píxeles en
+  el regreso del segundo 51. La curva de vuelta en pareja se aleja
+  de la cría. Una prueba comprueba la separación en 828 posiciones
+  de los tres recorridos. Fallaban 251 y ahora pasan las 828.
+- Séptima pasada completa, 66 de 66. Al terminar de teclear, Balanza
+  marcaba 50 % en los dos lados con la viga inclinada. A los 49 s
+  había 400 granos contra 394. La etiqueta ahora indica 50.4 % y 49.6 %
+  con una décima calculada en enteros, sin variar la caída ni el giro.
+  Se comprueba la etiqueta completa en 48 casos, incluida una diferencia
+  de un grano al límite de capacidad.
+  El redondeo conserva el lado dominante en los 160 801 pares posibles.
+  En Luna la flecha de la pantalla libre se confundía con un pino
+  desde el inicio y de nuevo al otro lado a los 19,375 s. En Ninja Frog
+  una libélula tapaba la punta entre 27,5 y 27,875 s. En las tres
+  mascotas queda a la altura del cuerpo, entre el horizonte y las flores
+  o juncos. La prueba de silueta y margen cubre los dos sentidos y temas.
+  En Acuario junto a Ojos, un alevín tocaba al pez azul a los 27,875 s
+  y el perseguidor le atravesaba la cara a los 28,625 s. El cardumen
+  tiene un píxel de agua alrededor de cada silueta y el perseguidor
+  evita la cara por arriba. La prueba de 112 poses compara los bordes
+  en los dos fondos y comprueba el cruce contra el pez azul aislado.
+  La aceleración se calcula una vez para los siete alevines.
+  En Ciudad el haz del ovni se perdía sobre la luna y el sol entre
+  los 19,5 y 23,5 s y en la orilla derecha de la pareja a los 26 s.
+  Cada trazo y ambos bordes llevan un píxel a contraluz. Se comprueban
+  144 poses de día y de noche, con la ciudad sola y en pareja.
+  En 3D las aristas inferiores del Tesseract se perdían en la sombra
+  entre los 9,5 y 16 s del panel claro. Ajusté la cámara, el ángulo
+  de los aros, la luz y el pedestal. La sombra deja intacto el filo.
+  La fila 108 separa las tres figuras flotantes de la base y la 132
+  separa la base de la gráfica. La prueba recorre 147 456 combinaciones
+  de giro e inclinación y comprueba la abertura del giro en ambos lados.
+  En Órbita junto a Fractales la luna tocaba el receptor de la antena
+  a los 10,25 y 33,5 s. La nueva posición deja una fila de cielo libre
+  en 1 136 cuadros. El satélite pasa por detrás del planeta, la luna
+  cruza los anillos según su órbita y el cometa conserva su contorno.
+  En Abismo, la anguila de fondo parecía atar el ctenóforo a la pared
+  a los 12 s y se pegaba al pez remo a los 34,5 s. Los peces lejanos
+  respetan el contorno de la fauna principal y la nieve marina pasa
+  detrás. Se verifican 3 936 cuadros en los dos temas y tres encuadres.
+  En Canales el casco asomaba bajo el puente a los 6, 26 y 39 s.
+  Los pilares llegan ahora hasta la última fila de estela y la cabeza
+  del ciclista conserva su silueta delante de las barcas. Se probaron
+  5 896 vistas de los pilares y 2 114 del ciclista en ambos temas con
+  los cuatro barcos y los dos sentidos.
+  En Paraíso la punta de la vela atravesaba la palmera de los 9 a los
+  15 s y se fundía con el cielo y el acantilado. La máscara del tronco
+  sigue la orilla desde la punta del mástil hasta la estela. Un borde
+  oscuro conserva el aparejo en ambos temas. Se comprueban 400 vistas
+  del mástil y 112 800 píxeles de la palmera.
+  En la demostración de Snake se repetían dos rectas de trece casillas
+  y el cuerpo no cambiaba al comer. Hay desvíos en los cuatro lados.
+  La cola espera un paso cuando se recoge la fruta y se ve una marca
+  que avanza hasta el noveno tramo. Se verificaron 20 000 pasos y 128
+  capturas en los dos anchos y fondos. El cambio se limita a la demo.
+  A los 45,5 s del Retrato, el primer pez y los bigotes parecían
+  una sola pieza. El borde de agua sigue la silueta en el lado
+  derecho durante la inmersión. Se comparan las poses con y sin peces
+  en los dos fondos. Hay 5 690 píxeles de pez separados en 192 poses.
+  El bucle de dibujo escribe en columnas ya recortadas. Las tres
+  secuencias de pareja conservan los 1 632 cuadros dobles después
+  de optimizar ese bucle.
+- Octava pasada completa, 66 de 66. En MAGI con Balanza, a los
+  17,375 s se leía 100 % sobre la balanza de la pantalla derecha,
+  aunque solo había granos a la izquierda. En compacto cada plato
+  tiene su lectura. En pareja se mantienen el ancho y el tamaño.
+  En Sonar la onda inferior se cortaba en 339 de los 384 cuadros
+  anteriores a Palo, con saltos de hasta nueve píxeles. Se ajustó la
+  fase de la escala y se alinearon las marcas. La pendiente no supera un píxel en la unión.
+  En Topografía, a los 9–13 s, las curvas se cortaban entre las cimas.
+  La transición gradual conserva el nivel en los 2 051 cruces de la
+  primera parte. Se omite el interior de los dos recuadros y se usa
+  una raíz entera exacta, comprobada para los 4 194 304 valores del
+  intervalo. Los 1 632 cuadros de las tres secuencias con Topografía
+  son idénticos antes y después de optimizar la raíz.
+  En Ramiel se confundían los bordes con la antena sobre el edificio
+  a los 40 s. Las diez siluetas ahora despejan el fondo con la misma
+  memoria que luego usa el sombreado. Al ampliar las pruebas, el giro
+  reducía la anchura a cero en dos instantes del reloj de escena.
+  A los 443,965 y 570,105 s, el cristal aislado pasó de cero a 381
+  y 366 píxeles. El giro se aplica a la figura entera y cada cambio
+  parte del octaedro cerrado. Desaparecieron los 222 saltos de más de
+  dos unidades de apertura en 1 094 000 pasos de un milisegundo.
+  Se comprobó el contraste en 40 960 poses y se revisaron en detalle
+  ambos pasos por la vertical y el cambio brusco de los 55,388 s.
+  Al girar cerca de los 16 s, la cola de Nutria salía hasta tres
+  columnas del panel en solitario. La trayectoria y sus burbujas se
+  desplazaron cuatro píxeles. De 746 recortes en 5 076 poses pasó a cero.
+  La prueba de las dos polaridades comprueba lo que se dibuja tras
+  el borde. El cruce en pareja permanece igual.
+  En Canales el globo se perdía contra la luna y los techos hacia
+  los 35,5 s. La canasta y los gajos pasan delante de los tejados
+  y detrás del reloj, con espacio bajo la luna. Se repasaron 652
+  vistas del cruce y los dos temas.
+  El farol de la plaza del Callejón mexicano se fundía con los
+  portales entre los 19,125 y 20 s. Ya se distingue el poste del
+  arco y el cristal de la cubierta en 1 730 proyecciones de día y
+  de noche. El tramo de la vía de 42 a 45 s queda idéntico en las tres
+  secuencias que pasan por el barrio.
+  En los planos abiertos de Nutria de archivo y Madre y cría, el giro
+  ocupaba hasta 75 píxeles en un panel de 68. Se aprecia a los 21,625–24 s.
+  El encuadre sigue bigotes, aletas y cola y se aleja cuando hace falta.
+  Retrato conserva el primer plano. Se pasó de 1 118 recortes a cero en
+  las mismas 10 080 poses. Tampoco hubo recortes en la prueba ampliada
+  de 80 640 poses. El borde de la cría se distingue de la cola de la
+  madre al reencontrarse. Se verificó en 600 poses en los dos fondos.
+- Novena pasada completa, 66 de 66. En Bosque con Expreso a los
+  0,25 s se perdía el poste sobre la nieve. Los travesaños se fundían
+  con la luna y en la ventana izquierda se mezclaba el vapor con los
+  árboles. Se separaron los planos y las nubes que atravesaban el sol
+  a los 39–42 s. En 1 404 ventanas las pérdidas de contraste del poste
+  pasaron de 1 248 a cero. En 936 vistas con taza los cruces con el
+  borde, el asa o el vapor pasaron de 736 a cero.
+  En Canales con Paraíso, a los 42–47 s una nube dibujaba una línea
+  dentro del sol. Las tres nubes pasan delante de él y detrás del
+  reloj. Los solapamientos bajaron de 81 a cero en 108 posiciones.
+  Se comprobó el borde del campanario en 180 pasos de 800 ms.
+  En Viaje en bici con Callejón mexicano las torres tocaban el sol
+  desde el primer cuadro. Se redujo la altura de las agujas y se
+  ajustaron la posición del astro y el largo de sus rayos. De 224
+  contactos directos en 1 856 posiciones se pasó a cero. En las dos
+  anchuras hay espacio para los dos píxeles de vaivén al acelerar.
+- Décima pasada completa, 66 de 66. En Ciudad los apoyos de la
+  vía elevada invadían la avenida. Se desplazaron a las banquetas y
+  se ajustaron las marcas del carril a la perspectiva. En la versión
+  clara se perdían la antena contra la nube a los 9–12 s y la gaviota
+  contra el sol a los 33–35 s. Se separaron de ambas siluetas los
+  planos del fondo. En Plasma con Ciudad, el dirigible se fundía con
+  la luna a los 66–68 s y la hélice no tocaba la góndola. La revisión
+  ampliada hasta 157,5 s mostró el mismo problema de contraste con el
+  portal y los peces. Se revisaron 1 760 posiciones del dirigible y
+  814 de los peces, incluida la salida de la cola.
+  En Expreso con Abismo, a los 41,125 y 41,25 s el filo de la sierra
+  tocaba el sol por el costado. La prueba cubre 3 132 separaciones de
+  la sierra respecto al sol o la luna en 1 476 vistas.
+  En Callejón mexicano con Snake, las aves, el poste y la lámpara se
+  fundían con el sol a los 22–26 s. En la costa, los trazos de velocidad
+  atravesaban el sol a los 33 s y los cables se perdían a los 54–56 s.
+  Los trazos bajaron a la zona de fachadas y suelo. El cielo deja un
+  píxel alrededor de cada silueta antes de que se dibuje la calle.
+  La comparación con el primer plano aislado reprodujo las uniones
+  anteriores y no encontró ninguna en las 17 434 vistas corregidas.
+  El relleno por bloques conserva los 36 384 cuadros dobles del
+  recorrido frente al trazado por píxel. Se compararon ocho vistas
+  por mitad en el emulador Cortex-M4. Con las correcciones y las
+  optimizaciones, el dibujo en la izquierda ejecutó un 57–69 % menos
+  de instrucciones en Ciudad y un 29–46 % menos en Callejón mexicano.
+  Son cargas de dibujo en poses concretas. Falta medir consumo real.
+- Undécima pasada completa, 66 de 66. En Luna la bandada perdía las
+  alas sobre la media luna a los 27–28,5 s y sobre el sol del modo
+  claro a los 43,875–44,875 s. En Conejito la mariposa se fundía con
+  la nube a los 2,5–3,25 s y con la oreja a los 18–19 s. La libélula
+  de Ninja Frog también tocaba la cabeza. Ahora los visitantes pasan
+  delante del cielo y detrás de las mascotas. Se verificaron 4 838
+  posiciones de vuelo, 295 872 píxeles de margen, 4 510 944 de dibujo
+  y 6 060 cuadros de apoyo. El dibujo por columnas evita recorrer
+  varias veces cada píxel ampliado y omite lo que sale de la pantalla.
+  En Plasma a los 60,625–61,375 s y sobre ventanales y lunas se
+  perdían las estrellas de Palo. El borde de cada destello protege
+  todas las rutas. En la franja inferior empieza después del tablero.
+  En Acuario las pinzas se confundían con el coral y la anémona,
+  las hojas se soltaban, y entre los 6 y 8 s el alga parecía parte
+  del caballito. Una segunda pasada de arena tapaba a los residentes
+  de la izquierda. El tiburón se pegaba al pez globo a los 38–39 s
+  y al azul a los 45,375–45,875 s. Se respeta el orden de los planos
+  y se deja un píxel de agua entre las siluetas. Las pruebas cubren
+  640 vistas por lado del cangrejo y el caballito, la estrella y la
+  almeja, 924 de algas y anémonas y 408 del tiburón, con 5 932
+  píxeles suyos sobre la unión.
+  Al extender la prueba de comida a los 25,625 s se vio que el
+  cangrejo levantaba de golpe un grano de la arena. Con otro inicio
+  lo recogía mientras todavía caía. Ahora coloca la pinza junto al
+  grano ya asentado, la cierra y lo lleva a la boca. Las patas siguen
+  la distancia recorrida al regresar a la orilla. Se verificaron 400
+  poses de ambas pinzas en dos alturas de suelo y 20 cuadros sobre la
+  unión. En 40 000 combinaciones del instante inicial y el lado de
+  la comida, la posición del cuerpo varió a lo sumo 3 píxeles por
+  cuadro a 8 Hz. Al probarlo con MAC se vio que el rótulo escondía
+  la recogida de la izquierda. La orilla se subió 9 píxeles y la arena
+  continúa detrás de los indicadores. La estrella, antes pegada a los
+  tentáculos de la anémona, queda entre ella y la almeja. Al acercar
+  la imagen, la comida se confundía con la concha de la almeja.
+  Cada grano conserva el contorno al caer. Las patas pasan por delante
+  de los que quedan en el suelo y la pinza toma el tercero. La prueba
+  fallaba al rastrear ese grano. Ahora verifica 12 448 posiciones con
+  la capa bloqueada o los cuatro modificadores.
+  Se comprobó que la arena respeta los bordes con 16 alturas de recorte.
+  En Cortex-M4 emulado, dibujar las mascotas en la izquierda costó
+  entre 59,12 % y 87,06 % menos instrucciones en 96 casos. En Acuario
+  el ahorro fue de 4,85 % a 64,64 % en 32 casos sin comida.
+  En Canales y Paraíso los reflejos se pegaban a las colas y aletas
+  a los 49 y 56–57 s. Se protege cada silueta antes de superponer el
+  banco siguiente. Con las 48 rutas por costa, el dibujo sobre agua
+  limpia coincide en 15 552 vistas. Con el fondo cubierto de brillo,
+  la prueba falló en la versión anterior y pasó 1 885 958 comparaciones
+  alrededor del contorno en la nueva. En 118 vistas con peces visibles,
+  el dibujo de los bancos en la izquierda ejecutó un 16,51–43,60 % menos
+  de instrucciones. Se compararon ambos temas y anchos. Estas cifras
+  describen la carga de dibujo y no miden el consumo eléctrico.
+- Duodécima pasada pendiente con estos cambios.
+
+El recorrido reproduce ambos paneles a 8 cuadros por segundo.
+Se leen ocho cuadros contiguos por fila en orden cronológico a tamaño
+nativo de 68 × 160 por mitad. Una secuencia normal tiene 544 cuadros
+dobles. Rebote en pareja tiene 1 024 para incluir el regreso del muro.
+Son 36 384 cuadros dobles por pasada, 75 min 48 s a velocidad normal.
+El juicio visual se hace sobre esas secuencias de imágenes. Las pruebas
+automáticas de Palo, geometría, radio simulada y consumo de memoria se
+registran por separado.
 
 ### Movimiento · revisión sobre `8ecdb85` y después de la corrección
 

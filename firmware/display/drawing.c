@@ -14,9 +14,23 @@ void fd_pixel(uint8_t *p, int x, int y, int white) {
     if (x >= 0 && x < 68 && y >= 0 && y < 160) fd_set(p, x * 160 + 159 - y, white);
 }
 void fd_rect(uint8_t *p, int x, int y, int w, int h, int white) {
-    int x1 = fd_clamp(x + w, 0, 68), y1 = fd_clamp(y + h, 0, 160);
-    for (int yy = fd_clamp(y, 0, 160); yy < y1; ++yy)
-        for (int xx = fd_clamp(x, 0, 68); xx < x1; ++xx) fd_pixel(p, xx, yy, white);
+    if (w <= 0 || h <= 0 || x >= 68 || y >= 160) return;
+    if (x < 0) { w += x; x = 0; }
+    if (y < 0) { h += y; y = 0; }
+    if (w <= 0 || h <= 0) return;
+    int end = w >= 68 - x ? 68 : x + w;
+    int last = h >= 160 - y ? 159 : y + h - 1;
+    /* Eight vertical pixels per byte, bottom page first. Preserve both partial pages. */
+    uint8_t mask = (uint8_t)(255u << (y & 7));
+    for (int page = y >> 3; page <= (last >> 3); ++page) {
+        if (page == (last >> 3)) mask &= 255u >> (7 - (last & 7));
+        uint8_t bits = white ? mask : 0;
+        for (int col = x; col < end; ++col) {
+            int i = col * 20 + 19 - page;
+            p[i] = (p[i] & ~mask) | bits;
+        }
+        mask = 255;
+    }
 }
 void fd_stroke(uint8_t *p, int x, int y, int x1, int y1, int white) {
     int dx = x1 > x ? x1-x : x-x1, sx = x < x1 ? 1 : -1;

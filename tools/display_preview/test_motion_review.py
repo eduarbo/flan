@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Fault injection for the Palo review, using the completed native run."""
+"""Fault injection for the full timeline and the native Palo comparison."""
 
 import json
 import tempfile
@@ -8,6 +8,26 @@ from pathlib import Path
 from unittest.mock import patch
 
 import motion_review as review
+
+
+class TimelineReview(unittest.TestCase):
+    def setUp(self):
+        self.tracks = [
+            dict(mode=mode, left=a, right=b, frames=1024 if mode == "pair" and a == 27 else 544)
+            for a in review.IDS for mode, b in (("pair", a), ("mixed", review.neighbor(a)))
+        ]
+        review.validate_tracks(self.tracks)
+
+    def test_reordered_sequences(self):
+        self.tracks[0], self.tracks[1] = self.tracks[1], self.tracks[0]
+        with self.assertRaises(ValueError):
+            review.validate_tracks(self.tracks)
+
+    def test_short_rebote_same_total_frames(self):
+        pair, mixed = [t for t in self.tracks if t["left"] == 27]
+        pair["frames"], mixed["frames"] = mixed["frames"], pair["frames"]
+        with self.assertRaises(ValueError):
+            review.validate_tracks(self.tracks)
 
 
 class PaloReview(unittest.TestCase):

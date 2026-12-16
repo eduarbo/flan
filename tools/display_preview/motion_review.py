@@ -47,7 +47,7 @@ ACTIONS = (
     ("FROG", "Ninja Frog", "Reacciona a un objeto con una de las 13 rutinas compartidas."),
     ("SONAR", "Sonar", "Salen tres pulsos que se deshacen en arcos."),
     ("TOPO", "Topografía", "Se expanden ondas sobre las curvas de nivel."),
-    ("OTTER", "Nutria", "Un pez o un corazón deja burbujas bajo la nutria."),
+    ("OTTER", "Nutria", "Cruza un pez, un corazón, una estrella o una medusa bajo la nutria."),
     ("AQUARIUM", "Acuario", "Visita de una medusa o un cardumen dentro del tanque."),
     ("PLASMA", "Plasma", "Cinco círculos orbitan sobre el campo."),
     ("EYES", "Ojos", "La mirada gira a dos velocidades posibles. La derecha también puede parpadear."),
@@ -55,15 +55,15 @@ ACTIONS = (
     ("HEAT", "Mapa de calor", "Una ola de barras recorre el mapa."),
     ("CITY", "Ciudad", "Una formación, un satélite o un cohete sobrevuela la ciudad."),
     ("SOLID", "3D", "Cambia entre Flan, teseracto, toroide y Möbius."),
-    ("OTTER_PORTRAIT", "Nutria · Retrato", "Pasan burbujas con un pez o un corazón."),
-    ("OTTER_FAMILY", "Nutria · Madre y cría", "Pasan burbujas con un pez o un corazón."),
+    ("OTTER_PORTRAIT", "Nutria · Retrato", "Pasa un visitante con una estela de burbujas."),
+    ("OTTER_FAMILY", "Nutria · Madre y cría", "Pasa un visitante con una estela de burbujas."),
     ("ORBIT", "Órbita", "Pasa una formación, un satélite o un cohete."),
-    ("FOREST", "Bosque", "Cruza una hilera ondulante de destellos."),
+    ("FOREST", "Bosque", "Cruzan mariposas y luciérnagas entre los árboles."),
     ("EXPRESS", "Expreso", "Sobrevuela un globo con café, una bandada o un avión."),
     ("ABYSS", "Abismo", "Asciende un kraken o cruza un cardumen."),
-    ("NUTRIA", "Nutria", "Un pez o un corazón deja burbujas en el agua."),
-    ("CANALS", "Canales", "Un cardumen nada entre los barcos del canal."),
-    ("PARADISE", "Paraíso", "Un cardumen rodea la orilla de la isla."),
+    ("NUTRIA", "Nutria", "Cruza un pez, un corazón, una estrella o una medusa con su estela."),
+    ("CANALS", "Canales", "Cruzan rayas o peces bajo los barcos del canal."),
+    ("PARADISE", "Paraíso", "Peces o rayas nadan cerca de la orilla."),
     ("SNAKE", "Snake", "Una serpiente come en la franja inferior."),
     ("ARKANOID", "Rebote", "Una pelota rebota entre ladrillos en la franja inferior."),
     ("PONG", "Pong", "Una pala sigue la pelota en la franja inferior."),
@@ -96,12 +96,24 @@ def neighbor(design):
     return IDS[(IDS.index(design) + 1) % len(IDS)]
 
 
-def validate_tracks(records):
+def timeline_length(mode, design):
+    # The last brick in paired Rebote falls at 116.8 s.
+    return 1024 if mode == "pair" and design == 27 else 544
+
+
+def validate_tracks(records, *, actions=False):
     expected = [(mode, a, b) for a in IDS for mode, b in (("pair", a), ("mixed", neighbor(a)))]
     actual = [(r["mode"], r["left"], r["right"]) for r in records]
     missing, extra = Counter(expected) - Counter(actual), Counter(actual) - Counter(expected)
     if missing or extra:
         raise ValueError(f"Grabaciones incompletas o duplicadas: faltan {missing}, sobran {extra}")
+    if actual != expected:
+        raise ValueError("Las grabaciones están fuera de orden")
+    for record in records:
+        mode, design = record["mode"], record["left"]
+        length = LENGTH if actions else timeline_length(mode, design)
+        if record["frames"] != length:
+            raise ValueError(f"{mode}/{design} necesita {length} cuadros, recibió {record['frames']}")
 
 
 def inputs(i, design, side, dark, taps=TAPS):
@@ -212,11 +224,8 @@ def capture(folder, selected=IDS):
     report = []
     try:
         for a in selected:
-            for mode, b, dark, length in (
-                # Rebote clears its last brick after 116.8 seconds.
-                ("pair", a, 1, 1024 if a == 27 else 544),
-                ("mixed", neighbor(a), 0, 544),
-            ):
+            for mode, b, dark in (("pair", a, 1), ("mixed", neighbor(a), 0)):
+                length = timeline_length(mode, a)
                 raw = list(pair(workers, a, b, dark, length))
                 target = folder / f"{mode}-{a}.bin"
                 target.write_bytes(b"".join(raw))
@@ -287,7 +296,7 @@ def validate_actions(tracks):
     if actual != expected:
         raise ValueError(f"Cobertura de Palo: faltan {expected-actual}, sobran {actual-expected}")
     for dark in (0, 1):
-        validate_tracks([t for t in tracks if t["dark"] == dark])
+        validate_tracks([t for t in tracks if t["dark"] == dark], actions=True)
     return expected.total()
 
 

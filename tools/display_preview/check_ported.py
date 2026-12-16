@@ -155,7 +155,47 @@ from firmware_inputs import verify_attestation
 # 2026-12-15. Distinct visit paths, water occlusion and sonar envelope.
 # Flash 513,616 / 466,248 (+1,868 / +1,820), RAM unchanged at 65,872 / 49,004.
 # Right delta 203,708 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 203_984
+# 2026-12-15. Motion and framing, street and train scenery, scene-specific
+# visits, readable instruments and routing from existing split metadata.
+# Flash 520,584 / 473,204 (+6,968 / +6,956), RAM unchanged at 65,872 / 49,004.
+# Right delta 210,664 B plus the same 276 B headroom.
+# 2026-12-15. Legible gestures, wildlife turns, diving poses and street depth.
+# Clear demo courts, aligned first input and bounded active game recovery.
+# Flash 526,204 / 478,760 (+5,620 / +5,556), RAM unchanged at 65,872 / 49,004.
+# Right delta 216,220 B plus the same 276 B headroom.
+# 2026-12-15. Preserve in-flight visits and tethered prizes across taps.
+# Improve silhouettes, contour motion, occlusion and arcade strips.
+# Flash 529,312 / 481,884 (+3,108 / +3,124), RAM unchanged at 65,872 / 49,004.
+# Right delta 219,344 B plus the same 276 B headroom.
+# 2026-12-15. Carry the return arc through a catch, and close interrupted
+# gates without losing a jump or reversing the previous approach.
+# Flash 530,928 / 483,484 (+1,616 / +1,600), RAM unchanged at 65,872 / 49,004.
+# Right delta 220,944 B plus the same 276 B headroom.
+# 2026-12-15. Keep independent assists, local outlines, street sign glyphs
+# and a separate paired return path for the otter family.
+# Flash 531,856 / 484,428 (+928 / +944), RAM unchanged at 65,872 / 49,004.
+# Right delta 221,888 B plus the same 276 B headroom.
+# 2026-12-15. Precise balance labels, route variety and visible Snake
+# meals, silhouettes over moving backgrounds and 3D gallery clearance.
+# Flash 533,304 / 485,876 (+1,448 / +1,448), RAM unchanged at 65,872 / 49,004.
+# Right delta 223,336 B plus the same 276 B headroom.
+# 2026-12-15. Paired instrument edges, two readings on a single scale,
+# crystal transitions, otter framing and foreground lamp and balloon masks.
+# Flash 535,168 / 487,736 (+1,864 / +1,860), RAM unchanged at 65,872 / 49,004.
+# Right delta 225,196 B plus the same 276 B headroom.
+# 2026-12-16. Snow, steam and pole contrast in Expreso, cloud masking
+# in Canales and clearance over the moving skyline in Viaje en bici.
+# Flash 535,580 / 488,152 (+412 / +416), RAM unchanged at 65,872 / 49,004.
+# Right delta 225,612 B plus the same 276 B headroom.
+# 2026-12-16. Elevated track and sky layering in Ciudad, Expreso and
+# Callejón mexicano. Page-aligned rectangle fills and cached cloud shape.
+# Flash 536,936 / 489,508 (+1,356 / +1,356), RAM unchanged at 65,872 / 49,004.
+# Right delta 226,968 B plus the same 276 B headroom.
+# 2026-12-16. Fish, pet and spark silhouettes. Articulated claw, lifted
+# shoreline and packed underwater scenery.
+# Flash 538,468 / 491,008 (+1,532 / +1,500), RAM unchanged at 65,872 / 49,004.
+# Right delta 228,468 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 228_744
 
 
 def resources(path, nm):

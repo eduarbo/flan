@@ -398,11 +398,33 @@ static __attribute__((noinline)) void mx_distance(struct alley *a,struct mx_lot 
  int progress=64*l.index+(int)(a->dist%64);
  int ramp=fd_clamp(progress,0,72)*fd_clamp(l.len*64-progress,0,72)/72;
  int drift=(int)(a->dist/13),sun=sea?a->cx+l.side*(pair?30:16):a->cx+wave(drift,13);
+ bool visible=false;
  if(sea||l.zone==LOMAS||l.zone==VIA||l.zone==PLAZA){
   int y=sky-(sea?41:49)-(72-ramp)*6/5,r=sea?11:7;
   oval(ctx,sun,y,r,r,16);
   if(c)oval(ctx,sun+3,y-2,r-1,r-1,0);
-  else for(int j=1;j<r;j+=3)rect(ctx,sun-r,y+j,2*r+1,1,1);
+  else if(y+r>=28&&sun+r>=ctx->ox&&sun-r<ctx->ox+68){
+   visible=true;
+   for(int j=1;j<r-1;j+=3)rect(ctx,sun-r,y+j,2*r+1,1,1);
+  }
+ }
+ if((sea||l.zone==PLAZA)&&ramp){
+  for(int i=0;i<3;++i){
+   int x=(int)((wall/71+21*i)%172)-18,y=sky-55+i*7+wave(wall/29+i*13,3)-(72-ramp);
+   int tip=y-1+wave(wall/4+33*i,2);
+   if(x+4<ctx->ox||x-4>=ctx->ox+68||y<26)continue;
+   visible=true;
+   for(int d=-1;d<=1;d+=2)alley_air_line(a,x,y,x+d*3,tip);
+   for(int d=-1;d<=1;d+=2)line(ctx,x,y,x+d*3,tip,c);
+  }
+ }
+ if(!c&&visible){
+  alley_wires(a,true,true);
+  /* At three focal lengths even the highest cross-arm is below the disk. */
+  for(unsigned n=(a->dist/ACELL+2)/3*3;(int)(n*ACELL-a->dist)<=3*a->f;n+=3){
+   int dir=(n/3)&1?1:-1;
+   if(mx_wired(n,dir))alley_pole_draw(a,n,dir,(int)(n*ACELL-a->dist)*16-a->sub,true);
+  }
  }
  if(!sea||ramp<72){
   for(int x=ctx->ox;x<ctx->ox+68;++x){
@@ -420,12 +442,6 @@ static __attribute__((noinline)) void mx_distance(struct alley *a,struct mx_lot 
    alley_span(a,x,roof,sky,c?0:4,1);
    if(v%3==1)for(int y=roof+2;y<sky;y+=4)
     if(!c||noise((unsigned)(v+y*17))%3==0)alley_px(a,x,y,16);
-  }
- }
- if((sea||l.zone==PLAZA)&&ramp){
-  for(int i=0;i<3;++i){
-   int x=(int)((wall/71+21*i)%172)-18,y=sky-55+i*7+wave(wall/29+i*13,3)-(72-ramp);
-   for(int d=-1;d<=1;d+=2)line(ctx,x,y,x+d*3,y-1+wave(wall/4+33*i,2),c);
   }
  }
 }
@@ -511,8 +527,25 @@ static __attribute__((noinline)) void mx_wall(struct alley *a,int dir,int d){
  alley_span(a,x,top,base,j<2?4:finish,0);
  alley_span(a,x,alley_wy(a,d,7),base,4,0);
  alley_span(a,x,top,alley_wy(a,d,high-3),0,1);
- for(unsigned i=0;i<sizeof mx_parts/sizeof *mx_parts;++i)
-  if(mx_parts[i].type==f)alley_part(a,&mx_parts[i],x,d,u,du,lit);
+ /* Dark shutters pick up thin reflections along the frame and ribs. */
+ int shadow=a->night&&d>=19&&!alley_lit(a,base,12);
+ for(unsigned i=0;i<sizeof mx_parts/sizeof *mx_parts;++i){
+  const struct alley_part *part=mx_parts+i;
+  if(part->type!=f||u+du<=part->u0*16||u>=part->u1*16)continue;
+  alley_part(a,part,x,d,u,du,lit);
+  if(!shadow||!(part->flags&AF_FRAME)||((part->flags&AF_EMIT)&&lit))continue;
+  int head=alley_wy(a,d,part->h1),foot=alley_wy(a,d,part->h0);
+  if(u<=part->u0*16||u+du>=part->u1*16)alley_span(a,x,head,foot,8,1);
+  if(!alley_lit(a,head,12))alley_px(a,x,head,16);
+  if(part->h0&&!alley_lit(a,foot,12))alley_px(a,x,foot,8);
+  if(f==CORTINA&&d>=26){
+   for(int h=6;h<36;h+=8){
+    int y=alley_wy(a,d,h);
+    if(!alley_lit(a,y,12)&&!(x&1))alley_px(a,x,y,16);
+   }
+   if(j>=29&&j<35)alley_px(a,x,alley_wy(a,d,4),16);
+  }
+ }
  if(f==TIENDA&&j>28&&j<58&&j%5<3&&du<30)
   for(int h=14;h<32;h+=6)alley_span(a,x,alley_wy(a,d,h+4),alley_wy(a,d,h),0,1);
  /* Ribbed rooftop water tanks, a narrow cornice and a raised curb. */
@@ -523,9 +556,20 @@ static __attribute__((noinline)) void mx_wall(struct alley *a,int dir,int d){
    int y=alley_wy(a,d,high+h);alley_span(a,x,y,y+1,8,0);
   }
  }
+ /* The raised shutter opens onto a flat concrete apron. Cast each ray
+  * as far as the rear wall or the far jamb, whichever it meets first. */
+ if(f==TALLER&&dir==lot.side&&lot.event>=VOCHO&&lot.event<=ARRANCA&&j>5&&j<60){
+  int far=z+fd_clamp(60*16-u,0,z*18/AW);
+  int sill=alley_y(a,0,far);
+  alley_px(a,x,sill,0);
+  alley_span(a,x,sill+1,base+1,8,1);
+  alley_span(a,x,base+1,base+d/10+2,12,0);
+  return;
+ }
  alley_span(a,x,base,base+1,0,1);
  alley_span(a,x,base+1,base+d/10+1,j%16?12:0,0);
  alley_px(a,x,base+d/10+1,0);
+ if(shadow)alley_px(a,x,base,16);
 }
 struct mx_actor{struct flan_panorama *ctx;int x,y,q,outline;bool mirror;};
 static void mx_box(const struct mx_actor *m,int x,int y,int w,int h,int ink){
@@ -613,17 +657,32 @@ static void mx_return(struct mx_actor m,int side,int width,int height,int setbac
   }
  }
 }
+/* A 5x7 letter loses entire strokes below native size. Each octal digit
+ * here is a row of three pixels, top to bottom. */
+static const uint16_t mx_letters[26]={
+ ['A'-'A']=075755,['B'-'A']=065656,['C'-'A']=074447,['D'-'A']=065556,
+ ['E'-'A']=074647,['G'-'A']=074557,['H'-'A']=055755,['I'-'A']=072227,
+ ['L'-'A']=044447,['N'-'A']=065555,['O'-'A']=075557,['P'-'A']=075744,
+ ['R'-'A']=075655,['S'-'A']=074717,['T'-'A']=072222,['U'-'A']=055557
+};
+static void mx_small_name(struct mx_actor m,const char *name,int top,int ink){
+ int left=1-2*(int)strlen(name);
+ if(m.q<16)m.q=16;
+ for(int j=0;name[j];j++){
+  unsigned bits=mx_letters[name[j]-'A'];
+  for(int r=0;r<5;r++)for(int c=0;c<3;c++)
+   if(bits&(0x4000u>>(3*r+c)))mx_box(&m,left+4*j+c,top+r,1,1,ink);
+ }
+}
 static void mx_cart(struct mx_actor m,bool tacos,unsigned beat,int side){
  int ink=m.ctx->ink,paper=!ink;
  mx_return(m,side,12,27,9);
  mx_box(&m,-12,-28,24,26,ink);mx_box(&m,-11,-26,22,23,paper);
- mx_box(&m,-13,-29,26,9,ink);
- /* TACOS / DOGOS in a 3x5 sign. */
- static const uint8_t signs[2][5][5]={
-  {{6,5,5,5,6},{7,5,5,5,7},{7,4,5,5,7},{7,5,5,5,7},{7,4,7,1,7}},
-  {{7,2,2,2,2},{7,5,7,5,5},{7,4,4,4,7},{7,5,5,5,7},{7,4,7,1,7}}};
- for(int i=0;i<5;++i)for(int r=0;r<5;++r)for(int c=0;c<3;++c)
-  if(signs[tacos][i][r]&(4>>c))mx_box(&m,-9+i*4+c,-27+r,1,1,paper);
+ mx_box(&m,-13,-29,m.q==13?27:26,9,ink);
+ if(!m.outline){
+  if(m.q<13){for(int i=-9;i<10;i+=4)mx_box(&m,i,-26,2,3,paper);}
+  else mx_small_name(m,tacos?"TACOS":"DOGOS",m.q<16?alley_fd(-24*m.q,16)-3:-27,paper);
+ }
  for(int i=-12;i<12;i+=4)mx_box(&m,i,-20,2,2,ink);
  mx_box(&m,-12,-10,24,2,ink);
  for(int s=-1;s<=1;s+=2){mx_box(&m,s*8-2,-4,4,4,ink);mx_box(&m,s*8-1,-3,2,2,paper);}
@@ -882,13 +941,15 @@ static __attribute__((noinline)) void mx_front(struct alley *a,struct mx_lot l,i
        l.event==FRANELERO?"AIRE":l.event==BICI?"BICI":
        l.event!=CALMA?NULL:face==TIENDA?((l.seed&4)?"PAN":"HIELO"):face==CORTINA?"COPIAS":NULL;
   if(name){
-   struct mx_actor m={ctx,alley_x(a,side*23,z),alley_y(a,53,z),fd_clamp(q*3/4,3,24),0};
+   struct mx_actor m={ctx,alley_x(a,side*(a->f==85?23:16),z),alley_y(a,53,z),fd_clamp(q*3/4,3,24),0};
    int w=6*(int)strlen(name)+2;
+   if(m.q==11&&w<32)w+=2; /* A margin beyond the last 3-pixel letter. */
    line(ctx,m.x,m.y,alley_x(a,side*AW,z),alley_y(a,58,z),0);
    mx_box(&m,-w/2-1,-6,w+2,12,0);mx_box(&m,-w/2,-5,w,10,1);
-   if(m.q<9){
-    mx_line(&m,3-w/2,0,w/2-3,0,0);
-   }else for(int j=0;name[j];++j){
+   if(m.q<11){
+    for(int i=2-w/2;i<w/2-1;i+=6)mx_box(&m,i,-2,3,4,0);
+   }else if(m.q<16)mx_small_name(m,name,-3,0);
+   else for(int j=0;name[j];++j){
     const char *glyph=strchr(flan_font_chars,name[j]);if(!glyph)continue;
     for(int y=0;y<7;++y)for(int x=0;x<5;++x)
      if(flan_font[glyph-flan_font_chars][y]&(16>>x))mx_box(&m,-w/2+2+6*j+x,y-4,1,1,0);
@@ -910,7 +971,7 @@ static int mx_lane(int event){
  case RUEDA:return 66;
  case KIOSCO:case TEMPLO:case FUENTE:return 55;
  case PALMERA:case AHUEJOTE:return 32;
- case VOCHO:case MOTOR:case ARRANCA:return 31;
+ case VOCHO:case MOTOR:case ARRANCA:return 19;
  case BICI:case ELOTES:case CHURROS:case PANADERO:case TAMAL:case VAPOR:
  case ANDAS:case FIESTA:case BANCA:case APARTADO:case PESCADO:return 23;
  case PORTERIA:return MX_CENTRE;
@@ -937,7 +998,7 @@ static void mx_encounter(struct alley *a,struct mx_lot l,int z,int beat){
  }else if(l.event==GAS||l.event==FIERRO){
   unit=wide?1776:1264;back=43;
  }else if(l.event==VOCHO||l.event==MOTOR||l.event==ARRANCA){
-  unit=wide?1750:1300;back=53;
+  unit=wide?1632:1168;back=53;
  }else if(l.event==ANDAS||l.event==FIESTA){
   back=48;
  }
@@ -997,8 +1058,9 @@ static void mx_encounter(struct alley *a,struct mx_lot l,int z,int beat){
   case AHUEJOTE:mx_willow(m,beat);break;
   case VOCHO:case MOTOR:case ARRANCA:
    /* Pull out of the workshop without sliding across the viewer. */
-   if(l.event==ARRANCA)m.x=alley_x(a,side*(lane-fd_clamp((155-z/16)/11,0,8)),z);
-   mx_vocho(m,l.event,beat);break;
+   if(l.event==ARRANCA)m.x=alley_x(a,side*(lane-fd_clamp((155-z/16)/21,0,5)),z);
+   m.mirror=side<0;
+   mx_workshop(m,l.event,beat);break;
   case GAS:case FIERRO:
    mx_truck(m,l.event,beat);break;
   case RUEDA:mx_wheel_ride(m,beat,side);break;
@@ -1049,8 +1111,9 @@ static void mx_street(struct alley *a,uint32_t cell,uint32_t wall){
   int z0=(int)(n*ACELL-a->dist)*16-a->sub,z=z0+mx_spot(l)*16;
   if(l.event==LANCHA||l.event==TRAJINERA)mx_boat(a,l,z0,beat);
   if(z0+ACELL*16<=10*16)continue;
-  for(int side=-1;side<=1;side+=2)mx_front(a,l,side,z0);
+  /* The far tie of the canopy passes behind the shop sign. */
   if(l.zone==TIANGUIS&&(l.index%3==1||l.event==CHURROS))mx_lona(a,-l.side,z0);
+  for(int side=-1;side<=1;side+=2)mx_front(a,l,side,z0);
   if(z>10*16&&z<450*16){
    if(l.event==TREN){
     int track=z0+32*16;
@@ -1067,6 +1130,6 @@ static void mx_street(struct alley *a,uint32_t cell,uint32_t wall){
   if(l.event)mx_hide_behind_corner(a,l,z0,z);
   if(l.zone==COSTA&&l.index+1==l.len&&mx_lot(n-l.index+l.len/2).event==TRAJINERA)
    mx_pier(a,l,z0+8*16,beat);
-  for(int d=-1;d<=1;d+=2)if(mx_face(l,d)!=ABIERTO)alley_pole_draw(a,n,d,z0);
+  for(int d=-1;d<=1;d+=2)if(mx_face(l,d)!=ABIERTO)alley_pole_draw(a,n,d,z0,false);
  }
 }

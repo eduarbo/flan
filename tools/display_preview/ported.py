@@ -177,7 +177,8 @@ class Workers:
                         beside = slot if designs is not None and data.get('together') else other
                         left, right = (values[14], beside) if side == 'left' else (beside, values[14])
                         if values[18]:
-                            values[18] = 2 if left == right else 1
+                            values[18] = 2 if values[7] and left == right else 1
+                            values[22] |= beside << 8  # Other design in the local preview, as in flan_link.
                             values[29] = values[29] & 12 | (1 if left == 5 else 0) | (2 if right == 5 else 0)
                         prepared[side] = values
                     pair = pairs[slot]

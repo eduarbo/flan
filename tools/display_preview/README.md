@@ -247,34 +247,35 @@ compares them pixel for pixel, then checks the rules beside them (centring,
 output switch, hidden percentage, segment edges, waiting and pairing, a lost
 link), then the band against Eduardo's chips, and the pages' `live/header.js`.
 
-Each design draws in rows 28-144, between the header and the band, and repeats
-nothing they show: no layer, battery level, link or route words, and no titles or
-captions. Three designs show the layer in their own way on the left half and draw
-down to row 159 there, the band left to them (`flan_design_owns_layer()`): MAGI on
-the console footer, Topografía on a plate with the WPM, Ciudad on a plate in the sky. A padlock marks a latched layer.
+The art can extend to row 159. Key indicators and the layer badge are
+drawn over the background. MAGI and Topografía put the active layer in
+the left instrument itself (`flan_design_owns_layer()`). A padlock
+marks a latched layer.
 
 ### Motion and readouts
 
 | Design | Display behavior |
 |---|---|
 | Bongo Cat | The left cat strikes and releases, with impact accents, WPM history and hundred-key celebrations. The right-hand companion is Pinball, with independent flippers driven by each keyboard half and an idle attract mode. |
-| Ramiel | Ramiel turns over the skyline with a clear silhouette. Typing adds rotation over time. The left keeps the NERV speed readout. |
+| Ramiel | Ramiel turns over the skyline with a clear silhouette. Typing adds rotation over time. The left keeps the NERV speed readout. Every form folds before changing, and the elongated crystal spins as one piece. |
 | Luna, Conejito, Ninja Frog | Separate moonlit trail, meadow and stepping stones. The rabbit hops for 450 ms, the frog completes a 660 ms somersault and the dog lands after 600 ms. Running frames follow the panel cadence. Paired fetch follows a continuous trail. |
-| MAGI | The inverse instrument, packet trace, eight WPM columns and layer strip occupy the left. The live column has bounded slew. Three processor boards on the right show peak, average and local keys. |
+| MAGI | The left instrument shows the layer, mode number, WPM and eight meter segments. The right plots the last minute with its peak, average and key count. |
 | Vida | All 40 rows remain visible above the generation or population readout. Seeding, Conway rules and persistence use the existing world. |
-| Sonar | A local strike starts a 700 ms echo at its key position. Subsequent strikes can start the next echo after the current one fades. The left trace follows WPM. |
-| Topografía, Plasma | Closed contour lines wrap an elliptical summit in Topografía. A key gradually raises and moves a local feature in both designs. It subsides when typing stops. |
-| Nutria | Fixed overhead view of a tidal pool. The otter floats on its back inside broken rings. To forage its body sinks until only the head stands out of the water; it looks, ducks, and swims below as an outline. Rings open where it surfaces head first, it looks both ways and lies back to open the shell on its chest stone. In a pair one otter crosses between adjacent viewports. A hunt finishes before another can start. |
+| Sonar | A local strike starts a 700 ms echo at its key position. Subsequent strikes can start the next echo after the current one fades. The left trace follows WPM. In a pair the lower wave and ticks use one 136-pixel scale. |
+| Topografía | Each panel has its own elliptical summit. Both summits share a clock and blend over 16 columns per side. Contours continue behind the layer and WPM plates. Palo adds expanding rings. |
+| Plasma | Typing adds a local pulse to three moving drops. The pulse subsides as typing stops. The left speed readout stays above the drops. |
+| Nutria | Fixed overhead view of a tidal pool. The otter floats on its back inside broken rings. To forage its body sinks until only the head stands out of the water; it looks, ducks, and swims below as an outline. Rings open where it surfaces head first, it looks both ways and lies back to open the shell on its chest stone. In a pair one otter crosses between adjacent viewports. On one panel the dive and bubbles turn four pixels farther in, leaving room for the flippers. A hunt finishes before another can start. |
 | Nutria · Retrato | A close overhead camera follows the face and forepaws on the surface and pulls back on the dive. |
 | Nutria · Madre y cría | A smaller pale-faced pup floats at its mother's shoulder, stays behind on the surface during the hunt and rejoins her on her return. Each animal occupies one position in the shared pool. |
 | Acuario | Jelly bell and filaments deform out of phase, fins and octopus arms articulate. A small hunter retreats from the puffer. A shark approaches from the front as the fish flee, bites and swims below the window. |
 | Ojos | The pupils track the last physical key, including the stagger, extra rows and thumbs. After 2.2 seconds they resume a slow idle path. The lids blink on a shared beat. The left keeps a WPM trace. |
-| Balanza | Hand shares move the plank gradually. Suspended pans carry the weights, clear of the narrow support even at 100/0. A single display shows the whole plank and, when both hands are known, the split. Without split data it reports observed key presses. |
+| Balanza | Hand shares move the plank gradually. Suspended pans carry the weights, clear of the narrow support even at 100/0. A single display shows both percentages above their pans. Empty pans start at 50.0% each. |
 | Mapa de calor | A paired map gives each hand 18 large keys. A single map stacks both hands and their finger loads. The right receives two packed words from the central at most four times a second while heat changes. Old 43-field preview input lines still work. Optional fields 43 and 44 each hold nine three-bit levels. |
 | Ciudad | A burst starts a firework or balloon from a fixed origin. A shared launch uses the same world origin and height on both panels. Its trajectory continues when the hands pause. |
 | 3D | Fluted caramel flan on a plate, perspective-projected 4D hypercube, torus and Möbius strip. The next object emerges across the old one over the final two seconds. Two cameras stay 90° apart. |
 
-The scene clock advances at quarter speed in eco for the contours and plasma. Paired terrain, city and solids derive their phase from the same split
+During Eco animation, Topografía refreshes at 4 fps and Plasma at 8 fps.
+Both keep elapsed time. Paired terrain, city and solids derive their phase from the same split
 messages at either frame rate. On pairing or reconnection, the announcement
 timestamp aligns the scene and rotation even after one half spent time in eco.
 The turn added by typing integrates time spent
@@ -369,15 +370,27 @@ publishing changes the site's firmware downloads.
 )
 python3 tools/display_preview/check_ported.py "${CROSS_COMPILE}nm"
 python3 -B tools/display_preview/test_motion_review.py
-FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_ported.cjs
-FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_input.cjs
 ```
 
-These regenerate `ported-check.json`, 68 native PNGs and browser screenshots/
-checks under `build/display-preview/`. The resource check rejects flash or RAM
-regressions against the stock build and checks zero allocation during steady
-animation. Browser checks cover key travel, local/split reactions, layers,
-pause, low battery, USB, a theme per display and return to original widgets.
+These regenerate `ported-check.json`, 132 native snapshots and the independent
+Palo comparisons under `build/display-preview/`. The resource check enforces the
+documented flash allowance, RAM at or below stock and zero heap allocations
+in steady animation.
+
+After rebuilding the Wasm fixtures and starting the current local configurator,
+run the checks against its live canvases. The old `demo.html` route redirects
+to the configurator. The earlier `check_ported.cjs` and `check_input.cjs`
+scripts require controls from the retired demo.
+
+```sh
+export FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright
+node tools/display_preview/check_wasm.cjs
+node tools/display_preview/check_native_catalog.cjs
+node tools/display_preview/check_runtime_cycle.cjs
+node tools/display_preview/check_games.cjs
+node tools/display_preview/check_power_mode.cjs
+```
+
 The optional native reference server retains at most four browser sessions and 24 pairs of native
 workers across them (enough for two full comparisons). Each selected scene keeps
 its own native process/state. Deselection, session release, whole-session LRU
@@ -513,11 +526,12 @@ message took to arrive: the quickest message sets it (`flan_clock_offset`).
   a saucer takes the previous prize. At 3,200 ms the next draw stands alone.
   A third tap within 3,200 ms of the second sends the prize across the
   seam and back with the selected guest. Before 2,350 ms of flight, tap
-  once for a companion, twice for a pair and three times to merge them.
-  The portal brings an axolotl, fireworks a bat and the saucer an octopus.
-  Extra taps add sparks. Assists keep the prize, its trajectory and the
-  original deadline. The eyes track the moving prize and water releases
-  bubbles where it passed.
+  once for a companion and twice for a pair. A third tap merges the pair
+  on an open route or lights a star in a narrow route. The portal brings
+  an axolotl, fireworks a bat and the saucer an octopus. Extra taps cycle
+  through one to three sparks. Each companion keeps its entrance time.
+  Assists preserve the prize, trajectory and original deadline. The eyes
+  track the moving prize and water releases bubbles where it passed.
   When the arrow lights up (2,350–3,199 ms), tap to return the prize.
   An early catch finishes the old arc and landing before the next serve.
   Each catch rotates the guest. Three catches bring a crown and a star shower.
@@ -1372,7 +1386,7 @@ resurrect eaten food. Puffer and octopus strokes now include continuous glide.
 Pets use distance for the ground and gait phase; resting stops the floor. The
 paired camera is fixed, so the pet rests centred on either display. Ramiel occupies one camera
 while the other shows Tokio-3's batteries. The scales have the restored beam and blocks.
-Ciudad occasionally has a UFO, a creature behind the roofs or a portal with fish.
+Ciudad occasionally has a UFO, an airship or a portal with fish.
 
 The logical world has no hidden columns: the left window is 0–67, the right
 68–135. The physical separation remains in CSS and 3D. City visitors and Ramiel's
@@ -1665,8 +1679,10 @@ her forearms as the pup reaches her flank, holds it while both doze and lets it
 go the same way. Tail and hind strokes follow the body; food reaches the mouth. Growth takes 2/12/48 hours;
 activity can advance habits by at most 25%. Stage previews never change saved
 age. Expreso's prominent window crosses generated terrain using an integrated
-WPM-dependent clock. Abismo has eight animal silhouettes, anchored seafloor
-scenes and a whale/squid encounter with approach, lunge, grapple, release and ink.
+WPM-dependent clock. Abismo descends continuously through open water.
+Eight animal silhouettes, a school of fish, plankton and a whale hunting a
+squid pass through the scene. The hunt includes an approach, lunge, grapple,
+release and ink.
 Canales has a visible pedaling cyclist on its quay. Callejón casts a shopping
 street per screen column and scanline; its dark theme is night, where a surface
 shows only inside the pool of a lantern, a shop or a lamp. Viaje en bici is
@@ -1680,7 +1696,7 @@ probe/dish silhouettes, front/back ring occlusion, a moon, comets and eclipses.
 The same C generates native captures and Wasm.
 
 Snake, Rebote and Pong share `games.h`, `game_sync.c` and `game_runtime.c`
-across ARM and Wasm. The 1,840-byte runtime fits the existing 1,944-byte union:
+across ARM and Wasm. The 1,856-byte runtime fits the existing 1,944-byte union:
 808-byte game, bounded event journal, checkpoint buffer and capture queue. No heap.
 Two halves run independent C contexts; the worker only delivers their wire records.
 Input transitions keep their timestamps and sequence, including short taps.
@@ -1712,7 +1728,9 @@ Use the adjacent `palo.json` from the current run. Only `status=passed`
 with matching native hashes and timestamp qualifies. A failed run preserves
 the previous dated HTML and reports the failure in JSON. The negative tests
 exercise missing slots, duplicates, swapped neighbors, a missing comparison
-and a suppressed second press on the right. The 528 checks cover both
+and a suppressed second press on the right. Two more reject a reordered
+timeline and a shortened Rebote with no change in total frames.
+The 528 checks cover both
 presses, hands, contrasts and layouts across 33 slots, including three
 legacy slots. The separate C tests above measure variety.
 
@@ -1742,6 +1760,155 @@ Step through the left edge. The old cloud vanishes in one step. The new one
 leaves 15, 14, 12, 9, 7, 5, 3, 1 and 0 pixels as it moves across the edge.
 Check that both versions in `continuidad/motion.json` contain all 66 tracks.
 
+For the end-to-end review with `1e7eefa` as the baseline, use the two
+native previews saved from that commit as `$PRIOR`. After building the
+current candidates and the current native previews, run
+
+```sh
+python3 -B tools/display_preview/motion_review.py --previous "$PRIOR" --out build/display-preview/movimiento/integral
+```
+
+Open `integral/revision.html` offline. **Recorrer las 66** plays from the
+first frame through the end of the last track, alternating paired and mixed
+layouts. The player pauses when the tab is hidden and slows down on a late
+redraw to keep each frame visible. **Repetir esta** loops one track.
+Pause with Space and step with ← and → outside the menus. On Balanza,
+**Primeras teclas** shows frame 143 at 17.875 s. Compare the beam and the
+two labels on both sides while stepping through the first change of hands.
+At 49 s, 400 grains against 394 should read 50.4% and 49.6%. Check the
+slight tilt and the complete labels. The right share is the complement of
+the rounded left share. At full load the label stays at 100%.
+At 17.375 s in MAGI / Balanza the small scale on the right must show
+100% on the left pan and 0.0% on the right. `test_ported.c` checks 48
+arrangements on the real bitmap, including mirrored placement and both tones.
+In paired Sonar the trace at columns 67 and 68 should never jump more
+than one row. Check the scale at the first frame. In paired Topografía,
+follow the lower contours from 9 to 13 s. `test_seam.c` checks 512 Sonar
+joins with a 1.5 s local phase offset, plus 544 double frames of contours.
+Neither instrument sends new split messages.
+
+In Ramiel, watch the crystal separate from the antenna at 39–42 s.
+`test_solid.c` compares 1,280 poses against opposite backgrounds and
+checks the opening and rotation every millisecond through 60 encounters.
+At scene times 55,388 ms, 443,965 ms and 570,105 ms the pose must fold
+through the same octahedron and keep its full equator during the turn.
+
+In Bosque / Expreso, follow the pole over the snow and across the moon
+from 0.25 s. In Expreso / Abismo, watch the trees behind the cup at 9–12 s
+and the sun behind the ridge at 39–42 s. `test_barrio.c` checks the
+shaft and crossarms across 1,404 windows, including 936 views with a cup,
+in both polarities. It checks the ridge above and to both sides of the
+disk, including the steep edge at 41.125 s in the mixed recording.
+In Canales / Paraíso the cloud covers the sun at
+42–47 s. The test follows three clouds across 108 positions and checks
+the clock tower through 180 steps. In Viaje en bici / Callejón mexicano,
+watch the spires slide under the rotating rays at 0–3 s. The test checks
+1,856 day views for room above the tips, including a two-pixel allowance
+for the movement of the town at full speed.
+
+In paired Luna at 27–28.5 s and mixed Luna at 43.875–44.875 s, follow
+the wings in front of the crescent and sun. Check the butterfly behind
+Conejito's ear at 18–19 s and the dragonfly above Ninja Frog at 29.5 s.
+`test_seam.c` checks 4,838 visitor positions and the silhouettes of all
+three pets. Follow the sparks across Plasma at 60.625–61.375 s.
+`test_surprise.c` checks all three flight heights on a solid background.
+
+In Acuario, follow the crab past the coral and anemone at 0–2 and
+10–15 s. Look for water between the kelp and the seahorse at 6–8 s
+and between the shark and small fish at 45.375–45.875 s. The puffer
+passes the shark in the mixed view at 38–39 s. `test_food.c` checks the
+sand, rooted plants, crab, seahorse, star, clam and shark. Its feeding
+scenarios start a portion at 0 and 11,200 ms. Follow the third grain
+from the bottom to the mouth with the layer locked on the left and
+four modifiers shown on the right. The grab must clear the indicators.
+The test follows 12,448 grain positions. The crumbs keep their outlines
+as they fall and the legs pass in front of the uneaten ones.
+In Canales and Paraíso, follow both schools of fish across the reflections
+at 49 and 56–57 s. `test_barrio.c` compares the fins and tails on
+clear and solid backgrounds along all 48 routes for each coast.
+
+Use `integral/motion.json` for the trajectory statistics. Each version
+must have the same 66 combinations in order, covering 36,384 pairs.
+Keep a visual observation for every track, including the waiting frames,
+the two typing speeds, the first press, repeated presses and the return
+to idle. If a defect needs a change, regenerate the recording and review
+the entire set again. A counter or matching digest cannot certify the artwork.
+The companion `integral/palo.html` isolates the command at constant input.
+
+To inspect rapid taps, step through 55.000–58.750 s. Check the tether and
+both gate openings in the three pet scenes, the piñata and the ball in
+Callejón mexicano, the two formations under the bridge and the lower arcade
+strip. `test_surprise.c` compares the previous image projected at the same
+instant with the new one, including the portal where appropriate. It covers
+nine tap intervals or pairs of intervals across 27 overlays. The pet tests
+use 25 tap times at 125 ms intervals up to 3,125 ms. They compare the
+handoff from the gates to the relay in 1,200 poses. They also check
+46,336 rabbit poses for overlap with the ears and compare the return at
+the exact instant of 7,392 catches, across all six routes and clock wrap.
+In Luna with Conejito, follow the first axolotl at 57.375 and 57.750 s.
+Check its exit at 59.125 s and the departing saucer at 64.375 s. In Ramiel
+with Plasma the bottom of the disc should remain round past 63 s.
+The tests compare 4,536 assist frames at identical timestamps, 4,032
+landings over solid ink, 3,072 poses over the bottom strip and 2,640
+mixed frames at the lower edge of the game and pinball tables.
+In Callejón mexicano read COPIAS at 3 s, CHURROS at 10 s and TACOS at
+18 s. Between a distant pattern and the full-size lettering, use native
+3 × 5 letters. Check all nine names and their margins in 424 views in
+`test_barrio.c`. In Callejón mexicano / Snake, follow the birds at 22–24 s,
+the pole and lamp at 24.75–25.625 s, and the coast at 33–35 and 54–56 s.
+The wire clears the striped sun, the wings have a one-pixel margin, and
+the streaks of speed stay below the birds. The test compares the sky
+with the isolated foreground in 17,434 positions across both themes.
+In the paired otter family, check the third return at
+51 s. `test_food.c` isolates the fur in the two themes and checks for water
+between the faces in 828 poses along all three paths. In the two full-body
+archive designs, check the outer edges at 21.625–24 s. Only the solo camera
+pulls back to fit the turn. The portrait keeps its close crop. The same test
+draws off-screen strips for 2,576 views in each tone and checks that the
+pup stays separate from the returning tail in 600 views.
+In the archival otter portrait the school passes behind the whiskers at
+45.5 s. Compare the outline against the animal alone in 192 poses
+across both polarities in `test_food.c`.
+For Luna and Ninja Frog, follow the empty panel's arrow at 0, 19.375
+and 27.5 s. It stays below the horizon and above the ground. In Acuario
+beside Ojos, the school passes above the blue fish at 27.875–29.125 s.
+`test_food.c` checks the outline of the hunter and the lowest fry in
+112 poses, with a separate comparison against the blue fish alone.
+For Ciudad, watch the beam in front of the moon and sun at 19.5–23.5 s
+and the right edge at 26 s in paired mode. `test_ported.c` checks
+144 poses for both tones along the rays above the rising cow.
+In paired Ciudad, follow the avenue under the elevated railway. Its
+inner pillars belong on the sidewalks and the central lane stays open.
+Check the daylight spire against the cloud at 9–12 s and a gull passing
+in front of the sun at 33–35 s. On the right next to Plasma, check the
+airship at 66–68 s. `city_layer_checks` continues past the recording,
+through the propeller and tail, and follows the four fish emerging
+from the portal. It covers 1,760 airship poses and 814 whole fish.
+Check the 3D wireframe against its shadow at 9.5–16 s next to Órbita.
+`test_solid.c` checks 147,456 combinations of elapsed phase and spin.
+Rows 108 and 132 stay clear above and below the pedestal. The torus
+rocks through a projected height range of at least 16 pixels on each side.
+In Órbita next to Fractales, watch the moon clear the receiver at
+10.25 and 33.5 s, with row 91 free above the feed across 1,136 poses.
+The satellite passes behind the globe and the comet in front.
+In Abismo, check the eel behind the comb jelly at 11–13 s and the
+oarfish at 34–35 s. The extra swimmers and snow stay one pixel clear
+of the foreground for two 41-second chase periods in all three views.
+In Canales, watch the full hull pass behind both pillars at 6, 26 and
+39 s. Check the rider's head against the hull. The regression covers
+all eight crossings, checking pier edges through row 129.
+The balloon passes behind the clock around 32 s and in front of the
+crescent around 35.5 s. Check its basket against the roof at x=113.
+The day and night tests cover 652 views in 80 ms steps.
+In Callejón mexicano, follow a lamp across the arcade at 19–20 s.
+The same test checks the stem and glass against a solid wall in
+1,730 projections. The railway signal has its own drawing path.
+In Paraíso, watch the bow emerge from behind the palm at 13 s and
+the mast pass in front of the cliff at 29–36 s. The coastline test checks
+112,800 stationary palm pixels and the complete mast in 400 poses.
+Ojos, 3D and Fractales change the scene directly. These effects reuse the
+split clock and existing packet, with no additional animation timer.
+
 Omit `--previous "$PRIOR"` for the current renderer alone.
 Open `build/display-preview/movimiento/revision.html` offline. Check a joined
 view and a mixed view with single stepping at the same time in both versions.
@@ -1757,11 +1924,15 @@ exercise single actions and timed exchanges. Replaying the same keys and
 timestamps deliberately produces the same shared visitors. The native capture
 keeps both panels awake. It does not model radio latency or physical refresh.
 
-Snake uses arrows; Rebote uses one paddle across both panels, controlled by
-A/D or ←/→; combo Pong uses W/S versus ↑/↓. Enter starts, Space pauses and R
-restarts. Until somebody starts it, a game demonstrates itself: a pure function
-of the shared wall clock drawn in place of the waiting state, at 8 fps (4 while
-the hands rest), which neither writes to the game nor sends anything. A pause
+Snake uses arrows. Rebote has one paddle across both panels, controlled by
+A/D or ←/→. Paired Pong uses W/S versus ↑/↓. Enter starts, Space pauses and R
+restarts. Before play, the heading and Enter prompt stay above the court.
+In the Snake demo, all four sides take detours. After each bite the
+tail waits one step and a small mark travels through the extra segment.
+The movement test checks 20,000 steps and tracks the ninth segment
+at 128 meals across both widths and backgrounds.
+The demonstration follows the shared wall clock at 8 fps (4 while the hands
+rest) without changing the board or sending packets. A pause
 or a finished game stays still. Firmware actions are assignable under **Juegos de pantalla**; the OPAQUE
 GLOBAL behavior does not send HID keys. Duplicate bindings use reference counts.
 A 64-event capture queue fails explicitly and pauses on overflow. Solo-right held
@@ -1771,10 +1942,20 @@ Sleep, critical power and lost combo link suspend play without charging dormant
 time. ZMK idle alone leaves a live game running. Paused games complete one bounded
 state transfer, then stop scheduling animation. No existing keymap is replaced.
 
-Panoramas use a 208-byte context and an analytic motion clock. Nutria uses a
-172-byte context, authored poses and event deadlines; drawing never advances its
-canonical state. Habitat inputs are one 9-byte wire; checkpoints are 72 bytes for
-panoramas or 90 for Nutria including framing and CRC. One central supplies admitted
+On a fresh start both halves can use the identical opening board while the
+first copy travels. After an interrupted game, **SIN ENLACE** and **ENLAZANDO**
+distinguish link recovery from a user pause. When the link returns during
+play, the central schedules a shared restart 880–2,184 ms ahead, according
+to the size of the board. That interval allows for a second copy in case
+a fragment goes missing. The replica starts its silence timer at the scheduled
+restart only after restoring a valid board. This adds no periodic idle traffic.
+Those times describe the game clock. Radio delivery on hardware is unmeasured.
+
+On ARM, the panorama context uses 448 bytes including motion clocks and
+street lights. Nutria uses a 168-byte context, authored poses and event
+deadlines. Drawing leaves its canonical state unchanged. Each habitat input
+uses nine bytes. Checkpoints use 72 bytes for panoramas or 90 for Nutria
+including framing and CRC. One central supplies admitted
 inputs, growth stage and recovery checkpoints. No scene framebuffer is transmitted.
 Hardware growth saves a versioned 9-byte record after rest, every five active
 minutes and on low power. Browser growth remains separate; stage previews do not
@@ -1813,13 +1994,13 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-15 reference ARM build links 30 designs at 513,616/466,248 bytes
+The 2026-12-16 reference ARM build links 30 designs at 538,468/491,008 bytes
 flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 203,984-byte display allowance in `check_ported.py`, based on
-the measured right delta of 203,708 bytes over stock plus 276 bytes.
+compiler use the 228,744-byte display allowance in `check_ported.py`, based on
+the measured right delta of 228,468 bytes over stock plus 276 bytes.
 Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
-estimated renderer call chain uses 1,580 bytes on both halves through the Abyss hunt.
+estimated renderer call chain uses 1,620 bytes on both halves through the Abyss hunt.
 The street light list uses the existing scene union on each display. The
 skyline and storefront routines have separate stack frames on ARM.
 This excludes callers, interrupts and library internals. Physical current, radio, keyboard and LCD behavior remain unverified.

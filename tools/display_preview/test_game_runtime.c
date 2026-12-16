@@ -164,8 +164,85 @@ static void pending_rebase_and_clock_correction(void){
  uint32_t clock=l.right.context.now;gr_step(&l.right,wall(&l)-8,true,true,true);
  CHECK(l.right.context.now==clock&&!l.right.context.desynced);
 }
+/* One lost refresh must not hold the waiting replica in attract mode.
+ * Both halves have a validated initial board before the launch gesture. */
+static void paired_start(void){
+ for(unsigned id=26;id<=28;++id)for(unsigned lag=0;lag<=96;lag+=32){
+  struct laboratory l;init(&l,id,UINT32_MAX-600);l.lag=lag;until(&l,512);
+  CHECK(gr_waiting(&l.left)&&gr_waiting(&l.right)&&same(&l));
+  l.drop_fragment=true;press(&l,FG_ENTER);until(&l,552);press(&l,0);
+  for(;l.elapsed<=960;l.elapsed+=8){
+   pump(&l);
+   if(l.left.context.game.running)CHECK(l.right.context.game.running&&same(&l));
+  }
+  CHECK(!l.drop_fragment&&l.left.context.game.running);
+ }
+ /* No shortcut after a missing epoch, clock gap or a suspended link. */
+ for(unsigned condition=0;condition<3;++condition){
+  struct laboratory l;init(&l,27,8000);until(&l,512);
+  press(&l,FG_ENTER);
+  struct flan_wire begin=*gr_peek(&l.left);
+  CHECK(begin.param2>>29==GS_BEGIN);
+  if(!condition)begin.param2+=1u<<3;
+  if(condition==1)begin.param1-=GR_LEAD_MS+8;
+  if(condition==2){gr_step(&l.right,wall(&l),true,true,false);gr_step(&l.right,wall(&l),true,true,true);}
+  CHECK(gr_receive(&l.right,begin,wall(&l))==GS_OK);
+  CHECK(l.right.context.awaiting&&l.right.context.desynced);
+ }
+}
+static void reconnect_at_seam(void){
+ for(unsigned id=26;id<=28;++id)for(unsigned drop=0;drop<2;drop++){
+  struct laboratory l;init(&l,id,UINT32_MAX-1424);start(&l);until(&l,1464);
+  l.linked=false;until(&l,2048);
+  uint32_t frozen=l.left.context.now;
+  l.linked=true;l.lag=96;l.drop_fragment=drop;
+  while(l.elapsed<4608){
+   pump(&l);
+   if(l.left.context.now!=frozen){
+    CHECK(!l.right.context.awaiting&&same(&l));
+    break;
+   }
+   l.elapsed+=8;
+  }
+  CHECK(!l.drop_fragment&&l.elapsed<4608);
+  until(&l,4960);CHECK(same(&l));
+ }
+}
+static void quick_entry(void){
+ for(unsigned id=26;id<=28;++id)for(unsigned ms=0;ms<=192;ms+=24){
+  struct laboratory l;init(&l,id,8000);
+  until(&l,ms);press(&l,FG_ENTER);until(&l,ms+32);press(&l,0);
+  for(;l.elapsed<ms+464;l.elapsed+=8){
+   pump(&l);CHECK(gr_waiting(&l.left)==gr_waiting(&l.right));
+  }
+  CHECK(l.left.context.game.running&&same(&l));
+ }
+}
+static void long_reconnect(void){
+ struct laboratory l;init(&l,26,UINT32_MAX-2048);start(&l);
+ struct flan_game *g=&l.left.context.game;
+ /* A near-full snake. Leave the upper left corner empty in front of it. */
+ g->state.snake.length=351;g->state.snake.head=0;g->state.snake.food=0;
+ g->state.snake.dir=g->state.snake.next=3;g->cell_ms=g->ms;
+ for(unsigned k=1;k<352;k++){
+  unsigned row=k/22,col=k%22;
+  g->state.snake.cell[k-1]=row*22+(row&1?21-col:col);
+ }
+ l.right.context.game=*g;
+ l.linked=false;until(&l,1400);
+ uint32_t frozen=l.left.context.now;
+ l.linked=true;
+ for(;l.elapsed<4000;l.elapsed+=8){
+  pump(&l);
+  if(l.elapsed>2200)CHECK(l.right.context.game.running);
+  if(frozen!=l.left.context.now){CHECK(same(&l));break;}
+ }
+ CHECK(l.left.context.now!=frozen);
+ gr_step(&l.right,wall(&l)+1552,true,true,true);
+ CHECK(l.right.context.awaiting&&!l.right.context.game.running);
+}
 int main(void){
- crossing();
+ long_reconnect();quick_entry();reconnect_at_seam();paired_start();crossing();
  controls_and_pause();enqueue_rejection();loss_lag_and_last_packet();sleep_link_and_inhibit();rebase_and_wrap();solo_and_capture_bound();unilateral_wake_and_missing_begin();pending_rebase_and_clock_correction();
  printf("PASS %u runtime checks: full flan_wire, two clocks, reject/lag/loss, pause/wake/link, rebasing/wall-wrap, solo-right and bounded capture\n",checks);
  printf("runtime %zu B <=1944 (context%zu, union%zu, capture%zu, remaining%zu); no external capture allocation\n",

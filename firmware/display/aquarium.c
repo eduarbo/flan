@@ -16,24 +16,51 @@ static int ease_out(int q) { q = fd_clamp(q, 0, 256); return 256 - (256 - q) * (
 
 struct view { uint8_t *p; int ox, top, bottom, ink; bool dark; };
 static void put(const struct view *v, int x, int y, int c) {
-    if (x >= 0 && x < 68 && y >= v->top && y < v->bottom) fd_pixel(v->p, x, y, c);
+    if ((unsigned)x < 68 && y >= v->top && y < v->bottom) fd_set(v->p, x*160+159-y, c);
 }
 static void span_rect(const struct view *v, int x, int y, int w, int h, int c) {
-    for (int yy = y; yy < y + h; ++yy) for (int xx = x; xx < x + w; ++xx) put(v, xx, yy, c);
+    /* Columns are byte-packed, eight adjacent rows per destination byte. */
+    int x1 = x+w < 68 ? x+w : 68, end = y+h < v->bottom ? y+h : v->bottom;
+    if (x < 0) x = 0;
+    if (y < v->top) y = v->top;
+    if (y < 0) y = 0;
+    if (end > 160) end = 160;
+    while (y < end) {
+        int next = (y | 7) + 1;
+        if (next > end) next = end;
+        uint8_t mask = ((1u << (next-y)) - 1) << (y & 7);
+        for (int dx = x; dx < x1; ++dx) {
+            uint8_t *byte = &v->p[dx*20+19-(y >> 3)];
+            *byte = c ? *byte | mask : *byte & ~mask;
+        }
+        y = next;
+    }
 }
 
-/* Draw a horizontal slice of the authored image into its new width. The first pass puts white
- * around the silhouette so transparent spaces between moving limbs also read on a dark tank. */
+/* Grow each masked run once. Leave a dark waterline outside the white
+ * contour so passing fins stay separate from bright coral and seahorses. */
 static void slice(const struct view *v, const struct flan_sprite *s, int x, int y,
-                  int sy, int width, bool flip, bool outline, int tail, int wag) {
-    int step = (s->w << 8) / width, u = step / 2;
-    for (int dx = 0; dx < width; ++dx, u += step) {
-        int sx = u >> 8, bit = sy * s->w + (flip ? s->w - 1 - sx : sx);
-        if (!fd_bit(s->mask, bit)) continue;
-        int dy = y + ((tail > 0 ? (flip ? s->w - 1 - sx : sx) < tail : (flip ? s->w - 1 - sx : sx) >= s->w + tail) ? wag : 0);
-        if (outline) span_rect(v, x + dx - 1, dy - 1, 3, 3, 1);
-        else put(v, x + dx, dy, fd_bit(s->bits, bit));
+                  int sy, int width, bool flip, int rim, int tail, int wag) {
+    /* Include off-screen fins only if their rim can reach this panel. */
+    if (y+rim+abs(wag) < v->top || y-rim-abs(wag) >= v->bottom) return;
+    int left = x < -rim ? -x-rim : 0;
+    int end = x+width > 68+rim ? 68+rim-x : width;
+    if (left >= end) return;
+    int step = (s->w << 8) / width, u = step/2 + left*step, start = -1, last = y;
+    for (int dx = left; dx < end; ++dx, u += step) {
+        int sx = flip ? s->w - 1 - (u >> 8) : u >> 8, bit = sy * s->w + sx;
+        int dy = y + ((tail > 0 ? sx < tail : sx >= s->w + tail) ? wag : 0);
+        unsigned pixel = 128u >> (bit & 7);
+        bool filled = s->mask[bit >> 3] & pixel;
+        if (start >= 0 && (!filled || dy != last)) {
+            span_rect(v, x+start-rim, last-rim, dx-start+2*rim, 1+2*rim, rim==1);
+            start = -1;
+        }
+        if (!filled) continue;
+        if (!rim) put(v, x+dx, dy, s->bits[bit >> 3] & pixel);
+        else if (start < 0) { start = dx; last = dy; }
     }
+    if (start >= 0) span_rect(v, x+start-rim, last-rim, end-start+2*rim, 1+2*rim, rim==1);
 }
 
 /* Deform the bell against its rim. The trailing rows stretch behind the stroke and a wave
@@ -45,8 +72,8 @@ static void swimmer(const struct view *v, unsigned species, int x, int y, uint32
     if (species <= FLAN_BLUE) {
         bool gold = species == FLAN_GOLD;
         int wag = fd_sin((int)(e / (gold ? 3 : 2))) / 128;
-        for (int pass = 0; pass < 2; ++pass) for (int row = 0; row < s->h; ++row)
-            slice(v, s, x, y+row, row, s->w, facing != (gold ? 1 : -1), pass == 0, gold ? 7 : -6, wag);
+        for (int pass = v->dark ? 2 : 1; pass >= 0; --pass) for (int row = 0; row < s->h; ++row)
+            slice(v, s, x, y+row, row, s->w, facing != (gold ? 1 : -1), pass, gold ? 7 : -6, wag);
         return;
     }
     bool jelly = species == FLAN_JELLY, puffer = species == FLAN_PUFFER;
@@ -61,7 +88,7 @@ static void swimmer(const struct view *v, unsigned species, int x, int y, uint32
     int length = jelly ? fringe + 6 + fd_sin(phase - 38) * 3 / 256 : fringe;
     /* Authored turtle faces left; puffer faces right; octopus jets mantle-first. */
     bool flip = species == FLAN_TURTLE ? facing > 0 : species == FLAN_PUFFER ? facing < 0 : species == FLAN_OCTOPUS && facing < 0;
-    for (int pass = 0; pass < 2; ++pass) {
+    for (int pass = v->dark ? 2 : 1; pass >= 0; --pass) {
         for (int row = 0; row < crown + length; ++row) {
             int below = row - crown, width = s->w, shift = 0;
             int sy = below < 0 ? row * joint / crown : joint + below * fringe / length;
@@ -77,7 +104,7 @@ static void swimmer(const struct view *v, unsigned species, int x, int y, uint32
                 width += fd_sin(phase - 32) * below / (256 * 3);
             }
             slice(v, s, x + shift + (s->w - width) / 2, y + row + joint - crown,
-                  sy, width, flip, pass == 0, 0, 0);
+                  sy, width, flip, pass, 0, 0);
         }
     }
 }
@@ -105,14 +132,53 @@ static const struct art clam = {11, 5, clam_rows};
 static const uint16_t fry_rows[] = {0x26, 0x1f, 0x26};
 static const struct art fry = {6, 3, fry_rows};
 
+/* One pixel of water follows each fin, claw and curled tail. For the
+ * unscaled sprites the original artwork already is the coverage mask. */
+static void foreground(const struct view *v, const struct art *a, int x, int y, int width, bool flip) {
+    if (x > 68 || x + width < 0) return;
+    unsigned above = 0, here = 0;
+    for (int r = -1; r <= a->h; ++r) {
+        unsigned below = 0;
+        if (r+1 < a->h) {
+            unsigned src = a->rows[r+1];
+            if (width == a->w && !flip) below = src;
+            else for (int col = 0; col < width; ++col) {
+                int u = col * a->w / width;
+                below = below * 2 + ((src >> (flip ? u : a->w-1-u)) & 1);
+            }
+        }
+        int dy = y+r;
+        if (dy >= v->top && dy < v->bottom) {
+            unsigned rows = above | here | below;
+            unsigned mask = rows | (rows << 1) | (rows << 2);
+            while (mask) {
+                int i = __builtin_ctz(mask), dx = x+width-i;
+                mask &= mask-1;
+                if ((unsigned)dx >= 68) continue;
+                uint8_t *p = v->p + dx*20+19-(dy>>3);
+                unsigned bit = 1u << (dy&7);
+                if (((here << 1) >> i & 1) == (unsigned)v->ink) *p |= bit;
+                else *p &= ~bit;
+            }
+        }
+        above = here;
+        here = below;
+    }
+}
+
 /* The floor's top row at world column x: a low dune. */
-static int sand_top(int bottom, int x) { return bottom - 9 + (fd_sin(x * 5 & 255) + fd_sin((x * 13 + 70) & 255)) / 300; }
+static int sand_top(int bottom, int x) {
+    /* Leave the claw and its food above even a locked layer or four keys.
+     * The sand continues behind them all the way to the bottom. */
+    int level = bottom - 9 < FLAN_BAND_Y - 3 ? bottom - 9 : FLAN_BAND_Y - 3;
+    return level + (fd_sin(x * 5 & 255) + fd_sin((x * 13 + 70) & 255)) / 300;
+}
 
 /* What a half shows of the floor, the plants and the creatures that live on it, by its window. */
 /* Where each thing stands; -1 for none. */
 struct place { int16_t kelp[2], kelp_h[2], coral, star, vent, horse, crab_from, anemone; };
 static const struct place homes[2] = {
-    {{6, 62}, {70, 50}, 11, 44, 32, 49, -1, 55},
+    {{6, 62}, {70, 50}, 11, 38, 30, 49, -1, 55},
     {{73, 131}, {56, 74}, 112, -1, -1, 75, 82, 92},
 };
 
@@ -126,10 +192,13 @@ static void kelp(const struct view *v, int x, int base, int h, uint32_t t, int p
         if (k > 4 && k % 6 == 0) {
             int side = (k / 6) & 1, len = 4 + (k / 12) % 2;
             int lag = rnd(swing(t + (uint32_t)phase + (uint32_t)k * 45 + 700, 5200, 2));
+            int last = sx, dir = side ? 1 : -1;
             for (int b = 1; b <= len; ++b) {
-                int bx = (side ? sx + 1 + b : sx - b) + lag * b / len, by = y - (b + 1) / 2;
+                int bx = sx + dir*b + lag*b/len, by = y - (b + 1) / 2;
+                if (abs(bx - last) > 1) put(v, bx-dir, by, v->ink);
                 put(v, bx, by, v->ink);
                 if (b > 1 && b < len) put(v, bx, by - 1, v->ink);
+                last = bx;
             }
         }
     }
@@ -139,42 +208,70 @@ static void anemone(const struct view *v, int x, int base, uint32_t t) {
     for (int dx = -4; dx <= 4; ++dx) for (int y = 0; y < 3 - (dx * dx) / 8; ++y) put(v, x + dx - v->ox, base - y, v->ink);
     for (int k = 0; k < 7; ++k) {
         int root = x - 6 + k * 2, h = 6 + (k == 3 ? 3 : (k * 5) % 3);
-        for (int j = 1; j <= h; ++j) {
-            int bend = swing(t + (uint32_t)k * 260, 2300, 2) * j / h + (root - x) * j * FX / 12;
-            put(v, root + rnd(bend) - v->ox, base - 2 - j, v->ink);
+        int sway = swing(t + (uint32_t)k * 260, 2300, 2);
+        int from = x + (k - 3) - v->ox;
+        /* Each arm fans out from the foot, including both outside arms. */
+        for (int j = 0; j <= h; ++j) {
+            int to = root + rnd(sway * j / h + (root - x) * j * FX / 12) - v->ox;
+            int y = base - 2 - j;
+            put(v, to, y, v->ink);
+            while (abs(to-from) > 1) {
+                from += to > from ? 1 : -1;
+                put(v, from, y, v->ink);
+            }
+            from = to;
         }
-        put(v, root + rnd(swing(t + (uint32_t)k * 260, 2300, 2) + (root - x) * h * FX / 12) - v->ox + 1, base - 2 - h, v->ink);
+        put(v, from+1, base-2-h, v->ink);
     }
 }
-static void floor_and_home(const struct view *v, const struct place *home, uint32_t t, int bottom, bool residents) {
-    int top = bottom - 9;
+static void sand(const struct view *v, int bottom) {
     for (int x = 0; x < 68; ++x) {
-        int wx = x + v->ox, y0 = sand_top(bottom, wx);
-        put(v, x, y0, v->ink);
-        /* the sand: grains on its own paper, a little denser below */
-        for (int y = y0 + 1; y < bottom; ++y) {
-            put(v, x, y, !v->ink);
-            unsigned grain = (unsigned)wx * 73856093u ^ (unsigned)y * 19349663u;
-            grain ^= grain >> 13; grain *= 0x5bd1e995u; grain ^= grain >> 15;
-            if (grain % (y > top + 4 ? 4u : 7u) == 0) put(v, x, y, v->ink);
+        int wx = x + v->ox, y = sand_top(bottom, wx);
+        /* One stationary column of grains. The first few rows are
+         * sparser to keep the ripple at the waterline legible. */
+        uint32_t h = (uint32_t)(wx + 1) * 73856093u;
+        h = (h ^ (h >> 13)) * 0x5bd1e995u;
+        h ^= h >> 15;
+        uint32_t specks = (h & (h >> 11)) & ((h >> 20) | ~31u);
+        uint32_t column = 1u | (specks & ~3u);
+        if (!v->ink) column = ~column;
+        while (y < bottom) {
+            int n = 8 - (y & 7);
+            if (n > bottom - y) n = bottom - y;
+            uint8_t mask = ((1u << n) - 1) << (y & 7);
+            uint8_t *dest = &v->p[x*20 + 19 - (y >> 3)];
+            *dest = (*dest & ~mask) | ((column << (y & 7)) & mask);
+            column >>= n;
+            y += n;
         }
     }
+}
+
+/* Both kelp beds can reach across the seam. The sand, pebbles and
+ * fixed residents of each window are painted once, in depth order. */
+static void plants(const struct view *v, const struct place *home, uint32_t t, int bottom) {
+    for (int i = 0; i < 2; ++i) {
+        int x = home->kelp[i];
+        if (x+11 < v->ox || x-11 >= v->ox+68) continue;
+        kelp(v, x, sand_top(bottom,x), home->kelp_h[i], t, i * 1700);
+        /* a tuft of grass by each strand */
+        for (int b = -2; b <= 2; ++b) {
+            int bx = x + 3 * b + (b ? 0 : 2), base = sand_top(bottom, bx), hgt = 4 + (b * b * 3 + i) % 4;
+            int sway = swing(t + (uint32_t)(b * 300), 3100, 1);
+            for (int k = 1; k <= hgt; ++k) put(v, bx - v->ox + rnd(sway * k / hgt), base - k, v->ink);
+        }
+    }
+}
+static void residents(const struct view *v, const struct place *home, uint32_t t, int bottom) {
     /* pebbles */
     for (int i = 0; i < 3; ++i) {
         int wx = home->kelp[0] + 15 + i * 17, y = sand_top(bottom, wx) + 3 + i % 2;
         span_rect(v, wx - v->ox, y, 2, 1, v->ink); put(v, wx - v->ox + 2 - i % 2 * 3, y + 1, v->ink);
     }
-    for (int i = 0; i < 2; ++i) kelp(v, home->kelp[i], sand_top(bottom, home->kelp[i]), home->kelp_h[i], t, i * 1700);
-    /* a tuft of grass by each strand */
-    for (int i = 0; i < 2; ++i) for (int b = -2; b <= 2; ++b) {
-        int bx = home->kelp[i] + 3 * b + (b ? 0 : 2), base = sand_top(bottom, bx), hgt = 4 + (b * b * 3 + i) % 4;
-        for (int k = 1; k <= hgt; ++k) put(v, bx - v->ox + rnd(swing(t + (uint32_t)(b * 300), 3100, 1) * k / hgt), base - k, v->ink);
-    }
     art(v, &coral, home->coral - v->ox, sand_top(bottom, home->coral + 6) - coral.h + 1, false, v->ink);
-    if (!residents) return;
-    if (home->star >= 0) art(v, &star, home->star - v->ox, sand_top(bottom, home->star + 5) - 6, false, v->ink);
-    if (home->vent >= 0) art(v, &clam, home->vent - 5 - v->ox, sand_top(bottom, home->vent) - 3, false, v->ink);
     anemone(v, home->anemone, sand_top(bottom, home->anemone), t);
+    if (home->vent >= 0) foreground(v, &clam, home->vent - 5 - v->ox, sand_top(bottom, home->vent) - 3, clam.w, false);
+    if (home->star >= 0) foreground(v, &star, home->star - v->ox, sand_top(bottom, home->star + 5) - 9, star.w, false);
 }
 
 /* Bubbles from a vent by the coral: four at a time, rising and widening, each with its wobble. */
@@ -198,33 +295,82 @@ static int crab_position(int from,uint32_t t){
     int moved=(int)(step<4?step:8-step)*9*FX,run=f<700?fd_smooth((int)(f*256/700)):256;
     return from*FX+moved+(step<4?1:-1)*9*run;
 }
-/* A leftover on the substrate is approached, picked up at contact, then left behind. */
-static bool crab_walk(const struct view *v,int from,int bottom,uint32_t t,uint32_t age,int food){
-    int x=crab_position(from,t);bool eating=false;
-    if(age>=22000&&age<FLAN_FEED_MS){
-        int start=rnd(crab_position(from,t-age+22000)),target=food-7,distance=abs(target-start);
-        if(distance>64){art(v,&crab[t/120%2],rnd(x)-v->ox,sand_top(bottom,rnd(x)+7)-8,false,v->ink);return false;}
-        unsigned trip=500+(unsigned)distance*1000/8,at=22000+trip;
-        int q=fd_smooth((int)((age-22000)*256/trip));
-        x=(start+(target-start)*q/256)*FX;
-        eating=age>=at;
-        if(age>at+900){q=fd_smooth((int)((age-at-900)*256/(FLAN_FEED_MS-at-900)));x=target*FX+(crab_position(from,t)-target*FX)*q/256;}
-        if(age>=at&&age<at+900){int y=sand_top(bottom,food)-10;put(v,food-v->ox,y-(int)(age/150%2),v->ink);}
+/* One claw reaches the settled grain, carries it to the mouth and
+ * reopens. Time since arrival controls both the claw and the sand. */
+static const uint8_t pinch[][2] = {
+    {4,7},{6,7},{8,6},{9,4},{10,3},{10,1},
+    {10,1},{10,3},{9,4},{8,5},{6,6},{4,6},{2,5},{1,4},
+    {1,4},{2,5},{4,6},{5,7}
+};
+enum { GRASP = 5, SWALLOW = 15, PINCH_MS = 125 * sizeof pinch / sizeof *pinch };
+static void crab_pinch(const struct view *v, int center, int base, int floor, int dir, unsigned step) {
+    static const uint16_t body_rows[] = {0xc,0x12,0x1a,0x15c,0x550,0xff8,0x1bec,0x3ffe,0x57f5,0x2a2a};
+    static const struct art body = {15, 10, body_rows};
+    static const uint16_t open[] = {6,9,9}, closed[] = {6,9,15};
+    static const struct art claw[2] = {{4,3,open}, {4,3,closed}};
+    int cx = center-v->ox;
+    if (cx < -13 || cx >= 81) return;
+    int x = cx + dir * pinch[step][0], y = base - pinch[step][1];
+    if (step >= 4 && step <= 7) y = floor - pinch[step][1];
+    int wrist = x + (dir < 0);
+    const struct art *grip = &claw[step>=GRASP && step<SWALLOW];
+    foreground(v,&body,cx-7,base-9,body.w,dir>0);
+    int shoulder = cx + 3*dir;
+    for (int i=-1; i<=1; i+=2)
+        fd_stroke(v->p,shoulder,base-5+i,wrist,y-2+i,!v->ink);
+    foreground(v,grip,x-1,y-2,4,false);
+    art(v,&body,cx-7,base-9,dir>0,v->ink);
+    fd_stroke(v->p,shoulder,base-5,wrist,y-2,v->ink);
+}
+static bool crab_walk(const struct view *v, int from, int bottom, uint32_t t, uint32_t age, int food) {
+    int x = crab_position(from,t);
+    bool eaten = false, step_b = t%2500 < 700 && (t/120)%2;
+    if (age >= 22000 && age < FLAN_FEED_MS) {
+        int start = rnd(crab_position(from,t-age+22000)), dx = food-7-start;
+        if (abs(dx) <= 64) {
+            int dir = dx < 0 ? -1 : 1, target = food-7-dir*10;
+            unsigned trip = 500 + (unsigned)abs(target-start)*125;
+            if (trip < 2625) trip = 2625;
+            unsigned at = 22000+trip;
+            if (age < at) {
+                int q = fd_smooth((int)((age-22000)*256/trip));
+                x = start*FX + (target-start)*q;
+                step_b = abs(rnd(x)-start) & 1;
+            } else if (age < at + PINCH_MS) {
+                unsigned step = (age-at)/125;
+                crab_pinch(v,target+7,sand_top(bottom,target+7),sand_top(bottom,food),dir,step);
+                return step >= GRASP;
+            } else {
+                /* Rejoin at the last rest stop instead of chasing a moving leg. */
+                unsigned stop = FLAN_FEED_MS - ((t-age+FLAN_FEED_MS)%2500);
+                if (age < stop) {
+                    int end = rnd(crab_position(from,t-age+stop));
+                    int q = fd_smooth((int)((age-at-PINCH_MS)*256/(stop-at-PINCH_MS)));
+                    x = target*FX + (end-target)*q;
+                    step_b = abs(rnd(x)-target) & 1;
+                }
+                eaten = true;
+            }
+        }
     }
-    bool stepping=(t/120)%2&&((age>=22000&&age<FLAN_FEED_MS)||t%2500<700);
-    art(v,&crab[stepping],rnd(x)-v->ox,sand_top(bottom,rnd(x)+7)-8,false,v->ink);
-    return eating;
+    const struct art *pose = &crab[step_b];
+    int left = rnd(x), base = sand_top(bottom,left+7);
+    foreground(v,pose,left-v->ox,base+1-pose->h,pose->w,false);
+    return eaten;
 }
 static void seahorse(const struct view *v, int x, int y, uint32_t t) {
-    art(v, &horse, x + rnd(swing(t, 5300, 1)) - v->ox, y + rnd(swing(t, 3600, 2)), false, v->ink);
+    foreground(v, &horse, x + rnd(swing(t, 5300, 1)) - v->ox, y + rnd(swing(t, 3600, 2)), horse.w, false);
 }
 
 /* A swimmer's round: where it starts in the clock, how fast it goes, which way, and how long it stays
  * away. The four large ones take turns in one long round, so the tank is never crowded; across both
  * displays their crossings take twice as long, and so does the round. */
+#define HUNT_AT 43500u
+#define HUNT_PERIOD 97000u
+#define BITE_MS 3250u
 struct round { uint32_t start; uint16_t rest; uint8_t speed; int8_t dir; };
 static const struct round rounds[FLAN_SWIMMERS] = {
-    {0, 3500, 10, 1}, {6000, 4500, 11, -1}, {0, 0, 6, -1}, {32000, 0, 4, 1},
+    {HUNT_AT+BITE_MS+1750u, 0, 10, 1}, {6000, 4500, 11, -1}, {0, 0, 6, -1}, {32000, 0, 4, 1},
     {92000, 0, 3, -1}, {64000, 0, 4, -1}, {9000, 7000, 8, 1},
 };
 #define TURNS 120000u
@@ -240,7 +386,12 @@ static uint32_t crossing(unsigned i, bool span) {
     int world = span ? FLAN_WORLD : 68;
     return (uint32_t)(world + widths[i] + 6) * 1000u / rounds[i].speed;
 }
-static uint32_t period(unsigned i, bool span) { return large(i) ? TURNS * (span ? 2 : 1) : crossing(i, span) + rounds[i].rest; }
+static uint32_t period(unsigned i, bool span) {
+    /* A small fish re-enters from outside as the shark leaves. The two tank
+     * widths fit five or eight complete crossings into one predator cycle. */
+    if(i==FLAN_GOLD)return HUNT_PERIOD/(span?5u:8u);
+    return large(i) ? TURNS * (span ? 2 : 1) : crossing(i, span) + rounds[i].rest;
+}
 static uint32_t elapsed(unsigned i, uint32_t phase, bool span) {
     uint32_t n = period(i, span), start = rounds[i].start * (large(i) && span ? 2 : 1) % n;
     return (phase % n + n - start) % n;
@@ -256,9 +407,9 @@ uint8_t flan_aquarium_admit(uint8_t mask, uint32_t before, uint32_t after, uint3
     uint8_t arrived = flan_aquarium_arrivals(before, after, span);
     for (unsigned i = 0; i < FLAN_SWIMMERS; ++i) if (arrived & (1u << i)) {
         uint32_t start = after - elapsed(i, after, span);
-        unsigned sparse = 0x09u << ((start / 16000) % FLAN_SWIMMERS);
+        unsigned sparse = (1u<<FLAN_GOLD) | (2u << ((start / 13000) % (FLAN_SWIMMERS-1)));
         mask &= (uint8_t)~(1u << i);
-        if (flan_since(start, active) < 8000 || ((sparse | (sparse >> FLAN_SWIMMERS)) & (1u << i))) mask |= 1u << i;
+        if (flan_since(start, active) < 8000 || (sparse & (1u << i))) mask |= 1u << i;
     }
     return mask;
 }
@@ -310,7 +461,7 @@ static void grain(int feed_x, uint32_t age, int j, int bottom, int *x, int *y) {
 static void fish_path(unsigned i, uint32_t clock, bool span, int *x, int *y) {
     uint32_t e = elapsed(i, clock, span);
     *x = rnd(across(i, e, span));
-    *y = FLAN_HEADER_ROWS + (i == FLAN_GOLD ? 30 : 44) + rnd(swing(e, i == FLAN_GOLD ? 4600 : 3700, 2));
+    *y = FLAN_HEADER_ROWS + (i == FLAN_GOLD ? 21 : 44) + rnd(swing(e, i == FLAN_GOLD ? 4600 : 3700, 2));
 }
 struct meal { int16_t x, y; uint16_t bite; int8_t facing; bool chasing, eaten; };
 static struct meal meal(unsigned i, uint32_t clock, uint32_t age, int feed_x, int bottom, bool span, bool admitted) {
@@ -352,9 +503,6 @@ static struct meal meal(unsigned i, uint32_t clock, uint32_t age, int feed_x, in
 
 /* The approaching shark keeps a broad rostrum, low lateral eyes and a ventral
  * jaw. Its pale underside and black mouth do not swap identity with the theme. */
-#define HUNT_AT 43500u
-#define HUNT_PERIOD 97000u
-#define BITE_MS 3250u
 static int shark_width(int y) {
     if(y < -32 || y > 43)return 0;
     if(y < -22)return 18+(y+32)*27/10;
@@ -362,6 +510,22 @@ static int shark_width(int y) {
     if(y < 11)return 56-(y+7)*4/18;
     if(y < 27)return 52-(y-11)*12/16;
     return 40-(y-27)*40/16;
+}
+/* At most 70 columns including the two seam neighbours. Blend 3 rows
+ * using only the current and previous silhouettes. A later row owns its
+ * own colour, so clear only water that has not already been painted. */
+static void clear_water(const struct view *v, int x, int y, uint32_t mask) {
+    while (mask) {
+        int i = __builtin_ctz(mask);
+        mask &= mask - 1;
+        put(v, x+i, y, !v->ink);
+    }
+}
+static uint32_t widen(const uint32_t row[3], int i) {
+    uint32_t wide = row[i] | (row[i]<<1) | (row[i]>>1);
+    if (i) wide |= row[i-1]>>31;
+    if (i<2) wide |= row[i+1]<<31;
+    return wide;
 }
 static void shark(const struct view *v, uint32_t age, bool pair) {
     if (age > 5050) return;
@@ -378,17 +542,25 @@ static void shark(const struct view *v, uint32_t age, bool pair) {
     int gape=age<1900?0:age<2900?fd_smooth((int)(age-1900)*256/1000):
         age<BITE_MS?256-fd_smooth((int)(age-2900)*256/350):0;
     static const uint8_t threshold[16]={0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
+    uint32_t prev[3] = {0};
+    int reach = 113*radius/64;
+    int left = cx-reach < -1 ? -1 : cx-reach, right = cx+reach > 68 ? 68 : cx+reach;
+    if (left > right) return;
     for(int y=v->top;y<v->bottom;++y){
         int ry=(y-cy)*64/radius;
-        if(ry < -52 || ry > 56)continue;
-        for(int x=0;x<68;++x){
-            int rx=(x-cx)*64/radius,ax=abs(rx),width=shark_width(ry);
+        if(ry < -52)continue;
+        int width = shark_width(ry);
+        uint32_t row[3] = {0};
+        for(int x=left; ry<=56 && x<=right;++x){
+            int rx=(x-cx)*64/radius,ax=abs(rx);
             bool head=width>0&&ax<=width;
             bool dorsal=ry>=-52&&ry<-27&&ax<=1+(ry+52)/4;
             bool fin=ax>=39&&ax<=112&&ry>=3+(ax-39)*33/73&&ry<=20+(ax-39)*16/73;
             int chin=43+gape*13/256-rx*rx/95;
             bool jaw=ax<44&&ry>=7+rx*rx/220&&ry<=chin;
             if(!head&&!dorsal&&!fin&&!jaw)continue;
+            row[(x+1)>>5] |= 1u << ((x+1)&31);
+            if ((unsigned)x >= 68) continue;
             int tone=4;
             if(head){
                 /* Cross-light over a rounded snout, then a curved, pale underside.
@@ -425,9 +597,30 @@ static void shark(const struct view *v, uint32_t age, bool pair) {
                     }
                 }
             }
-            put(v,x,y,color);
+            uint8_t *byte = v->p + 20*x+19-(y>>3);
+            unsigned bit = 1u << (y&7);
+            if (color) *byte |= bit;
+            else *byte &= ~bit;
         }
+        for (int i=0; i<3; ++i) {
+            uint32_t edge = widen(row,i);
+            clear_water(v, i*32-1, y-1, edge & ~prev[i]);
+            clear_water(v, i*32-1, y, (edge | widen(prev,i)) & ~row[i]);
+        }
+        if (ry > 56) break;
+        memcpy(prev,row,sizeof prev);
     }
+}
+/* Keep each crumb distinct as it crosses a shell or a fin. */
+static void crumb(const struct view *v, int feed, uint32_t age, int n) {
+    if (age < (uint32_t)n * 180) return;
+    int x, y;
+    grain(feed, age, n, v->bottom, &x, &y);
+    if (age > 33000 && y >= sand_top(v->bottom, x) - 1) return;
+    x -= v->ox;
+    span_rect(v,x-1,y-1,age<29000 ? 4 : 3,3,!v->ink);
+    put(v,x,y,v->ink);
+    if (age<29000) put(v,x+1,y,v->ink);
 }
 void flan_aquarium_tank(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t feed_age, uint8_t visible, bool span, int bottom, unsigned feeding) {
     unsigned fed = feeding & 1u, feed_mask = feeding >> 8;
@@ -448,21 +641,35 @@ void flan_aquarium_tank(uint8_t *p, const struct flan_input *s, uint32_t phase, 
         int x = ((span ? 30 : s->side ? 24 : 34) - 12) * FX + swing(e, 7000, 3);
         swimmer(&v, FLAN_JELLY, rnd(x) - v.ox, rnd((bottom + 2) * FX - (int)k * 5 * FX - lift), e, 0);
     }
-    int feed_x=(span?flan_world_x(fed):0)+34;bool crab_ate=false;
+    int feed_x=(span?flan_world_x(fed):0)+34;
     v.ox = ground;
-    for (unsigned h = 0; h < 2; ++h) {
-        if (!span && h != s->side) continue;
-        const struct place *home = &homes[h];
-        if (home->vent >= 0) bubbles(&v, home->vent, bottom, phase + h * 900);
-        floor_and_home(&v,home,phase,bottom,true);
-        seahorse(&v,home->horse,top+58+h*6,phase+h*1300);
-        if(home->crab_from>=0)
-            crab_ate=crab_walk(&v,home->crab_from,bottom,phase+h*7300,feed_age,feed_x-2+(span?0:ground));
-    }
+    const struct place *home = &homes[!!s->side];
+    if (home->vent >= 0) bubbles(&v, home->vent, bottom, phase);
+    sand(&v, bottom);
+    plants(&v, home, phase, bottom);
+    if (span) plants(&v, &homes[!s->side], phase, bottom);
+    residents(&v, home, phase, bottom);
+    seahorse(&v, home->horse, top+58+s->side*6, phase+s->side*1300);
     /* The swimmers, in the window of the tank this half shows. */
     v.ox = window;
     struct meal meals[2];
     for (unsigned i = 0; i < 2; ++i) meals[i] = meal(i, clock, feed_age, feed_x, bottom, span, feed_mask & (1u << i));
+    for (unsigned i = 0; i < 2; ++i) if ((visible & (1u << i)) && !meals[i].chasing) {
+        struct meal *m = &meals[i];
+        m->y += wildlife_avoid(i, m->x + widths[i]/2, m->y + 7, clock, span, visible);
+        if (i == FLAN_GOLD && m->y < top + 14) m->y = top + 14;
+    }
+    /* Allow a strip of water between the outlines, including a full tail beat. */
+    if ((visible & 3) == 3 && !meals[0].chasing && !meals[1].chasing) {
+        int dx = abs(meals[0].x + widths[0]/2 - meals[1].x - widths[1]/2);
+        int need = 23 - (meals[1].y - meals[0].y);
+        if (dx < 48 && need > 0) {
+            int gap = need * fd_smooth((48 - dx) * 256/24) / 256;
+            int rise = fd_clamp(gap, 0, meals[0].y - top - 14);
+            meals[0].y -= rise;
+            meals[1].y += gap - rise;
+        }
+    }
     for (unsigned i = 0; i < FLAN_SWIMMERS; ++i) {
         if ((!(visible & (1u << i)) && !(i < 2 && meals[i].chasing)) || i == FLAN_JELLY) continue;
         uint32_t e = elapsed(i, clock, span);
@@ -472,13 +679,6 @@ void flan_aquarium_tank(uint8_t *p, const struct flan_input *s, uint32_t phase, 
         case FLAN_GOLD:
         case FLAN_BLUE:
             x=meals[i].x;y=meals[i].y;
-            if(!meals[i].chasing){
-                y+=wildlife_avoid(i,x+widths[i]/2,y+7,clock,span,visible);
-                if(!meals[1-i].chasing&&(visible&(1u<<(1-i)))){
-                    int close=clearance(x+widths[i]/2,y+7,meals[1-i].x+widths[1-i]/2,meals[1-i].y+7,36,24);
-                    y+=(i?1:-1)*close*6/256;
-                }
-            }
             /* Predator approach gives a real forward escape, not merely a vertical wobble. */
             if(fleeing&&!meals[i].chasing){
                 int escape=fd_smooth((int)hunt*256/1900);
@@ -510,12 +710,7 @@ void flan_aquarium_tank(uint8_t *p, const struct flan_input *s, uint32_t phase, 
                 int width=hunter.w;
                 if(a>=6000&&a<6500){int turn=(int)a-6250;if(turn<0)turn=-turn;width=3+turn*10/250;}
                 int left=hx+(hunter.w-width)/2;
-                for(int pass=0;pass<2;++pass)for(int row=0;row<hunter.h;++row)for(int col=0;col<width;++col){
-                    int src=col*hunter.w/width;if(away)src=hunter.w-1-src;
-                    if(!(hunter.rows[row]>>(hunter.w-1-src)&1))continue;
-                    if(!pass)span_rect(&v,left+col-1,hy+row-1,3,3,!v.ink);
-                    else put(&v,left+col,hy+row,v.ink);
-                }
+                foreground(&v, &hunter, left, hy, width, away);
             }
             break;
         case FLAN_OCTOPUS: {
@@ -532,34 +727,47 @@ void flan_aquarium_tank(uint8_t *p, const struct flan_input *s, uint32_t phase, 
             break;
         }
         case FLAN_SCHOOL: {
-            static const int8_t at[7][2] = {{0, 0}, {-7, -4}, {-7, 4}, {-14, -2}, {-14, 6}, {-20, 1}, {-21, -6}};
-            /* as one: the food turns the whole school, which keeps its shape */
-            x = across(i, e, span); int lead = top + 28 + (clock/period(i,span)%3)*12 + rnd(swing(e, 6000, 6)), mid = rnd(x) + 10;
-            int turn_x = 0, turn_y = wildlife_avoid(i,mid,lead,clock,span,visible);
+            static const int8_t at[7][2] = {{0, 0}, {-7, -4}, {-7, 4}, {-14, -2}, {-14, 6}, {-21, 1}, {-21, -6}};
+            /* The group accelerates together. Compute the pursuit once per frame. */
+            x = across(i, e, span);
+            int lane = clock / period(i, span) % 3;
+            int lead = top + 28 + lane*12 + rnd(swing(e, 6000, 6)), mid = rnd(x) + 10;
+            int turn_y = wildlife_avoid(i, mid, lead, clock, span, visible);
             if (turn_y > 0) turn_y = 0;
+            int escape = fleeing ? fd_smooth((int)hunt * 256/1700) : 0;
+            int head_x = rnd(x) + 20 + escape*105/256;
+            if (e > 5000) {
+                int run = (int)e-5000;
+                head_x += fd_smooth(run*256/1100)*48/256;
+                if (run < 4200) {
+                    /* Approach from above in the middle lane to clear the blue fish. */
+                    int hx = mid - 42 + run*32/1000;
+                    int hy = lead + (lane == 1 ? -12 : 4);
+                    foreground(&v, &hunter, hx-v.ox, hy, hunter.w, false);
+                }
+            }
             for (int m = 0; m < 7; ++m) {
-                int mx = rnd(x) + 20 + at[m][0] + turn_x, my = lead + at[m][1] + turn_y + rnd(swing(e + (uint32_t)m * 370, 1100, 1));
-                if(fleeing){int escape=fd_smooth((int)hunt*256/1700);mx+=escape*105/256;my+=(m&1?1:-1)*escape*16/256;}
-                /* A brief pursuit crosses the school, which accelerates away head-first. */
-                unsigned chase=e;
-                if(chase>5000){int run=(int)(chase-5000),burst=fd_smooth(fd_clamp(run*256/1100,0,256));mx+=burst*48/256;
-                    if(m==0&&run<4200){int hx=mid-42+run*32/1000;art(&v,&hunter,hx-v.ox,lead+4,false,v.ink);}}
-
-                art(&v, &fry, mx - v.ox, my, false, v.ink);
+                int mx = head_x + at[m][0];
+                int my = lead + at[m][1] + turn_y + rnd(swing(e + (uint32_t)m * 370, 1100, 1));
+                my += (m&1 ? 1 : -1) * escape*16/256;
+                foreground(&v, &fry, mx - v.ox, my, fry.w, false);
             }
             break;
         }
         }
     }
-    /* Nothing vanishes in mid-water. Grains 0/1 disappear at a fish's mouth;
-     * the others settle visibly before merging with the sand. */
-    if (feed_age < FLAN_FEED_MS) for (int j = 0; j < 4; ++j) {
-        if (feed_age < (uint32_t)j * 180 || (j < 2 && meals[j].eaten) || (j==2&&crab_ate)) continue;
-        int x, y; grain(feed_x, feed_age, j, bottom, &x, &y);
-        if (feed_age > 33000 && y >= sand_top(bottom, x) - 1) continue;
-        put(&v, x - window, y, v.ink);
-        if (feed_age < 29000) put(&v, x - window + 1, y, v.ink);
+    /* Uneaten grains settle behind the walking legs. The third stays
+     * in front until it is inside the claw, across either window. */
+    v.ox = ground;
+    int feed = feed_x + ground - window;
+    if (feed_age < FLAN_FEED_MS) {
+        if (!meals[0].eaten) crumb(&v,feed,feed_age,0);
+        if (!meals[1].eaten) crumb(&v,feed,feed_age,1);
+        crumb(&v,feed,feed_age,3);
     }
+    bool ate = (span || s->side) &&
+        crab_walk(&v, homes[1].crab_from, bottom, phase+7300, feed_age, feed+grain_x[2]);
+    if (!ate && feed_age < FLAN_FEED_MS) crumb(&v,feed,feed_age,2);
 }
 
 /* The foreground pass hides visitors and residents together during the bite. */
@@ -642,7 +850,9 @@ static void otter_tile(uint8_t *tile, uint32_t t, uint32_t age, int depth, bool 
         for (int dx = -width; dx <= width; ++dx)
             otter_mark(tile, mid + dx, 45 + i, dx <= -width + (int)pup || dx >= width - (int)pup ? 1 : dx == 1 ? 3 : 2);
     }
-    int kick = fd_sin(t / (depth > 20 ? 7u : 20u)) * 4 / 256;
+    /* Three extra kicks per dive. The returning flippers meet the resting beat. */
+    int extra = age < 8150 ? (int)age * (3 * 256) / 8150 : 0;
+    int kick = fd_sin(t / 20u + extra) * 4 / 256;
     for (int side = 0; side < 2; ++side) {
         int step = side ? kick : -kick;
         otter_stamp(tile, side ? 28 + step / 2 : 12 - step / 2, 49 + step, flipper, 8, !side);
@@ -716,21 +926,59 @@ static void otter_tile(uint8_t *tile, uint32_t t, uint32_t age, int depth, bool 
     }
 }
 
-/* Inverse-map only the visible rectangle; the close camera can crop the tail. */
-static void otter_draw(const struct view *v, const uint8_t *tile, int wx, int cy, int angle, int scale, int depth) {
+/* Keep both inverse lookups inline. With -Os the inner loop otherwise
+ * calls this once per pixel, even on the resting side. */
+static inline __attribute__((always_inline)) unsigned otter_sample(const uint8_t *tile, int u, int w) {
+    unsigned a = (unsigned)((u + 128) >> 8), b = (unsigned)((w + 128) >> 8);
+    if (a >= OTTER_W || b >= OTTER_H) return 0;
+    return (tile[b * OTTER_STRIDE + a / 4] >> (2 * (a & 3))) & 3;
+}
+/* The school passes behind the adult and the tail passes under the pup.
+ * Walk only existing ink to clear a pixel of water around the foreground. */
+static void otter_clear(const struct view *v, const uint8_t *tile, int cx, int cy, int radius,
+                        int xx, int xy, int yx, int yy) {
+    int last = fd_clamp(cy + radius + 1, v->top, v->bottom - 1);
+    int first = fd_clamp(cy - radius - 1, v->top, v->bottom - 1);
+    int end = fd_clamp(cx + radius + 2, 0, 68);
+    for (int x = fd_clamp(cx - radius - 1, 0, 68); x < end; ++x) {
+        for (int band = first >> 3; band <= (last >> 3); ++band) {
+            uint8_t *p = v->p + x * 20 + 19 - band;
+            unsigned ink = *p ^ (v->ink ? 0u : 255u);
+            while (ink) {
+                unsigned bit = __builtin_ctz(ink);
+                ink &= ink - 1;
+                int y = band * 8 + (int)bit;
+                if (y < first || y > last) continue;
+                int u = 24*256 + (x-cx)*xx + (y-cy)*xy, w = 34*256 + (x-cx)*yx + (y-cy)*yy;
+                bool near = false;
+                for (int j = -1; j <= 1 && !near; ++j)
+                    for (int i = -1; i <= 1; ++i)
+                        if (otter_sample(tile, u + xx*i + xy*j, w + yx*i + yy*j)) { near = true; break; }
+                if (near) *p ^= 1u << bit;
+            }
+        }
+    }
+}
+/* The close camera may crop the tail. Only draw the visible rectangle. */
+static void otter_draw(const struct view *v, const uint8_t *tile, int wx, int cy, int angle,
+                       int scale, int depth, bool separate) {
     int sn = fd_sin(angle), cs = fd_sin(angle + 64), inv = 65536 / scale;
     int roll = depth > 50 ? 100 - depth : depth, inv_x = 65536 / (scale - roll / 2);
     int xx = cs * inv_x / 256, xy = sn * inv_x / 256, yx = -sn * inv / 256, yy = cs * inv / 256;
     int cx = wx - v->ox, radius = (48 * scale + 255) / 256;
+    if (separate) otter_clear(v, tile, cx, cy, radius, xx, xy, yx, yy);
     int x0 = fd_clamp(cx - radius, 0, 68), x1 = fd_clamp(cx + radius + 1, 0, 68);
     int y0 = fd_clamp(cy - radius, v->top, v->bottom), y1 = fd_clamp(cy + radius + 1, v->top, v->bottom);
     for (int y = y0; y < y1; ++y) {
+        /* Clipped row, one bit in each 20-byte column. */
+        unsigned mask = 1u << (y & 7);
+        uint8_t *row = v->p + 19 - (y >> 3);
         int u = 24 * 256 + (x0 - cx) * xx + (y - cy) * xy, w = 34 * 256 + (x0 - cx) * yx + (y - cy) * yy;
         for (int x = x0; x < x1; ++x, u += xx, w += yx) {
-            unsigned a = (unsigned)((u + 128) >> 8), b = (unsigned)((w + 128) >> 8);
-            if (a >= OTTER_W || b >= OTTER_H) continue;
-            unsigned color = (tile[b * OTTER_STRIDE + a / 4] >> (2 * (a & 3))) & 3;
-            if (color) put(v, x, y, color == 1 ? v->ink : color == 3);
+            unsigned color = otter_sample(tile, u, w);
+            if (!color) continue;
+            if (color == 1 ? v->ink : color == 3) row[x * 20] |= mask;
+            else row[x * 20] &= ~mask;
         }
     }
 }
@@ -745,7 +993,7 @@ static void surface_ripple(const struct view *v, int wx, int cy, uint32_t clock,
             put(v, wx - v->ox + rnd(fd_sin(angle + 64) * radius), cy + rnd(fd_sin(angle) * radius), v->ink);
         }
 }
-static void tidal_pool(const struct view *v, uint32_t t, int span) {
+static void tidal_pool(const struct view *v, uint32_t t, int span, bool family) {
     unsigned sites = span ? 6 : 3;
     for (unsigned i = 0; i < sites; ++i) {
         int wx = flan_world_x(i / 3) + (i % 3 == 0   ? 5
@@ -754,6 +1002,7 @@ static void tidal_pool(const struct view *v, uint32_t t, int span) {
             cy = i % 3 == 0   ? 53
                  : i % 3 == 1 ? 128
                               : 139;
+        if(family&&i==1)cy=149;
         for (int blade = 0; blade < 5; ++blade) {
             int a = blade * 47 + (int)i * 31 + fd_sin(t / 42u + blade * 6) / 36;
             for (int r = 1; r < 7 + blade; ++r) {
@@ -769,6 +1018,61 @@ static void tidal_pool(const struct view *v, uint32_t t, int span) {
             if (j % 3 == 0) put(v, x + 1 - v->ox, y, v->ink);
         }
     }
+}
+/* Two concentric routes keep the fry apart through the bend. Project the
+ * silhouette on the path tangent so the tail stays attached at every angle. */
+static void tide_fry(const struct view *v, uint32_t t) {
+    unsigned lap = t / 20500u;
+    for (int i = 0; i < (lap % 3 == 1 ? 1 : 2); ++i) {
+        int age = (int)(t % 20500u) - (900 + i*175);
+        int span = 9300 + (int)(lap % 4)*730;
+        if (age < 0 || age >= span) continue;
+        int a = 128*age/span, rx = 64 - i*14, ry = 18 - i*10;
+        int x = 148 - rnd(fd_sin(a)*rx) - v->ox;
+        int y = 97 - rnd(fd_sin(a+64)*ry) + rnd(swing(t,2750,1));
+        if (x < -7 || x >= 75) continue;
+        int dx = -fd_sin(a+64)*rx, dy = fd_sin(a)*ry;
+        int len = abs(dx) > dy ? abs(dx) + dy*3/8 : dy + abs(dx)*3/8;
+        dx = dx*256/len; dy = dy*256/len;
+        int wag = fd_sin(t/6u + i*54)/140;
+        /* Fill across the tangent. Parallel one-pixel diagonal strokes
+         * alone would turn the body into a checkerboard on a steep turn. */
+        for (int w=-4; w<=4; ++w) for (int u=-4; u<=4; ++u) {
+            int j = u*dx + w*dy, k = w*dx - u*dy;
+            if (4*j*j + 10*k*k <= 64*256*256) put(v,x+u,y+w,v->ink);
+        }
+        int tx=x+rnd(-6*dx-wag*dy), ty=y+rnd(-6*dy+wag*dx);
+        fd_stroke(v->p,x,y,tx,ty,v->ink);
+        for(int k=-2;k<=2;k+=4)fd_stroke(v->p,tx,ty,tx-rnd(k*dy),ty+rnd(k*dx),v->ink);
+        put(v,x+rnd(2*dx),y+rnd(2*dy),!v->ink);
+    }
+}
+/* Project the crown, ears, whiskers, flippers and full tail sweep about
+ * (24,34) in the tile. Use the same bounds on both sides of the seam.
+ * A lone panel pulls back only when the turn would overrun both edges. */
+static int otter_fit(int wx, int angle, int *scale, int width) {
+    int sn = fd_sin(angle), s = abs(sn), c = abs(fd_sin(angle + 64));
+    int head = 32*s + 9*c, ears = 28*s + 19*c, whiskers = 23*s + 22*c;
+    int tail = 41*s + 11*c, feet = 27*s + 15*c;
+    if (head < ears) head = ears;
+    if (head < whiskers) head = whiskers;
+    if (tail < feet) tail = feet;
+    if (tail < 22*c) tail = 22*c;
+    /* Both factors are in 1/256 units. Allow for rounding outwards. */
+    int budget = (width - 2) * 65536;
+    if ((head + tail) * *scale > budget) *scale = budget / (head + tail);
+    int front = (head * *scale + 65535) >> 16;
+    int rear = (tail * *scale + 65535) >> 16;
+    return sn < 0 ? fd_clamp(wx, front, width - 1 - rear)
+                  : fd_clamp(wx, rear, width - 1 - front);
+}
+/* Give the returning head room. The pup stays on the surface. */
+static void otter_pup(const struct view *v, uint8_t *tile, uint32_t t, uint32_t age) {
+    int apart = age >= 8350 ? 0 : fd_smooth((int)age * 256 / 620) - fd_smooth(((int)age - 7490) * 256 / 860);
+    int px = 49 + apart * 3 / 256 + rnd(swing(t + 1100, 5200, 1));
+    int py = between(103, 126, apart) + rnd(swing(t, 4600, 2));
+    otter_tile(tile, t + 1700, 14000, 0, true);
+    otter_draw(v, tile, px, py, between(-18, 22, apart), 151, 0, true);
 }
 void flan_otter_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32_t age, bool pair,
                        uint8_t tile[static FLAN_OTTER_TILE_BYTES]) {
@@ -788,6 +1092,23 @@ void flan_otter_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint3
         angle = between(a->yaw, b->yaw, q);
         break;
     }
+    /* Both halves know the start of this dive. Take a different arc to
+     * the same bed, without moving the shell or the pickup and return times. */
+    if(age<8150){
+        int route=(int)(((t-age)/14000u+s->design)%3u);
+        int out=age<3890;
+        int n=out?(int)age:(int)age-4600;
+        if(n>0){
+            int q=fd_sin(n*128/(out?3890:3550));
+            int bend=(out?route:2-route);
+            /* In the wide view the mother passes directly over the pup.
+             * Bow the return away from its face, keeping both endpoints. */
+            int dip = pair && !out && s->design == FLAN_OTTER_FAMILY ? -5 : 5;
+            north -= q * bend * dip / 256;
+            angle+=(out?1:-1)*q*(bend-1)*7/256;
+            travel+=q*(bend-1)*9/256;
+        }
+    }
     int drift = 100 - depth;
     int wx = 31 + travel * (pair ? flan_world_x(1) : 10) / 100 + rnd(swing(t, 6200, 2)) * drift / 100;
     int cy = 94 - north + rnd(swing(t, 7400, 2)) * drift / 100;
@@ -805,7 +1126,16 @@ void flan_otter_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint3
         cy += drift * 4 / 100;
         scale -= 16;
     }
-    tidal_pool(&v, t, pair);
+    int width = pair ? FLAN_WORLD : 68;
+    if (portrait) {
+        /* In close-up follow the muzzle, even when the tail is out of frame. */
+        int nose = rnd(fd_sin(angle) * 22 * scale / 256), radius = (18 * scale + 255) / 256;
+        wx = fd_clamp(wx, radius - nose, width - 1 - radius - nose);
+    } else {
+        wx = otter_fit(wx, angle, &scale, width);
+    }
+    tidal_pool(&v, t, pair, family);
+    if (pair && s->side) tide_fry(&v,t);
     int bed_x = (pair ? 31 + flan_world_x(1) : 41) + 9, bed_y = 62;
     /* Mussels stay fixed to the bottom. The close view resolves their ribs;
      * the family forages beside a small cluster. Only the catch is lifted. */
@@ -839,27 +1169,6 @@ void flan_otter_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint3
             }
         }
     otter_tile(tile, t, age, depth, false);
-    otter_draw(&v, tile, wx, cy, angle, scale, depth);
-    if (family) {
-        /* The pup waits at the surface. It uncurls beside the kelp while its
-         * mother hunts, then nestles back against her shoulder. */
-        int apart = fd_smooth(depth * 256 / 100);
-        int px = 48 + rnd(swing(t + 1100, 5200, 2));
-        int py = between(92, 94, apart) + rnd(swing(t, 4600, 2));
-        otter_tile(tile, t + 1700, 14000, 0, true);
-        otter_draw(&v, tile, px, py, between(-18, 33, apart), 151, 0);
-    }
-    if (!s->side)
-        flan_metric_line(p, s, true);
-    else {
-        char n[16];
-        unsigned count = s->keys;
-        if (count < 1000000u) snprintf(n, sizeof(n), "%u KEYS", count);
-        else {
-            unsigned unit = 0;
-            while (count >= 1000u) { count /= 1000u; ++unit; }
-            snprintf(n, sizeof(n), "%u%c KEYS", count, "KMG"[unit - 1]);
-        }
-        fd_center(p, n, 34, 1, v.ink);
-    }
+    otter_draw(&v, tile, wx, cy, angle, scale, depth, depth && v.ox);
+    if (family) otter_pup(&v, tile, t, age);
 }

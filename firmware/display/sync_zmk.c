@@ -276,6 +276,7 @@ void flan_sync_touch(void) { k_work_reschedule(&send_work, K_NO_WAIT); }
 uint8_t flan_sync_state(struct flan_sync *message, uint32_t *clock, bool *awake) {
     unsigned key = irq_lock();
     *message = sent;
+    message->peer_design = told.right;
     bool shown = begun, same = linked && told.design == told.right;
     irq_unlock(key);
     *clock = 0; *awake = false;
@@ -405,6 +406,7 @@ uint8_t flan_sync_state(struct flan_sync *message, uint32_t *clock, bool *awake)
     /* A link that dropped starts again from the first message after it returns. */
     if (!zmk_split_bt_peripheral_is_connected()) { unsigned lock = irq_lock(); heard = false; peer_heat = (struct flan_heat_map){0}; peer_food = (struct flan_feed){0}; irq_unlock(lock); return 0; }
     if (!any) return 0;
+    message->peer_design = tell.design;
     *awake = !(message->life & FLAN_LIFE_REST) && k_uptime_get_32() - at < FLAN_SYNC_STALE_MS;
     uint8_t mine = flan_design_current();
     return tell.design == mine && tell.right == mine ? 2 : 1;

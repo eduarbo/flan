@@ -18,6 +18,7 @@ struct flan_sync {
     uint16_t hand[2];   /* key presses of the left and the right hand so far, wrapping at 1024 */
     uint8_t toss;       /* surprises thrown so far, wrapping at 8 */
     uint8_t life;       /* FLAN_LIFE_*: what the automaton is to do (life.h) */
+    uint8_t peer_design; /* local projection of flan_link, never added to the radio packet */
 };
 #define FLAN_LIFE_LEFT 1    /* the left display shows the automaton: its land lives */
 #define FLAN_LIFE_RIGHT 2   /* and the right one */
@@ -25,24 +26,34 @@ struct flan_sync {
 #define FLAN_LIFE_REST 8    /* the keyboard is idle: one generation every two seconds */
 /* The automaton's place in the catalog (enum flan_design). */
 #define FLAN_LIFE_DESIGN 5
+/* The last assist and how long its companions have already been moving.
+ * Once fully deployed (380 ms at most) they need no older history. */
+struct flan_assist { uint32_t ms:12, lead:9, second:9, sparks:2; };
 struct flan_duo {
     struct flan_sync last;
-    bool started;
+    uint8_t started:1, tossed:1, dial:2, prior_escorts:2, prior_streak:2;
     uint8_t marine_mask;             /* aquarium admissions at last.ms; occupies alignment padding */
     uint16_t load[2];                 /* recent presses of each hand, fading: which works more */
-    uint8_t typed, streak; uint32_t typed_ms; /* the hand that typed last, and when */
+    uint8_t typed:1, fed:1, streak:2, encore:2, escorts:2;
+    uint8_t previous_from;
+    uint32_t typed_ms;                /* when the hand last typed */
     uint32_t scene_ms, active_ms, drive_ms, launch_ms, otter_ms; /* continuous scene and typing clocks at the last burst */
-    uint8_t encore, previous_prize;   /* second press window and the object it interrupted */
-    uint8_t fed, feed_mask; uint32_t fed_ms; /* fed half and fish present when this portion fell */
-    uint8_t home;                     /* the half the pet rests on: the one in less use */
-    uint8_t relay;                    /* third and later taps, in existing padding */
+    uint16_t first_prize:6, previous_prize:6, relay:3, gate_crossed:1; /* 48 prizes */
+    uint8_t feed_mask;
+    uint8_t home:1, tempo:7;          /* resting half and recent typing surplus, in 10 ms units */
+    uint32_t fed_ms;                  /* fed half and fish present when this portion fell */
     uint8_t walk_from, walk_to;        /* 0..135 world pixels */
     uint8_t excursion, pace;           /* out-and-back run, pixels and px/s */
-    uint16_t boost_ms;                /* time within this flight, plus one */
+    struct flan_assist boost;
     uint32_t walk_ms;
-    int16_t toss_from;
+    uint8_t toss_from, prize;
     uint16_t catch_age;               /* finish this much of the previous return */
-    uint32_t toss_ms; bool tossed; uint8_t prize, dial, escorts;
+    uint32_t toss_ms;
+    /* A volley follows either local visitors or an earlier catch. */
+    union {
+        struct { uint16_t first_age, visit_age; };
+        struct flan_assist prior;     /* only while catch_age is nonzero */
+    };
 };
 /* A complete food event survives skipped/coalesced activity messages. */
 struct flan_feed { uint32_t ms,word; };
@@ -64,6 +75,9 @@ static inline void flan_feed_restore(struct flan_duo *d, struct flan_feed f) {
 }
 #define FLAN_SURPRISE_MS 3200u
 #define FLAN_CATCH_MS 2350u  /* inbound arc crosses the mixed seam at 2300 */
+static inline bool flan_gate_left(const struct flan_duo *d,int x){
+    return (x>=68)!=d->gate_crossed;
+}
 static inline unsigned flan_encore_window(uint32_t age){
     return age<1200 ? 1 : age<2200 ? 2 : age<FLAN_SURPRISE_MS ? 3 : 0;
 }
@@ -74,6 +88,11 @@ static inline bool flan_surprise_active(const struct flan_duo *d,uint32_t now){
 static inline uint8_t flan_prize_draw(uint32_t x) {
     unsigned r=x&255u;
     return (uint8_t)((r<128?0:r<192?8:r<228?16:r<246?24:r<254?32:40)+((x>>8)&7));
+}
+/* Keep all eight choices in each tier. Nearby designs interpret a shared
+ * draw differently. Paired actions and the relay still agree on both sides. */
+static inline unsigned flan_visit(unsigned design,unsigned prize) {
+    return (prize&~7u)|((prize+5*(prize>>3)+design+(design>>3))&7u);
 }
 /* One choreography per kind of play. Rarity selects the prop, not the physics. */
 enum flan_trick {

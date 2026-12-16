@@ -274,30 +274,43 @@ static void mx_boat(struct alley *a,struct mx_lot l,int z0,int beat){
   mx_launch(m,l.event==TRAJINERA,beat);
  }
 }
-static void mx_vocho(struct mx_actor m,int event,int beat){
+/* One workshop, three silhouettes. Keep tires or blocks on the same floor. */
+static void mx_workshop(struct mx_actor m,int event,int beat){
  int c=m.ctx->ink,b=!c;
- int spark=event==MOTOR,bob=event==VOCHO?0:(beat&1);
- /* Round bonnet, split side windows and a slim chrome bumper. */
- m.y-=bob;
- mx_oval(&m,1,-12,14,11,c);mx_oval(&m,0,-12,12,9,b);
- mx_box(&m,-1,-21,2,10,c);
- mx_oval(&m,-12,-9,9,6,c);mx_oval(&m,12,-9,8,6,c);
- mx_box(&m,-18,-13,36,10,c);mx_box(&m,-17,-10,34,1,b);
- mx_box(&m,-21,-10,3,3,b);mx_box(&m,-22,-6,6,2,c);
- if(spark)mx_line(&m,14,-14,19,-22,c);
- for(int d=-1;d<=1;d+=2){
-  if(event==VOCHO){mx_step(m,11*d-4,-5,9,5);mx_wheel(m,11*d,-7,3);}
-  else {mx_wheel(m,d*12,-5,5);mx_oval(&m,d*12,-5,2,2,c);}
- }
  if(event==VOCHO){
+  mx_oval(&m,1,-12,14,11,c);mx_oval(&m,0,-12,12,9,b);
+  mx_box(&m,-1,-21,2,10,c);
+  mx_oval(&m,-12,-9,9,6,c);mx_oval(&m,12,-9,8,6,c);
+  mx_box(&m,-18,-13,36,10,c);mx_box(&m,-17,-10,34,1,b);
+  mx_box(&m,-21,-10,3,3,b);mx_box(&m,-22,-6,6,2,c);
   for(int d=-1;d<=1;d+=2){
+   mx_step(m,11*d-4,-5,9,5);mx_wheel(m,11*d,-7,3);
    mx_line(&m,d*2,-3,d*(5+(beat&1)),0,c);
    mx_box(&m,d*5-1,-2,3,2,c);
   }
- }else for(int j=0;j<3;++j){
-  int h=(beat+4*j)%12;
-  mx_wheel(m,22+h,-6-h*(spark?2:1),1+h/4);
+  return;
  }
+ if(event==MOTOR){
+  /* Pickup with its bonnet up. A mechanic leans into the engine bay. */
+  mx_box(&m,-20,-13,41,9,c);mx_step(m,-1,-23,13,12);
+  mx_box(&m,0,-22,2,10,c);mx_box(&m,12,-15,9,2,c);
+  mx_line(&m,-5,-13,-11,-23,c);mx_line(&m,-4,-13,-10,-23,c);
+  int lean=(beat/2)%3;
+  mx_box(&m,-25,-12,3,12,c);mx_line(&m,-24,-10,-20+lean,-17,c);
+  mx_oval(&m,-20+lean,-19,3,3,c);mx_line(&m,-20+lean,-16,-15,-12,c);
+ }else{
+  /* Combi with a roof rack, split windows and a two-tone belt. */
+  mx_box(&m,-20,-19,40,15,c);mx_box(&m,-17,-23,36,7,c);
+  mx_box(&m,-18,-24,38,2,c);mx_box(&m,-11,-27,22,1,c);
+  for(int x=-10;x<=10;x+=10)mx_box(&m,x,-26,2,3,c);
+  for(int x=-16;x<17;x+=9)mx_box(&m,x,-21,7,7,b);
+  mx_box(&m,-20,-12,40,2,b);mx_box(&m,-20,-9,4,3,b);
+  for(int j=0;j<3;++j){
+   int puff=(beat+4*j)%12;
+   mx_wheel(m,22+puff,-6-puff,1+puff/4);
+  }
+ }
+ for(int d=-1;d<=1;d+=2){mx_wheel(m,d*12,-5,5);mx_oval(&m,d*12,-5,2,2,c);}
 }
 static void mx_truck(struct mx_actor m,int type,int beat){
  int c=m.ctx->ink;
@@ -502,9 +515,20 @@ static void mx_lamp(struct alley *a,int dir,int z,int signal){
    if(d==signal)ring(ctx,x+2*w*d,y+6*w,w+2,w+2,c);
   }
  }else{
-  oval(ctx,x,y,2*w,3*w,a->night?16:0);
-  ring(ctx,x,y,2*w,3*w,c);
-  rect(ctx,x-2*w,y-3*w,4*w+1,w,c);
+  /* Leave a one-pixel gap against the arcade. The lit glass is
+   * framed by the cap and base even when the arches glow. */
+  int base=alley_y(a,0,z);
+  int left=x-w/2-1,right=left+w+1;
+  line(ctx,left,y,left,base-1,!c);
+  line(ctx,right,y,right,base-1,!c);
+  rect(ctx,x-w-1,y-3*w-1,2*w+3,1,!c);
+  for(int j=-3*w;j<=3*w;j++){
+   int r=j<-2*w?j+4*w:j<=0?2*w:2*w-j/3;
+   dot(ctx,x-r-1,y+j,!c);
+   dot(ctx,x+r+1,y+j,!c);
+   rect(ctx,x-r,y+j,2*r+1,1,abs(j)>2*w?c:0);
+   if(abs(j)<2*w)rect(ctx,x-r+1,y+j,2*r-1,1,1);
+  }
  }
 }
 static void mx_hanging(struct alley *a,int z,int event,int beat,int x){
@@ -628,6 +652,55 @@ static void mx_sweets(struct flan_panorama *ctx,int w,int t){
   rect(ctx,x,23+age/10,1+(i&1),2-(i&1),ctx->ink);
  }
 }
+/* Project each visitor from this street's vanishing point. A closer
+ * subject is larger. Its horizontal reach stays between the two curbs. */
+static struct mx_actor mx_route(struct flan_panorama *ctx,int w,int t,int dir,int dog){
+ int cx=ctx->street_x?ctx->street_x:w/2,cy=ctx->street_y?ctx->street_y:99;
+ if(dog){
+  int k=1600-t,depth=31+k*k/27000;
+  return (struct mx_actor){ctx,cx+dir*(5-k*k/35000),cy+depth,fd_clamp(depth*7/16,12,25),0};
+ }
+ int depth=t*t/63000;
+ int drift=depth*(depth-40)/160;
+ return (struct mx_actor){ctx,cx+dir*drift,cy+depth,fd_clamp(depth*5/16,0,23),0};
+}
+/* Turn toward the viewer under the ball or in the beam. The muzzle
+ * leads the pivot, while the hindquarters narrow and the tail swings. */
+static void mx_turning_dog(struct mx_actor m,int t,int dir,int beat,int stride){
+ int k=1600-t;
+ if(abs(k)>=210){mx_dog(m,k>0?dir:-dir,beat,0,stride);return;}
+ int c=m.ctx->ink,x=k*dir/30,r=abs(x),side=x<0?-1:1;
+ int width=4+r/3,feet=2+r/3;
+ mx_line(&m,-x,-6,-x*5/3,-10+2*(beat&1),c);
+ mx_box(&m,-width,-8,2*width,5,c);
+ for(int i=-1;i<=1;i+=2)mx_box(&m,i*feet-1,-4,2,4,c);
+ mx_box(&m,x-3,-12,7,9,c);
+ if(r>=3){
+  mx_box(&m,x+side*3-1,-9,2+r/3,2,c);
+  mx_box(&m,x+side,-10,1,1,!c);
+  mx_box(&m,x-side*2-1,-11+(beat&1),2,4,!c);
+ }else{
+  for(int i=-1;i<=1;i+=2){
+   mx_box(&m,x+4*i-1,-11,2,4,c);
+   mx_box(&m,x+2*i-1,-10,2,1,!c);
+  }
+  mx_box(&m,x-1,-8,3,1,!c);
+ }
+}
+static void mx_fetch(struct mx_actor m,int t,int dir,int fast){
+ /* Nose contact, tip the ball over the head, then bring it back. */
+ int a=fd_clamp(t-1370,0,460),lead=14-28*fd_smooth(a*256/460)/256;
+ int height=9+a*(460-a)/3600;
+ if(t<1370){
+  int first=fast?620:840;
+  int q=t<first?t:t-first,span=t<first?first:1370-first;
+  int lift=q*(span-q)/(t<first?6900:10400);
+  lead+=lift/3;
+  height=5+lift+fd_clamp((t-1250)/30,0,4);
+ }
+ mx_turning_dog(m,t,dir,t/120,abs(1600-t)*2/3);
+ mx_ball(m,lead*dir,-height);
+}
 static void mx_visit(struct flan_panorama *ctx,int w,int t,int n){
  int c=ctx->ink,beat=t/122,x=t*(w+74)/3200-37;
  if(n==0||n==4)x=t*(w+162)/3200-37;
@@ -641,16 +714,9 @@ static void mx_visit(struct flan_panorama *ctx,int w,int t,int n){
    switch(n&3){
    case 0:
     mx_birds(m,beat,t/38);break;
-   case 1:{
-    /* Nose contact, a long arc and two diminishing rebounds. */
-    int a=t%(n<8?1460:1220),q=a*1460/(n<8?1460:1220);
-    int b=q<720?q:q<1160?q-720:q-1160;
-    int span=q<720?720:q<1160?440:300;
-    int y=5+b*(span-b)/5600;
-    int lead=14+q*(1460-q)/36000;
-    mx_ball(m,lead*dir,-y);
-    mx_dog(m,dir,beat,0,abs(x+38)*13);break;
-   }
+   case 1:
+    m=mx_route(ctx,w,t,dir,1);m.outline=edge;
+    mx_fetch(m,t,dir,n>=8);break;
    case 2:
     m.y-=n<8?t/44:t/73;
     if(n<8)mx_balloons(m,beat,t/57);
@@ -663,6 +729,8 @@ static void mx_visit(struct flan_panorama *ctx,int w,int t,int n){
     }
     break;
    case 3:
+    m=mx_route(ctx,w,t,dir,0);m.outline=edge;
+    if(!m.q)break;
     if(n>=8){
      m.mirror=dir>0;
      mx_truck(m,FIERRO,beat);
@@ -759,24 +827,27 @@ static void mx_visit(struct flan_panorama *ctx,int w,int t,int n){
  }else{
   /* The cart rolls in loaded and leaves empty. The dog gets a brief
    * ride, lands on the street and runs out on the same side. */
-  int center=flip?3*w/4:w/4;
+  int center=(ctx->street_x?ctx->street_x:w/2)-dir*8;
+  int ground=(ctx->street_y?ctx->street_y:99)+37;
   int u=center+dir*(fd_clamp(t-2300,0,900)-fd_clamp(700-t,0,700))*w/720;
   int f=fd_clamp(((t<1500?t:3000-t)-700)/2,0,160);
   if(f){
    int beam[]={u-5,56,u+5,56,u+5+13*f/160,56+f/2,u-5-13*f/160,56+f/2};
    poly_edges(ctx,beam,4,0,10);
   }
-  int roll=center-dir*(w/4+23)*(256-fd_smooth(life*256/720))/256;
+  int approach=256-fd_smooth(life*256/720);
+  int roll=center-dir*approach/7;
+  ground+=approach*approach/800;
   for(int edge=1;edge>=0;--edge){
-   struct mx_actor m={ctx,roll,139,16,edge};
+   struct mx_actor m={ctx,roll,ground,16,edge};
    if(n&2){
     m.y-=fd_smooth((life-840)*256/730)*61/256;
-    mx_dog(m,t<1600?dir:-dir,beat,0,life<720?abs(roll-center)*13:-1);
+    mx_turning_dog(m,t,dir,beat,life<720?abs(roll-center)*13:-1);
    }else{
     mx_box(&m,-12,-8,25,3,c);
     for(int k=-1;k<=1;k+=2)mx_wheel(m,k*8,-3,3);
     m.x=t<720?roll:t<2300?center:u;
-    m.y=131-fd_smooth((t-850)*256/1360)*48/256;
+    m.y=ground-8-fd_smooth((t-850)*256/1360)*48/256;
     mx_box(&m,-8,-17,17,17,c);mx_oval(&m,0,-17,8,3,c);mx_box(&m,-4,-22,9,3,c);
     for(int j=0;j<3;++j)mx_box(&m,-6,-14+5*j,13,1,!c);
    }

@@ -3,8 +3,25 @@
 static void city_sky(struct flan_panorama *ctx,uint32_t t){
  if(ctx->ink){oval(ctx,113,43,8,8,16);oval(ctx,116,40,7,7,0);
   for(int k=0;k<14;++k){unsigned n=noise(k+421);dot(ctx,7+n%123,31+(n>>8)%25,ctx->ink);}}
- else{ring(ctx,112,43,7,7,ctx->ink);for(int a=0;a<256;a+=32)line(ctx,112+wave(a,10),43+wave(a+64,10),112+wave(a,12),43+wave(a+64,12),ctx->ink);
-  for(int k=0;k<3;++k){int x=mod((int)t/800+k*57,180)-20,y=39+k*8;line(ctx,x,y,x+12,y,ctx->ink);line(ctx,x+2,y-2,x+5,y-4,ctx->ink);line(ctx,x+5,y-4,x+9,y-2,ctx->ink);}}
+ else{
+  ring(ctx,112,41,6,6,ctx->ink);
+  for(int a=0;a<256;a+=32)line(ctx,112+wave(a,9),41+wave(a+64,9),112+wave(a,11),41+wave(a+64,11),ctx->ink);
+  /* Opaque clouds pass in front of the sun but behind the roofs. */
+  for(int k=0;k<3;++k){
+   int x=mod((int)t/800+k*57,180)-20,y=35+2*k;
+   if(x+13<ctx->ox||x-1>=ctx->ox+68)continue;
+   if(x<=124&&x+13>=101){
+    rect(ctx,x-1,y-3,15,5,1);
+    rect(ctx,x,y-5,13,2,1);
+    rect(ctx,x+3,y-6,5,1,1);
+   }
+   static const uint8_t rise[13]={1,2,3,3,5,5,5,4,3,4,4,3,2};
+   line(ctx,x+1,y,x+11,y,ctx->ink);
+   for(int i=0;i<13;i++)dot(ctx,x+i,y-rise[i],ctx->ink);
+   dot(ctx,x+3,y-4,ctx->ink);
+   dot(ctx,x+12,y-1,ctx->ink);
+  }
+ }
 }
 static void city_facade(struct flan_panorama *ctx,int x,int y,int w,int h,unsigned seed){
  P(ctx->ink?3:1,x,y,x+w,y,x+w,y+h,x,y+h);
@@ -18,9 +35,8 @@ static int paradise_shore(int x);
 static int paradise_water(int x,int y);
 /* Draw in the water pass. Foreground poles, boats, palms and the bridge
  * can occlude these swimmers. The two screens use one moving formation. */
-static void coastal_shoal(struct flan_panorama *ctx,const struct flan_shoal *s,int beach){
- if(!s)return;
- int n=s->prize,dir=n&1?-1:1,t=s->ms,count=3+n/16,spacing=10+(n/2)%3;
+static void coastal_pass(struct flan_panorama *ctx,const struct flan_visits *s,int beach,int k){
+ int n=s->prize[k],dir=n&1?-1:1,t=s->ms[k],school=n&3,count=2+school,spacing=12+(n/2)%3;
  int lead=t*(s->width+spacing*(count-1)+26)/3200-13;
  for(int i=0;i<count;++i){
   int x=lead-i*spacing;
@@ -28,25 +44,77 @@ static void coastal_shoal(struct flan_panorama *ctx,const struct flan_shoal *s,i
   if(s->width==68)x+=ctx->ox;
   if(x+7<ctx->ox||x-7>=ctx->ox+68)continue;
   int phase=t/(9+(n/2)%4)+n*23-i*34;
-  int y=(beach?90:111)+wave(phase,4+n/12)+(i%2?3:-2);
+  int y=beach?90+wave(phase,4+n/12)+(i%2?3:-2)
+             :107+wave(phase,2+n/18)+(i%2?2:-1);
   if(beach&&x>=0&&x<136)y+=(paradise_shore(x)-104)/4;
-  int size=i?2:3,tail=bob_pixel(t/19-i*20);
-  for(int j=-size-1;j<=size+1;++j)for(int k=-6;k<=4;++k){
-   int u=x+dir*k,v=y+j;
-   if(u<ctx->ox||u>=ctx->ox+68||(beach&&!paradise_water(u,v)))continue;
-   int body=k*k*4+j*j*9<=size*size*4,fin=k<=-3&&abs(j-tail)<=-k-3;
-   if(body||fin)dot(ctx,u,v,k==size-1&&!j?!ctx->ink:ctx->ink);
-   else if(k*k*4+j*j*9<=(size+1)*(size+1)*4)dot(ctx,u,v,!ctx->ink);
+  /* A pair of rays, cruising fish, tall fins or a tight school of fry. */
+  int size=school==3?2:i?2:3,tail=bob_pixel(t/19-i*20);
+  int fin_height=(beach?5:3)+(school==0?tail:0);
+  /* Bit seven is the spine. Slide a three-column window over the
+   * silhouette so the tail and fins stay clear of glints and older fish. */
+  unsigned prev=0,here=0;
+  for(int h=-7;h<=4;++h){
+   int a=h+1,b=abs(a);
+   int half=b>size?-1:b==size?0:b==0&&size==3?2:1;
+   if(!school&&a>=-2&&fin_height-2*b>half)half=fin_height-2*b;
+   if(school==2&&a<=0&&a>=-2&&fin_height+a>half)half=fin_height+a;
+   unsigned next=half<0?0:((2u<<(2*half))-1)<<(7-half);
+   if(a<=-3){
+    int spread=school?-a-3:0;
+    next|=((2u<<(2*spread))-1)<<(7+tail-spread);
+   }
+   int u=x+dir*h;
+   if((unsigned)(u-ctx->ox)<68){
+    unsigned extent=prev|here|next,mask=extent|(extent<<1)|(extent>>1);
+    while(mask){
+     int bit=__builtin_ctz(mask),v=y+bit-7;
+     mask&=mask-1;
+     if(beach&&!paradise_water(u,v))continue;
+     int ink=((here>>bit)&1)&&!(h==size-1&&bit==7);
+     dot(ctx,u,v,ink?ctx->ink:!ctx->ink);
+    }
+   }
+   prev=here;here=next;
   }
  }
 }
-static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age,const struct flan_shoal *shoal){
+static void coastal_shoal(struct flan_panorama *ctx,const struct flan_visits *s,int beach){
+ if(s)for(int i=0;i<s->count;i++)coastal_pass(ctx,s,beach,i);
+}
+static int clock_roof_radius(int y){return (y-30)*2/3+1;}
+/* The gondola passes above the roofs but behind the clock tower.
+ * Each half-row stores the outside of the paper rim and six ink bits. */
+static void canal_balloon(struct flan_panorama *ctx,unsigned event){
+ if(event<=31000||event>=44000)return;
+ int x=-12+(int)(event-31000)*162/13000,y=40+wave(event/130,3);
+ if(x+6<ctx->ox||x-6>=ctx->ox+68)return;
+ static const uint8_t rows[][2]={
+  {3,0},{4,7},{5,9},{5,18},{6,18},{6,36},{6,36},{6,36},{6,36},{6,36},
+  {6,18},{5,18},{5,10},{4,9},{4,7},{3,4},{3,2},{2,2},{2,3},{2,3},{2,0}
+ };
+ for(int j=0;j<(int)(sizeof rows/sizeof *rows);j++){
+  int w=rows[j][0];
+  /* Clip just outside the steeple, eaves and right wall. */
+  int v=y+j-8,r=clock_roof_radius(v);
+  int left=v>45?33:v>=42?31:40-r,right=v>=39?52:40+r;
+  for(int i=-w;i<=w;i++){
+   if(v>=31&&x+i>=left&&x+i<=right)continue;
+   dot(ctx,x+i,v,rows[j][1]&(1<<abs(i))?ctx->ink:!ctx->ink);
+  }
+ }
+}
+static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age,const struct flan_visits *shoal){
  city_sky(ctx,t);
- /* Rare hot-air balloon, far behind the tower, has a long bounded crossing. */
- unsigned event=t%61000;if(event>31000&&event<44000){int x=-12+(int)(event-31000)*162/13000,y=40+wave(event/130,3);oval(ctx,x,y,5,7,0);ring(ctx,x,y,5,7,ctx->ink);line(ctx,x-3,y+6,x-1,y+10,ctx->ink);line(ctx,x+3,y+6,x+1,y+10,ctx->ink);rect(ctx,x-1,y+10,3,2,ctx->ink);}
- /* Closely set roofs, chimneys and a clock tower, above a continuous embankment. */
- for(int k=0;k<8;++k){unsigned n=noise(k+93);int x=k*19-8,h=17+n%23,y=88-h;
+ /* Lower the roof at x=113 to leave open sky below the sun and moon. */
+ for(int k=0;k<8;++k){unsigned n=noise(k+93);int x=k*19-8,h=k==6?24:17+(int)(n%23),y=88-h;
+  if(x+19<ctx->ox||x-2>=ctx->ox+68)continue;
   city_facade(ctx,x,y,14,h,k+91);P(ctx->ink?15:6,x-2,y,x+7,y-10,x+17,y);line(ctx,x+1,y-2,x+7,y-8,!ctx->ink);rect(ctx,x+11,y-9,2,7,ctx->ink);}
+ /* Clear the same steeple silhouette used by the balloon. */
+ if(!ctx->ink&&ctx->ox<=52)for(int v=31;v<=39;v++){
+  int r=clock_roof_radius(v);
+  line(ctx,40-r,v,v>=39?52:40+r,v,1);
+ }
+ canal_balloon(ctx,t%61000);
  city_facade(ctx,34,44,12,47,92);P(16,32,44,40,32,48,44);ring(ctx,40,53,4,4,ctx->ink);line(ctx,40,53,40,50,ctx->ink);line(ctx,40,53,43,54,ctx->ink);
  line(ctx,0,89,135,89,ctx->ink);line(ctx,0,92,135,92,ctx->ink);
  for(int x=0;x<136;x+=9){line(ctx,x,90,x+4,90,ctx->ink);line(ctx,x+4,91,x+9,91,ctx->ink);}
@@ -61,6 +129,10 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age,const s
  unsigned turn=t/19080u,boat=(turn+2*((turn/4)&1))&3;
  int dir=(turn&2)?-1:1,bx=(int)(t/90%212)-38,by=121+bob_pixel((int)(t/130));
  if(dir<0)bx=135-bx;
+ /* A paper rim keeps swimmers, reflections and the boat separate on MONO01. */
+ rect(ctx,bx-16,by-1,33,7,!ctx->ink);
+ int top=boat==0?9:boat==3?7:11,width=boat==0?6:boat==1?12:10;
+ rect(ctx,bx-width,by-top,2*width+1,top,!ctx->ink);
  P(16,bx-15,by,bx+15,by,bx+9,by+5,bx-10,by+5);
  line(ctx,bx-12,by+1,bx+11,by+1,!ctx->ink);
  if(boat==0){
@@ -86,15 +158,26 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age,const s
  }
  for(int k=0;k<3;++k)line(ctx,bx-dir*(19+k*4),by+4+k,bx-dir*(16+k*4),by+4+k,ctx->ink);
  /* One arched footbridge; its opening exposes the same water, never a flat black hole. */
- for(int x=58;x<101;++x){int dx=x-79,deck=99+dx*dx/67;rect(ctx,x,deck,1,4,ctx->ink);dot(ctx,x,deck-5,ctx->ink);if(x%5==0)line(ctx,x,deck-5,x,deck,ctx->ink);}
- rect(ctx,58,104,4,20,ctx->ink);rect(ctx,97,104,4,20,ctx->ink);
+ for(int x=58;x<101;++x){
+  int dx=x-79,deck=99+dx*dx/67;
+  rect(ctx,x,deck-5,1,11,!ctx->ink);rect(ctx,x,deck,1,4,ctx->ink);
+  dot(ctx,x,deck-5,ctx->ink);if(x%5==0)line(ctx,x,deck-5,x,deck,ctx->ink);
+ }
+ /* Below the last wake pixel (128), leave water before the railing. */
+ for(int x=58;x<=97;x+=39){
+  rect(ctx,x-1,108,6,22,!ctx->ink);
+  rect(ctx,x,104,4,25,ctx->ink);
+ }
  /* Foreground quay: rails, a mooring bollard, lamp and a passing cyclist. */
  P(ctx->ink?15:5,0,138,136,138,136,ctx->art_bottom,0,ctx->art_bottom);line(ctx,0,137,135,137,ctx->ink);
  for(int x=3;x<136;x+=27){line(ctx,x,130,x,138,ctx->ink);dot(ctx,x-1,130,ctx->ink);dot(ctx,x+1,130,ctx->ink);}line(ctx,3,132,135,132,ctx->ink);
+ rect(ctx,5,110,11,12,!ctx->ink);rect(ctx,9,108,3,22,!ctx->ink);
  line(ctx,10,115,10,137,ctx->ink);P(0,6,113,14,113,12,120,8,120);line(ctx,8,111,12,111,ctx->ink);line(ctx,10,109,10,111,ctx->ink);
  if(ctx->ink&&age<1500){for(int a=0;a<128;a+=16)dot(ctx,10+wave(a,8),117+wave(a+64,4),ctx->ink);}
  int bike=mod((int)(t/55),202)-29,crank=(int)(t%700)*256/700;
- /* Wheels touch the quay; a paper halo separates the moving rider from the railing. */
+ /* In front of the boats and piers, with the wheels on the quay. */
+ oval(ctx,bike+9,120,4,4,0);
+ rect(ctx,bike+5,123,8,6,!ctx->ink);
  for(int pass=0;pass<2;++pass){int c=pass?ctx->ink:!ctx->ink;
   for(int dy=pass?0:-1;dy<=(pass?0:1);++dy){
    ring(ctx,bike,134+dy,3,3,c);ring(ctx,bike+12,134+dy,3,3,c);
@@ -168,14 +251,57 @@ static int paradise_night(int x,int y,int paper){
  }
  return 0;
 }
-static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age,const struct flan_shoal *shoal){
+/* A sandpiper pauses at the tide line. Its bill touches the sand with
+ * each probe, then it faces the camera before heading back up the beach. */
+static void sandpiper(struct flan_panorama *ctx,int q){
+ int walking=q<5000||q>12500;
+ int x=q<5000?146-q*49/5000:q>12500?97+(q-12500)*49/5500:97;
+ if(x<ctx->ox-14||x>=ctx->ox+82)return;
+ int dir=fd_smooth((q-11800)*256/660)*2-256;
+ int beat=q<5000?q*256/810:(q-12500)*256/900;
+ int step=walking?wave(beat,3):0;
+ int rise=walking?wave(beat+64,3):0;
+ int feet=paradise_shore(x)+10,body=feet-8-abs(rise)/3;
+ int peck=0;
+ if(q>5200&&q<11600){
+  int v=(q-5200)%2250;
+  peck=fd_smooth(v*256/550)-fd_smooth((v-780)*256/450);
+ }
+ int hx=x+dir*(5+peck*2/256)/256,hy=body-6+peck*10/256;
+ int bill=hx+dir*(6-peck*3/256)/256,tip=hy+1+peck*3/256;
+ int tail=x-dir*9/256;
+ /* Clear foam behind the silhouette, including the narrow bill and legs. */
+ for(int edge=1;edge>=0;--edge){
+  int color=!edge;
+  for(int k=-edge;k<=edge;++k){
+   for(int i=-1;i<=1;i+=2){
+    int leg=x+i*(1+step),y=feet-(i*rise>0?i*rise:0);
+    line(ctx,x+i+k,body+1,leg+k,y,color);
+    line(ctx,leg+k,y,leg+k+dir/180,y,color);
+   }
+   line(ctx,x+dir*3/256+k,body-1,hx+k,hy,color);
+   line(ctx,hx,hy+k,bill,tip+k,color);
+   line(ctx,x,body+2+k,tail,body-2+k,color);
+   line(ctx,x,body-2+k,tail,body-2+k,color);
+  }
+  oval(ctx,hx,hy,2+edge,2+edge,color*16);
+  oval(ctx,x,body,5+edge,3+edge,color*16);
+ }
+ dot(ctx,hx,hy-1,0);
+ line(ctx,x+dir/136,body,x-dir*4/256,body-1,0);
+ line(ctx,x-dir/256,body+1,x-dir*4/256,body-1,0);
+}
+static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age,const struct flan_visits *shoal){
  /* Preserve the coast and its occluding foliage; no rectangular replacement. */
  for(int y=28;y<144;++y)for(int x=ctx->ox;x<ctx->ox+68;++x){
-  int c=fd_bit(paradise_texture,(y-28)*136+x),shore=paradise_shore(x);
+  int c=fd_bit(paradise_texture,(y-28)*136+x);
   if(paradise_water(x,y))c=0;
   else if(ctx->ink)c=paradise_night(x,y,c);
   dot(ctx,x,y,c);
  }
+ /* Continue the same sand texture through the key overlay. */
+ for(int y=144;y<ctx->art_bottom;++y)for(int x=ctx->ox;x<ctx->ox+68;++x)
+  dot(ctx,x,y,ctx->ink?bayer[y&3][x&3]<3:noise(x+146*y)%180!=0);
  /* Sun and moon occupy the same clear patch of sky; night keeps the sea dark. */
  if(ctx->ink){oval(ctx,77,36,5,5,16);oval(ctx,79,34,4,4,0);}
  else{oval(ctx,77,36,5,5,0);ring(ctx,77,36,5,5,ctx->ink);}
@@ -196,7 +322,12 @@ static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age,const str
  }
  int saved_ink=ctx->ink;ctx->ink=1;
  coastal_shoal(ctx,shoal,1);
- unsigned sail=t%73000;if(sail>6000&&sail<49000){int x=-18+(int)(sail-6000)*176/43000,y=91+bob_pixel((int)t/170);
+ unsigned sail=t%73000;if(sail>6000&&sail<49000){int x=-18+(int)(sail-6000)*176/43000,y=87+bob_pixel((int)t/170);
+  /* Keep the white mast legible against the sky, cliff and glints. */
+  ctx->ink=0;
+  P(16,x-10,y-1,x-2,y-17,x+1,y-17,x+9,y-1);
+  rect(ctx,x-10,y-1,21,6,0);
+  ctx->ink=1;
   P(16,x-9,y,x+9,y,x+6,y+3,x-6,y+3);line(ctx,x,y-16,x,y,1);
   P(16,x-1,y-15,x-1,y-2,x-8,y-2);P(8,x+2,y-11,x+7,y-2,x+2,y-2);
   line(ctx,x-15,y+3,x-10,y+3,1);line(ctx,x-21,y+4,x-17,y+4,1);
@@ -206,18 +337,27 @@ static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age,const str
  int count=1+(int)((round+1)%3),dir=round&1?-1:1;
  for(int k=0;k<count;++k){int u=(int)ev-(int)begin-k*920;if(u<0||u>=2800)continue;
   int base=dir>0?72+k*16:119-k*16;
-  if(u<1500){int q=u*256/1500,x=base+dir*q*18/256,y=114-(22-k*3)*4*q*(256-q)/65536,angle=-24+48*q/256;
+  if(u<1500){int q=u*256/1500,x=base+dir*q*18/256,y=114-(20-k*3)*4*q*(256-q)/65536,angle=-24+48*q/256;
    static const int8_t body[]={-10,1,-5,-3,0,-4,1,-8,4,-4,7,-2,10,0,7,1,2,1,-4,4,-6,2,-11,5,-9,0,-12,-3};
    int points[28];for(int i=0;i<14;++i){int X=body[2*i],Y=body[2*i+1];points[2*i]=x+dir*(X*fd_sin(angle+64)-Y*fd_sin(angle))/256;points[2*i+1]=y+(X*fd_sin(angle)+Y*fd_sin(angle+64))/256;}
-   int limit=ctx->art_bottom;ctx->art_bottom=106;poly(ctx,points,14,12);ctx->art_bottom=limit;
+   int limit=ctx->art_bottom;ctx->art_bottom=106;
+   /* Keep the dorsal fin separate from the hull and its wake. */
+   for(int i=0,j=26;i<28;j=i,i+=2)for(int d=-1;d<=1;d+=2){
+    line(ctx,points[j]+d,points[j+1],points[i]+d,points[i+1],0);
+    line(ctx,points[j],points[j+1]+d,points[i],points[i+1]+d,0);
+   }
+   poly(ctx,points,14,15);
+   dot(ctx,x+dir*(5*fd_sin(angle+64)+fd_sin(angle))/256,y+(5*fd_sin(angle)-fd_sin(angle+64))/256,0);
+   ctx->art_bottom=limit;
   }else{int q=u-1500;ellipse_arc(ctx,base+dir*18,106,2+q/230,1+q/600,0,0,256,1);}
  }
+ unsigned bird=t%47000;if(bird>17000&&bird<35000)sandpiper(ctx,(int)bird-17000);
  ctx->ink=saved_ink;
- unsigned bird=t%47000;if(bird>17000&&bird<35000){int q=bird-17000,x=q<5000?146-q*49/5000:q>12500?97+(q-12500)*49/5500:97,y=paradise_shore(x)+4;
-  int peck=q>5500&&q<12000&&q%2300<850,head=peck?y-2:y-10,dir=q>12500?1:-1;
-  oval(ctx,x,y-5,4,3,0);ring(ctx,x,y-5,4,3,ctx->ink);line(ctx,x+dir*2,y-6,x+dir*5,head,ctx->ink);dot(ctx,x+dir*5,head-1,ctx->ink);line(ctx,x+dir*5,head,x+dir*9,head+1,ctx->ink);
-  int step=q<5000||q>12500?wave(x*30,2):0;line(ctx,x-1,y-3,x-2+step,y,ctx->ink);line(ctx,x+1,y-3,x+2-step,y,ctx->ink);
- }
- /* Palm and rooted undergrowth stay in front of passing boats. */
- for(int y=78;y<144;++y)for(int x=ctx->ox;x<ctx->ox+68&&x<=30;++x){if(paradise_water(x,y))continue;int c=fd_bit(paradise_texture,(y-28)*136+x);dot(ctx,x,y,ctx->ink?paradise_night(x,y,c):c);}
+ /* Extend the same sloping bank behind the fronds, above the waterline.
+  * Only the sailboat can overlap this area, from mast rim to wake. */
+ if(sail>6000&&sail<49000)for(int y=69;y<=92;y++)
+  for(int x=ctx->ox;x<17+(94-y)/2;x++){
+   int c=fd_bit(paradise_texture,(y-28)*136+x);
+   dot(ctx,x,y,ctx->ink?paradise_night(x,y,c):c);
+  }
 }
