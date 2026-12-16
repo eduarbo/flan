@@ -11,7 +11,7 @@ respuesta al comando, la variedad y el juicio visual sobre la escena.
 
 | Resultado solicitado | Estado local | Evidencia y límite |
 | --- | --- | --- |
-| Revisión visual de principio a fin | Once pasadas completas con correcciones, duodécima pendiente | Volver a recorrer las 66 secuencias completas después de la corrección y repetir si aparece otro defecto. |
+| Revisión visual de principio a fin | Once pasadas completas con correcciones, duodécima en pausa | Eduardo revisa antes en el teclado. Al retomar, recorrer las 66 secuencias completas y repetir si aparece otro defecto. |
 | Análisis de movimiento y selección visual | Segunda pasada sin otro defecto reproducible en la muestra | El análisis automático cubrió todos los cuadros. La inspección visual anterior cubrió fragmentos de cada diseño y zonas señaladas. |
 | Palo en cada diseño | Verificado en el mismo motor | 528 de 528 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
 | Variedad de Palo | Verificada por tipo de acción | Las pruebas en C distinguen las secuencias del cuadro siguiente. Diferencias de velocidad o trayectoria cuentan como variantes. |
@@ -307,7 +307,28 @@ diseños de archivo, las pausas y los cuadros idénticos.
   el dibujo de los bancos en la izquierda ejecutó un 16,51–43,60 % menos
   de instrucciones. Se compararon ambos temas y anchos. Estas cifras
   describen la carga de dibujo y no miden el consumo eléctrico.
-- Duodécima pasada pendiente con estos cambios.
+- Duodécima pasada en pausa por indicación de Eduardo el 16 de diciembre.
+  Antes instalará el par y lo revisará en el teclado. Se retoma cuando lo pida.
+  - **Estado.** Claude Code recibió el relevo de Codex. Las once pasadas
+    quedaron en `07f74ac` tras repetir las pruebas del motor con
+    sanitizadores, las de escenas y las siete de `test_motion_review.py`.
+  - **Par para instalar.** `10a3e610…` de `build/firmware-configurations`,
+    perfil Eduardo de Flan36 con los 30 diseños activos. Sus 196 entradas
+    por mitad coinciden con este árbol. El ZIP de
+    `build/flan-v1.2/configured/10a3e610…` pasa sus sumas, y sus dos UF2 son
+    los de la exportación verificada. No deja tecla Boot en la izquierda.
+    Sin aceptación física.
+  - **Pasada 12.** Iniciada sobre `integral/revision.html` de las 03:25 e
+    interrumpida sin hallazgos verificados. El registro de reproducción de
+    Codex llega a la secuencia 40 de 66. Hay notas parciales de 11 diseños
+    en `build/display-preview/movimiento/pasada12/reports`, junto a las
+    utilidades de hojas. Son pistas por comprobar.
+  - **Al retomar.** Recorrer las 66 completas, comprobar cada hallazgo con
+    ampliación, corregir y recalificar. La base `1e7eefa` para `--previous`
+    está en `build/display-preview/movimiento/base-1e7eefa`.
+  - **Limpieza pendiente.** La carpeta temporal de Codex
+    `flan-orden66-1215.*` ocupa 1.4 GB con los registros de cada ciclo.
+    Borrarla al cerrar la revisión.
 
 El recorrido reproduce ambos paneles a 8 cuadros por segundo.
 Se leen ocho cuadros contiguos por fila en orden cronológico a tamaño
