@@ -2,7 +2,7 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "8cc2ec1d10b11c12d9326a93112f52ce6bc1a11a5fc1b71711606e4a3c991613",
+    "sha256": "e2a638702b7f1b0376394349f0d67c78a6cff20dcebefb5631ce86e098435c21",
     "bytes": 214855
   },
   "engine": {
@@ -2049,7 +2049,7 @@
     },
     {
       "path": "viewer/configurator/home.html",
-      "sha256": "d9d6a97830d5af6994f171e9c9e154ce89e0d2530f5e354baa87981cb092f38b"
+      "sha256": "9df4daa1adf4b254f8aa74320299255fc9ba54964fd600376e40421f8235e48f"
     },
     {
       "path": "viewer/configurator/home.css",
