@@ -60,8 +60,12 @@ export function createDisplays({canvases,designs,worker:workerUrl,stills='previe
 
   let time=0,last=0,due=Infinity,busy=false,pending=false,frame=0,pulsed=0,sent=null;
   const sample={left:0,right:0,last:'left'},hands=[0,0],heat={left:Array(18).fill(0),right:Array(18).fill(0)},lastKey={left:255,right:255};
+  // Eyes follows the last key of either half by its place on the keyboard (flan_gaze_slot in firmware/display/render.h),
+  // not by its index in one half: rows of twelve columns, then the six thumb keys.
+  const EYES=12;let gaze=255;
+  const gazeSlot=(side,key)=>key<15?13+12*Math.floor(key/5)+key%5+(side==='right'?5:0):key+33+(side==='right'?3:0);
   function reset(){
-    time=pulsed=0;due=Infinity;sent=null;sample.left=sample.right=0;sample.last='left';hands[0]=hands[1]=0;
+    time=pulsed=0;due=Infinity;sent=null;gaze=255;sample.left=sample.right=0;sample.last='left';hands[0]=hands[1]=0;
     for(const side of SIDES){heat[side].fill(0);lastKey[side]=255;}
   }
   // What the left half tells the right (firmware/display/duo.h): each hand's presses, a few times a second while
@@ -88,7 +92,7 @@ export function createDisplays({canvases,designs,worker:workerUrl,stills='previe
       const now=Math.floor(time)>>>0,pulse=Math.floor(time/PRESS),mine=session??=`home-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
       for(;pulsed<pulse;){
         pulsed++;const heavy=Math.floor(pulsed/128)%2?'right':'left',side=pulsed%4?heavy:heavy==='left'?'right':'left';
-        sample[side]++;sample.last=side;hands[side==='left'?0:1]++;const key=SAMPLE[sample[side]%SAMPLE.length];heat[side][key]++;lastKey[side]=key;
+        sample[side]++;sample.last=side;hands[side==='left'?0:1]++;const key=SAMPLE[sample[side]%SAMPLE.length];heat[side][key]++;lastKey[side]=key;gaze=gazeSlot(side,key);
       }
       const told=message(now),payload={session:mine};
       for(const side of SIDES)payload[side]={...HALF,
@@ -96,7 +100,7 @@ export function createDisplays({canvases,designs,worker:workerUrl,stills='previe
         now,design:ids.get(want.display[side]),header:headerWord(HALF,side,HALF),
         // the right display also hears the left's WPM
         band:side==='right'?HALF.wpm<<16:0,shared:1,syncMs:told.message.ms,handLeft:told.message.hand[0],handRight:told.message.hand[1],
-        syncLayer:0,toss:0,life:0,clock:0,...warmth(side)};
+        syncLayer:0,toss:0,life:0,clock:0,...warmth(side),...(want.display[side]===EYES&&{lastKey:gaze})};
       try{
         const pair=await request(payload);if(mine!==session||failed)continue;
         live=true;for(const side of SIDES)paint(side,pair[side].frame);

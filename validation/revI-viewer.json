@@ -576,11 +576,11 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "2d53df852f700c6aa361813329714ca4027b881e8a008de74149c6648215aae6"
+      "sha256": "74ce40ef02fd661b629a9650d2c47e3ddbf989d1c15a78e7a00b381186a413b9"
     },
     {
       "path": "viewer/screens/left.png",
-      "sha256": "f2729e6f937eafb49fdff4d9237c52a5e57f4e7c6907dd9832b1bee394217a32"
+      "sha256": "c3950f2678db0cff9c9c95f4fd8d986aa6989b3c855df2cb4283a3691caa6266"
     },
     {
       "path": "mechanical/revI/right-tray.stl",
@@ -1100,11 +1100,11 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "2d53df852f700c6aa361813329714ca4027b881e8a008de74149c6648215aae6"
+      "sha256": "74ce40ef02fd661b629a9650d2c47e3ddbf989d1c15a78e7a00b381186a413b9"
     },
     {
       "path": "viewer/screens/right.png",
-      "sha256": "66e6dc0e93abf7d213d0e306a2369e1d393038b8f88ae3a33d0b5947ad3fa14e"
+      "sha256": "b096695a5c24f41749f1980bd4005bd6e5b6e34fa2746efa8ffb28a836a5fb8d"
     },
     {
       "path": "keycaps/variants/Choc_Stem_Choc_Size_Normal_90deg.stl",
@@ -2767,7 +2767,7 @@
       "sha256": "fca4c2591967af79699b836b4f76bbbae62e2976171d79254b4f4aebb46b1e22"
     }
   ],
-  "viewer_sha256": "c2b000df07172d3fdd0585bb1731d3773c3b5e00365889a1020b10e218a4a187",
+  "viewer_sha256": "5899c5cef55e3065d2574df1fe2274b0ceaa03da95dd0a8e8a86682d83c02019",
   "measurements": {
     "bay_width_mm": 24,
     "plate_top_mm": 7.6,
@@ -2784,9 +2784,9 @@
   },
   "offline": "docs/explore/offline.zip holds the single-file offline copy, which embeds geometry, scripts, styles, deferred print files, silkscreen textures and licenses; docs/explore/offline.html is that file, built locally and not published. docs/explore/index.html fetches the hashed scene description and the meshes its design shows at start, other meshes when an option needs them, the print payload on export and the silkscreen textures when an edition is shown.",
   "scene": {
-    "path": "docs/explore/assets/scene-7c3cedb2ac8b9049f7f3de511d4ca84fa1222e8190a1a914072efe62acce9f40.bin",
-    "sha256": "7c3cedb2ac8b9049f7f3de511d4ca84fa1222e8190a1a914072efe62acce9f40",
-    "bytes": 98671
+    "path": "docs/explore/assets/scene-69c77a1585c3bd1b2755f9dba64b7ba6da89648ca1525541deb02d4680e9cad6.bin",
+    "sha256": "69c77a1585c3bd1b2755f9dba64b7ba6da89648ca1525541deb02d4680e9cad6",
+    "bytes": 96567
   },
   "geometry": {
     "method": "One file per option. Positions and triangle indices are stored exactly (meshopt vertex and index-sequence codecs, read back byte for byte at build time); normals as 16-bit octahedral vectors.",
@@ -3087,8 +3087,8 @@
   },
   "offline_zip": {
     "path": "docs/explore/offline.zip",
-    "sha256": "85d655d79e070b2434dc5f7a3eda78128cf06d8ede781b98cc5f628c3e91a739",
-    "bytes": 95077965
+    "sha256": "f7cc757e106636035d8c5104d71c0ba29b2c8d83fc9384084358eea4695288c8",
+    "bytes": 95189594
   },
   "still": {
     "look": {
@@ -3098,10 +3098,10 @@
       "keys": "original",
       "frame": "snes,phone"
     },
-    "fingerprint": "b1a98386b9f730c091520d1c1a44e1140c34efe5347c4b41452eb7eff8c7c44c",
+    "fingerprint": "51ef622b1fc5ab2175bb0a979bc05169407da4dbf131fc1b966f48fb6f245340",
     "published": [
-      "docs/explore/assets/still-wide-3e83bd13c0edf41b.webp",
-      "docs/explore/assets/still-tall-69e1fb550adba6fb.webp"
+      "docs/explore/assets/still-wide-a2698c6ced2c1ad5.webp",
+      "docs/explore/assets/still-tall-5ea7de1bcab3277b.webp"
     ]
   },
   "plate_preview": {
@@ -3731,7 +3731,7 @@
       "bytes": 340992
     }
   },
-  "offline_sha256": "8194c8aba39bbdebd017dd5c71ecad9e7cd9ecd1325ddf5c26120e265d62dbd4",
+  "offline_sha256": "d831694524c6091935148d9259398e50ca1036f5e8cef3f1eea4acd28797abb2",
   "printing": {
     "path": "docs/explore/assets/printing-c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43.bin",
     "sha256": "c380818a98a85b2667ca320a7553e7a64b12cd368ce83e59ec4e0f79d5093e43",
@@ -3782,7 +3782,7 @@
   },
   "geometry_aliases": 18,
   "online_bytes": 1852124,
-  "offline_bytes": 125991819,
+  "offline_bytes": 126178167,
   "limitations": [
     "Commercial parts combine documented nominal dimensions, licensed community CAD and inferred package detail; see components/README.md",
     "Exploded positions are a viewing aid, not an extraction path"

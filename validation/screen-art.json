@@ -3,7 +3,7 @@
   "sides": {
     "left": {
       "image": "viewer/screens/left.png",
-      "image_sha256": "f2729e6f937eafb49fdff4d9237c52a5e57f4e7c6907dd9832b1bee394217a32",
+      "image_sha256": "c3950f2678db0cff9c9c95f4fd8d986aa6989b3c855df2cb4283a3691caa6266",
       "design": 0,
       "name": {
         "en": "Bongo Cat",
@@ -11,11 +11,11 @@
       },
       "theme": "dark",
       "phase_ms": 3750,
-      "firmware_uf2_sha256": "85f90d3ea8f56227cf216128d07c54ba4480df40c3fc5b7d6d766e903d0fa2f5"
+      "firmware_uf2_sha256": "a06192c52fe2cbe30a44ddfe0732437461c1d3a096f00a86afb3ae37804a595f"
     },
     "right": {
       "image": "viewer/screens/right.png",
-      "image_sha256": "66e6dc0e93abf7d213d0e306a2369e1d393038b8f88ae3a33d0b5947ad3fa14e",
+      "image_sha256": "b096695a5c24f41749f1980bd4005bd6e5b6e34fa2746efa8ffb28a836a5fb8d",
       "design": 10,
       "name": {
         "en": "Aquarium",
@@ -23,7 +23,7 @@
       },
       "theme": "dark",
       "phase_ms": 7000,
-      "firmware_uf2_sha256": "df0febfc82c42003e69e3583c745285dfcabd7bf095c2d6396e5886e403737a3"
+      "firmware_uf2_sha256": "5726b0fdbc2f9ba9624a9cecb606be8aeb7833c7c482d1aa07ae92b0d9ff5b28"
     }
   },
   "source": "native pair rendered by the firmware renderer of the attested companion builds (tools/display_preview/build_thumbnails.py)",

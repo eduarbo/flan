@@ -2,8 +2,8 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "7e4c40cf32ab0f16c8c9c4a911ac3af07c58223cbe282dc0ea1c3eef4cb5c8aa",
-    "bytes": 214522
+    "sha256": "8cc2ec1d10b11c12d9326a93112f52ce6bc1a11a5fc1b71711606e4a3c991613",
+    "bytes": 214855
   },
   "engine": {
     "path": "docs/assets/home-engine-128fbfe9820b366e.js",
@@ -18,20 +18,20 @@
   "posters": [
     {
       "path": "docs/assets/home-poster.webp",
-      "sha256": "f721102d9c3b11ceab179d59c25a277cdd3f17eef4b6d7215897c01c70351a0b",
-      "bytes": 154334
+      "sha256": "83cd035ece29826aad21b37a9a18058e5889021d15c07b1b2700866a78e09f6b",
+      "bytes": 155994
     },
     {
       "path": "docs/assets/home-poster-800.webp",
-      "sha256": "edf6bb7b4e15ff1521a87d28570b988e5d87624ebc21e9528964e3907038de2b",
-      "bytes": 60874
+      "sha256": "8d7b2e0d1efd57d36c24040a655d267ab46a66a2b695040026c7710681c24121",
+      "bytes": 61032
     }
   ],
   "packs": {
     "common": {
-      "path": "docs/assets/home-common-063d1dde8c03c1bf.bin",
-      "sha256": "063d1dde8c03c1bf0692d807b6b5827ab3c4e80d65c5006c92c066ca6937f357",
-      "bytes": 342557
+      "path": "docs/assets/home-common-00b7376a400a2279.bin",
+      "sha256": "00b7376a400a227917492b4bfdb64494dd7b9af7a89697f8a7aada26f8ced570",
+      "bytes": 342701
     },
     "flan36": {
       "path": "docs/assets/home-flan36-8b0ac9bd909bbb49.bin",
@@ -667,11 +667,11 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "2d53df852f700c6aa361813329714ca4027b881e8a008de74149c6648215aae6"
+      "sha256": "74ce40ef02fd661b629a9650d2c47e3ddbf989d1c15a78e7a00b381186a413b9"
     },
     {
       "path": "viewer/screens/left.png",
-      "sha256": "f2729e6f937eafb49fdff4d9237c52a5e57f4e7c6907dd9832b1bee394217a32"
+      "sha256": "c3950f2678db0cff9c9c95f4fd8d986aa6989b3c855df2cb4283a3691caa6266"
     },
     {
       "path": "mechanical/revI/right-tray.stl",
@@ -1191,11 +1191,11 @@
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "2d53df852f700c6aa361813329714ca4027b881e8a008de74149c6648215aae6"
+      "sha256": "74ce40ef02fd661b629a9650d2c47e3ddbf989d1c15a78e7a00b381186a413b9"
     },
     {
       "path": "viewer/screens/right.png",
-      "sha256": "66e6dc0e93abf7d213d0e306a2369e1d393038b8f88ae3a33d0b5947ad3fa14e"
+      "sha256": "b096695a5c24f41749f1980bd4005bd6e5b6e34fa2746efa8ffb28a836a5fb8d"
     },
     {
       "path": "keycaps/variants/Choc_Stem_Choc_Size_Normal_90deg.stl",
@@ -1985,7 +1985,7 @@
   "sources": [
     {
       "path": "viewer/home-build.mjs",
-      "sha256": "e5ee73a05c3671857b895976f6fc668e76c6741b0564b4a4f4cf3fb7dd54e522"
+      "sha256": "d372c7d395fb1c45fc25de6396ce056897b964e52fcc7ae83bf3529344614070"
     },
     {
       "path": "viewer/home/app.js",
@@ -1993,23 +1993,23 @@
     },
     {
       "path": "viewer/home/displays.js",
-      "sha256": "cb541df9bf55eec06f701991189b22e24bb114bc23dd6b561febd97d5de5d919"
+      "sha256": "14615097b3e68b012801f0667065b7f45abeec27da4059bfd74fe4d15c916037"
     },
     {
       "path": "tools/display_preview/live/catalog.js",
-      "sha256": "cbd56360ae4dc6fc13d3ffe1932dc3f0bc9ac65b726a5a0dc90549cb276d75b0"
+      "sha256": "0b248020ba44bdeb9da2d92179d90733267b25761b4750c4e268f4dd062214f7"
     },
     {
       "path": "tools/display_preview/live/review-catalog.js",
-      "sha256": "8417e1e3d632cccd974b247446e4d4e10ef652c0cd8c08b2518b6929fc546781"
+      "sha256": "86ea087551ac80121d90ae0d17169b489fa044148b71dc8a4b71c03c6ea1842c"
     },
     {
       "path": "design/proposals/panoramas-20261130/catalog.json",
-      "sha256": "6793623145bd4db9452ddb3414d7f7468919bb0f76842eaae269dabcd9f83571"
+      "sha256": "f552fef0f46cfa1b4dd8d6f8ca97368930ebb0cdb819b96383666c53a1dee559"
     },
     {
       "path": "validation/screen-art.json",
-      "sha256": "2d53df852f700c6aa361813329714ca4027b881e8a008de74149c6648215aae6"
+      "sha256": "74ce40ef02fd661b629a9650d2c47e3ddbf989d1c15a78e7a00b381186a413b9"
     },
     {
       "path": "viewer/pinned-themes.js",

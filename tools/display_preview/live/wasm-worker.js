@@ -63,6 +63,7 @@ async function ported(data){
       const mine=values[at.design],beside=designs&&data.together?slot:other;
       linked(values,side==='left'?mine:beside,side==='left'?beside:mine);
       pair[side]??=await instance('companions',side);
+      pair[side].design=mine;
       if(data.themes?.[slot])values[at.dark]=Number(data.themes[slot]==='dark');
       const entry=pair[side],module=entry.module,start=performance.now();
       let pointer,metrics;
