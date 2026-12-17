@@ -440,15 +440,15 @@ int main(void){
  for(int q=1;q<=256;++q)assert(fd_smooth(q)>=fd_smooth(q-1));
  /* Quiet admissions change only off-screen. A key and the next radio message
   * cannot resurrect a fish already excluded from its current crossing. */
- _Static_assert(sizeof(struct flan_duo)==76,"Admissions must use existing padding");
- struct flan_duo d={0};struct flan_sync m={0};flan_duo_apply(&d,&m);
+ _Static_assert(sizeof(struct flan_duo)==92,"Admissions must use existing padding");
+ struct flan_duo d={0};struct flan_sync m={0};flan_duo_apply(&d,&m,FLAN_AQUARIUM);
  uint8_t previous=d.marine_mask;unsigned reduced=0;
  for(uint32_t t=25;t<=240000;t+=25){
   uint8_t mask=flan_aquarium_admit(d.marine_mask,d.last.ms,t,d.active_ms,true);
   assert(!((previous^mask)&~flan_aquarium_arrivals(t-25,t,true)));
   if(mask!=FLAN_SWIMMERS_ALL)++reduced;
   if(t%1000==0||t==60125){
-   m.ms=t;if(t==60125)++m.hand[0];flan_duo_apply(&d,&m);
+   m.ms=t;if(t==60125)++m.hand[0];flan_duo_apply(&d,&m,FLAN_AQUARIUM);
    assert(d.marine_mask==mask);
    if(t==60125)assert(d.feed_mask==mask);
    assert(flan_aquarium_admit(mask,t,t-1,d.active_ms,true)==mask);
@@ -459,10 +459,10 @@ int main(void){
  /* A coalesced receiver recovers the exact portion, including its original fish set. */
  for(unsigned gap=200;gap<=4000;gap+=200){
   struct flan_duo left={0},right={0};struct flan_sync message={0};
-  flan_duo_apply(&left,&message);flan_duo_apply(&right,&message);
-  message.ms=60000;message.hand[0]=1;flan_duo_apply(&left,&message);
+  flan_duo_apply(&left,&message,FLAN_AQUARIUM);flan_duo_apply(&right,&message,FLAN_AQUARIUM);
+  message.ms=60000;message.hand[0]=1;flan_duo_apply(&left,&message,FLAN_AQUARIUM);
   struct flan_feed authoritative=flan_feed_of(&left);
-  message.ms+=gap;message.hand[0]=3;flan_duo_apply(&left,&message);flan_duo_apply(&right,&message);
+  message.ms+=gap;message.hand[0]=3;flan_duo_apply(&left,&message,FLAN_AQUARIUM);flan_duo_apply(&right,&message,FLAN_AQUARIUM);
   assert(left.fed_ms!=right.fed_ms);flan_feed_restore(&right,authoritative);
   assert(left.fed_ms==right.fed_ms&&left.fed==right.fed&&left.feed_mask==right.feed_mask);
   for(unsigned now=message.ms;now<100000;now+=125){for(unsigned fish=0;fish<2;++fish){

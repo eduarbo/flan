@@ -38,7 +38,7 @@ OUTPUTS = {'usb': 'OUT_USB', 'ble': 'OUT_BLE', 'toggle': 'OUT_TOG'}
 # The next display design at runtime: firmware/display's flan,display-design behavior (theme.h),
 # with the same parameter as the theme shortcut.
 DESIGN_NODE = '/ { behaviors { dds: ddesign { compatible = "flan,display-design"; #binding-cells = <1>; }; }; };\n'
-# A surprise for the pet that both displays share: firmware/display's flan,display-toss behavior. It
+# A surprise on both displays, from the design they show: firmware/display's flan,display-toss behavior. It
 # acts on the left half, which tells the right.
 TOSS_NODE = '/ { behaviors { toss: dtoss { compatible = "flan,display-toss"; #binding-cells = <0>; }; }; };\n'
 GAME_CONTROLS = {name: 1 << i for i, name in enumerate(('up','right','down','left','p1up','p1down','p1left','p1right','start','reset','pause'))}

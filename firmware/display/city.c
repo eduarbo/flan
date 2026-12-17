@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "city.h"
+#include "acts.h"
 #include "assets.h"
 #include "drawing.h"
 #include <string.h>
@@ -154,10 +155,19 @@ static int energy(const struct flan_input *s, uint32_t age, const struct flan_du
     if (age < 1500) e += (int)(1500 - age) * 48 / 1500;
     return fd_clamp(e, 0, 256);
 }
+/* Lights out: the fault runs through the blocks from one end of the city to the other, and the
+ * power comes back the same way. 0 lit, 1 dark. */
+static bool outage(const struct flan_act *a, int t, int wx) {
+    if (t < 0) return false;
+    int at = (wx + 8) / 17 * 150, length = a->length;
+    if (t < at) return false;
+    if (t < at + 260) return t / 65 & 1;    /* a last flicker */
+    return t < length - 2000 + at;
+}
 /* Windows on a grid of `px` × `py` in world coordinates: the columns and rows of a cell set in
  * `xs` and `ys`, kept off every edge. At night only the lit ones show; by day all but the shut ones. */
 static void windows(uint8_t *p, const int16_t tops[72], int off, int bottom, int px, int py, unsigned xs, unsigned ys, int from_top,
-                    int night, int lit, uint32_t now, int ink) {
+                    int night, int lit, uint32_t now, int ink, const struct flan_act *fault, int fault_ms) {
     for (int x = 0; x < 68; ++x) {
         int wx = x + off, cx = ((wx % px) + px) % px;
         if (!(xs >> cx & 1)) continue;
@@ -171,6 +181,7 @@ static void windows(uint8_t *p, const int16_t tops[72], int off, int bottom, int
             int on = night ? (int)id < lit : id > 185;
             /* a few flicker, as a set changes channel */
             if (night && on && id + 10 > (unsigned)lit && ((now / 260 + id) & 3) == 0) on = 0;
+            if (on && night && outage(fault, fault_ms, wx)) on = 0;
             if (on) fd_pixel(p, x, y, ink);
         }
     }
@@ -241,13 +252,110 @@ static void cat(uint8_t *p, int x, int base, uint32_t t, uint32_t now, int ink) 
 static const uint8_t stars[][2] = {{4, 62}, {12, 58}, {31, 59}, {44, 64}, {57, 60}, {63, 72}, {40, 80}, {52, 84}, {8, 80},
     {71, 33}, {76, 38}, {82, 35}, {90, 52}, {95, 70}, {129, 72}, {133, 34}, {124, 41}, {73, 64}, {85, 84}, {132, 86}};
 
-void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32_t age, const struct flan_duo *duo, const struct flan_motion *motion, int bottom) {
+/* What the toss key sets off over the roofs; the skyline is drawn in front of all of it. */
+static __attribute__((noinline)) void city_sky_acts(uint8_t *p, const struct flan_input *s, const struct flan_duo *duo, uint32_t now, int off, int width) {
+    const struct flan_act *a;
+    int ink = s->dark, night = s->dark, sky = FLAN_HEADER_ROWS, t = act_age(duo, 0, now, &a);
+    if (t >= 0 && night) {
+        /* A searchlight hunts over the clouds and settles: someone is calling the cat. */
+        int lit = act_held(t, 300, a->length, 350), settle = act_eased(t, 300, 1300);
+        int r = (width > 68 ? 17 : 14) * lit / 256;
+        int sx = width > 68 ? 126 : 60, sy = 100;
+        int tx = width > 68 ? 50 : 17, ty = width > 68 ? 50 : 46;
+        tx += (width - 20 - tx) * (256 - settle) / 256 + fd_sin(t / 5) * (256 - settle) * 14 / 65536;
+        ty += fd_sin(t / 4) * (256 - settle) * 8 / 65536;
+        if (r > 2) {
+            /* the beam, thin as dust, from the roof to the disc */
+            for (int y = sky; y < sy; ++y) for (int x = 0; x < 68; ++x) {
+                int wx = x + off, dx = tx - sx, dy = ty - sy, u = wx - sx, v = y - sy;
+                int along = (u * dx + v * dy) * 64 / (dx * dx + dy * dy), side = (u * dy - v * dx) / act_distance(dx, dy);
+                if (along > 0 && along < 64 && (side < 0 ? -side : side) <= 1 + r * along / 64 && act_tone(x, y, 4)) fd_pixel(p, x, y, ink);
+            }
+            for (int j = -r; j <= r; ++j) for (int i = -r; i <= r; ++i) if (i * i + j * j <= r * r + r) fd_pixel(p, tx - off + i, ty + j, ink);
+            if (t > 900 && lit > 200) act_sprite(p, CAT_MASK(0), tx - off, ty - 6, 1, 1, 0, !ink);
+        }
+    } else if (t >= 0) {
+        /* By day a stunt plane loops the loop, its smoke hanging behind. */
+        int span = a->length - 1900, dir = a->seed & 1 ? -1 : 1, before = span * 3 / 8, ring = span / 4;
+        for (int k = 110; k >= 0; --k) {
+            int u = t - k * 17, x, y = 57;
+            if (u < 0 || u > span) continue;
+            if (u > before && u < before + ring) {
+                int angle = (u - before) * 256 / ring;
+                x = width / 2 - 10 + fd_sin(angle) * 11 / 256; y = 46 + fd_sin(angle + 64) * 11 / 256;
+            } else x = u <= before ? -10 + width / 2 * u / before : width / 2 - 10 + (width / 2 + 20) * (u - before - ring) / (span - before - ring);
+            x = (dir > 0 ? x : width - x) - off;
+            if (k) { if (act_tone(x, y, 17 - k / 7)) fd_rect(p, x, y, 2, 2, ink); continue; }
+            fd_rect(p, x - 5, y - 4, 11, 9, !ink);
+            fd_rect(p, x - 4, y, 9, 2, ink); fd_rect(p, x - 1, y - 4, 2, 9, ink); fd_rect(p, x - dir * 4, y - 2, 1, 5, ink);
+        }
+    }
+    if ((t = act_age(duo, 1, now, &a)) >= 0) {
+        if (night) {
+            /* With the city dark the sky has its stars back, the milky way with them. */
+            int q = act_held(t - 900, 1500, a->length - 2100, 900);
+            if (q > 0) for (int y = sky; y < 112; ++y) for (int x = 0; x < 68; ++x) {
+                int wx = x + off, d = y - (104 - wx * 64 / width); if (d < 0) d = -d;
+                unsigned h = hash((unsigned)(wx * 911 + y * 37 + 5)) * 4 + (hash((unsigned)(wx * 57 + y * 1201)) & 3);
+                int chance = 14 + (d < 20 ? (20 - d) * 11 : 0);
+                if ((int)h < chance * q / 256 && ((now / 300 + h) % 13)) fd_pixel(p, x, y, ink);
+            }
+        } else {
+            /* A summer shower, and the bow it leaves. */
+            int rain = act_held(t, 700, 4300, 900), bow = act_held(t - 3300, 1100, a->length - 3300, 1100);
+            if (bow > 0) for (int y = sky; y < 112; ++y) for (int x = 0; x < 68; ++x) {
+                static const uint8_t bands[] = {12, 3, 8, 3, 12};
+                int dx = (x + off - width / 2) * (width > 68 ? 1 : 2), dy = 114 - y, d = dx * dx + dy * dy, band = 0, r = width > 68 ? 54 : 58;
+                if (d < r * r || !act_tone(x + 1, y + 2, bow / 16)) continue;
+                while (band < 5 && d >= (r + 3 * band + 3) * (r + 3 * band + 3)) ++band;
+                if (band < 5) fd_pixel(p, x, y, act_tone(x, y, bands[band]) ? ink : !ink);
+            }
+            for (int k = 0; k < 64; ++k) {
+                if ((k * 103 & 255) >= rain) continue;
+                int fall = (t / 4 + k * 47) % 96, x = (int)((unsigned)(k * 61 + 7) % (unsigned)(width + 12)) - fall / 6 - off, y = sky + fall;
+                fd_stroke(p, x, y, x - 1, y + 4, ink);
+            }
+        }
+    }
+    if ((t = act_age(duo, 2, now, &a)) >= 0) {
+        /* Something as tall as the towers strolls behind them, stops and clears its throat. */
+        int dir = a->seed & 1 ? -1 : 1, stop = width > 68 ? 34 : 22, third = 3000;
+        int u = t < third ? t : t < third + 2500 ? third : t - 2500;
+        int step = 520, n = u / step, into = act_eased(u % step, 0, 330);
+        int strides = third / step + 1, x = -36 + (stop + 36) * (n * 256 + into) / (strides * 256);
+        if (u > third) x = stop + (width + 40 - stop) * (u - third) / (a->length - 2500 - third);
+        int sink = u % step < 330 || t < 0 ? 0 : 2, roar = t - third - 500;
+        bool open = roar > -200 && roar < 1500;
+        int top = 46 + sink, px = (dir > 0 ? x : width - x) - off;
+        act_sprite(p, KAIJU(open ? 0 : 1), px, top, dir, 2, 2, ink);
+        fd_rect(p, px - 30, top + 50, 50, 24, ink);
+        if (roar > -200 && roar < 0) for (int k = 0; k < 6; ++k) {
+            /* gathering */
+            int ang = k * 43 + roar;
+            fd_pixel(p, px + dir * (24 + fd_sin(ang + 64) * 9 / 256), top + 10 + fd_sin(ang) * 9 / 256, ink);
+        }
+        if (roar >= 0 && roar < 1400) {
+            int reach = width * act_linear(roar, 0, 260) / 256, thick = roar > 1150 ? (1400 - roar) / 84 : 3 + (roar / 60 & 1);
+            for (int d = 20; d < reach + 20; ++d) {
+                int X = px + dir * d, Y = top + 10 - d * (roar - 300) / 5200;
+                if (X < 0 || X >= 68) continue;
+                fd_rect(p, X, Y - thick - 2, 1, 2 * thick + 5, !ink);
+                fd_rect(p, X, Y - thick, 1, 2 * thick + 1, ink);
+                if (thick > 2 && (d + roar / 8) % 9 < 5) fd_pixel(p, X, Y, !ink);
+            }
+        }
+    }
+}
+
+void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32_t age, const struct flan_duo *duo, const struct flan_motion *motion, int bottom, uint32_t shared) {
     uint32_t now = t;
     int ink = s->dark, night = s->dark, off = flan_world_x(s->side), sky = FLAN_HEADER_ROWS;
     /* Keep the local rooftop. Give an unpaired scene its own sky so
      * the action and the location of its trigger share a viewport. */
     int width=s->shared==2?FLAN_WORLD:68, sky_off=s->shared==2?off:0;
     int e = energy(s, age, duo);
+    const struct flan_act *fault;
+    int fault_ms = act_age(duo, 1, shared, &fault);
     int16_t tops[72];
     if (night) {
         for (unsigned i = 0; i < sizeof(stars) / sizeof(stars[0]); ++i) {
@@ -316,10 +424,11 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
             }
         }
     }
-    visitor(p,t,sky_off,width,ink,FLAN_HEADER_ROWS);
+    if(!flan_acts_live(duo,shared))visitor(p,t,sky_off,width,ink,FLAN_HEADER_ROWS);
+    city_sky_acts(p,s,duo,shared,sky_off,width);
     /* the far skyline, and its windows: at night the more lit the more the hands type */
     skyline(p, far_blocks, sizeof(far_blocks) / sizeof(far_blocks[0]), off, bottom, ink, tops);
-    windows(p, tops, off, bottom, 7, 6, 0x36, 0x0c, 3, night, 40 + e / 2, now, ink);
+    windows(p, tops, off, bottom, 7, 6, 0x36, 0x0c, 3, night, 40 + e / 2, now, ink, fault, fault_ms);
     /* The avenue replaces the distant facades; their windows cannot show through it. */
     for(int y=120;y<bottom;++y){int left=68-45*(y-120)/(bottom-121),right=77+35*(y-120)/(bottom-121);fd_rect(p,left-off,y,right-left+1,1,!ink);}
     /* the tower's spire, its light blinking at night */
@@ -348,7 +457,7 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
     }
     uint32_t travel=t/105+(duo?flan_duo_drive(duo,t):motion->drive_ms)/32;
     int train=(int)(travel%260)-70;
-    for(int k=0;k<3;++k){int x=train-k*20-off;fd_rect(p,x,105,18,7,!ink);fd_box(p,x,105,18,7,ink);for(int w=2;w<15;w+=4)fd_rect(p,x+w,107,2,2,ink);}
+    for(int k=0;k<3;++k){int x=train-k*20-off;fd_rect(p,x,105,18,7,!ink);fd_box(p,x,105,18,7,ink);if(!outage(fault,night?fault_ms:-1,x+off))for(int w=2;w<15;w+=4)fd_rect(p,x+w,107,2,2,ink);}
     for(int x=23;x<116;++x)if(x<=46||x>=94){int y=139+(x-70)*(x-70)/900;if(y<bottom)fd_pixel(p,x-off,y,ink);}
     fd_stroke(p,68-off,120,23-off,bottom-1,ink);fd_stroke(p,77-off,120,112-off,bottom-1,ink);
     for(int j=0;j<6;++j){
@@ -356,7 +465,7 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
         fd_rect(p,x-off,y,1+j/4,1+j/3,ink);
     }
     skyline(p, near_blocks, sizeof(near_blocks)/sizeof(*near_blocks), off,bottom,ink,tops);
-    windows(p,tops,off,bottom,6,7,0x36,0x0c,3,night,100+e/2,now,ink);
+    windows(p,tops,off,bottom,6,7,0x36,0x0c,3,night,100+e/2,now,ink,fault,fault_ms);
     /* Foreground cornices and railings frame the panorama without covering the central view. */
     fd_stroke(p,-off,126,20-off,126,ink);fd_stroke(p,116-off,95,135-off,95,ink);
     for(int x=118;x<136;x+=4)fd_stroke(p,x-off,91,x-off,96,ink);

@@ -399,7 +399,7 @@ static __attribute__((noinline)) void mx_distance(struct alley *a,struct mx_lot 
  int ramp=fd_clamp(progress,0,72)*fd_clamp(l.len*64-progress,0,72)/72;
  int drift=(int)(a->dist/13),sun=sea?a->cx+l.side*(pair?30:16):a->cx+wave(drift,13);
  bool visible=false;
- if(sea||l.zone==LOMAS||l.zone==VIA||l.zone==PLAZA){
+ if((sea||l.zone==LOMAS||l.zone==VIA||l.zone==PLAZA)&&!flan_act_find(ctx->acts,2,ctx->wall)){
   int y=sky-(sea?41:49)-(72-ramp)*6/5,r=sea?11:7;
   oval(ctx,sun,y,r,r,16);
   if(c)oval(ctx,sun+3,y-2,r-1,r-1,0);

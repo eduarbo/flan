@@ -330,7 +330,8 @@ static void bubbles(struct flan_otter *ctx,uint8_t *p,unsigned dark,int from,int
   if(old<1000)world_circle(ctx,p,x,y,1+(born/450&1),dark);else{world_pixel(ctx,p,x-2,y,dark);world_pixel(ctx,p,x+2,y-1,dark);}
  }
 }
-static void native_motion(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t){
+#include "nutria-acts.h"
+static void native_motion(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t,const struct flan_duo *duo,uint32_t wall){
  unsigned stage=ctx->projected.stage,event=ctx->projected.event;
  unsigned age=t-ctx->projected.start,f=ctx->projected.catch?8:15;int anchor=ctx->view_width==136&&(ctx->projected.crossings&1)?101:33;
  int cx=anchor+surface_x(t),cy=89+surface_y(t),angle=surface_roll(t),sunk=DRY,afloat=1;
@@ -353,6 +354,7 @@ static void native_motion(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32
  int hx=cx+peek_stands[0][0]-FEEDING_W/2,hy=cy+peek_stands[0][1]-FEEDING_H/2;
 
  water(ctx,p,dark,t,cx,cy);
+ nutria_acts(ctx,p,dark,duo,wall);
  /* A ring is born around the floating body every 1.7 s, and one more between
   * them while keys are being pressed. None is born while it stands or swims
   * below, and the ones it left close as it sinks. */
@@ -472,8 +474,9 @@ static void native_motion(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32
 void flan_otter_viewport(struct flan_otter *ctx,unsigned side,unsigned pair){ctx->view_offset=pair?side*68:0;ctx->view_width=pair?136:68;}
 bool flan_otter_care(struct flan_otter *ctx,uint32_t t){return otter_command(ctx,t,4,3);}
 bool flan_otter_dive(struct flan_otter *ctx,uint32_t t){return otter_command(ctx,t,2,2);}
-bool flan_otter_draw(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t){
+bool flan_otter_scene(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t,const struct flan_duo *duo,uint32_t wall){
  if(!otter_project(ctx,t))return false;
  if(!ctx->view_width)ctx->view_width=ctx->projected.pair?136:68;
- native_motion(ctx,p,dark,t);return true;
+ native_motion(ctx,p,dark,t,duo,wall);return true;
 }
+bool flan_otter_draw(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t){return flan_otter_scene(ctx,p,dark,t,NULL,0);}

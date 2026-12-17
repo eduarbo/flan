@@ -36,8 +36,9 @@ struct flan_world {
     bool begun, timed, alone;
     uint8_t writes;             /* odd while the cells change: a reader on another thread reads again */
     /* What messages have asked for, each from its tick on. */
-    struct flan_turn { uint32_t tick; uint8_t flags, sow[2]; bool waiting; } turns[8];
+    struct flan_turn { uint32_t tick; uint8_t flags, sow, pattern; bool waiting; } turns[8];
     uint8_t turn;
+    uint8_t toss;               /* the serial of the toss key lived so far, plus one; 0 before any */
     uint16_t pressed;           /* alone: presses not yet a glider */
     /* On the left half the copy being sent; on the right the one being received. */
     uint8_t copy[FLAN_WORLD_BYTES];
@@ -52,6 +53,13 @@ bool flan_world_keep(const struct flan_world *, uint8_t kept[FLAN_KEPT_BYTES]);
 /* A message: a few ticks on its flags are in effect and the keys it tells of are sown. `before` is
  * each hand's count in the message before it. */
 void flan_world_hear(struct flan_world *, const struct flan_sync *, const uint16_t before[2]);
+/* The toss key sows one of Life's own curiosities, whole: a line of ten that settles into a
+ * pentadecathlon, a fleet of spaceships, Kok's galaxy, Gosper's gun (or, in a single land, the seven
+ * cells that grow into a pulsar). Any of them could come out of a random soup, given long enough; from
+ * then on it lives by the same rule as the rest. Until its tick a pattern is an omen: where it will
+ * stand, and the cells around, up to these columns and rows, are the matter it is gathered from. */
+struct flan_omen { uint32_t tick; const uint64_t *rows; uint8_t w, h; int8_t x, y, left, right, top, bottom; };
+bool flan_world_omen(const struct flan_world *, unsigned turn, struct flan_omen *);
 /* Live up to a tick of the shared clock. The left half takes a copy when the sowing stops for one.
  * True when the cells changed. */
 bool flan_world_live(struct flan_world *, uint32_t tick, bool left);

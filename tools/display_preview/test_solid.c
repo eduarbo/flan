@@ -19,7 +19,7 @@ static void gallery_angles(void){
         int low=160,high=0;
         for(unsigned phase=0;phase<256;phase+=shape==TESSERACT?1:4){
             memset(pixels,0,sizeof pixels);
-            gallery_view(pixels,&s,(phase*7000+255)/256,0,160,shape,&mesh);
+            gallery_view(pixels,&s,(phase*7000+255)/256,0,160,shape,&mesh,-1);
             /* Even on the darkest side of the shadow, separate the mesh, the
              * back and front rims, and the top of the typing graph. */
             for(int x=0;x<68;x++){
@@ -115,7 +115,7 @@ int main(void){
         for(int side=0;side<2;++side){
             struct flan_input s={.side=side,.shared=2,.dark=dark};
             memset(pixels[side],dark?0:255,sizeof pixels[side]);
-            flan_solid_render(pixels[side],&s,t,1234,160,&mesh[side],0);
+            flan_solid_render(pixels[side],&s,t,1234,160,&mesh[side],NULL,t);
         }
         assert(mesh[0].stage.cx==34&&mesh[1].stage.cx==34);
         assert(mesh[0].stage.yaw==mesh[1].stage.yaw);
@@ -137,7 +137,7 @@ int main(void){
     }
     for(unsigned t=0;t<219000;t+=125){
         struct flan_mesh mesh={0};uint8_t frame[FLAN_FRAME_BYTES]={0};struct flan_input s={.side=1,.shared=2,.dark=1};
-        flan_ramiel_render(frame,&s,t,0,145,&mesh);
+        flan_ramiel_render(frame,&s,t,0,145,&mesh,NULL,t);
         struct ramiel_battle b=ramiel_encounter(t);int open,spin,form=ramiel_form(&b,&open,&spin);
         int n=form==RAM_CLOSED?6:form==RAM_CROSS?48:32;
         for(int i=0;i<n;++i){int x,y;screen(&mesh.stage,mesh.vertices[i][0],mesh.vertices[i][1],mesh.vertices[i][2],&x,&y);

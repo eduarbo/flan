@@ -34,6 +34,15 @@ static void pine(struct flan_panorama *ctx,int x,int base,int h,int tone){
 }
 static void ridge(struct flan_panorama *ctx,int y,int depth,int cam,int tone){for(int x=ctx->ox;x<ctx->ox+68;++x){int wx=x+cam,yy=y+wave(wx*2,depth)+wave(wx*5,depth/3);for(int j=yy;j<ctx->art_bottom;++j)shade(ctx,x,j,tone);dot(ctx,x,yy,ctx->ink);}}
 
+/* Acts of this scene: a[k] is the age of one of this kind, or -1. */
+static const struct flan_act *act(const struct flan_panorama *ctx,unsigned kind,int *age){
+ const struct flan_act *a=flan_act_find(ctx->acts,kind,ctx->wall);
+ *age=a?flan_act_age(a,ctx->wall):-1;return a;
+}
+#define EACH_ACT(ctx,k,a,t) for(int i_=0,t;i_<FLAN_ACTS;++i_)for(const struct flan_act *a=(ctx)->acts?&(ctx)->acts->acts[i_]:NULL;a;a=NULL)if(!a->hollow&&a->kind==(k)&&(t=flan_act_age(a,(ctx)->wall))>=0)
+/* 0..256 eased across [from, from+span) of an act. */
+static int eased(int t,int from,int span){return fd_smooth(fd_clamp((t-from)*256/span,0,256));}
+static int linear(int t,int from,int span){return fd_clamp((t-from)*256/span,0,256);}
 /* These authored sources and atlases remain canonical while their art is being revised. */
 #include "../../design/proposals/panoramas-20261130/retained.inc"
 #include "../../design/proposals/panoramas-20261130/city-views.inc"
@@ -101,12 +110,14 @@ bool flan_panorama_import(struct flan_panorama *ctx,unsigned id,const uint8_t *p
 
 void flan_panorama_draw(struct flan_panorama *ctx,uint8_t *frame,const struct flan_input *s,
                         unsigned id,uint32_t t,uint32_t age){
- flan_panorama_render(ctx,frame,s,id,t,age,NULL);
+ flan_panorama_render(ctx,frame,s,id,t,age,NULL,0);
 }
 void flan_panorama_render(struct flan_panorama *ctx,uint8_t *frame,const struct flan_input *s,
-                          unsigned id,uint32_t t,uint32_t age,const struct flan_visits *shoal){
+                          unsigned id,uint32_t t,uint32_t age,
+                          const struct flan_duo *acts,uint32_t wall){
  ctx->pixels=frame;ctx->ink=s->dark;ctx->origin=0;ctx->ox=flan_world_x(s->side);ctx->art_bottom=FLAN_CONTENT_END;
  bool pair=s->shared==2;
+ ctx->acts=acts;ctx->wall=wall;ctx->stage=pair?136:68;
  uint32_t scene=flan_panorama_time(ctx,id,t);
  /* A lone panel has a full composition, independent of its physical side. */
  if(!pair){
@@ -123,14 +134,15 @@ void flan_panorama_render(struct flan_panorama *ctx,uint8_t *frame,const struct 
   case 1:forest_selected(ctx,scene);break;
   case 2:train_selected(ctx,scene,t,pair);break;
   case 3:abyss_selected(ctx,scene,pair);break;
-  case 36:canal_city(ctx,scene,age,shoal);break;
-  case 38:paradise(ctx,scene,age,shoal);break;
+  case 36:canal_city(ctx,scene,age);break;
+  case 38:paradise(ctx,scene);break;
   case 42:case 44:alley_walk(ctx,scene,pair,id==44,t,
-                            panorama_speed(&ctx->clocks[panorama_slot(id)],t));break;
+                            panorama_speed(&ctx->clocks[panorama_slot(id)],t));
+          alley_acts(ctx,id==44);break;
   /* Distance follows the scene clock. Distortion follows current speed. */
   case 43:ride_home(ctx,scene,t,(int)panorama_speed(&ctx->clocks[7],t),pair);break;
  }
- ctx->pixels=NULL;
+ ctx->pixels=NULL;ctx->acts=NULL;
 }
 
 /* Choose the street only on entry. The distance is part of the existing
@@ -140,9 +152,4 @@ void flan_barrio_enter(struct flan_panorama *ctx,uint32_t distance){
 }
 uint32_t flan_barrio_start(uint32_t wall){
  return ((wall?noise(wall)%480:0)*ACELL+37)*55u;
-}
-void flan_barrio_action(struct flan_panorama *ctx,uint8_t *frame,bool pair,unsigned t,unsigned n){
- ctx->pixels=frame;
- mx_visit(ctx,pair?136:68,(int)t,(int)n);
- ctx->pixels=NULL;
 }

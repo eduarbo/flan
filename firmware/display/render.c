@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "render.h"
 #include "assets.h"
+#include "void-act.h"
+#include "bongo-acts.h"
+#include "arcade-acts.h"
 #include "drawing.h"
-#include "surprise.h"
 #include "scenes.h"
 #include "aquarium.h"
 #include <stddef.h>
@@ -65,54 +67,8 @@ struct flan_keys flan_keys_of(const struct flan_input *s) {
 struct flan_layer flan_layer_of(const struct flan_input *s) {
     return (struct flan_layer){.name = flan_layer_label(s), .base = s->layer == s->layer_base, .mark = s->layer_mark};
 }
-/* The local visitors are projections of the last two taps. They keep
- * their own flight paths under a relay, with no extra messages or wakes. */
-static void leave(struct flan_visits *v,int id,unsigned prize,unsigned age,unsigned elapsed,bool relay){
-    if(!age)return;
-    unsigned left=FLAN_SURPRISE_MS-age,span=2200;
-    if(id==FLAN_ALLEY_MX&&!relay)span=720;
-    if(flan_design_is_game(id)){
-        /* Roll a miniature back to its nearer edge before the next serve. */
-        if(elapsed>=375)return;
-        if(age<1600)age-=elapsed*age/375;
-        else age+=elapsed*left/375;
-    }else{
-        if(elapsed>=span||elapsed>=left)return;
-        age+=left>span?elapsed*left/span:elapsed;
-    }
-    v->prize[v->count]=prize;
-    v->ms[v->count++]=age;
-}
-static void visits(struct flan_visits *v,const struct flan_input *s,const struct flan_duo *d,unsigned t,bool relay){
-    int id=s->design;
-    if(flan_design_is_pet(id)||id==FLAN_SOLID||id==FLAN_FRACTALS||id==FLAN_EYES)return;
-    v->width=s->shared==2?136:68;
-    if(!d->catch_age&&d->first_age)leave(v,id,d->first_prize,d->first_age,d->visit_age+t,false);
-    unsigned age=d->catch_age?0:d->visit_age;
-    if(!relay&&flan_design_is_game(id)&&d->catch_age)age=d->catch_age;
-    leave(v,id,d->previous_prize,age,t,relay);
-    if(!relay){
-        v->prize[v->count]=d->prize;
-        v->ms[v->count++]=t;
-    }
-    if(id==FLAN_CANALS||id==FLAN_PARADISE)
-        for(int i=0;i<v->count;i++)v->prize[i]=flan_visit(id,v->prize[i]);
-}
-static void draw_visits(uint8_t *p,const struct flan_input *s,const struct flan_visits *v){
-    for(int i=0;i<v->count;++i)scene_effect(p,s,v->prize[i],v->ms[i]);
-}
-/* Continue opening the background from its current width, even on a
- * second tap just before the previous visit would have ended. */
-static int reveal(int elapsed,int start){
-    int left=(int)FLAN_SURPRISE_MS-elapsed;
-    return elapsed+start<left?elapsed+start:left;
-}
-static int interrupted(const struct flan_duo *d){
-    if(d->catch_age)return reveal(d->catch_age,0);
-    return d->visit_age?reveal(d->visit_age,reveal(d->first_age,0)):0;
-}
 static void render_scene(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t age, uint32_t feed, const struct flan_world *world, uint8_t marine_mask,
-                         const struct flan_duo *duo, uint32_t now, struct flan_scene_state *scene,const struct flan_visits *v) {
+                         const struct flan_duo *duo, uint32_t now, struct flan_scene_state *scene) {
     memset(p, s->dark ? 0 : 255, FLAN_FRAME_BYTES);
     const struct flan_motion *motion = &scene->motion;
     bool low = s->battery < 10 && !s->usb;
@@ -131,10 +87,9 @@ static void render_scene(uint8_t *p, const struct flan_input *s, uint32_t phase,
     if (flan_design_is_habitat(s->design)) {
         if (s->design == FLAN_NUTRIA) {
             flan_otter_viewport(&scene->art.nutria, s->side, s->shared == 2);
-            flan_otter_draw(&scene->art.nutria, p, s->dark, phase);
+            flan_otter_scene(&scene->art.nutria, p, s->dark, phase, duo, now);
         } else {
-            bool coast=s->design==FLAN_CANALS||s->design==FLAN_PARADISE;
-            flan_panorama_render(&scene->art.panorama,p,s,flan_habitat_study(s->design),phase,age,coast&&v->count?v:NULL);
+            flan_panorama_render(&scene->art.panorama,p,s,flan_habitat_study(s->design),phase,age,duo,now);
         }
         return;
     }
@@ -143,23 +98,26 @@ static void render_scene(uint8_t *p, const struct flan_input *s, uint32_t phase,
     }
     bool span = duo && s->shared == 2;
     if (s->design == FLAN_BONGO && s->side) {
-        flan_pinball_draw(p,&scene->art.pinball,now,s->dark);
+        pinball_acts(p,s,&scene->art.pinball,duo,now);
         return;
     }
     if (s->design == FLAN_AQUARIUM) flan_aquarium_tank(p, s, phase, low ? FLAN_FEED_MS : feed, marine_mask, span, FLAN_CONTENT_END, (span ? duo->fed | (unsigned)duo->feed_mask << 8 : s->side | (unsigned)motion->feed_mask << 8));
     else {
         uint8_t *sprite = scene->art.bongo.pixels;
         fd_decode(flan_bongo_data,flan_bongo_offsets,(low?3:0)*2+!!s->dark,sprite,512);
+        int desk=36+bongo_bob(duo,now);
         for(int y=0;y<64;++y)for(int x=0;x<64;++x)
-            fd_pixel(p,x+2,y+36,fd_bit(sprite,y*64+x));
+            fd_pixel(p,x+2,y+desk,fd_bit(sprite,y*64+x));
         /* The artwork's pose 2 is the left paw; pose 1 is the right paw. */
         for(unsigned h=0;h<2&&!low;++h){
             unsigned elapsed=now-scene->art.bongo.hit_ms[h];
+            int struck=bongo_strike(s,duo,now,h);
+            if(struck>=0&&(unsigned)struck<elapsed)elapsed=(unsigned)struck;
             if(elapsed<190){
                 fd_decode(flan_bongo_data,flan_bongo_offsets,(h?1:2)*2+!!s->dark,sprite,512);
                 int x0=h?36:4,x1=h?48:16,y0=h?29:22,y1=h?49:41;
                 for(int y=y0;y<=y1;++y)for(int x=x0;x<=x1;++x)
-                    fd_pixel(p,x+2,y+36,fd_bit(sprite,y*64+x));
+                    fd_pixel(p,x+2,y+desk,fd_bit(sprite,y*64+x));
             }
             if(elapsed<420){
                 int x=h?52:12,y=h?83:77,dir=h?1:-1,r=elapsed<125?0:elapsed<260?1:2;
@@ -174,14 +132,15 @@ static void render_scene(uint8_t *p, const struct flan_input *s, uint32_t phase,
         }
     }
     /* A quiet visitor passes above the cat; keys ruffle its flight, never erase the art. */
-    if(s->design==FLAN_BONGO&&!low){unsigned cycle=now/37000,a=now%37000;
+    if(s->design==FLAN_BONGO&&!low&&flan_acts_live(duo,now))bongo_cat_acts(p,s,duo,now);
+    else if(s->design==FLAN_BONGO&&!low){unsigned cycle=now/37000,a=now%37000;
         if(a>18000&&a<24000){int x=-7+(int)(a-18000)*82/6000,y=32+fd_sin((int)a/60)*3/256;
             if(cycle%2){fd_pixel(p,x,y,s->dark);fd_stroke(p,x-3,y-2,x-1,y+(a/180%2?1:-2),s->dark);fd_stroke(p,x+1,y-1,x+3,y+(a/180%2?1:-2),s->dark);}
             else{fd_circle(p,x,y,2,s->dark);fd_stroke(p,x-5,y+1,x-3,y,s->dark);}
         }
     }
     if (s->design == FLAN_AQUARIUM) {
-        draw_visits(p,s,v);
+        flan_aquarium_acts(p,s,duo,now,FLAN_CONTENT_END);
         flan_aquarium_shark(p,s,phase,span,FLAN_CONTENT_END);
         return;
     }
@@ -211,17 +170,14 @@ void flan_cell_notice(uint8_t *p, const struct flan_input *s) {
 }
 /* Extend fixed artwork behind the badges. Playable cells, meters and
  * the sprites' ground contact keep their original coordinates. */
-static void foreground(uint8_t *p,const struct flan_input *s,uint32_t phase,const struct flan_scene_state *scene,int gap){
+static void foreground(uint8_t *p,const struct flan_input *s,uint32_t phase,const struct flan_scene_state *scene,const struct flan_duo *duo,uint32_t now){
     int ink=s->dark,id=s->design;
+    if(flan_design_is_game(id)&&arcade_acts(p,s,duo,now))return;
     if(flan_design_is_game(id)||(id==FLAN_BONGO&&s->side)){
         unsigned t=id==FLAN_BONGO?phase:gr_clock(&scene->art.game);
-        /* Retract the hatching while a miniature uses the strip. */
-        if(gap>=34)return;
-        fd_stroke(p,0,148,33-gap,148,ink);
-        fd_stroke(p,34+gap,148,67,148,ink);
+        fd_stroke(p,0,148,67,148,ink);
         for(int i=0;i<8;++i){
             int x=4+8*i;
-            if(x>=34-gap&&x<34+gap)continue;
             fd_stroke(p,x-2,158,x+2,152,ink);
             if(i==(int)(t/150%8))fd_stroke(p,x,158,x+4,152,ink);
         }
@@ -303,57 +259,15 @@ static void habitat_sign(uint8_t *p,const struct flan_input *s) {
 }
 void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t age, uint32_t feed, const struct flan_world *world, uint8_t marine_mask,
                          const struct flan_duo *duo, uint32_t now, struct flan_scene_state *scene) {
-    bool active=flan_surprise_active(duo,now)&&(s->usb||s->battery>=10);
-    bool arcade=flan_design_is_game(s->design);
-    bool relay=active&&duo->relay&&(!arcade||(s->shared==1&&s->link&&!flan_design_is_game(s->sync.peer_design)));
-    struct flan_visits v={0};
-    int t=active?(int)(now-duo->toss_ms):0;
-    if(active)visits(&v,s,duo,t,relay);
-    render_scene(p, s, phase, age, feed, world, marine_mask, duo, now, scene,&v);
-    /* Retract the decorative hatching until the last catch has cleared
-     * the strip. Leave moving backgrounds intact under the sprites. */
-    bool hatch=arcade||(relay&&s->design==FLAN_BONGO&&s->side&&relay_lane(s)==LANE_STRIP);
-    int gap=0;
-    if(active&&hatch){
-        int start=(arcade||duo->catch_age)?interrupted(duo):0;
-        gap=reveal(t,start)/7;
-    }
+    /* A low cell keeps its scene and nothing else. The lengths are in the ring itself. */
+    struct flan_duo calm;
+    if(duo&&!s->usb&&s->battery<10){calm=*duo;flan_acts_clear(&calm);duo=&calm;}
+    render_scene(p, s, phase, age, feed, world, marine_mask, duo, now, scene);
     /* The scopes respond locally. Their common scale follows the split clock. */
     uint32_t strip_phase = s->design == FLAN_SONAR && s->shared == 2 ? now : phase;
-    foreground(p,s,strip_phase,scene,gap);
-    if(active){
-        if(s->design==FLAN_RIDE){
-            /* Retain the old taper below the sky portal as local visitors
-             * leave. A relay in the status strip needs no sky clearing. */
-            int strength=reveal(t,interrupted(duo))/100;
-            int lower=strength;
-            if(relay){
-                int left=!duo->catch_age&&duo->visit_age?fd_clamp((int)FLAN_SURPRISE_MS-duo->visit_age,0,2200):0;
-                lower=fd_clamp((left-t)/100,0,strength);
-                if(relay_lane(s)==LANE_STRIP)strength=0;
-            }
-            static const uint8_t keep[4][4]={{255,255,255,255},{238,119,187,221},
-                                             {170,85,170,85},{17,136,68,34}};
-            for(int j=3;j<=10;++j){
-                int level=fd_clamp(lower,0,fd_clamp(11-j,0,3));
-                int sky=fd_clamp(strength,0,fd_clamp(9-j,0,3));
-                if(sky>level)level=sky;
-                if(j==3&&level>1)level=1;
-                if(!level)continue;
-                for(int x=0;x<68;++x){
-                    uint8_t *byte=&p[x*20+19-j],mask=keep[level][x&3];
-                    if(j==3)mask|=15; /* Header ends on row 27. */
-                    *byte=s->dark?(*byte&mask):(*byte|~mask);
-                }
-            }
-        }
-        if(s->design==FLAN_ALLEY_MX){
-            for(int i=0;i<v.count;++i)
-                flan_barrio_action(&scene->art.panorama,p,s->shared==2,v.ms[i],flan_visit(s->design,v.prize[i]));
-        }else if(s->design!=FLAN_AQUARIUM)draw_visits(p,s,&v);
-        if(relay)relay_draw(p,s,duo,now);
-    }
-    flan_instrument_draw(p,s);
+    foreground(p,s,strip_phase,scene,duo,now);
+    flan_instrument_draw(p,s,duo,now);
+    void_act(p,s,duo,now);
     scene_readout(p,s);
     display_status(p,s);
 }
@@ -570,14 +484,7 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
     h->desired_keys=s->keys; h->desired_command=powered?s->pet_command:0;
     h->desired_command_serial=s->pet_command_serial;
     if(!powered)h->command_serial=s->pet_command_serial;
-    /* Change the motion target, leaving WPM, idle policy and frame cadence alone.
-     * The same accepted input timeline drives both panels, including recovery. */
-    unsigned speed=s->wpm;
-    if(s->design!=FLAN_NUTRIA&&s->shared&&flan_surprise_active(&d->duo,wall)){
-        unsigned boost=s->design==FLAN_ALLEY_MX?46+d->duo.prize%4*6:130+d->duo.prize%6*20;
-        speed=(d->duo.prize&1)&&speed>20?0:boost;
-    }
-    h->desired_word=flan_habitat_tag(s->design)|(uint32_t)speed<<5|(uint32_t)(s->pet_stage&3u)<<13|
+    h->desired_word=flan_habitat_tag(s->design)|(uint32_t)s->wpm<<5|(uint32_t)(s->pet_stage&3u)<<13|
         (uint32_t)(s->active&&powered)<<15|(h->accepted_word&(1u<<16));
     if (pair&&authority) {
         if (s->active&&wall-h->last_copy_wall>=HABITAT_COPY_MS) h->need_snapshot=true;
@@ -651,6 +558,9 @@ static void steer(struct flan_motion *m, const struct flan_input *s, const struc
 }
 uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, uint32_t now) {
     bool fresh = !d->initialized, key = !fresh && s->keys != d->previous.keys;
+    bool switched = fresh || s->design != d->previous.design;
+    /* An act belongs to the scene and the stage it began on. */
+    if (switched || s->shared != d->previous.shared) flan_acts_clear(&d->duo);
     /* Both halves act on the same messages. One that tells of typing counts as a key here too, so
      * the display follows the other hand. */
     if (!s->shared) d->duo.started = false;
@@ -659,11 +569,10 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         bool heard = d->duo.started;
         if (!heard) { before[0] = s->sync.hand[0]; before[1] = s->sync.hand[1]; }
         if (heard && s->sync.toss != d->duo.last.toss && flan_design_is_pet(s->design)) key = true;
-        flan_duo_apply(&d->duo, &s->sync);
+        flan_duo_apply(&d->duo, &s->sync, s->design);
         flan_world_hear(&d->world, &s->sync, before);
         if (heard && !fresh && (before[0] != s->sync.hand[0] || before[1] != s->sync.hand[1])) key = true;
     }
-    bool switched = fresh || s->design != d->previous.design;
     if(!switched && s->design==FLAN_EYES && s->last_key<54 && s->last_key!=d->previous.last_key)key=true;
     bool food = s->shared && flan_feed_alive(s->feed,now+s->clock) &&
         (fresh || switched || s->shared != d->previous.shared || s->feed.ms != d->previous.feed.ms || s->feed.word != d->previous.feed.word);
@@ -706,7 +615,7 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
     }
     if (d->running && !switched) {
         uint32_t since = d->last_ms - d->press_ms;
-        if (flan_design_is_pet(s->design) && since < 1200 && !flan_surprise_active(duo,shared)) {
+        if (flan_design_is_pet(s->design) && since < 1200 && !flan_act_next(duo,shared)) {
             uint32_t walk = elapsed < 1200 - since ? elapsed : 1200 - since;
             unsigned speed = 24 + (s->wpm<144?s->wpm:144)/4;
             m->travel_q8 += walk * speed * 256 / 1000;
@@ -834,7 +743,10 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         if (!waiting) period = 50;
     }
     /* A temporary effect may outlast a still scene, never sleep or low cell. */
-    if(allowed&&flan_surprise_active(duo,shared))d->running=true;
+    if(allowed&&flan_acts_live(duo,shared)){
+        d->running=true;
+        if(s->design!=FLAN_LIFE&&period>125)period=125;
+    }
     /* Status changes render immediately. Key bursts coalesce at the animation cap. */
     bool status = d->game_dirty || d->habitat.dirty || food || switched || mode != d->mode || memcmp(s, view, offsetof(struct flan_input, paw)) != 0;
     if (s->design == FLAN_HEAT && s->shared != 2 && memcmp(&s->peer_heat,&view->peer_heat,sizeof(s->peer_heat))) status = true;
@@ -853,7 +765,7 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         uint32_t dt = now - d->drawn_ms;
         int ticks = (int)(((dt < 160 ? dt : 160) + (d->drawn_ms & 31)) / 32);
         uint32_t phase = duo && s->shared == 2 && (s->design == FLAN_TOPO || s->design == FLAN_CITY ||
-            s->design == FLAN_EYES) ? flan_duo_phase(duo, shared) : d->phase_ms;
+            s->design == FLAN_EYES || s->design == FLAN_PLASMA) ? flan_duo_phase(duo, shared) : d->phase_ms;
         if (duo && s->shared == 2 && s->design == FLAN_CITY) {
             m->origin = (uint8_t)(duo->launch_ms / (s->dark ? 31u : 7000u));
             m->event_age = flan_since(shared, duo->launch_ms);

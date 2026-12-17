@@ -312,6 +312,7 @@ static void alley_wires(struct alley *a,bool mexico,bool mask){
  }
 }
 #include "barrio.h"
+#include "street-acts.h"
 static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexico,uint32_t wall,unsigned speed){
  int width=pair?136:68;if(!pair)ctx->ox=0;
  struct alley a={.ctx=ctx,.night=ctx->ink,.f=pair?85:61,.dist=t/55u,.sub=(int)(t%55u)*16/55};
@@ -335,6 +336,7 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
   if(up<18)alley_px(&a,x,y,up<5?8:4);
   else if(noise((unsigned)(x-a.cx+300)*131u+(unsigned)y*7919u)%331==0)dot(ctx,x,y,1);
  }
+ alley_sky_acts(ctx);
  /* Towers of the city beyond the far end of the street. */
  if(mexico)mx_distance(&a,mx_lot(c0),wall);
  else for(unsigned k=0;k<7;++k){unsigned s=noise(k+4409u);int w=5+(int)(s%4),h=9+(int)(s>>4)%26,x=a.cx-25+(int)k*7;

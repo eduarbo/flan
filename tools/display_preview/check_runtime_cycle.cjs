@@ -81,27 +81,16 @@ const h=require('./firmware_page.cjs');
  await press(4);await p.waitForFunction(old=>flanPorted.inspect().sync.toss!==old,before,{timeout:5000});
  assert.deepEqual(await h.current(p),extra);
  // Rehearse on a temporary pair without saving it or assigning the key.
- await p.goto(h.base+'/configure/?left=4&right=6#displays');
+ await p.goto(h.base+'/configure/?left=10&right=10#displays');
  await p.waitForFunction(()=>document.body.dataset.ready==='true'&&flanPorted.inspect().sync);
  const dice=p.locator('#display-toss');
- const cue=label=>p.waitForFunction(text=>document.querySelector('#display-toss span').textContent===text,label,{timeout:6000});
  const serial=()=>p.evaluate(()=>flanPorted.inspect().sync.toss);
  const first=await serial();
- await dice.click();await cue('Abrir portal');
- await dice.click();await cue('Pasar el premio');
- await dice.click();await cue('Invitar al ajolote');
- await p.waitForFunction(n=>flanPorted.inspect().sync.toss===n,(first+3)&7,{timeout:2000});
- await dice.click();await cue('Invitar a otro');
- await dice.click();await cue('Fusionar');
- await dice.click();await cue('Lanzar destellos');
- for(const [i,next] of ['Invitar al murciélago','Invitar al pulpo','Invitar al ajolote'].entries()){
-   await cue('¡Devolver! '+i+'/3');
-   await dice.click();await cue(next);
+ for(let n=1;n<=3;++n){
+   await dice.click();
+   await p.waitForFunction(want=>flanPorted.inspect().sync.toss===want,(first+n)&7,{timeout:5000});
+   assert.equal(await dice.innerText(),'Lanzar sorpresa');
  }
- assert.equal(await serial(),(first+9)&7);
- await cue('¡Devolver! 3/3');
- await cue('Lanzar sorpresa');
- await dice.click();await cue('Fuegos artificiales');await cue('Llamar al ovni');
  await p.locator('[data-preview="low"]').click();
  await p.waitForFunction(()=>document.querySelector('#display-toss').disabled);
  await p.locator('[data-preview="use"]').click();

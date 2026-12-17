@@ -33,54 +33,6 @@ static void city_facade(struct flan_panorama *ctx,int x,int y,int w,int h,unsign
 }
 static int paradise_shore(int x);
 static int paradise_water(int x,int y);
-/* Draw in the water pass. Foreground poles, boats, palms and the bridge
- * can occlude these swimmers. The two screens use one moving formation. */
-static void coastal_pass(struct flan_panorama *ctx,const struct flan_visits *s,int beach,int k){
- int n=s->prize[k],dir=n&1?-1:1,t=s->ms[k],school=n&3,count=2+school,spacing=12+(n/2)%3;
- int lead=t*(s->width+spacing*(count-1)+26)/3200-13;
- for(int i=0;i<count;++i){
-  int x=lead-i*spacing;
-  if(dir<0)x=s->width-1-x;
-  if(s->width==68)x+=ctx->ox;
-  if(x+7<ctx->ox||x-7>=ctx->ox+68)continue;
-  int phase=t/(9+(n/2)%4)+n*23-i*34;
-  int y=beach?90+wave(phase,4+n/12)+(i%2?3:-2)
-             :107+wave(phase,2+n/18)+(i%2?2:-1);
-  if(beach&&x>=0&&x<136)y+=(paradise_shore(x)-104)/4;
-  /* A pair of rays, cruising fish, tall fins or a tight school of fry. */
-  int size=school==3?2:i?2:3,tail=bob_pixel(t/19-i*20);
-  int fin_height=(beach?5:3)+(school==0?tail:0);
-  /* Bit seven is the spine. Slide a three-column window over the
-   * silhouette so the tail and fins stay clear of glints and older fish. */
-  unsigned prev=0,here=0;
-  for(int h=-7;h<=4;++h){
-   int a=h+1,b=abs(a);
-   int half=b>size?-1:b==size?0:b==0&&size==3?2:1;
-   if(!school&&a>=-2&&fin_height-2*b>half)half=fin_height-2*b;
-   if(school==2&&a<=0&&a>=-2&&fin_height+a>half)half=fin_height+a;
-   unsigned next=half<0?0:((2u<<(2*half))-1)<<(7-half);
-   if(a<=-3){
-    int spread=school?-a-3:0;
-    next|=((2u<<(2*spread))-1)<<(7+tail-spread);
-   }
-   int u=x+dir*h;
-   if((unsigned)(u-ctx->ox)<68){
-    unsigned extent=prev|here|next,mask=extent|(extent<<1)|(extent>>1);
-    while(mask){
-     int bit=__builtin_ctz(mask),v=y+bit-7;
-     mask&=mask-1;
-     if(beach&&!paradise_water(u,v))continue;
-     int ink=((here>>bit)&1)&&!(h==size-1&&bit==7);
-     dot(ctx,u,v,ink?ctx->ink:!ctx->ink);
-    }
-   }
-   prev=here;here=next;
-  }
- }
-}
-static void coastal_shoal(struct flan_panorama *ctx,const struct flan_visits *s,int beach){
- if(s)for(int i=0;i<s->count;i++)coastal_pass(ctx,s,beach,i);
-}
 static int clock_roof_radius(int y){return (y-30)*2/3+1;}
 /* The gondola passes above the roofs but behind the clock tower.
  * Each half-row stores the outside of the paper rim and six ink bits. */
@@ -103,7 +55,7 @@ static void canal_balloon(struct flan_panorama *ctx,unsigned event){
   }
  }
 }
-static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age,const struct flan_visits *shoal){
+static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
  city_sky(ctx,t);
  /* Lower the roof at x=113 to leave open sky below the sun and moon. */
  for(int k=0;k<8;++k){unsigned n=noise(k+93);int x=k*19-8,h=k==6?24:17+(int)(n%23),y=88-h;
@@ -124,7 +76,7 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age,const s
   int shimmer=mod(source+(int)t/270+(int)(noise(y+19)%31),29);
   if(y%3==0&&shimmer<(ctx->ink?7:4)&&(!ctx->ink||n%4))dot(ctx,x,y,ctx->ink);
  }
- coastal_shoal(ctx,shoal,0);
+ canal_shells(ctx);
  /* Each hull, passenger and wake stays together until the last ripple exits. */
  unsigned turn=t/19080u,boat=(turn+2*((turn/4)&1))&3;
  int dir=(turn&2)?-1:1,bx=(int)(t/90%212)-38,by=121+bob_pixel((int)(t/130));
@@ -168,6 +120,7 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age,const s
   rect(ctx,x-1,108,6,22,!ctx->ink);
   rect(ctx,x,104,4,25,ctx->ink);
  }
+ canal_bells(ctx);canal_lanterns(ctx);
  /* Foreground quay: rails, a mooring bollard, lamp and a passing cyclist. */
  P(ctx->ink?15:5,0,138,136,138,136,ctx->art_bottom,0,ctx->art_bottom);line(ctx,0,137,135,137,ctx->ink);
  for(int x=3;x<136;x+=27){line(ctx,x,130,x,138,ctx->ink);dot(ctx,x-1,130,ctx->ink);dot(ctx,x+1,130,ctx->ink);}line(ctx,3,132,135,132,ctx->ink);
@@ -291,7 +244,7 @@ static void sandpiper(struct flan_panorama *ctx,int q){
  line(ctx,x+dir/136,body,x-dir*4/256,body-1,0);
  line(ctx,x-dir/256,body+1,x-dir*4/256,body-1,0);
 }
-static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age,const struct flan_visits *shoal){
+static void paradise(struct flan_panorama *ctx,uint32_t t){
  /* Preserve the coast and its occluding foliage; no rectangular replacement. */
  for(int y=28;y<144;++y)for(int x=ctx->ox;x<ctx->ox+68;++x){
   int c=fd_bit(paradise_texture,(y-28)*136+x);
@@ -321,7 +274,6 @@ static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age,const str
    if(mod(x+segment*3,7)<4&&(q<4300||x%3==0)){dot(ctx,x+dx,y,1);if(q<2600&&x%4<2)dot(ctx,x+dx,y+1,0);}}
  }
  int saved_ink=ctx->ink;ctx->ink=1;
- coastal_shoal(ctx,shoal,1);
  unsigned sail=t%73000;if(sail>6000&&sail<49000){int x=-18+(int)(sail-6000)*176/43000,y=87+bob_pixel((int)t/170);
   /* Keep the white mast legible against the sky, cliff and glints. */
   ctx->ink=0;
@@ -353,6 +305,7 @@ static void paradise(struct flan_panorama *ctx,uint32_t t,uint32_t age,const str
  }
  unsigned bird=t%47000;if(bird>17000&&bird<35000)sandpiper(ctx,(int)bird-17000);
  ctx->ink=saved_ink;
+ bay_whale(ctx);bay_hatchlings(ctx);bay_pelicans(ctx);
  /* Extend the same sloping bank behind the fronds, above the waterline.
   * Only the sailboat can overlap this area, from mast rim to wake. */
  if(sail>6000&&sail<49000)for(int y=69;y<=92;y++)

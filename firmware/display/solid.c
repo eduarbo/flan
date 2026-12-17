@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "solid.h"
+#include "acts.h"
 #include "drawing.h"
 #include <stdio.h>
 #include <string.h>
@@ -331,7 +332,15 @@ static void lattice(uint8_t *p,const struct flan_stage *c,int shape,int ink) {
         }
     }
 }
-static __attribute__((noinline)) void gallery_view(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,int shape,struct flan_mesh *mesh) {
+/* A change of sculpture: the old one winds up and shrinks into its spin, the next one grows out of
+ * the same turn, a little past its size, and settles where the gallery would have it. */
+#define SWAP_AT 950
+static int swap_scale(int t){
+    if(t<SWAP_AT){int q=t*256/SWAP_AT;return 256-q*q/256*q/256;}
+    int q=act_eased(t,SWAP_AT,650),late=fd_clamp((t-SWAP_AT-420)*128/900,0,128);
+    return q+fd_sin(late)*28/256;
+}
+static __attribute__((noinline)) void gallery_view(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,int shape,struct flan_mesh *mesh,int swap) {
     bool flan=shape==FLAN_SHAPE, cube=shape==TESSERACT;
     struct flan_stage *c=&mesh->stage;
     *c=(struct flan_stage){.mesh=mesh,.top=FLAN_HEADER_ROWS,.bottom=bottom,.ambient=46,.diffuse=210,.gloss=150,
@@ -344,20 +353,30 @@ static __attribute__((noinline)) void gallery_view(uint8_t *p,const struct flan_
     int rock=SIN(t%7000*256/7000);
     c->tilt=flan?0:shape==TORUS?-24+(19*rock>>8):shape==MOBIUS?-23+(17*rock>>8):-16+(10*rock>>8);
     c->bob=flan?0:4*SIN(t%3200*256/3200)>>8;c->scale=flan?320:256;
+    int size=256;
+    if(swap>=0){size=swap_scale(swap);c->scale=c->scale*size/256;c->bob=c->bob*size/256;
+        c->yaw+=act_eased(swap,0,2300)*3;}
     lights(c,-120,flan?165:410,-150);place(c,shape);
-    pedestal(p,c,shape,flan?78:cube?57:52,flan?(s->dark?4:14):s->dark?3:12,s->dark);
+    /* Its base closes and the next one opens, whatever their sizes. */
+    int base=flan?78:cube?57:52;
+    if(swap>=0)base=base*(swap<SWAP_AT?256-act_eased(swap,SWAP_AT-330,330):act_eased(swap,SWAP_AT,330))/256;
+    if(base>6)pedestal(p,c,shape,base,flan?(s->dark?4:14):s->dark?3:12,s->dark);
+    if(size<10)return;
     if(flan||shape==TORUS){solid(p,c,shape,s->dark,false);if(flan)shine(p,c);}
     else lattice(p,c,shape,s->dark);
 }
-void flan_solid_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,struct flan_mesh *mesh,unsigned offset) {
+void flan_solid_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,struct flan_mesh *mesh,const struct flan_duo *duo,uint32_t now) {
     /* A coordinated gallery, not a split object: each panel always owns a complete sculpture. */
+    const struct flan_act *a;
+    int swap=act_age(duo,0,now,&a);
+    unsigned offset=a?swap<SWAP_AT?a->from:a->seed:duo?duo->last.toss&3:0;
     int id=(int)((t/16000u+offset+(s->side?2u:0u))%GALLERY_SIZE);
-    gallery_view(p,s,t,drive,bottom,id,mesh);
+    gallery_view(p,s,t,drive,bottom,id,mesh,swap);
     unsigned elapsed=t%16000u;
     if(elapsed>14000) {
         uint8_t *next=mesh->blend;
         memset(next,s->dark?0:255,FLAN_FRAME_BYTES);
-        gallery_view(next,s,t,drive,bottom,(id+1)%GALLERY_SIZE,mesh);
+        gallery_view(next,s,t,drive,bottom,(id+1)%GALLERY_SIZE,mesh,swap);
         int sweep=fd_smooth((int)(elapsed-14000)*256/2000)*88/256;
         for(int x=0;x<68;++x)for(int y=FLAN_HEADER_ROWS;y<bottom;++y) {
             if(x+bayer[(y&3)*4+(x&3)]+(y-FLAN_HEADER_ROWS)/24>=sweep)continue;
@@ -385,7 +404,7 @@ static void battle_beam(uint8_t *p,int x0,int y0,int x1,int y1,int age,int durat
     for(int j=-wide;j<=wide;++j)fd_stroke(p,x0-off,y0+j,x-off,y+j,j||!wide?ink:!ink);
 }
 #include "ramiel.h"
-void flan_ramiel_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,struct flan_mesh *mesh){
+void flan_ramiel_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,struct flan_mesh *mesh,const struct flan_duo *duo,uint32_t now){
     uint32_t clock=t+drive/4u;
     struct ramiel_battle battle=ramiel_encounter(clock);const struct ramiel_battle *b=&battle;
     int cycle=b->phase,ink=s->dark,readout=s->side?0:bottom-FLAN_BAND_Y+26;
@@ -405,6 +424,7 @@ void flan_ramiel_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_
     ramiel_city(p,c,clock,off,ink);
     ramiel_shadow(p,c,form,ink);
     ramiel_shelters(p,c,cam,off,ink);
+    ramiel_outage(p,c,duo,now,ink);
     /* The preceding encounter's wrecks scroll away instead of regenerating. */
     if(b->start){struct ramiel_battle prior=ramiel_encounter(b->start-1u);
         int elapsed=12000+(int)((clock-b->start)*12000u/prior.span);
@@ -463,6 +483,7 @@ void flan_ramiel_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_
         if(age>=0&&age<hold)fd_circle(p,tx-cam-off,ty,2+(age/90)%3,ink);
         battle_burst(p,ex-cam-off,ey,age-200,ink);
     }
+    ramiel_acts(p,c,duo,now,tx-cam-off,ty,width,off,ink);
     if(readout){int y=bottom-readout;
         for(int x=0;x<68;++x)for(int k=0;k<3;++k)if((x+k)/3&1)fd_pixel(p,x,y+1+k,ink);
         char value[8];snprintf(value,sizeof(value),"%u",(unsigned)s->wpm);int w=12*(int)strlen(value)-2;

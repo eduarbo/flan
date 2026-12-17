@@ -387,15 +387,15 @@
             },
             {
               "path": "tools/build_firmware.sh",
-              "sha256": "788debb009365350d791f625d8658071e170304f06e5ffe27c20e6bdf9e005d3"
+              "sha256": "7769f29e46c3b229ede92033afe36a039a149c0237289b774b33f5ac7138c3f4"
             },
             {
               "path": "tools/check_firmware.py",
-              "sha256": "db8a0c7b9891c9a0864e16c805ce48c23822d0ba57a007381b99667815db9487"
+              "sha256": "ba3cc6e366c5efb2ceb006f80fe571c037a4db6757048b141770153288e55907"
             },
             {
               "path": "tools/firmware_inputs.py",
-              "sha256": "ad2849cb12b8f830d435b1453f69bd87128815e66503d102962c238f23bd29f3"
+              "sha256": "ae988bf95a16f57aad232cf5dfe2a02fef6bc61b10a7606bb2c9efd1c2835850"
             }
           ],
           "dependencies": {
@@ -780,15 +780,15 @@
             },
             {
               "path": "tools/build_firmware.sh",
-              "sha256": "788debb009365350d791f625d8658071e170304f06e5ffe27c20e6bdf9e005d3"
+              "sha256": "7769f29e46c3b229ede92033afe36a039a149c0237289b774b33f5ac7138c3f4"
             },
             {
               "path": "tools/check_firmware.py",
-              "sha256": "db8a0c7b9891c9a0864e16c805ce48c23822d0ba57a007381b99667815db9487"
+              "sha256": "ba3cc6e366c5efb2ceb006f80fe571c037a4db6757048b141770153288e55907"
             },
             {
               "path": "tools/firmware_inputs.py",
-              "sha256": "ad2849cb12b8f830d435b1453f69bd87128815e66503d102962c238f23bd29f3"
+              "sha256": "ae988bf95a16f57aad232cf5dfe2a02fef6bc61b10a7606bb2c9efd1c2835850"
             }
           ],
           "dependencies": {
@@ -1173,15 +1173,15 @@
             },
             {
               "path": "tools/build_firmware.sh",
-              "sha256": "788debb009365350d791f625d8658071e170304f06e5ffe27c20e6bdf9e005d3"
+              "sha256": "7769f29e46c3b229ede92033afe36a039a149c0237289b774b33f5ac7138c3f4"
             },
             {
               "path": "tools/check_firmware.py",
-              "sha256": "db8a0c7b9891c9a0864e16c805ce48c23822d0ba57a007381b99667815db9487"
+              "sha256": "ba3cc6e366c5efb2ceb006f80fe571c037a4db6757048b141770153288e55907"
             },
             {
               "path": "tools/firmware_inputs.py",
-              "sha256": "ad2849cb12b8f830d435b1453f69bd87128815e66503d102962c238f23bd29f3"
+              "sha256": "ae988bf95a16f57aad232cf5dfe2a02fef6bc61b10a7606bb2c9efd1c2835850"
             }
           ],
           "dependencies": {

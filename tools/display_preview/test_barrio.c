@@ -354,23 +354,6 @@ static void camera(void){
     assert(flan_panorama_input(&p,44,18500,90,true));
     assert(flan_panorama_time(&p,44,19000)>flan_panorama_time(&p,44,18500));
 }
-/* The piñata and the start of the shower must fit on the same LCD.
- * Compare the opposite LCD against the confetti alone. */
-static void pinata(void){
-    uint8_t a[FLAN_FRAME_BYTES],b[FLAN_FRAME_BYTES];
-    for(int side=0;side<2;side++)for(int flip=0;flip<2;flip++){
-        struct flan_panorama p={.ink=1,.ox=side*68,.art_bottom=160};
-        for(int t=0;t<=1700;t+=25){
-            memset(a,0,sizeof a);memset(b,0,sizeof b);
-            flan_barrio_action(&p,a,true,t,16+flip*4);
-            p.pixels=b;mx_sweets(&p,136,t);
-            /* The star descends from behind the top edge. It never bleeds
-             * into the other panel, including during the candy burst. */
-            if(side!=flip||t==0)assert(!memcmp(a,b,sizeof a));
-            else if(t>=300)assert(memcmp(a,b,sizeof a));
-        }
-    }
-}
 /* Inspect the ink left by one projected encounter, without mistaking
  * movement in the background for a figure leaving the viewport. */
 static void passes(void){
@@ -486,42 +469,7 @@ static void frames(void){
                 assert(fd_bit(a,bit)==!!(0xa5&(128>>(bit&7))) && fd_bit(a,bit)==fd_bit(b,bit));
             }
         }
-        for(unsigned draw=0;draw<48;++draw){
-            bool seen=false;
-            for(unsigned t=0;t<3200;t+=125){
-                s.side=(t/125)&1;
-                memset(a,0,sizeof a);memset(b,0,sizeof b);
-                flan_panorama_draw(&p,a,&s,44,0,0);memcpy(b,a,sizeof b);
-                flan_barrio_action(&p,b,shared==2,t,draw);
-                seen|=memcmp(a,b,sizeof b)!=0;
-            }
-            assert(seen);
-        }
     }
-}
-/* Compare only the action. A moving street could hide identical takes. */
-static void visits(void){
-    uint8_t a[FLAN_FRAME_BYTES],blank[FLAN_FRAME_BYTES];
-    memset(blank,0x5a,sizeof blank);
-    for(int pair=0;pair<2;++pair)for(int dark=0;dark<2;++dark){
-        uint64_t hashes[48];
-        for(int n=0;n<48;++n){
-            uint64_t h=14695981039346656037ull;
-            for(int i=0;i<=26;++i)for(int side=0;side<=pair;++side){
-                struct flan_panorama p={.ink=dark,.ox=68*side,.art_bottom=160};
-                memcpy(a,blank,sizeof a);
-                flan_barrio_action(&p,a,pair,i==26?3199:i*125,n);
-                if(i==0||i==26)assert(!memcmp(a,blank,sizeof a));
-                for(unsigned k=0;k<sizeof a;k++)h=(h^a[k])*1099511628211ull;
-            }
-            for(int k=0;k<n;k++){
-                if(h==hashes[k])fprintf(stderr,"Repeated visits %d and %d, pair=%d dark=%d\n",k,n,pair,dark);
-                assert(h!=hashes[k]);
-            }
-            hashes[n]=h;
-        }
-    }
-    puts("Visits: 48 different tracks, both widths and themes, entry and exit clear");
 }
 static void pavement(void){
     for(int w=68;w<=136;w+=68)for(int dir=-1;dir<=1;dir+=2)
@@ -536,17 +484,8 @@ static void pavement(void){
             struct mx_actor next=mx_route(&ctx,w,t+1,dir,dog);
             assert(abs(next.x-m.x)<=1&&abs(next.y-m.y)<=1&&abs(next.q-m.q)<=1);
         }
-        /* A camera turn must not pull the UFO or the cart into the first
-         * or last frame. Test both edges of the actual field of view. */
-        for(int n=40;n<48;n++)for(int side=0;side<w/68;side++)for(int end=0;end<2;end++){
-            uint8_t blank[FLAN_FRAME_BYTES],out[FLAN_FRAME_BYTES];
-            memset(blank,0x5a,sizeof blank);memcpy(out,blank,sizeof out);
-            ctx.ox=68*side;
-            flan_barrio_action(&ctx,out,w==136,end?3199:0,n);
-            assert(!memcmp(blank,out,sizeof out));
-        }
     }
-    puts("Street: footprints stay on pavement and exits clear even at maximum camera offset");
+    puts("Street: footprints stay on pavement at maximum camera offset");
 }
 /* The balloon must cross the sky and roofline in front of the moon,
  * but the hands of the clock stay in front of the balloon. */
@@ -557,7 +496,7 @@ static void balloon_layers(void){
         for(unsigned t=31000;t<44000;t+=80){
             int x=-12+(int)(t-31000)*162/13000,y=40+wave(t/130,3);
             memset(frame,dark?0:255,sizeof frame);
-            canal_city(&ctx,t,2500,NULL);
+            canal_city(&ctx,t,2500);
             if(side&&dark&&abs(x-113)>6){
                 int moon=(113-ctx.ox)*160+159-51;
                 assert(fd_bit(frame,moon)==dark);
@@ -591,7 +530,7 @@ static void canal_crossings(void){
         for(unsigned t=0;t<8*19080u;t+=90u){
             int bike=mod((int)(t/55),202)-29,post=58+39*side;
             memset(frame,dark?0:255,sizeof frame);
-            canal_city(&ctx,t,2500,NULL);
+            canal_city(&ctx,t,2500);
             if(bike+16<post-1||bike-4>post+4){
                 for(int x=-1;x<=4;x++)for(int y=108;y<=129;y++){
                     int bit=(post+x-ctx.ox)*160+159-y;
@@ -618,12 +557,15 @@ static void bridge(void){
         struct flan_panorama ctx={.ink=dark,.pixels=base,.ox=side*68,.art_bottom=160};
         uint32_t t=19080u*boat+90u*(boat<2?118:93);
         memset(base,dark?0:255,sizeof base);
-        canal_city(&ctx,t,2500,NULL);
+        canal_city(&ctx,t,2500);
         ctx.pixels=out;
-        for(int k=0;k<26;k++){
-            struct flan_visits event={{k*125},{boat},1,136};
+        /* Shells open in the sky and pigeons leave the tower: neither comes down to the water. */
+        for(int k=0;k<2*52;k++){
+            struct flan_duo duo={.started=true,.acts={{.ms=1000,.kind=k&1?2:0,.length=flan_act_length(FLAN_CANALS,k&1?2:0),.seed=boat*31}}};
+            ctx.acts=&duo;ctx.wall=1000+k/2*125;ctx.stage=136;
             memset(out,dark?0:255,sizeof out);
-            canal_city(&ctx,t,2500,&event);
+            canal_city(&ctx,t,2500);
+            ctx.acts=NULL;
             for(int x=0;x<68;++x)for(int y=108;y<=124;y++){
                 int u=ctx.ox+x,bit=x*160+159-y;
                 for(unsigned i=0;i<sizeof edges/sizeof *edges;i++)if(u==edges[i])
@@ -634,7 +576,7 @@ static void bridge(void){
             }
         }
     }
-    puts("Canals: clear piers, lamp and boat with every formation in daylight and at night");
+    puts("Canals: clear piers, lamp and boat under the shells and the pigeons, by day and by night");
 }
 /* The tip used to move through the trunk, then vanish into the sky. */
 static void sail(void){
@@ -643,13 +585,13 @@ static void sail(void){
         uint8_t frame[FLAN_FRAME_BYTES],base[FLAN_FRAME_BYTES];
         struct flan_panorama ctx={.ink=dark,.pixels=base,.ox=side*68,.art_bottom=160};
         memset(base,dark?0:255,sizeof base);
-        paradise(&ctx,0,2500,NULL);
+        paradise(&ctx,0);
         ctx.pixels=frame;
         for(unsigned t=6000;t<49000;t+=125){
             int x=-18+(int)(t-6000)*176/43000-ctx.ox,y=87+bob_pixel((int)t/170);
             if(x<-10||x>=78)continue;
             memset(frame,dark?0:255,sizeof frame);
-            paradise(&ctx,t,2500,NULL);
+            paradise(&ctx,t);
             if(!side&&x<41)for(int j=69;j<=92;j++)for(int i=0;i<17+(94-j)/2;i++){
                 int bit=i*160+159-j;
                 assert(fd_bit(frame,bit)==fd_bit(base,bit));
@@ -663,48 +605,6 @@ static void sail(void){
         }
     }
     printf("Paradise: %u mast clearances and %u palm pixels\n",mast,palm);
-}
-static void water(void){
-    unsigned margin=0;
-    for(int beach=0;beach<=1;++beach)for(int pair=0;pair<=1;++pair)
-    for(int dark=0;dark<=1;++dark){
-        uint64_t seen[48];
-        for(int n=0;n<48;++n){
-            uint64_t hash=14695981039346656037ull;
-            int visible=0;
-            for(int k=0;k<=26;++k)for(int side=0;side<=pair;++side){
-                struct flan_visits event={{k==26?3199:k*125},{n},1,pair?136:68};
-                uint8_t p[FLAN_FRAME_BYTES];
-                memset(p,dark?0:255,sizeof p);
-                int origin=pair?side*68:34+bob_pixel(k*9)*30;
-                struct flan_panorama ctx={.ink=dark,.pixels=p,.ox=origin,.art_bottom=160};
-                coastal_shoal(&ctx,&event,beach);
-                /* Even a solid reflection must leave the same tail and fin edges. */
-                uint8_t full[FLAN_FRAME_BYTES];
-                memset(full,dark?255:0,sizeof full);
-                ctx.pixels=full;
-                coastal_shoal(&ctx,&event,beach);
-                for(int x=0;x<68;++x)for(int y=0;y<160;++y)if(fd_bit(p,160*x+159-y)==dark){
-                    assert(k&&k!=26);
-                    assert(beach?paradise_water(origin+x,y):y>=94&&y<136);
-                    for(int u=x-1;u<=x+1;u++)for(int v=y-1;v<=y+1;v++){
-                        if(u<0||u>=68||(beach&&!paradise_water(origin+u,v)))continue;
-                        int bit=160*u+159-v;
-                        if(fd_bit(p,bit)==dark)continue;
-                        assert(fd_bit(full,bit)!=dark);
-                        margin++;
-                    }
-                    visible|=1<<side;
-                }
-                for(unsigned j=0;j<sizeof p;++j)hash=(hash^p[j])*1099511628211ull;
-            }
-            assert(visible==(pair?3:1));
-            for(int j=0;j<n;++j)assert(hash!=seen[j]);
-            seen[n]=hash;
-        }
-    }
-    assert(margin);
-    printf("Shoals: 48 routes on each coast. Both widths, both themes, water only. %u edge checks\n",margin);
 }
 /* The tyres, jack stands and mechanic must project onto paving on
  * both sides. Render just the encounter so the wall cannot hide an error. */
@@ -892,16 +792,19 @@ static void train_contrast(void){
             merged+=lost;
             if(!offset){
                 int dirty=0;
-                for(int y=112;y<122;y++){
-                    int steam=23+wave((int)(t/2)/130+y*14,2);
+                for(int y=114;y<127;y++){
+                    int steam=54+wave((int)(t/2)/130+y*14,2);
                     for(int x=steam-1;x<=steam+1;x++){
                         int mark=x==steam&&mod(y+(int)(t/2)/160,7)<5;
                         if(fd_bit(frame,160*x+159-y)!=(mark?dark:!dark))dirty=1;
                     }
                 }
-                for(int x=16;x<=32;x++)if(fd_bit(frame,160*x+159-122)==dark)dirty=1;
-                for(int y=125;y<135;y++)
-                    if(fd_bit(frame,160*15+159-y)==dark||fd_bit(frame,160*38+159-y)==dark)dirty=1;
+                /* Both walls, with an edge of the other tone, from the rim down to the table. */
+                for(int y=133;y<137;y++)for(int wall=-8;wall<=8;wall+=16){
+                    int out=wall<0?-1:1;
+                    if(fd_bit(frame,160*(55+wall)+159-y)!=dark)dirty=1;
+                    if(wall>0&&fd_bit(frame,160*(55+wall+out)+159-y)==dark)dirty=1;
+                }
                 obscured+=dirty;
             }
             views++;
@@ -944,11 +847,11 @@ static void daylight_clouds(void){
     ctx.ox=0;
     ctx.pixels=clear;
     memset(clear,255,sizeof clear);
-    canal_city(&ctx,20000,2500,NULL);
+    canal_city(&ctx,20000,2500);
     ctx.pixels=sky;
     for(unsigned t=0;t<144000;t+=800){
         memset(sky,255,sizeof sky);
-        canal_city(&ctx,t,2500,NULL);
+        canal_city(&ctx,t,2500);
         for(int x=32;x<53;x++)for(int v=31;v<=39;v++){
             int pos=x*160+159-v;
             if(fd_bit(sky,pos)==fd_bit(clear,pos))continue;
@@ -1043,4 +946,4 @@ static void barrio_sky(void){
     printf("Barrio: %u skies, %u pole and wire pixels, %u visible wing pixels\n",poses,clear,wings);
     assert(poses>10000&&clear>5000&&wings>30000);
 }
-int main(void){barrio_sky();ride_clearance();daylight_clouds();train_skyline();train_contrast();plaza_lamps();balloon_layers();sail();canal_crossings();abyss_depth();orbit_clearance();small_signs();fetch_turn();turns();workshop();pavement();bridge();water();visits();route();pitch();crossing();fishery();perspective();corners();camera();pinata();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes and all 48 draws");}
+int main(void){barrio_sky();ride_clearance();daylight_clouds();train_skyline();train_contrast();plaza_lamps();balloon_layers();sail();canal_crossings();abyss_depth();orbit_clearance();small_signs();fetch_turn();turns();workshop();pavement();bridge();route();pitch();crossing();fishery();perspective();corners();camera();passes();shower();transitions();frames();puts("PASS: entry, join, park, both themes");}

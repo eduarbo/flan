@@ -6,6 +6,7 @@
 #include "assets.h"
 #include "drawing.h"
 #include "duo.h"
+#include "acts.h"
 
 /* Positions run in 1/256 px and are rounded once, where they are drawn. */
 #define FX 256
@@ -1171,4 +1172,107 @@ void flan_otter_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint3
     otter_tile(tile, t, age, depth, false);
     otter_draw(&v, tile, wx, cy, angle, scale, depth, depth && v.ox);
     if (family) otter_pup(&v, tile, t, age);
+}
+
+/* ---- What the toss key brings to the tank: air, a shoal and a ray. ---- */
+/* The pump lets go: a curtain of air climbs from the sand, outwards from the middle. */
+static void air_curtain(const struct view *v, int width, int t) {
+    for (int k = 0; k < width / 4; ++k) for (int n = 0; n < 3; ++n) {
+        unsigned h = (unsigned)(k * 73 + n * 191) & 255u;
+        int x = 2 + k * 4 + (int)(h & 3), e = t - abs(x - width / 2) * 900 / width - n * 330 - (int)(h >> 2) * 3;
+        if (e < 0) continue;
+        int rise = e * (30 + (int)(h & 15)) / 1000 + e * e / 160000;
+        int y = sand_top(v->bottom, x) - 2 - rise, r = rise < 14 ? 0 : rise < 44 + (int)(h & 31) ? 1 : 2;
+        x += rnd(swing((uint32_t)e + h * 9, 900 + (h & 63) * 6, 2)) - v->ox;
+        if (y < v->top + 3) continue;
+        if (!r) { put(v, x, y, v->ink); continue; }
+        span_rect(v, x - r - 1, y - r, 2 * r + 3, 2 * r + 1, !v->ink); span_rect(v, x - r, y - r - 1, 2 * r + 1, 2 * r + 3, !v->ink);
+        for (int d = 1 - r; d < r; ++d) { put(v, x + d, y - r, v->ink); put(v, x + d, y + r, v->ink); put(v, x - r, y + d, v->ink); put(v, x + r, y + d, v->ink); }
+        if (r == 1) put(v, x, y, !v->ink); else put(v, x - 1, y - 1, v->ink);
+    }
+}
+/* A shoal pours in as a ribbon, closes into a turning ball and pours out at the far side. */
+static void bait_ball(const struct view *v, const struct flan_act *a, int width, int t) {
+    enum { FISH = 104, SPREAD = 1500 };
+    int dir = a->seed & 1 ? -1 : 1, centre_y = v->top + 50, big = width > 68 ? 31 : 25;
+    int span = a->length - SPREAD, ball = act_held(t - 500, 1700, a->length - 900, 1500);
+    /* The ball breathes: taller, then wider, as if something circled it. */
+    int breath = fd_sin(t * 256 / 2600) * 5 / 256;
+    for (int depth = 0; depth < 2; ++depth) for (int i = 0; i < FISH; ++i) {
+        int u = t - (i * 37 % FISH) * SPREAD / FISH * (256 - ball) / 256;
+        if (u < 0 || u > span) continue;
+        int third = span * 3 / 10, half = width / 2 + 10;
+        int x = u < third ? -10 + half * fd_sin(u * 64 / third) / 256
+            : u > span - third ? width / 2 + half * (256 - fd_sin(64 + (u - span + third) * 64 / third)) / 256 : width / 2;
+        /* Even places on a sphere, all turning the same way; the inner ones a little ahead. */
+        int up = (2 * i + 1) * 256 / FISH - 256, ring = fd_sin(64 - abs(up) * 50 / 256) - abs(up) / 5, shell = i % 4 ? 256 : 160;
+        int angle = i * 99 + t * (i % 4 ? 22 : 28) / 256, sine = fd_sin(angle);
+        if ((sine >= 0) != depth) continue;
+        int way = (u < third || u > span - third) && ball < 190 ? dir : sine >= 0 ? -1 : 1;
+        x = dir > 0 ? x : width - x;
+        x += fd_sin(angle + 64) * ring / 256 * (big + breath) / 256 * shell / 256 * ball / 256;
+        int y = centre_y + up * (big - breath) / 256 * shell / 256 * (80 + ball * 176 / 256) / 256 + sine * 4 * ball / 65536;
+        y += fd_sin(u / 7 + i) * 4 * (256 - ball) / 65536;
+        x -= v->ox;
+        put(v, x, y, v->ink); put(v, x + way, y, v->ink); put(v, x - way, y, v->ink);
+        if (depth) { put(v, x, y + 1, v->ink); put(v, x - 2 * way, y - 1, v->ink); put(v, x - 2 * way, y + 1, v->ink); }
+    }
+}
+/* A manta ray, from above and one side: both wings lift together, their tips behind the beat. */
+static void manta(const struct view *v, const struct flan_act *a, int width, int t) {
+    int dir = a->seed & 1 ? -1 : 1, half = width > 68 ? 29 : 23, run = width + half * 3 + 12;
+    int x = -half * 5 / 8 + run * t / a->length, y = v->top + 46 + rnd(swing((uint32_t)t, 4400, 5)), beat = t * 256 / 2300;
+    for (int wing = -1; wing <= 1; wing += 2) for (int pass = 0; pass < 2; ++pass) for (int i = 0; i <= 80; ++i) {
+        int w = i * 256 / 80, out = w * w / 256, lift = fd_sin(beat - w / 6) * out / 256;
+        /* Swept leading edge, hollow trailing edge, a pointed tip. */
+        int lead = half * (170 - w * 60 / 256 - out * 150 / 256) / 256, trail = half * (-150 + w * 110 / 256 - out * 60 / 256) / 256;
+        if (w < 40) { lead += half * (40 - w) / 400; trail -= half * (40 - w) / 160; }
+        int yy = y + wing * half * w * 5 / 2048 - lift * half * 5 / 2048 + (wing < 0 ? 0 : 1);
+        for (int c = trail - !pass; c <= lead + !pass; ++c) for (int e = -!pass; e <= !pass; ++e) {
+            int ink = pass ? v->ink : !v->ink;
+            /* The belly's gills and the paler hem of the far wing. */
+            if (pass && wing > 0 && w > 44 && w < 92 && c > 0 && c < half / 2 && c % 3 == 1) ink = !ink;
+            if (pass && c <= trail + 1 + half * (256 - w) / 1400 && w > 60 && ((c + yy) & 1)) ink = !ink;
+            put(v, (dir > 0 ? x + c : width - x - c) - v->ox, yy + e, ink);
+        }
+    }
+    /* The two horns it steers the water with, an eye, and the long tail. */
+    int nose = half * 190 / 256;
+    for (int k = 0; k < 6; ++k) for (int h = -1; h <= 1; h += 2) {
+        int X = x + nose - 1 + k, Y = y + h * (half / 8 + 1) - (h > 0 ? k / 4 : -k / 4);
+        for (int e = -1; e <= 1; ++e) put(v, (dir > 0 ? X : width - X) - v->ox, Y + e, e && k < 5 ? v->ink : e ? !v->ink : v->ink);
+    }
+    put(v, (dir > 0 ? x + nose - 4 : width - x - nose + 4) - v->ox, y + half / 8 + 1, !v->ink);
+    for (int k = 0; k < half + 8; ++k) {
+        int X = x - half * 160 / 256 - k, Y = y + fd_sin(beat - k * 4) * k / 2600 - k / 12;
+        for (int e = -1; e <= 1; ++e) put(v, (dir > 0 ? X : width - X) - v->ox, Y + e, e ? !v->ink : v->ink);
+    }
+}
+/* Rain on the tidal pool of the archived otters: a drop falls in from above and its ring opens. */
+void flan_pool_acts(uint8_t *p, const struct flan_input *s, const struct flan_duo *duo, uint32_t now) {
+    struct view v = {.p = p, .ox = act_left(s), .top = FLAN_HEADER_ROWS, .bottom = FLAN_CONTENT_END, .ink = s->dark};
+    int width = act_width(s), drops = width * 3 / 4;
+    for (int i = 0; duo && i < FLAN_ACTS; ++i) {
+        const struct flan_act *a = &duo->acts[i];
+        int t = a->length && !a->hollow ? flan_act_age(a, now) : -1;
+        for (int k = 0; t >= 0 && k < drops; ++k) {
+            unsigned h = (unsigned)(k * 167 + 59 + a->seed) * 2654435761u;
+            h ^= h >> 15; h *= 0x85ebca6bu; h ^= h >> 13;
+            int old = t - k * (a->length - 900) / drops - (int)(h & 63);
+            if (old < 0 || old >= 900) continue;
+            int x = 4 + (int)(h >> 6 & 1023) * (width - 8) / 1024 - v.ox, y = 36 + (int)(h >> 16 & 1023) * 112 / 1024;
+            if (old < 130) { span_rect(&v, x, y - 9 + old / 20, 1, 4, v.ink); continue; }
+            int r = 2 + (old - 130) / 85;
+            for (int e = 0; e < 256; e += old < 520 ? 5 : 16)
+                put(&v, x + rnd(fd_sin(e + 64) * r), y + rnd(fd_sin(e) * r * 5 / 8), v.ink);
+            if (old < 300) put(&v, x, y - 1 - (old - 130) / 60, v.ink);
+        }
+    }
+}
+void flan_aquarium_acts(uint8_t *p, const struct flan_input *s, const struct flan_duo *duo, uint32_t now, int bottom) {
+    struct view v = {.p = p, .ox = act_left(s), .top = FLAN_HEADER_ROWS, .bottom = bottom, .ink = s->dark, .dark = s->dark};
+    const struct flan_act *a; int width = act_width(s), t;
+    if ((t = act_age(duo, 1, now, &a)) >= 0) bait_ball(&v, a, width, t);
+    if ((t = act_age(duo, 2, now, &a)) >= 0) manta(&v, a, width, t);
+    if ((t = act_age(duo, 0, now, &a)) >= 0) air_curtain(&v, width, t);
 }

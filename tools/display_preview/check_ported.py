@@ -195,7 +195,12 @@ from firmware_inputs import verify_attestation
 # shoreline and packed underwater scenery.
 # Flash 538,468 / 491,008 (+1,532 / +1,500), RAM unchanged at 65,872 / 49,004.
 # Right delta 228,468 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 228_744
+# 2026-12-16. Each design answers the toss key with acts of its own (88 in
+# all), the Void, and pets that play them along one path. The 48 shared
+# visitors, their relays and their atlas are gone.
+# Flash 572,824 / 525,200 (+34,356 / +34,192), RAM 65,888 / 49,020 (+16).
+# Right delta 262,660 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 262_936
 
 
 def resources(path, nm):

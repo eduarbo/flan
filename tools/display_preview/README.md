@@ -262,7 +262,7 @@ marks a latched layer.
 | MAGI | The left instrument shows the layer, mode number, WPM and eight meter segments. The right plots the last minute with its peak, average and key count. |
 | Vida | All 40 rows remain visible above the generation or population readout. Seeding, Conway rules and persistence use the existing world. |
 | Sonar | A local strike starts a 700 ms echo at its key position. Subsequent strikes can start the next echo after the current one fades. The left trace follows WPM. In a pair the lower wave and ticks use one 136-pixel scale. |
-| Topografía | Each panel has its own elliptical summit. Both summits share a clock and blend over 16 columns per side. Contours continue behind the layer and WPM plates. Palo adds expanding rings. |
+| Topografía | Each panel has its own elliptical summit. Both summits share a clock and blend over 16 columns per side. Contours continue behind the layer and WPM plates. |
 | Plasma | Typing adds a local pulse to three moving drops. The pulse subsides as typing stops. The left speed readout stays above the drops. |
 | Nutria | Fixed overhead view of a tidal pool. The otter floats on its back inside broken rings. To forage its body sinks until only the head stands out of the water; it looks, ducks, and swims below as an outline. Rings open where it surfaces head first, it looks both ways and lies back to open the shell on its chest stone. In a pair one otter crosses between adjacent viewports. On one panel the dive and bubbles turn four pixels farther in, leaving room for the flippers. A hunt finishes before another can start. |
 | Nutria · Retrato | A close overhead camera follows the face and forepaws on the surface and pulls back on the dive. |
@@ -516,50 +516,33 @@ message took to arrive: the quickest message sets it (`flan_clock_offset`).
   the left hand's typing, and stays awake while the left half reports use.
 - **Surprise.** `flan,display-toss` (node `dtoss`, binding `&toss`), compiled
   only when a key is bound to it, on the left half. The shared timestamp,
-  hand counters and serial select from 48 sprites in six tiers. Each design
-  responds locally. Games draw the extra effect only below the playing area.
-  No new periodic timer or persistent setting is used.
-  In a panorama the pet can cross the seam. When designs differ, each pet
-  plays on its own 68-pixel stage. The 48 objects select 13 routines. The
-  same key during the first 1,200 ms opens two portals. From 1,200 through
-  2,199 ms it fuses the two prizes in a firework. From 2,200 through 3,199 ms
-  a saucer takes the previous prize. At 3,200 ms the next draw stands alone.
-  A third tap within 3,200 ms of the second sends the prize across the
-  seam and back with the selected guest. Before 2,350 ms of flight, tap
-  once for a companion and twice for a pair. A third tap merges the pair
-  on an open route or lights a star in a narrow route. The portal brings
-  an axolotl, fireworks a bat and the saucer an octopus. Extra taps cycle
-  through one to three sparks. Each companion keeps its entrance time.
-  Assists preserve the prize, trajectory and original deadline. The eyes
-  track the moving prize and water releases bubbles where it passed.
-  When the arrow lights up (2,350–3,199 ms), tap to return the prize.
-  An early catch finishes the old arc and landing before the next serve.
-  Each catch rotates the guest. Three catches bring a crown and a star shower.
-  A serial gap or timeout starts over. New draws avoid the last silhouette
-  within the selected tier. The extra state fits the 76-byte duo structure
-  without growing the shared packet.
-  Airborne poses, strides, prizes and the shadow use the trail at row 119.
-  Crumbs attract birds, a carrot sprouts and a puppy comes for the hot dog.
-  The Displays step has a test button with a countdown and a cue for the
-  next tap. It sends preview events without editing the bindings.
+  hand counters and serial choose one act of the design on screen
+  (`flan_toss_act` in `duo.c`, with the length of each act in `act_ms`).
+  Most designs have their own three, drawn with their own scenery: rockets, a UFO
+  and an eclipse in Callejón, a manta ray in Acuario, a vote in MAGI. Two
+  consecutive serials never choose the same one. Up to four acts overlap. In
+  a burst, one still under way gives way to the design's short act. No new
+  periodic timer or persistent setting is used, and the shared packet does
+  not grow.
+  With the same design on both halves an act is one 136-pixel scene. With
+  different ones each half plays its own on 68 pixels. Games answer only in
+  the strip below the playing area.
+- **The Void.** About one press in five (`flan_toss_voids`) brings the Void
+  instead, after the one in r/place: a black growth that starts at a point,
+  spreads by roots, coils or a lattice, eats the picture and gives it back in
+  9 s (`void-act.h`). It never comes twice in a row or over a game.
+- **Pets, 3D and Fractals** finish what they are doing. One more press waits
+  its turn, and the pet shows a heart to say it heard. A pet starts each act
+  from where it stands and ends it at home, along one eased path.
+- **Life** receives a known pattern as ordinary cells. The usual rules
+  carry on from there.
 
-  Run `python3 -B tools/display_preview/motion_samples.py --mascotas` after
-  building the native companions previews. The 8 fps video in
-  `build/display-preview/mascotas.mp4` puts Luna and Conejito above Ninja
-  Frog and a mixed Conejito/Frog pair. It uses 20 real event timestamps.
-  Check for 556 decoded frames at 828 × 972 with
-  `ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,nb_read_frames build/display-preview/mascotas.mp4`.
-  The last three pairs of presses show the timing windows. The same command
-  records `build/display-preview/relevos.mp4` at the same size and rate.
-  Check for 269 decoded frames with the command above and that filename.
-  Three triples exercise the portal, fireworks and UFO. Four single taps
-  then show the carrot, bread, hot dog and flan.
-  `build/display-preview/devoluciones.mp4` runs for 222 frames at 1380 × 800
-  and 8 fps. The two takes show three catches each. First come Bunny/Frog
-  and Luna/Luna, then Frog/Aquarium and Luna/Eyes. Use the same ffprobe
-  command with this filename to validate the size and decoded frame count.
+  Run `python3 -B tools/display_preview/motion_samples.py --sorpresas` to film
+  every act with the firmware's own C: `build/display-preview/sorpresas.mp4`,
+  8 fps, paired, each half alone beside it, light above dark.
+  `act_reel.c` looks for a press that brings each act, so nothing is forced.
   The sanitizer checks above
-  cover all objects, both directions, clock wrap, lost serials, HUD and games.
+  cover every act, both directions, clock wrap, lost serials, HUD and games.
   The tests use the original sprite sheets and the firmware renderer.
 
 **Vida** (`life.h`) is a world that lasts: Conway's rule for a whole row at
@@ -1410,7 +1393,7 @@ silhouette. The pursuit now accounts for both axes and drift. The final rush
 fills the scene before residents leave. The 4-pixel/125 ms and full-occlusion
 checks run for both the original 145-row limit and the full 160 rows.
 A summoned school now joins the tank before the shark and the WPM label.
-`test_ported.c` compares the covered frame with and without every prize,
+`test_ported.c` compares the covered frame with and without every act,
 on both panels and polarities. It also checks the left sonar trace at
 60–255 WPM against the radius of the outer ring.
 
@@ -1422,7 +1405,7 @@ Use `--fractales` with FFmpeg to record `fractales.mp4`, a one-minute
 paired Julia dive. Three simulated action presses at frames 125, 240 and
 363 advance through the four routes. Capture at 8 fps and enlarge the
 136 × 160 pixels fivefold by nearest neighbor.
-Use `--barrio` to capture the street and surprise samples at 8 fps. The native
+Use `--barrio` to capture the street samples at 8 fps. The native
 pair walks at 60 WPM for 88 s in `barrio-paseo.gif` (day beside night).
 `barrio-escenas.png` shows twelve moments from the same walk.
 `barrio-orilla.gif` joins six seconds of fishing on the panga and eight
@@ -1431,9 +1414,7 @@ keeps the end of the canal in view through the last pier piling.
 `barrio-pesca.gif` enlarges the native pixels 2× for an eight-second view
 of the catch as typing slows from 60 to 6 WPM.
 `barrio-cruce.gif` slows to 36 WPM to compare the rail crossing on two
-panels and one. `barrio-sorpresas.gif` compares the pair with one panel beside a different
-design. Selected press times exercise nine outcomes using the normal draw.
-The four gray columns separate samples and aren't part of the displays.
+panels and one. The gray columns separate samples and aren't part of the displays.
 
 For a continuous run, use `python3 -B tools/display_preview/motion_samples.py --recorrido`
 with FFmpeg and libx264. The 8 fps videos `barrio-60ppm.mp4` (150 s) and
@@ -1444,47 +1425,14 @@ between the two status bands for freezes and changes of half a view or more.
 Use the reported peak frames for visual inspection.
 
 `test_barrio.c` checks ten zones per shuffle, three separated encounters per
-block of 6–10 lots, both themes and widths, reentry and rest. It also checks
-that the surprise piñata and the start of the candy shower stay on one panel.
-The 48 visitor tracks must be distinct with the street removed at each
-width and polarity. Mirrored variants count as separate tracks. The first
-and last millisecond must leave a patterned framebuffer untouched.
-The variety checks use the drawing path of each design. `test_surprise.c`
-compares 48 overlay tracks in each of 24 general scenes. Its 18,944 endpoint
-checks include secondary visitors on the two coasts for draws 32–47.
-`test_barrio.c` checks 48 visits on the Mexican street and 48 shoal paths
-per coast against the water boundaries before boats and scenery occlude them.
-For the remaining six designs, `test_surprise.c` compares the entire scene
-at identical timestamps, changing only the prize or dial. Each pet has 48
-object sequences across 13 shared routines. Eyes has two speeds, with an
-optional blink on the right. Solids and fractals have four choices each.
-Different speeds, directions or formations count as separate sequences.
+block of 6–10 lots, both themes and widths, reentry and rest.
+`test_surprise.c` covers the toss key in the 33 slots: how often each act and
+the Void come, that no two neighbors repeat, bursts of presses, queues and
+hearts, the two halves of a pair at the join, that each act answers on every
+half within 0.9 s, stays out of the header and of the games' field, and
+leaves the scene exactly as it would have been.
 `test_game_display.c` checks that the new brick rows assemble behind the
 descending ball in the Rebote demo at both widths.
-
-For a 42 s contact sheet of all 48 visitors, run from the project root in
-Bash or Zsh. Each column uses the same native projection twice, first on
-black, then over the moving street. The labels count from 01, the test IDs
-from zero. The host program bypasses the random draw and the HUD. Verify
-336 frames at 1668 × 846. Step through the two rows together to check
-contrast, crossings and departures.
-
-```sh
-(
-  set -eu
-  work=$(mktemp -d)
-  trap 'python3 -B -c "import pathlib,sys; p=pathlib.Path(sys.argv[1]); (p/\"reel\").unlink(missing_ok=True); p.rmdir()" "$work"' EXIT
-  out=build/display-preview/movimiento
-  mkdir -p "$out"
-  clang -std=c11 -O2 -Ifirmware/display tools/display_preview/barrio_reel.c \
-    firmware/display/{panoramas,drawing,assets}.c -o "$work/reel"
-  "$work/reel" | ffmpeg -loglevel error -f rawvideo -pix_fmt gray -s 556x282 \
-    -framerate 8 -i - -vf scale=1668:846:flags=neighbor -c:v libx264 -threads 2 \
-    -crf 13 -pix_fmt yuv420p -movflags +faststart -y "$out/barrio-48.mp4"
-  ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,duration \
-    "$out/barrio-48.mp4"
-)
-```
 
 The court test follows the two posts and crossbar at three distances along
 the sidewalk. The final open lot places the net behind the goal line. The
@@ -1729,7 +1677,7 @@ with matching native hashes and timestamp qualifies. A failed run preserves
 the previous dated HTML and reports the failure in JSON. The negative tests
 exercise missing slots, duplicates, swapped neighbors, a missing comparison
 and a suppressed second press on the right. Two more reject a reordered
-timeline and a shortened Rebote with no change in total frames.
+timeline and a shortened Rebote with no change in total frames. Each recording lasts 21 s, enough for two whole acts.
 The 528 checks cover both
 presses, hands, contrasts and layouts across 33 slots, including three
 legacy slots. The separate C tests above measure variety.
@@ -1811,7 +1759,6 @@ the wings in front of the crescent and sun. Check the butterfly behind
 Conejito's ear at 18–19 s and the dragonfly above Ninja Frog at 29.5 s.
 `test_seam.c` checks 4,838 visitor positions and the silhouettes of all
 three pets. Follow the sparks across Plasma at 60.625–61.375 s.
-`test_surprise.c` checks all three flight heights on a solid background.
 
 In Acuario, follow the crab past the coral and anemone at 0–2 and
 10–15 s. Look for water between the kelp and the seahorse at 6–8 s
@@ -1825,7 +1772,7 @@ The test follows 12,448 grain positions. The crumbs keep their outlines
 as they fall and the legs pass in front of the uneaten ones.
 In Canales and Paraíso, follow both schools of fish across the reflections
 at 49 and 56–57 s. `test_barrio.c` compares the fins and tails on
-clear and solid backgrounds along all 48 routes for each coast.
+clear and solid backgrounds along the routes of each coast.
 
 Use `integral/motion.json` for the trajectory statistics. Each version
 must have the same 66 combinations in order, covering 36,384 pairs.
@@ -1835,22 +1782,9 @@ to idle. If a defect needs a change, regenerate the recording and review
 the entire set again. A counter or matching digest cannot certify the artwork.
 The companion `integral/palo.html` isolates the command at constant input.
 
-To inspect rapid taps, step through 55.000–58.750 s. Check the tether and
-both gate openings in the three pet scenes, the piñata and the ball in
-Callejón mexicano, the two formations under the bridge and the lower arcade
-strip. `test_surprise.c` compares the previous image projected at the same
-instant with the new one, including the portal where appropriate. It covers
-nine tap intervals or pairs of intervals across 27 overlays. The pet tests
-use 25 tap times at 125 ms intervals up to 3,125 ms. They compare the
-handoff from the gates to the relay in 1,200 poses. They also check
-46,336 rabbit poses for overlap with the ears and compare the return at
-the exact instant of 7,392 catches, across all six routes and clock wrap.
-In Luna with Conejito, follow the first axolotl at 57.375 and 57.750 s.
-Check its exit at 59.125 s and the departing saucer at 64.375 s. In Ramiel
-with Plasma the bottom of the disc should remain round past 63 s.
-The tests compare 4,536 assist frames at identical timestamps, 4,032
-landings over solid ink, 3,072 poses over the bottom strip and 2,640
-mixed frames at the lower edge of the game and pinball tables.
+To inspect rapid taps, step through 55.000–58.750 s. Each press adds its act
+to those in progress and the scene continues underneath. Pets finish first
+and show a heart.
 In Callejón mexicano read COPIAS at 3 s, CHURROS at 10 s and TACOS at
 18 s. Between a distant pattern and the full-size lettering, use native
 3 × 5 letters. Check all nine names and their margins in 424 views in

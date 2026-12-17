@@ -35,42 +35,42 @@ MASK = int.from_bytes((bytes(2) + bytes([255]) * 14 + bytes([15]) + bytes(3)) * 
 TAPS = (384, 412, 440, 446, 452, 456, 459, 462, 473, 494, 515)
 
 
-# One expected response per stable firmware slot. Check names against the
+# What the key can bring to each stable firmware slot. Check names against the
 # exported catalog too: the two entries called Nutria have different IDs.
 ACTIONS = (
-    ("BONGO", "Bongo Cat", "Cruzan notas y pelotas en fila."),
-    ("FIELD", "Ramiel", "Cruza una formación, un satélite o un cohete."),
-    ("LUNA", "Luna", "Persigue un objeto y ejecuta una de las 13 rutinas compartidas."),
-    ("MAGI", "MAGI", "Se encienden barras rítmicas en el borde inferior."),
-    ("BUNNY", "Conejito", "Interactúa con un objeto mediante una de las 13 rutinas compartidas."),
-    ("LIFE", "Vida", "Pasan planeadores por encima de la colonia."),
-    ("FROG", "Ninja Frog", "Reacciona a un objeto con una de las 13 rutinas compartidas."),
-    ("SONAR", "Sonar", "Salen tres pulsos que se deshacen en arcos."),
-    ("TOPO", "Topografía", "Se expanden ondas sobre las curvas de nivel."),
-    ("OTTER", "Nutria", "Cruza un pez, un corazón, una estrella o una medusa bajo la nutria."),
-    ("AQUARIUM", "Acuario", "Visita de una medusa o un cardumen dentro del tanque."),
-    ("PLASMA", "Plasma", "Cinco círculos orbitan sobre el campo."),
-    ("EYES", "Ojos", "La mirada gira a dos velocidades posibles. La derecha también puede parpadear."),
-    ("SEESAW", "Balanza", "Un objeto describe un arco sobre los platos."),
-    ("HEAT", "Mapa de calor", "Una ola de barras recorre el mapa."),
-    ("CITY", "Ciudad", "Una formación, un satélite o un cohete sobrevuela la ciudad."),
-    ("SOLID", "3D", "Cambia entre Flan, teseracto, toroide y Möbius."),
-    ("OTTER_PORTRAIT", "Nutria · Retrato", "Pasa un visitante con una estela de burbujas."),
-    ("OTTER_FAMILY", "Nutria · Madre y cría", "Pasa un visitante con una estela de burbujas."),
-    ("ORBIT", "Órbita", "Pasa una formación, un satélite o un cohete."),
-    ("FOREST", "Bosque", "Cruzan mariposas y luciérnagas entre los árboles."),
-    ("EXPRESS", "Expreso", "Sobrevuela un globo con café, una bandada o un avión."),
-    ("ABYSS", "Abismo", "Asciende un kraken o cruza un cardumen."),
-    ("NUTRIA", "Nutria", "Cruza un pez, un corazón, una estrella o una medusa con su estela."),
-    ("CANALS", "Canales", "Cruzan rayas o peces bajo los barcos del canal."),
-    ("PARADISE", "Paraíso", "Peces o rayas nadan cerca de la orilla."),
-    ("SNAKE", "Snake", "Una serpiente come en la franja inferior."),
-    ("ARKANOID", "Rebote", "Una pelota rebota entre ladrillos en la franja inferior."),
-    ("PONG", "Pong", "Una pala sigue la pelota en la franja inferior."),
-    ("ALLEY", "Callejón", "Cruza un globo, una bandada o un avión sobre la calle."),
-    ("RIDE", "Viaje en bici", "Sobrevuela la ruta un globo, una bandada o un avión."),
-    ("ALLEY_MX", "Callejón mexicano", "Llega una visita al barrio, como la piñata con dulces."),
-    ("FRACTALS", "Fractales", "Cambia el recorrido de zoom entre cuatro rutas de Julia."),
+    ("BONGO", "Bongo Cat", "Teclea hasta el TILT, pelotea con el pinball o toca con MULTIBALL."),
+    ("FIELD", "Ramiel", "Campo AT, rifle de positrones o explosiones en cruz."),
+    ("LUNA", "Luna", "Pelota, mariposa en la nariz o nieve. Un corazón si está ocupada."),
+    ("MAGI", "MAGI", "Panal, votación de las tres computadoras o sincronía."),
+    ("BUNNY", "Conejito", "Zanahoria, diente de león o nube con flores. Un corazón si está ocupado."),
+    ("LIFE", "Vida", "Nace un patrón conocido dentro de la colonia."),
+    ("FROG", "Ninja Frog", "Mosca, sustitución por un tronco o corte de bambú. Un corazón si está ocupada."),
+    ("SONAR", "Sonar", "Responde un cardumen, o una sola pantalla descubre ballena o submarino."),
+    ("TOPO", "Topografía", "Temblor, relieve en pie o marea con velero."),
+    ("OTTER", "Nutria", "Lluvia sobre el agua."),
+    ("AQUARIUM", "Acuario", "Cortina de aire, cardumen o mantarraya."),
+    ("PLASMA", "Plasma", "Remolino, estallido o corazón."),
+    ("EYES", "Ojos", "Susto, mosca o hipnosis."),
+    ("SEESAW", "Balanza", "Pájaro, dos ranas o equilibrista."),
+    ("HEAT", "Mapa de calor", "Onda, gusano de luz o ecualizador."),
+    ("CITY", "Ciudad", "Señal en el cielo, apagón o visita gigante."),
+    ("SOLID", "3D", "La figura se pliega en la siguiente."),
+    ("OTTER_PORTRAIT", "Nutria · Retrato", "Lluvia sobre el agua."),
+    ("OTTER_FAMILY", "Nutria · Madre y cría", "Lluvia sobre el agua."),
+    ("ORBIT", "Órbita", "Estrellas fugaces, lanzamiento o llamada contestada."),
+    ("FOREST", "Bosque", "Ráfaga, ciervo viejo o cárabo."),
+    ("EXPRESS", "Expreso", "Otro tren, túnel o aguacero."),
+    ("ABYSS", "Abismo", "Plancton, ojo o submarino."),
+    ("NUTRIA", "Nutria", "Lluvia, tortuga o pata con patitos."),
+    ("CANALS", "Canales", "Fuegos, farolillos o palomas del reloj."),
+    ("PARADISE", "Paraíso", "Pelícanos, ballena o tortugas."),
+    ("SNAKE", "Snake", "En la franja inferior: luces, persecución o ficha."),
+    ("ARKANOID", "Rebote", "En la franja inferior: luces, marcianos o ficha."),
+    ("PONG", "Pong", "En la franja inferior: luces, ola del estadio o ficha."),
+    ("ALLEY", "Callejón", "Cohetes, ovni o eclipse."),
+    ("RIDE", "Viaje en bici", "Hongos, vuelo o todo se derrite."),
+    ("ALLEY_MX", "Callejón mexicano", "Cohetes, ovni, eclipse o alguien del barrio."),
+    ("FRACTALS", "Fractales", "Se abre otra ruta en espiral."),
 )
 
 
@@ -238,9 +238,10 @@ def capture(folder, selected=IDS):
 
 
 # Three independent replays. Compare 1 vs 0 and 2 vs 1 at identical times.
-# Preserve 3.25 s after the last press so actions crossing the seam can finish.
+# Keep both answers whole: the longest act lasts 11 s, and a pet plays the second
+# one after the first.
 PRESSES = (8, 14)
-LENGTH = PRESSES[-1] + 27
+LENGTH = 168
 SIDES = ("left", "right")
 
 

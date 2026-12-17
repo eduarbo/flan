@@ -68,6 +68,49 @@ static void sow(struct flan_world *w, unsigned hand, unsigned index) {
     }
     ++w->writes;
 }
+/* Rows with their first cell in the highest of `w` bits. */
+static const uint64_t ten[] = {0x3ff};
+static const uint64_t fleet[] = {0x480, 0x40, 0x440, 0x3c0, 0x0, 0x0, 0x18, 0x42, 0x1, 0x41, 0x3f, 0x0, 0x0, 0x480, 0x40, 0x440, 0x3c0};
+static const uint64_t galaxy[] = {0x1fb, 0x1fb, 0x3, 0x183, 0x183, 0x183, 0x180, 0x1bf, 0x1bf};
+static const uint64_t gun[] = {0x800, 0x2800, 0xc0c003, 0x110c003, 0xc0208c000, 0xc022c2800, 0x2080800, 0x1100000, 0xc00000};
+static const uint64_t seven[] = {0x7, 0x0, 0x2, 0x0, 0x7};
+/* And how far around, ahead of a fleet too, the ground is cleared for it. */
+static const struct { const uint64_t *rows; uint8_t w, h, around, ahead, above; } patterns[] = {
+    {ten, 10, 1, 6, 6, 8}, {fleet, 11, 17, 3, 12, 3}, {galaxy, 9, 9, 6, 6, 6}, {gun, 36, 9, 4, 4, 6}, {seven, 3, 5, 8, 8, 7}};
+/* Where a pattern stands follows from the message that brought it, in the lands then shown. */
+static void stand(unsigned pattern, unsigned flags, struct flan_omen *o) {
+    unsigned place = pattern >> 2 & 31;
+    bool both = (flags & (FLAN_LIFE_LEFT | FLAN_LIFE_RIGHT)) == (FLAN_LIFE_LEFT | FLAN_LIFE_RIGHT);
+    unsigned kind = pattern & 3, land = both ? place & 1 : !(flags & FLAN_LIFE_LEFT);
+    if (kind == 3 && !both) kind = 4;
+    o->rows = patterns[kind].rows; o->w = patterns[kind].w; o->h = patterns[kind].h;
+    int x = (int)(22 * land) + 11 + (int)(place >> 1) % 5 - 2, y = 11 + (int)(place >> 3) * 3;
+    if (kind == 1) x = both ? 6 : (int)(22 * land) + 6;
+    if (kind == 3) { x = 22; y = 8; }
+    int from = both ? 0 : (int)(22 * land), to = both ? 43 : from + 21;
+    o->x = (int8_t)(x - o->w / 2); o->y = (int8_t)(y - o->h / 2);
+    o->left = (int8_t)fd_clamp(o->x - patterns[kind].around, from, to);
+    o->right = (int8_t)fd_clamp(o->x + o->w - 1 + patterns[kind].ahead, from, to);
+    o->top = (int8_t)fd_clamp(o->y - patterns[kind].above, 0, 39);
+    o->bottom = (int8_t)fd_clamp(o->y + o->h - 1 + patterns[kind].above, 0, 39);
+}
+bool flan_world_omen(const struct flan_world *w, unsigned turn, struct flan_omen *o) {
+    const struct flan_turn *t = &w->turns[turn % 8];
+    if (!t->waiting || !t->pattern || !(t->flags & (FLAN_LIFE_LEFT | FLAN_LIFE_RIGHT))) return false;
+    stand(t->pattern, t->flags, o); o->tick = t->tick;
+    return true;
+}
+static void settle(struct flan_world *w, unsigned pattern) {
+    struct flan_omen o; stand(pattern, w->flags, &o);
+    uint64_t taken = ((1ull << (o.right - o.left + 1)) - 1) << (43 - o.right);
+    ++w->writes;
+    for (int y = o.top; y <= o.bottom; ++y) {
+        uint64_t row = row_get(w->cells, y) & ~taken;
+        if (y >= o.y && y < o.y + o.h) row |= o.rows[y - o.y] << (44 - o.x - o.w);
+        row_put(w->cells, y, row);
+    }
+    ++w->writes;
+}
 static uint32_t word(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 static void put_word(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24); }
 static uint32_t sum(const uint8_t *cells) {
@@ -96,7 +139,14 @@ void flan_world_hear(struct flan_world *w, const struct flan_sync *m, const uint
     struct flan_turn turn = {.tick = m->ms / FLAN_TICK_MS + FLAN_TURN_AHEAD, .flags = m->life, .waiting = true};
     if (!(m->life & FLAN_LIFE_HOLD)) for (int h = 0; h < 2; ++h) {
         unsigned from = before[h] & 1023, to = from + ((m->hand[h] - from) & 1023), gliders = to / FLAN_SOW_EVERY - from / FLAN_SOW_EVERY;
-        turn.sow[h] = (uint8_t)(gliders > 2 ? 2 : gliders);
+        turn.sow |= (uint8_t)((gliders > 2 ? 2 : gliders) << 4 * h);
+    }
+    /* A serial that comes while the world is being copied waits for the first message after. */
+    if (!w->toss) w->toss = (uint8_t)(m->toss + 1);
+    else if (!(m->life & FLAN_LIFE_HOLD) && w->toss != m->toss + 1) {
+        w->toss = (uint8_t)(m->toss + 1);
+        uint32_t hash = m->ms * 2654435761u;
+        if (!flan_toss_voids(m)) turn.pattern = (uint8_t)(0x80u | (hash >> 27) << 2 | (m->toss & 3u));
     }
     /* One that arrived after its tick takes effect at the next: the halves differ until a copy. */
     if (w->timed && !w->alone && (int32_t)(turn.tick - w->tick) <= 0) turn.tick = w->tick + 1;
@@ -132,7 +182,8 @@ bool flan_world_live(struct flan_world *w, uint32_t tick, bool left) {
         for (int i = 0; i < 8; ++i) { struct flan_turn *turn = &w->turns[(w->turn + i) % 8];
             if (!turn->waiting || (int32_t)(turn->tick - next) > 0) continue;
             w->flags = turn->flags; turn->waiting = false;
-            if (w->flags & (FLAN_LIFE_LEFT | FLAN_LIFE_RIGHT)) for (unsigned h = 0; h < 2; ++h) for (unsigned n = 0; n < turn->sow[h]; ++n) { sow(w, h, n); changed = true; }
+            if (w->flags & (FLAN_LIFE_LEFT | FLAN_LIFE_RIGHT)) for (unsigned h = 0; h < 2; ++h) for (unsigned n = 0; n < (turn->sow >> 4 * h & 15u); ++n) { sow(w, h, n); changed = true; }
+            if (turn->pattern && (w->flags & (FLAN_LIFE_LEFT | FLAN_LIFE_RIGHT))) { settle(w, turn->pattern); changed = true; }
         }
         if (flan_life_runs(w->flags) && (!(w->flags & FLAN_LIFE_REST) || next % 10 == 0)) { step(w); changed = true; }
         --budget;

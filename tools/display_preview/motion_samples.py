@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import argparse
 import base64
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -12,11 +13,6 @@ from render import png, portrait
 from serve import integer
 
 OUT = Path(__file__).resolve().parents[2] / 'build/display-preview'
-
-
-# Selected key timings select dog, balloons, piñata, fireworks, eyes, Snake,
-# cube, flood and saucer through the real draw in duo.c. No sprite overrides.
-PRESSES = (1367, 5122, 8874, 12602, 16497, 20195, 23995, 27954, 31842)
 
 
 def panel(workers, design, dark, i, scene=None, solo=False):
@@ -43,13 +39,6 @@ def panel(workers, design, dark, i, scene=None, solo=False):
         keys = max(0, i-8)*scene//96
         state.update(wpm=scene if i >= 8 else 0, keys=keys, paw=keys % 2,
                      handLeft=keys//2, handRight=(keys+1)//2)
-    if scene == 'sorpresas':
-        keys = i // 4
-        now = state['now']
-        taps = sum(t <= now for t in PRESSES)
-        sync = PRESSES[taps-1] if taps and now-PRESSES[taps-1] < 125 else now
-        state.update(keys=keys, wpm=24, paw=keys % 2, handLeft=keys//2, handRight=(keys+1)//2,
-                     syncMs=sync, toss=taps % 8)
     other = dict(state, design=0) if solo else state
     result = workers.render(dict(session=f'motion-{design}-{dark}-{int(solo)}', left=state, right=other), integer)
     left, right = (portrait(base64.b64decode(result[side]['frame'])) for side in ('left', 'right'))
@@ -66,64 +55,24 @@ def encode(raw, name, width, height, scale):
     (OUT/name).write_bytes(video.read_bytes())
 
 
-# Event timestamps on the central, in ms. The firmware draws the prizes
-# (including the egg) itself. The last six presses cover the three windows.
-PET_PRESSES = (602, 4222, 7854, 14056, 17665, 21273, 24889, 28490, 32092,
-               35703, 39323, 42923, 46674, 50313, 53918, 54607, 58210,
-               59739, 63346, 65727)
-
-
-# Three triples, then the carrot, bread, hot dog and flan. Use normal
-# event packets so this also exercises wrapping the 3-bit toss counter.
-RELAY_PRESSES = (625, 1375, 2250, 5875, 7375, 8250, 11875, 14375, 15250,
-                 18886, 22514, 26180, 29907)
-
-
-# A full streak. Each return comes 2,625 ms after launch and the
-# first three flights receive help. Invitations do not move the clock.
-RALLY_PRESSES = (625, 1375, 2250, 2750, 3125, 3625, 4875, 5500,
-                 5875, 6250, 7500, 8125, 8500, 8875, 10125)
-
-
-def mascotas(presses=PET_PRESSES, name='mascotas.mp4', pairs=((2, 2), (4, 4), (6, 6), (4, 6)),
-             sequential=False):
-    """Four native pairs. Show the rows together or one after the other."""
-    count = (presses[-1]+3800)//125
-    height, zoom = (160, 5) if sequential else (324, 3)
+def sorpresas():
+    """Every act of the toss key, light above dark, as act_reel.c draws it with the firmware's C."""
+    root = OUT.parents[1]
+    display = root/'firmware/display'
+    units = ('render', 'drawing', 'header', 'scenes', 'assets', 'duo', 'life', 'city', 'aquarium', 'solid',
+             'panoramas', 'otter_native', 'game_sync', 'game_runtime')
     with tempfile.TemporaryDirectory(prefix='flan-motion-') as tmp:
-        raw = Path(tmp)/'mascotas.gray'
-        workers = Workers()
-        try:
-            with raw.open('wb') as stream:
-                for frame in range(count*(2 if sequential else 1)):
-                    shot, i = divmod(frame, count)
-                    now = i*125
-                    taps = sum(t <= now for t in presses)
-                    sync = presses[taps-1] if taps and now-presses[taps-1] < 125 else now
-                    tiles = []
-                    for j, (left, right) in enumerate(pairs):
-                        if sequential and j//2 != shot:
-                            continue
-                        state = dict(battery=76, usb=0, ble=1, profile=0, bonded=1,
-                                     connected=1, layer=0, link=1, wpm=0, dark=int(j in (0, 2)),
-                                     active=1, keys=0, paw=0, now=now, shared=1, syncMs=sync,
-                                     lastKey=255, handLeft=0, handRight=0, toss=taps % 8)
-                        result = workers.render(dict(session=f'pet-{j}', left=dict(state, design=left),
-                                                     right=dict(state, design=right)), integer)
-                        l, r = (portrait(base64.b64decode(result[side]['frame']))
-                                for side in ('left', 'right'))
-                        tiles.append([a+b for a, b in zip(l, r)])
-                    for j in range(0, len(tiles), 2):
-                        if j:
-                            stream.write(bytes([112])*276*4)
-                        for a, b in zip(tiles[j], tiles[j+1]):
-                            stream.write(bytes(a+[112]*4+b))
-        finally:
-            workers.close()
-        frames = count*(2 if sequential else 1)
-        assert raw.stat().st_size == frames*276*height
-        encode(raw, name, 276, height, zoom)
-        print(name, frames, 'frames')
+        reel, raw = Path(tmp)/'reel', Path(tmp)/'sorpresas.gray'
+        subprocess.run([os.environ.get('CC', 'cc'), '-std=c11', '-O2', '-w', f'-I{display}',
+                        str(Path(__file__).with_name('act_reel.c')), *(str(display/f'{unit}.c') for unit in units),
+                        '-o', str(reel)], check=True)
+        width, height = map(int, subprocess.check_output([reel, '--size'], text=True).split('x'))
+        with raw.open('wb') as stream:
+            subprocess.run([reel], stdout=stream, check=True)
+        frames, rest = divmod(raw.stat().st_size, width*height)
+        assert frames and not rest
+        encode(raw, 'sorpresas.mp4', width, height, 2)
+        print('sorpresas.mp4', frames, 'frames')
 
 
 def fractales():
@@ -214,7 +163,7 @@ def capture(name, designs, start, count, scene=None, scale=3):
         frames, cards = [], []
         try:
             for i in range(start+count):
-                pairs = [panel(workers, design, dark, i, scene, solo=(scene in ('cruce', 'sorpresas') and dark))
+                pairs = [panel(workers, design, dark, i, scene, solo=(scene == 'cruce' and dark))
                          for design, dark in designs]
                 if i < start:
                     continue
@@ -235,15 +184,13 @@ def capture(name, designs, start, count, scene=None, scale=3):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--barrio', action='store_true', help='Capture native-resolution street and surprise samples')
+    parser.add_argument('--barrio', action='store_true', help='Capture native-resolution street samples')
     parser.add_argument('--recorrido', action='store_true', help='Record both street routes and widths at 60 and 150 WPM')
     parser.add_argument('--fractales', action='store_true', help='Record four linked fractal dives at 8 fps')
-    parser.add_argument('--mascotas', action='store_true', help='Record all three pets and the mixed pair')
+    parser.add_argument('--sorpresas', action='store_true', help='Film every act of the toss key')
     args = parser.parse_args()
-    if args.mascotas:
-        mascotas()
-        mascotas(RELAY_PRESSES, 'relevos.mp4', ((4, 6), (2, 2), (2, 4), (6, 10)))
-        mascotas(RALLY_PRESSES, 'devoluciones.mp4', ((4, 6), (2, 2), (6, 10), (2, 12)), sequential=True)
+    if args.sorpresas:
+        sorpresas()
         if not (args.fractales or args.recorrido or args.barrio):
             raise SystemExit
     if args.fractales:
@@ -259,7 +206,6 @@ if __name__ == '__main__':
         capture('barrio-paseo.gif', [(31, 0), (31, 1)], 8, 704, 'paseo', 1)
         capture('barrio-pesca.gif', [(31, 0), (31, 1)], 186, 64, 'pesca', 2)
         capture('barrio-cruce.gif', [(31, 0), (31, 1)], 465, 114, 'cruce', 1)
-        capture('barrio-sorpresas.gif', [(31, 0), (31, 1)], 8, 276, 'sorpresas', 1)
         raise SystemExit
     capture('barrio.gif', [(31, 0), (31, 1)], 8, 308)
     capture('fractales.gif', [(32, 1)], 0, 112)

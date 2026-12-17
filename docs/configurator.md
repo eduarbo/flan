@@ -274,7 +274,7 @@ pantallas; la página lo muestra igual en el par en vivo:
 - **Topografía:** curvas cerradas alrededor de una cumbre por ventana.
 - **Luna, Conejito y Ninja Frog:** con la misma mascota en las dos pantallas
   hay una sola. Descansa en la mitad que menos usas y cruza a la otra cuando
-  cambias de mano. Con **Lanzar sorpresa** sale a buscar un objeto al azar.
+  cambias de mano. Con **Lanzar sorpresa** hace una de sus tres rutinas.
 - **Acuario:** en las dos pantallas es un solo acuario: los animales
   cruzan de una a otra y se alimenta el lado de la mano que teclea.
 - **Vida:** en las dos pantallas, sus dos mundos son uno.
@@ -283,24 +283,43 @@ Con diseños distintos, cada pantalla compone su propia escena. El mapa de calor
 
 ### Lanzar sorpresa
 
-En el perfil Eduardo pulsa **CFG + Retroceso**. Puedes asignar la acción a otra tecla en el editor. Si ya habías asignado `toss`, se conserva. Cada pantalla interpreta la misma tirada según su vista. No se cambia tu lista de favoritos.
+En el perfil Eduardo pulsa **CFG + Retroceso**. Puedes asignar la acción a otra tecla en el editor. Si ya habías asignado `toss`, se conserva. No se cambia tu lista de favoritos.
 
-| Rareza | Peso sobre 256 | Objetos de las mascotas |
-|---|---:|---|
-| Común | 128 | Pelota, hueso, globo, zanahoria, pan, avión, nota, ovillo |
-| Poco común | 64 | Limón, taco, pez, dogo, chile, patín, maraca, dona |
-| Rara | 36 | Cascabel, fósil, corazón, hongo, café, cohete, cinta, luna |
-| Épica | 18 | Bola disco, llave, medusa, dado, flan, platillo, corona, vinilo |
-| Legendaria | 8 | Estrella, diente de dragón, ajolote, fantasma, volcán, satélite, máscara, portal |
-| Cósmica | 2 | Sol negro, huevo cósmico, kraken, cubo, cometa, singularidad, ojo, infinito |
+Ocurre algo propio de lo que esté en pantalla. Con el mismo diseño en las dos pantallas es una sola escena de lado a lado. Con diseños distintos, cada pantalla hace lo suyo. Dos pulsaciones seguidas nunca repiten.
 
-Los destellos sobre la mascota indican el nivel, de uno a seis. Otro toque vuelve a lanzar desde su posición actual. Un taco atrae perros y en las tiradas épicas puede cruzar una serpiente. En las cósmicas aparece el kraken con una órbita de objetos.
+| Diseño | Qué puede pasar |
+|---|---|
+| Bongo Cat | Teclea con furia hasta el TILT, se pelotea una bola con el pinball o toca con lentes oscuros mientras sale el MULTIBALL |
+| Ramiel | Un Campo AT, el disparo del rifle de positrones con la ciudad a oscuras, o explosiones en cruz |
+| Luna | Persigue la pelota, una mariposa se le posa en la nariz y estornuda, o nieva y se sacude |
+| Conejito | Arranca una zanahoria, sopla un diente de león o lo sigue una nube que deja flores |
+| Ninja Frog | Atrapa una mosca, esquiva un shuriken con un tronco en su lugar o corta bambú |
+| MAGI | Se cierra el panal, votan las tres computadoras o se sincronizan tres señales |
+| Vida | Aparece un patrón conocido que la colonia podría formar sola y sigue con las reglas de siempre |
+| Sonar | Responde un cardumen, o los dos radares se unen y descubren una ballena o un submarino |
+| Topografía | Tiembla, el mapa se levanta y se ve como cordillera, o sube la marea y pasa un velero |
+| Acuario | Una cortina de burbujas, un cardumen que gira o una mantarraya |
+| Plasma | Las gotas hacen un remolino, se juntan y estallan, o forman un corazón que late |
+| Ojos | Se asustan, siguen a una mosca hasta quedar bizcos o caen hipnotizados |
+| Balanza | Se posa un pájaro, dos ranas se lanzan una a otra o cruza un equilibrista |
+| Mapa de calor | Una onda levanta las teclas, las recorre un gusano de luz o bailan como ecualizador |
+| Ciudad | La señal del gato en las nubes, un apagón que descubre la Vía Láctea o una visita gigante. De día, un avión escribe en el cielo y llueve hasta que sale el arcoíris |
+| 3D y Fractales | La figura se pliega en la siguiente. El fractal se abre en espiral sobre otra ruta |
+| Nutria | Llueve sobre el agua, pasa una tortuga por debajo o una pata con sus patitos |
+| Órbita | Estrellas fugaces, un lanzamiento o una llamada que el planeta contesta |
+| Bosque | Una ráfaga de hojas, el ciervo viejo en el claro o un cárabo que se posa |
+| Expreso | Pasa otro tren, un túnel o un aguacero con gotas en el vidrio |
+| Abismo | Se enciende el plancton, se abre un ojo enorme o baja un submarino |
+| Canales | Fuegos artificiales, farolillos que suben o las palomas del reloj a las tres |
+| Paraíso | Pelícanos que pescan, una ballena jorobada o tortugas que corren al mar |
+| Callejón | Cohetes, un ovni que se lleva a un gato o un eclipse que invierte la luz |
+| Callejón mexicano | Lo mismo con un perro, o pasa alguien del barrio: el perro y su balón, el panadero o el camión del fierro |
+| Viaje en bici | Crecen hongos, la bici vuela frente a la luna o todo se derrite |
+| Snake, Rebote y Pong | Debajo del tablero: luces, una persecución, marcianos, la ola del estadio o una ficha. No se tocan jugador, pelota ni marcador |
 
-- En **3D** salta a otra figura rotulada. En **Fractales** cambia entre cuatro inmersiones de Julia. En **Ojos** la mirada sigue un giro.
-- En **Callejón**, **Viaje en bici** y **Expreso** cambia el ritmo temporalmente.
-- En **Callejón mexicano** la sorpresa dura 3.2 segundos. Puede pasar un perro tras un balón, romperse una piñata o aparecer Snake. Con mucha suerte, un ovni se lleva el tinaco o la calle se llena de peces.
-- En **Bosque** cruza una estela de luces. El zorro trota sobre la curva del puente. **Abismo** desciende sin fondo y cada criatura conserva su trayectoria aunque comience otro encuentro.
-- En **Snake**, **Rebote** y **Pong** se anima el borde inferior sin tocar al jugador, la pelota ni el marcador.
+A veces, en lugar de eso, llega **el Vacío**, inspirado en el de r/place: una mancha negra nace en un punto, crece por ramas, espirales o una retícula, se come el dibujo y después lo devuelve. Nunca sale dos veces seguidas ni en los juegos.
+
+Puedes pulsar varias veces: los efectos se suman, hasta cuatro a la vez. Luna, Conejito y Ninja Frog prefieren terminar lo que hacen. Un corazón confirma que te oyeron y lo siguiente empieza al acabar. 3D y Fractales también esperan su turno.
 
 Si los dos lados tienen el mismo inicio y los mismos favoritos, **CFG + O** y **CFG + U** vuelven a alinearlos al avanzar o retroceder. Los inicios o favoritos distintos conservan recorridos independientes. Instala las dos mitades de la misma versión.
 

@@ -26,34 +26,37 @@ struct flan_sync {
 #define FLAN_LIFE_REST 8    /* the keyboard is idle: one generation every two seconds */
 /* The automaton's place in the catalog (enum flan_design). */
 #define FLAN_LIFE_DESIGN 5
-/* The last assist and how long its companions have already been moving.
- * Once fully deployed (380 ms at most) they need no older history. */
-struct flan_assist { uint32_t ms:12, lead:9, second:9, sparks:2; };
+/* What the toss key sets off. A design owns up to four acts that belong to its own world, each with
+ * its own length. Both halves derive the same ones from the same messages: the serial picks the
+ * act, the message's clock places it. Kind 0 is the light one, and the only one that can run twice.
+ * Now and then, never twice in a row, the Void comes instead, on both displays at once. */
+#define FLAN_ACTS 4
+#define FLAN_VOID_MS 9000
+struct flan_act {
+    uint32_t ms;
+    uint16_t kind:2, length:14;
+    uint8_t seed:7;                   /* what varies between two of a kind; the solid's and the fractal's next form; 1 for a pet's queued act */
+    uint8_t hollow:1;                 /* the Void (void-act.h), which belongs to every scene and to none */
+    uint8_t from;                     /* where the pet stood, in world pixels, or for a queued act when it was called;
+                                       * the solid's and the fractal's form before */
+};
+#define FLAN_CALL_UNIT 64u            /* that moment, in these many ms from the start of the act before it */
 struct flan_duo {
     struct flan_sync last;
-    uint8_t started:1, tossed:1, dial:2, prior_escorts:2, prior_streak:2;
+    uint8_t started:1;
     uint8_t marine_mask;             /* aquarium admissions at last.ms; occupies alignment padding */
     uint16_t load[2];                 /* recent presses of each hand, fading: which works more */
-    uint8_t typed:1, fed:1, streak:2, encore:2, escorts:2;
-    uint8_t previous_from;
-    uint32_t typed_ms;                /* when the hand last typed */
-    uint32_t scene_ms, active_ms, drive_ms, launch_ms, otter_ms; /* continuous scene and typing clocks at the last burst */
-    uint16_t first_prize:6, previous_prize:6, relay:3, gate_crossed:1; /* 48 prizes */
+    uint8_t typed:1, fed:1;
     uint8_t feed_mask;
     uint8_t home:1, tempo:7;          /* resting half and recent typing surplus, in 10 ms units */
+    uint8_t design;                   /* whose acts these are */
+    uint32_t typed_ms;                /* when the hand last typed */
+    uint32_t scene_ms, active_ms, drive_ms, launch_ms, otter_ms; /* continuous scene and typing clocks at the last burst */
     uint32_t fed_ms;                  /* fed half and fish present when this portion fell */
     uint8_t walk_from, walk_to;        /* 0..135 world pixels */
     uint8_t excursion, pace;           /* out-and-back run, pixels and px/s */
-    struct flan_assist boost;
     uint32_t walk_ms;
-    uint8_t toss_from, prize;
-    uint16_t catch_age;               /* finish this much of the previous return */
-    uint32_t toss_ms;
-    /* A volley follows either local visitors or an earlier catch. */
-    union {
-        struct { uint16_t first_age, visit_age; };
-        struct flan_assist prior;     /* only while catch_age is nonzero */
-    };
+    struct flan_act acts[FLAN_ACTS];  /* oldest first; length 0 is a free slot */
 };
 /* A complete food event survives skipped/coalesced activity messages. */
 struct flan_feed { uint32_t ms,word; };
@@ -73,41 +76,29 @@ static inline void flan_feed_restore(struct flan_duo *d, struct flan_feed f) {
     if (!(f.word & FLAN_FEED_VALID)) return;
     d->fed_ms=f.ms; d->fed=f.word & 1u; d->feed_mask=(uint8_t)(f.word >> 1 & 255u);
 }
-#define FLAN_SURPRISE_MS 3200u
-#define FLAN_CATCH_MS 2350u  /* inbound arc crosses the mixed seam at 2300 */
-static inline bool flan_gate_left(const struct flan_duo *d,int x){
-    return (x>=68)!=d->gate_crossed;
+/* How long an act lasts; 0 past the last one of a design. */
+unsigned flan_act_length(unsigned design, unsigned kind);
+/* Pets, the solid and the fractal finish one before the next begins. */
+bool flan_acts_queue(unsigned design);
+/* Milliseconds into an act, or -1 when it has not begun or is over. */
+static inline int flan_act_age(const struct flan_act *a, uint32_t now) {
+    uint32_t age = now - a->ms;
+    return age < a->length ? (int)age : -1;
 }
-static inline unsigned flan_encore_window(uint32_t age){
-    return age<1200 ? 1 : age<2200 ? 2 : age<FLAN_SURPRISE_MS ? 3 : 0;
-}
-static inline bool flan_surprise_active(const struct flan_duo *d,uint32_t now){
-    return d&&d->tossed&&now-d->toss_ms<FLAN_SURPRISE_MS;
-}
-/* Weights per 256 draws: 128, 64, 36, 18, 8, 2. */
-static inline uint8_t flan_prize_draw(uint32_t x) {
-    unsigned r=x&255u;
-    return (uint8_t)((r<128?0:r<192?8:r<228?16:r<246?24:r<254?32:40)+((x>>8)&7));
-}
-/* Keep all eight choices in each tier. Nearby designs interpret a shared
- * draw differently. Paired actions and the relay still agree on both sides. */
-static inline unsigned flan_visit(unsigned design,unsigned prize) {
-    return (prize&~7u)|((prize+5*(prize>>3)+design+(design>>3))&7u);
-}
-/* One choreography per kind of play. Rarity selects the prop, not the physics. */
-enum flan_trick {
-    BAT, DIG, TETHER, BITE, GLIDE, BEAT, THREAD, DIVE, FETCH, LAUNCH, VISIT, HATCH, GATE, FLAN_RELAY
-};
+/* The newest live act of this kind, or NULL. */
+const struct flan_act *flan_act_find(const struct flan_duo *, unsigned kind, uint32_t now);
+/* The Void while it is out, or NULL; and whether a message's toss calls it. */
+const struct flan_act *flan_void_find(const struct flan_duo *, uint32_t now);
+bool flan_toss_voids(const struct flan_sync *);
+bool flan_acts_live(const struct flan_duo *, uint32_t now);
+/* The oldest act not over, begun or not, leaving the Void aside. */
+const struct flan_act *flan_act_next(const struct flan_duo *, uint32_t now);
+void flan_acts_clear(struct flan_duo *);
 struct flan_pet_place {
     int x;                /* pet centre, in world pixels */
-    int16_t mark;         /* centre at the moment of contact */
-    int8_t dir;           /* outbound direction */
     uint8_t pose;         /* 0 rests, 1 walks, 2 runs */
-    bool left, stick;
-    uint8_t trick;
-    uint16_t jump;        /* 1..600 only for a dedicated airborne pose */
+    bool left;
 };
-struct flan_pet_place flan_pet_play(const struct flan_duo *, int origin, int destination, int ms);
 /* What the left half tells of the displays themselves. Nothing comes back from the right, so the
  * left takes it to show the design it was built with, moved on by each design key it passed on. */
 struct flan_link {
@@ -179,7 +170,7 @@ static inline uint32_t flan_clock_offset(uint32_t offset, uint32_t candidate) {
     return ahead > 0 || ahead < -400 ? candidate : ahead < 0 ? offset - 1 : offset;
 }
 void flan_duo_align(struct flan_duo *, uint32_t ms);
-void flan_duo_apply(struct flan_duo *, const struct flan_sync *);
+void flan_duo_apply(struct flan_duo *, const struct flan_sync *, unsigned design);
 /* Share of recent presses made by the left hand, 0-100; 50 when neither has typed. */
 unsigned flan_duo_share(const struct flan_duo *);
 struct flan_pet_place flan_duo_pet(const struct flan_duo *, uint32_t now);

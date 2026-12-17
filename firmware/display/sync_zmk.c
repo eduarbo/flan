@@ -283,7 +283,7 @@ uint8_t flan_sync_state(struct flan_sync *message, uint32_t *clock, bool *awake)
     return !shown ? 0 : same ? 2 : 1;
 }
 #if IS_ENABLED(CONFIG_FLAN_DISPLAY_TOSS_KEY)
-/* Shared launch serial. Both panels draw the same prize. */
+/* The serial both panels draw from: the same press, the same act. */
 static int toss(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
     (void)binding; (void)event;
     current.toss = (current.toss + 1) & 7;

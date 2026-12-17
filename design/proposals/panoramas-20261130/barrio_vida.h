@@ -408,9 +408,6 @@ static void mx_balloon(struct mx_actor m,int beat,int j,int lift){
   if(j&1)mx_oval(&m,x,y,4,6,!c);
   else mx_box(&m,x-2,y-4,2,3,!c);
 }
-static void mx_balloons(struct mx_actor m,int beat,int lift){
- for(int j=0;j<5;++j)mx_balloon(m,beat,j,lift);
-}
 static void mx_pinata(struct mx_actor m,int beat){
  int c=m.ctx->ink;
  int shift=wave(beat*6,6);
@@ -558,8 +555,6 @@ static void mx_confetti(struct flan_panorama *ctx,int x,int y,int t,int w){
   rect(ctx,u,y+k,1+(i&1),2-(i&1),ctx->ink);
  }
 }
-/* The ordinary scene keeps moving under a 3.2 s visit. Only the draw
- * already shared by the two halves decides the cast and direction. */
 static void mx_fireworks(struct flan_panorama *ctx,int x,int y,int t){
  int c=ctx->ink;
  int ms=t%1350;
@@ -615,43 +610,6 @@ static void mx_weather(struct alley *a,struct mx_lot l,uint32_t wall,unsigned sp
   }
  }
 }
-/* Close the stream before the action ends so every drop has time to land. */
-static void mx_downpour(struct flan_panorama *ctx,int w,int t,int dir){
- for(int i=0;i<w/2;i++){
-  unsigned s=noise(i+489);
-  for(int k=0;k<3;k++){
-   int a=t-(int)(s%721)-810*k;
-   if(a<0||a>=820)continue;
-   int y=21+a/6,x=(int)((s>>10)%w)+dir*(a/24-16);
-   if(y<145)line(ctx,x,y,x+dir,y+4,ctx->ink);
-   else{
-    int r=(y-145)/3;
-    dot(ctx,x-r,145-r,ctx->ink);dot(ctx,x+r,145-r,ctx->ink);
-   }
-  }
- }
-}
-static void mx_salute(struct flan_panorama *ctx,int w,int t,int flip,int finale){
- int left=flip?w*3/4:w/4,right=w-1-left;
- /* Each shell has a complete launch, burst and descent. */
- int when[]={0,finale?175:475,1350,finale?1525:1825};
- for(int i=0;i<4;++i){
-  int a=t-when[i];
-  if(a<0||a>=1350)continue;
-  int x=i&1?right:left;
-  if(i>=2)x+=(w/2-x)/(finale?2:4);
-  mx_fireworks(ctx,x,58+((i+flip)%3)*10,a);
- }
-}
-static void mx_sweets(struct flan_panorama *ctx,int w,int t){
- for(unsigned i=0;i<24;i++){
-  unsigned seed=noise(i+91);
-  int age=t-(int)(seed%1650u);
-  if(age<0||age>=1500)continue;
-  int x=(int)((seed>>8)%w)+wave(age/6+27*i,4);
-  rect(ctx,x,23+age/10,1+(i&1),2-(i&1),ctx->ink);
- }
-}
 /* Project each visitor from this street's vanishing point. A closer
  * subject is larger. Its horizontal reach stays between the two curbs. */
 static struct mx_actor mx_route(struct flan_panorama *ctx,int w,int t,int dir,int dog){
@@ -701,158 +659,19 @@ static void mx_fetch(struct mx_actor m,int t,int dir,int fast){
  mx_turning_dog(m,t,dir,t/120,abs(1600-t)*2/3);
  mx_ball(m,lead*dir,-height);
 }
-static void mx_visit(struct flan_panorama *ctx,int w,int t,int n){
- int c=ctx->ink,beat=t/122,x=t*(w+74)/3200-37;
- if(n==0||n==4)x=t*(w+162)/3200-37;
- if(n>=24&&n<32&&(n&1))x=t*(w+90)/3200-37;
- int flip=(n>>2)&1,dir=flip?-1:1,life=t<1600?t:3200-t;
- if(flip)x=w-1-x;
- if(n<16){
-  if(n>=8&&(n&3)==0){mx_downpour(ctx,w,t,dir);return;}
-  for(int edge=1;edge>=0;--edge){
-   struct mx_actor m={ctx,x,138,18,edge};
-   switch(n&3){
-   case 0:
-    mx_birds(m,beat,t/38);break;
-   case 1:
-    m=mx_route(ctx,w,t,dir,1);m.outline=edge;
-    mx_fetch(m,t,dir,n>=8);break;
-   case 2:
-    m.y-=n<8?t/44:t/73;
-    if(n<8)mx_balloons(m,beat,t/57);
-    else for(int j=0;j<5;j++){
-     /* One string slips loose. The other hand keeps the smaller bunch. */
-     int release=fd_clamp(t-850,0,2300);
-     struct mx_actor b=m;
-     if(j==2){b.x-=dir*release/35;b.y-=release/20;}
-     mx_balloon(b,beat,j,0);
-    }
-    break;
-   case 3:
-    m=mx_route(ctx,w,t,dir,0);m.outline=edge;
-    if(!m.q)break;
-    if(n>=8){
-     m.mirror=dir>0;
-     mx_truck(m,FIERRO,beat);
-     mx_oval(&m,-17,-15,2,2,c);
-    }else{
-     m.mirror=dir<0;
-     mx_trade(m,PANADERO,beat);
-     /* A baker pedals behind the bread basket. Tie the stroke to
-      * wheel travel so a slower solo pass also slows the rider. */
-     int phase=abs(x+37)*9,bob=bob_pixel(phase*2);
-     mx_line(&m,-10,-15,-8,-23+bob,c);mx_line(&m,-9,-15,-7,-23+bob,c);
-     mx_oval(&m,-7,-26+bob,3,3,c);mx_box(&m,-9,-29+bob,7,1,c);
-     mx_box(&m,-6,-27+bob,1,1,!c);
-     mx_line(&m,-7,-22+bob,-4,-17,c);mx_line(&m,-4,-17,0,-16,c);
-     for(int j=0;j<=128;j+=128){
-      int dx=wave(phase+j,3),dy=wave(phase+j+64,3);
-      mx_line(&m,-9,-15,-5+dx,-12+dy,c);
-      mx_line(&m,-5+dx,-12+dy,-6+dx,-6+dy,c);
-     }
-    }
-    break;
-   }
-  }
- }else if(n<24){
-  if(n&1){
-   mx_salute(ctx,w,t,flip,n&2);
-  }else{
-   mx_sweets(ctx,w,t);
-   /* Keep the star on one LCD. The sweets fly out of its last visible swing. */
-   int center=flip?w-34:34;
-   if(t<1600){
-    int fall=fd_smooth(t*256/620);
-    int offset=(n&2)?dir*wave(t/7,6):0;
-    struct mx_actor m={ctx,center+offset,-6+70*fall/256+wave(beat*4,4),19,1};
-    mx_pinata(m,dir*beat);m.outline=0;mx_pinata(m,dir*beat);
-   }else for(int j=-4;j<=4;++j){
-    int r=(t-1600)/18,last=1599/122;
-    int u=center+dir*(wave(last*6,6)*19/16+((n&2)?wave(1599/7,6):0))+j*r/4;
-    int v=64+wave(last*4,4)+r*r/48+wave(j*33,6);
-    if(n&2){v-=r*(88-r)/(35+(j+4)*3);u+=wave(r*3,r/6);}
-    rect(ctx,u-2,v-1,5,3,c);dot(ctx,u,v,!c);
-   }
-  }
- }else if(n<32){
-  if(n&1){
-   /* Snake emerges from one edge, chasing a bouncing ball. */
-   for(int edge=1;edge>=0;--edge){
-    struct mx_actor m={ctx,x,118,16,edge};
-    for(int i=0;i<=8;++i){
-     int y=wave(beat*11-16*i,8)-(n&2?abs(wave(t/5-i*5,21)):0);
-     mx_box(&m,-dir*i*5-3,y-3,6,6,c);
-     if(i%2==0)mx_box(&m,-dir*i*5-1,y-1,2,2,!c);
-    }
-    mx_ball(m,dir*17,-abs(wave(t/5,n&2?21:8)));
-   }
-  }else{
-   for(int j=0;j<2;++j){
-    int cx=(2*j+1)*w/4,h=fd_clamp(life/45,0,10);
-    int wink=t-1350;
-    if((n&2)&&j==flip&&abs(wink)<270)h=h*abs(wink)/270;
-    if(!h)continue;
-    int width=7+7*h/10;
-    oval(ctx,cx,60,width,h,16);ring(ctx,cx,60,width,h,0);
-    int u=cx+wave(t/9,flip?-7:7)*h/10;
-    oval(ctx,u,60,5,h*3/4,0);if(h>=5)dot(ctx,u-1,58,1);
-   }
-  }
- }else if(n<40){
-  /* Two rotating frames. The inner one can counterturn, telescope
-   * or swing like a pendulum inside the larger frame. */
-  int style=n&3,y=78+wave(t/10,14),a=dir*t/13;
-  int b=style==1?-a:style==3?a+wave(t/5,46):a;
-  int rad=style==2?10+wave(t/5,7):10;
-  for(int i=0;i<4;++i){
-   int u=a+i*64,v=b+i*64;
-   line(ctx,x+wave(u,20),y+wave(u+64,20),x+wave(u+64,20),y+wave(u+128,20),c);
-   line(ctx,x+wave(v,rad),y+wave(v+64,rad),x+wave(v+64,rad),y+wave(v+128,rad),c);
-   line(ctx,x+wave(u,20),y+wave(u+64,20),x+wave(v,rad),y+wave(v+64,rad),c);
-  }
- }else if(n&1){
-  /* A pipe bursts. The flood recedes before the surprise ends. */
-  int h=fd_clamp(life/12,0,n&2?56:77);
-  for(int j=ctx->ox;j<ctx->ox+68;++j){
-   int y=160-h+wave(t/8+dir*j*5,fd_clamp(h/4,0,3));
-   rect(ctx,j,y,1,160-y,!c);dot(ctx,j,y,c);dot(ctx,j,y+3,c);
-  }
-  for(int j=0;j<4;++j){
-   int x=(t/15+37*j)%(w+28)-14,y=170-h+11*j;
-   if(y>=165)continue;
-   struct mx_actor m={ctx,x,y,18,0};
-   mx_fish(m,0,wave(t/12+34*j,3),beat);
-   if(n&2)ring(ctx,x+8,y-4,1,1,c);
-  }
- }else{
-  /* The cart rolls in loaded and leaves empty. The dog gets a brief
-   * ride, lands on the street and runs out on the same side. */
-  int center=(ctx->street_x?ctx->street_x:w/2)-dir*8;
-  int ground=(ctx->street_y?ctx->street_y:99)+37;
-  int u=center+dir*(fd_clamp(t-2300,0,900)-fd_clamp(700-t,0,700))*w/720;
-  int f=fd_clamp(((t<1500?t:3000-t)-700)/2,0,160);
-  if(f){
-   int beam[]={u-5,56,u+5,56,u+5+13*f/160,56+f/2,u-5-13*f/160,56+f/2};
-   poly_edges(ctx,beam,4,0,10);
-  }
-  int approach=256-fd_smooth(life*256/720);
-  int roll=center-dir*approach/7;
-  ground+=approach*approach/800;
-  for(int edge=1;edge>=0;--edge){
-   struct mx_actor m={ctx,roll,ground,16,edge};
-   if(n&2){
-    m.y-=fd_smooth((life-840)*256/730)*61/256;
-    mx_turning_dog(m,t,dir,beat,life<720?abs(roll-center)*13:-1);
-   }else{
-    mx_box(&m,-12,-8,25,3,c);
-    for(int k=-1;k<=1;k+=2)mx_wheel(m,k*8,-3,3);
-    m.x=t<720?roll:t<2300?center:u;
-    m.y=ground-8-fd_smooth((t-850)*256/1360)*48/256;
-    mx_box(&m,-8,-17,17,17,c);mx_oval(&m,0,-17,8,3,c);mx_box(&m,-4,-22,9,3,c);
-    for(int j=0;j<3;++j)mx_box(&m,-6,-14+5*j,13,1,!c);
-   }
-  }
-  oval(ctx,u,49,8,8,16);oval(ctx,u,53,18,5,16);
-  for(int j=-13;j<15;j+=7)rect(ctx,u+j,52,3,2,!c);
+/* A baker pedals behind the bread basket. Tie the stroke to wheel
+ * travel so a slower solo pass also slows the rider. */
+static void mx_baker(struct mx_actor m,int x,int dir,int beat){
+ int c=m.ctx->ink,phase=abs(x+37)*9,bob=bob_pixel(phase*2);
+ m.mirror=dir<0;
+ mx_trade(m,PANADERO,beat);
+ mx_line(&m,-10,-15,-8,-23+bob,c);mx_line(&m,-9,-15,-7,-23+bob,c);
+ mx_oval(&m,-7,-26+bob,3,3,c);mx_box(&m,-9,-29+bob,7,1,c);
+ mx_box(&m,-6,-27+bob,1,1,!c);
+ mx_line(&m,-7,-22+bob,-4,-17,c);mx_line(&m,-4,-17,0,-16,c);
+ for(int j=0;j<=128;j+=128){
+  int dx=wave(phase+j,3),dy=wave(phase+j+64,3);
+  mx_line(&m,-9,-15,-5+dx,-12+dy,c);
+  mx_line(&m,-5+dx,-12+dy,-6+dx,-6+dy,c);
  }
 }

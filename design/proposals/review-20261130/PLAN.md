@@ -13,8 +13,8 @@ respuesta al comando, la variedad y el juicio visual sobre la escena.
 | --- | --- | --- |
 | Revisión visual de principio a fin | Once pasadas completas con correcciones, duodécima en pausa | Eduardo revisa antes en el teclado. Al retomar, recorrer las 66 secuencias completas y repetir si aparece otro defecto. |
 | Análisis de movimiento y selección visual | Segunda pasada sin otro defecto reproducible en la muestra | El análisis automático cubrió todos los cuadros. La inspección visual anterior cubrió fragmentos de cada diseño y zonas señaladas. |
+| Sorpresas propias de cada vista | Rehechas el 16 de diciembre, por probar en el teclado | Sección «Sorpresas propias de cada vista». Película de todas en `build/display-preview/sorpresas.mp4`. |
 | Palo en cada diseño | Verificado en el mismo motor | 528 de 528 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
-| Variedad de Palo | Verificada por tipo de acción | Las pruebas en C distinguen las secuencias del cuadro siguiente. Diferencias de velocidad o trayectoria cuentan como variantes. |
 | Detección de omisiones | Verificada | Los siete casos de `test_motion_review.py` cubren omisiones, duplicados, orden, duración por pista y estado después de un fallo. Cambiar entre sí los tiempos de Rebote antes pasaba inadvertido pese a recortar la partida. |
 
 ### Movimiento · revisión visual completa desde `1e7eefa`
@@ -362,6 +362,89 @@ Al repetir todo, solo cambiaron 217 cuadros de Conejito en las columnas
 local y el ZIP de V1.2 se regeneraron con la corrección. La evidencia
 corresponde al motor local y no mide el refresco en el teclado físico.
 
+### Sorpresas propias de cada vista · 16 de diciembre de 2026
+
+Eduardo instaló el par `10a3e610…` y lo revisó en el teclado. Pidió que
+la taza de Expreso no flotara, que el venado de Bosque saliera del
+arbusto, que cada sorpresa perteneciera a su vista y que las mascotas
+reaccionaran con naturalidad. Después pidió un efecto como el Vacío de
+r/place entre los eventos al azar.
+
+**Qué falló antes.** Las 48 sorpresas eran objetos que cruzaban cualquier
+escena. Se probaba que fueran distintas entre sí, no que tuvieran que ver
+con lo que había en pantalla. Las mascotas cambiaban de pose para
+alcanzarlas. Las variantes y los relevos de las secciones anteriores se retiraron.
+
+**Qué hay ahora.** Cada diseño tiene sus propios actos, dibujados con su
+escenario, su luz y sus reglas. `flan_toss_act` elige y `act_ms` en
+`firmware/display/duo.c` fija la duración.
+
+| ID | Diseño | Actos |
+| --- | --- | --- |
+| 0 | Bongo Cat y Pinball | Furia hasta el TILT · peloteo · multibola |
+| 1 | Ramiel | Campo AT · rifle de positrones · explosiones en cruz |
+| 2 | Luna | Pelota · mariposa en la nariz · nieve |
+| 3 | MAGI | Panal · votación · sincronía |
+| 4 | Conejito | Zanahoria · diente de león · nube con flores |
+| 5 | Vida | Patrón conocido sembrado como células |
+| 6 | Ninja Frog | Mosca · sustitución · bambú |
+| 7 | Sonar | Cardumen · ballena · submarino |
+| 8 | Topografía | Temblor · relieve en pie · marea con velero |
+| 10 | Acuario | Burbujas · cardumen · mantarraya |
+| 11 | Plasma | Remolino · estallido · corazón |
+| 12 | Ojos | Susto · mosca · hipnosis |
+| 13 | Balanza | Pájaro · dos ranas · equilibrista |
+| 14 | Mapa de calor | Onda · gusano de luz · ecualizador |
+| 15 | Ciudad | Señal en el cielo · apagón (de día, lluvia y arcoíris) · visita gigante |
+| 16 | 3D | La figura siguiente |
+| 19 | Órbita | Estrellas fugaces · lanzamiento · llamada contestada |
+| 20 | Bosque | Ráfaga · ciervo viejo · cárabo |
+| 21 | Expreso | Otro tren · túnel · aguacero |
+| 22 | Abismo | Plancton · ojo · submarino |
+| 23 | Nutria | Lluvia · tortuga · pata con patitos |
+| 24 | Canales | Fuegos · farolillos · palomas del reloj |
+| 25 | Paraíso | Pelícanos · ballena · tortugas |
+| 26–28 | Snake, Rebote y Pong | Bajo el tablero: luces · función · ficha |
+| 29 | Callejón | Cohetes · ovni · eclipse |
+| 30 | Viaje en bici | Hongos · vuelo · todo se derrite |
+| 31 | Callejón mexicano | Los del callejón · alguien del barrio |
+| 32 | Fractales | Otra ruta |
+| 9, 17, 18 | Nutrias de archivo | Lluvia |
+
+**El Vacío** sale en una de cada cinco pulsaciones, nunca dos veces
+seguidas ni en los juegos. Nace en un punto, crece por raíces, espirales
+o retícula, se come el dibujo y lo devuelve en 9 s. La referencia es la
+entrada de [r/place en Wikipedia](https://en.wikipedia.org/wiki/R/place) y
+la de [Know Your Meme](https://knowyourmeme.com/memes/events/rplace-place-reddit).
+La página de Fandom que envió Eduardo no permite lectura automática.
+
+**Mascotas.** Cada acto empieza donde está la mascota y termina en casa,
+por un solo recorrido con aceleración. Si está ocupada, un corazón
+confirma la pulsación y la siguiente espera su turno.
+
+**Pruebas.** `test_surprise.c` recorre los 33 ID: reparto, ráfagas,
+colas, unión de las dos mitades, respuesta de cada mitad antes de 0,9 s
+y escena intacta al terminar. `motion_review.py` compara cada pulsación
+con la misma escena sin ella. Prueban que hay respuesta y que no deja
+rastro. El juicio sobre el dibujo es de Eduardo en el teclado.
+
+**Saltos de un cuadro.** Se buscaron en la película y en `palo.html`
+cambios grandes de un solo cuadro al pulsar y al terminar. Plasma en
+pareja usaba un reloj en reposo y otro durante el acto, y las gotas
+cambiaban de lugar justo al pulsar. Ahora las dos mitades siguen el mismo
+reloj siempre. La luz del submarino de Abismo aparecía completa de golpe
+y ahora avanza delante del casco. Los demás cambios bruscos son gestos,
+como el venado que levanta la cabeza.
+
+**Par para instalar.** `f91b613c…`, con la misma configuración que
+`10a3e610…`, que queda como respaldo dentro del ZIP
+`build/flan-v1.2/configured/f91b613c…/`. Izquierda 589 964 B de Flash y
+69 008 B de RAM, derecha 530 216 B y 51 524 B. Pasan la calificación
+completa de los perfiles, la comparación con el par instalado, las pruebas
+ARM de plazos, diseños y bloqueo de capa, y siete pruebas de navegador.
+Falta la prueba física: refresco, radio, consumo y cómo se ven las
+sorpresas en el panel.
+
 ### Palo · alcance y resultados
 
 El alcance es el catálogo entero del firmware, incluidos los perfiles de
@@ -372,34 +455,12 @@ la misma escena sin esa pulsación. Un total de grabaciones o de variantes
 no acredita estas respuestas. Si falta un caso o aparece un defecto,
 identificarlo por diseño y repetir el conjunto después de corregirlo.
 
-El recuento anterior de 27 correspondía a efectos aislados en tres
-grupos. Dejaba sin acreditar la variedad de seis controles propios. Esta
-es la distribución completa de los 33 ID, con 30 actuales y tres de archivo.
-
-| Controles | ID del motor | Resultado en C |
-| --- | --- | --- |
-| Efectos generales | 0, 1, 3, 5, 7–11, 13–15, 17–23, 26–30 | 24 diseños con 48 secuencias por diseño |
-| Canales y Paraíso | 24, 25 | 48 rutas por costa dentro del agua |
-| Callejón mexicano | 31 | 48 secuencias de visitantes |
-| Luna, Conejito y Ninja Frog | 2, 4, 6 | 48 secuencias por mascota con 13 rutinas compartidas |
-| Ojos | 12 | Dos ritmos de giro. Con el parpadeo de la derecha se distinguen cuatro secuencias en pareja o a la derecha, dos a la izquierda por separado |
-| 3D | 16 | Cuatro figuras |
-| Fractales | 32 | Cuatro rutas de Julia |
-
-La antigua cifra de 25 344 extremos incluía 6 400 comprobaciones sin un
-efecto aplicable en esa capa. Quedan 18 944 extremos de la capa general,
-incluidos 512 de visitas adicionales sobre las costas. Los cardúmenes y
-el barrio se verifican en su propia capa. Las acciones directas se prueban
-en la escena completa con la misma base de tiempo para cada elección.
-
 La [guía de reproducción](../../../tools/display_preview/README.md#palo)
 vincula las pruebas con los resultados de `build/display-preview/movimiento/`.
-Cada ID tuvo 16 comparaciones de respuesta. Se usó un vecino por lado en
-modo mixto. Se observaron al menos nueve cuadros distintos al comparar
-cada toma con su control. Se probaron omisiones, duplicados, vecinos
-intercambiados y pérdida de la segunda pulsación en una mitad. La prueba
-del motor local no acredita el refresco físico, la radio ni el consumo.
-La revisión inicial de Palo en `8ecdb85` conservó el firmware y el configurador.
+Cada ID tiene 16 comparaciones de respuesta, con un vecino por lado en
+modo mixto. Se prueban omisiones, duplicados, vecinos intercambiados y
+pérdida de la segunda pulsación en una mitad. La prueba del motor local no
+acredita el refresco físico, la radio ni el consumo.
 
 ## Revisión completa después de e8ad6d9 · 15 de diciembre de 2026
 

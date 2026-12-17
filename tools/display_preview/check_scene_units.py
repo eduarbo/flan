@@ -16,6 +16,8 @@ with tempfile.TemporaryDirectory(prefix='flan-scenes-') as temporary:
         if name in ('habitat_runtime','habitat_command_timeline','game_display'): sources += ['solid']
         extra=[]
         if name in ('contexts','timeline'): sources += ['panoramas','otter_native']
+        # The scenes read the toss key's acts from the world both halves share.
+        if name in ('otter_native','contexts','timeline'): sources += ['duo','life','aquarium']
         if name == 'studies':
             sources += ['render','header','scenes','duo','life','city','aquarium','solid','panoramas','otter_native','game_sync','game_runtime']
             extra=[ROOT/'design/proposals'/path for path in ('panoramas-20261130/companions.c','otter-perspectives-20261201/scenes.c','fauna-20261130/mockups.c','otter-native-20261130/mockup.c')]

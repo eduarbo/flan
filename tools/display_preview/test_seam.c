@@ -22,10 +22,9 @@ static void footfalls(void){
             s.side=side;
             flan_display_render(blank[side],&s,0,3000,4000,NULL,0,&empty,0,&scene);
         }
-        for(int reverse=0;reverse<2;++reverse)for(int prize=-1;prize<48;++prize){
+        for(int reverse=0;reverse<2;++reverse)for(int pace=24;pace<=60;pace+=4){
             int start=reverse?102:34;
-            struct flan_duo d={.started=true,.walk_from=start,.walk_to=prize<0?136-start:start,
-                .toss_from=start,.tossed=prize>=0,.prize=prize<0?0:prize};
+            struct flan_duo d={.started=true,.walk_from=start,.walk_to=136-start,.home=!reverse,.pace=pace};
             for(unsigned t=0;t<3200;t+=125){
                 struct flan_pet_place pos=flan_duo_pet(&d,t);
                 if(!pos.pose)continue;
@@ -52,14 +51,14 @@ static void cadence(void){
  for(int side=0;side<2;++side)for(unsigned batch=1;batch<=4;batch*=2)for(int fast=0;fast<2;++fast){
   struct flan_duo d={0};
   struct flan_sync m={.ms=UINT32_MAX-4500};
-  flan_duo_apply(&d,&m);
+  flan_duo_apply(&d,&m,FLAN_LUNA);
   d.home=side;d.walk_from=d.walk_to=flan_world_center(side);
   unsigned trips=0;
   for(unsigned t=0;t<16000;){
    unsigned dt=(fast?80:200)*batch;
    t+=dt;m.ms+=dt;
    for(unsigned i=0;i<batch;++i)++m.hand[(m.hand[0]+m.hand[1])&1];
-   flan_duo_apply(&d,&m);
+   flan_duo_apply(&d,&m,FLAN_LUNA);
    if(d.excursion&&m.ms==d.walk_ms){
     assert(fast?d.pace>=50&&d.pace<=65:d.pace>=31&&d.pace<=40);
     struct flan_pet_place p=flan_duo_pet(&d,m.ms+500);
@@ -68,7 +67,7 @@ static void cadence(void){
    }
   }
   assert(trips>=2);
-  m.ms+=15000;++m.hand[0];flan_duo_apply(&d,&m);
+  m.ms+=15000;++m.hand[0];flan_duo_apply(&d,&m,FLAN_LUNA);
   assert(d.pace<=40);
  }
  puts("Shared gaits: 60 vs 150 WPM, batching, idle recovery and clock wrap");
@@ -81,21 +80,16 @@ static void balanced(void){
   int before=d.walk_from,passes=0;
   for(unsigned t=25;t<=40000;t+=25){
    struct flan_sync m=d.last;m.ms=start+t;
-   if(t%250==0){++m.hand[0];++m.hand[1];flan_duo_apply(&d,&m);}
+   if(t%250==0){++m.hand[0];++m.hand[1];flan_duo_apply(&d,&m,FLAN_LUNA);}
    int x=flan_duo_pet(&d,m.ms).x;
    assert(x>=34&&x<=102&&abs(x-before)<=2);
-   if((x<68)!=(before<68)){
-    ++passes;
-    struct flan_duo copy=d; ++m.toss;flan_duo_apply(&copy,&m);
-    assert(flan_duo_pet(&copy,m.ms).x==x);
-    assert(flan_duo_pet(&copy,m.ms+6500).x==d.walk_to);
-   }
+   passes+=(x<68)!=(before<68);
    before=x;
   }
   assert(passes>=8);
   assert(flan_duo_pet(&d,start+47000).x==34+side*68);
  }
- puts("Balanced typing: round trips, seam interruptions and return home");
+ puts("Balanced typing: round trips and return home");
 }
 /* The small cloud takes eight more steps to clear the left edge after
  * its origin reaches x=0. Compare each column with the uncut frame. */
@@ -301,18 +295,5 @@ int main(void){
  }
  printf("Foreground: %u margin pixels over real terrain\n",edges);
  printf("Visible sprite pixels across the join and parked in standby/low cell: %u mismatches / %u\n",failures,total);
- /* Throw during a walk, including across the clock wrap: no teleport on return. */
- for(int direction=0;direction<2;++direction)for(int wrap=0;wrap<2;++wrap){
-  uint32_t base=wrap?UINT32_MAX-6000u:0;
-  struct flan_duo d={.started=true,.walk_from=direction?102:34,.walk_to=direction?34:102,.walk_ms=base+4000,.home=!direction,.last={.ms=base+4975}};
-  struct flan_sync m={.ms=base+5000,.toss=1};
-  int previous=flan_duo_pet(&d,m.ms).x;flan_duo_apply(&d,&m);
-  for(unsigned t=5000;t<=12000;t+=25){
-   struct flan_pet_place p=flan_duo_pet(&d,base+t);
-   int delta=p.x-previous;assert(delta>=-2&&delta<=2);previous=p.x;
-  }
-  assert(previous==(direction?34:102));
- }
- puts("Fetch during a walk: continuous return and whole resting position, both directions and clock wrap");
  return failures?1:0;
 }

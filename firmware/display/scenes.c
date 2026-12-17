@@ -5,10 +5,15 @@
 #include "solid.h"
 #include "assets.h"
 #include "drawing.h"
-#include "surprise.h"
+#include "acts.h"
 #include <stdio.h>
 #include <string.h>
 
+/* A four-pointed star, its arms lit only while it glints. */
+static void spark(uint8_t *p,int x,int y,bool glint,int ink){
+    fd_pixel(p,x,y,ink);
+    if(glint){fd_rect(p,x-1,y,3,1,ink);fd_rect(p,x,y-1,1,3,ink);}
+}
 static bool right_panel(const struct flan_input *s) {
 #if defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     (void)s; return false;
@@ -176,53 +181,50 @@ static void pet_sprite(uint8_t *p,const struct flan_pet *art,const uint8_t *plan
         }
     }
 }
+#include "pet-acts.h"
 static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t key_age,uint32_t action_age,const struct flan_duo *duo,uint32_t now,uint8_t *plane,uint32_t travel){
     unsigned id=s->design==FLAN_LUNA?0:s->design==FLAN_BUNNY?1:2;
     const struct flan_pet *art=&flan_pets[id];
     bool awake=s->usb||s->battery>=10,span=duo&&s->shared==2;
-    bool playing=awake&&flan_surprise_active(duo,now);
     struct flan_pet_place place={.x=34,.left=id==1};
-    if(span){
+    struct pet_part part;
+    bool playing=awake&&pet_play(&part,id,s,duo,now);
+    if(playing){
+        place=(struct flan_pet_place){.x=part.dir>0?part.u:FLAN_WORLD-part.u,.pose=part.pose==3?0:part.pose,.left=part.face*part.dir<0};
+    }else if(span){
         place=flan_duo_pet(duo,now);
-        if(!awake||(!s->active&&!place.pose&&!playing))
+        if(!awake||(!s->active&&!place.pose))
             place=(struct flan_pet_place){.x=flan_world_center(duo->home),.left=duo->home};
-    }else if(playing){
-        /* A different design cannot render the missing half of this actor. */
-        bool left=duo->relay?right_panel(s):id==1;
-        place=flan_pet_play(duo,34,left?30:38,now-duo->toss_ms);
-        if(gate_closing(duo,now-duo->toss_ms))place.left=id==1;
     }
     bool staged=span||playing;
     bool moving=staged?place.pose:awake&&s->active&&key_age<1200;
     unsigned jump_ms = id == 0 ? 600 : id == 1 ? 450 : 660;
-    bool jumping = staged ? place.jump!=0 : moving&&action_age<jump_ms;
-    if(staged&&jumping){action_age=place.jump-1;jump_ms=600;}
+    bool trick=playing&&part.pose==3,jumping = !staged && moving&&action_age<jump_ms;
     unsigned gait=id==0?(staged?place.pose:s->wpm>=40?2:1):1;
-    unsigned pose=jumping?3:moving?gait:0;
-    uint32_t clock=staged?flan_duo_phase(duo,now):t;
+    unsigned pose=jumping||trick?3:moving?gait:0;
+    uint32_t clock=span?flan_duo_phase(duo,now):t;
     uint32_t stride=staged?(uint32_t)(place.left?FLAN_WORLD-place.x:place.x):travel>>8;
     /* Advance the gait in the direction of travel, including the return. */
-    unsigned index=jumping?action_age*art->counts[pose]/jump_ms:
+    unsigned index=trick?part.index:jumping?action_age*art->counts[pose]/jump_ms:
         moving?((id?5u:0u)+stride*art->counts[pose]/(id==0?18u:32u))%art->counts[pose]:
         (clock/(id?125:200))%art->counts[pose];
     unsigned frame=art->starts[pose]+(awake?index:0);
     size_t bytes=(art->w*art->h+7)/8;
     fd_decode(art->data,art->offsets,frame,plane,bytes*2);
     int width=art->w*art->scale;
-    int jump=jumping?fd_sin((int)(action_age*128/jump_ms))*(id==0?11:id==1?10:17)/256:0;
+    int jump=jumping?fd_sin((int)(action_age*128/jump_ms))*(id==0?11:id==1?10:17)/256:playing?part.lift:0;
     /* The running sheets include up to 12 px of air. Keep a small spring
      * between footfalls, not a second jump on top of the first. */
     static const uint8_t air[2][12]={{3,6,6,3,0,0,3,5,5,2,0,0},{3,4,4,2,0,0,3,4,4,2,0,0}};
-    int sole=id==0?21:id==1?(jumping?36:42):(jumping?23+(int)index/2*2:29);
+    int sole=id==0?21:id==1?(pose==3?36:42):(pose==3?23+(int)index/2*2:29);
     int drop=pose==1&&id?air[id-1][index]:0;
-    int off=span?flan_world_x(right_panel(s)):0,centre=place.x-off;
+    int off=span?flan_world_x(right_panel(s)):0,centre=playing?place.x-part.camera+part.nudge*part.face*part.dir:place.x-off;
     int ox=centre-width/2,oy=TRAIL_Y-(sole+1)*art->scale-jump+drop;
-    int camera=span?0:(int)((travel>>8)%50000)*(id==1?-1:1);
+    int camera=span?0:(int)((travel>>8)%50000)*(id==1?-1:1)+(playing?(part.u-HOME_U)*part.dir:0);
     terrain(p,id,right_panel(s),s->dark,camera,span,awake?clock:0);
     bool flip=place.left!=(id==1);
-    /* Jump in front of the travelling snake, keeping the silhouette whole. */
-    bool gate=playing&&(place.trick==GATE||gate_closing(duo,now-duo->toss_ms));
-    if(gate)prize_draw(p,duo,&place,now,span?off:-1,s->dark,id,0,0);
+    if(playing)pet_props(p,s,&part,id,false);
+    if(playing&&part.gone){pet_props(p,s,&part,id,true);return;}
     if(ox+width<=0||ox>=68){
         if(!playing){
             /* Between the far ridge and the flowers along the trail. */
@@ -235,32 +237,24 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
         fd_rect(p,centre-shadow,TRAIL_Y+1,2*shadow,1,s->dark);
     }
     pet_sprite(p,art,plane,plane+bytes,ox,oy,flip,s->dark);
-    if(playing&&!gate){
-        int dir=place.left?-1:1;
-        int mx=centre+dir*(id==0?18:id==1?17:10),my=oy+(id==0?20:id==1?46:34);
-        if(moving&&id==0){mx=centre+dir*30;my=oy+22;}
-        if(moving&&id==1){
-            static const uint8_t mouth[]={22,21,21,22,24,24,22,21,21,22,24,24};
-            mx=centre+dir*24;my=oy+2*mouth[index]+1;
-        }
-        if(moving&&id==2){
-            static const uint8_t hand[][2]={{5,20},{6,19},{6,19},{5,21},{2,24},{2,24},{2,20},{3,18},{3,18},{2,21},{2,24},{2,24}};
-            mx=centre+dir*(2*hand[index][0]-26);my=oy+2*hand[index][1]+1;
-        }
-        prize_draw(p,duo,&place,now,span?off:-1,s->dark,id,mx,my);
-    }
+    if(!playing)return;
+    if(id==0&&part.act->kind==2&&part.t<5200)snow_cap(p,art,plane+bytes,ox,oy,flip,act_eased(part.t,900,3800)*6/256,s->dark);
+    pet_props(p,s,&part,id,true);
+    pet_heard(p,&part,id,duo);
 }
 static unsigned isqrt(unsigned n){
     unsigned root=0,bit=1u<<20;while(bit>n)bit>>=2;
     while(bit){if(n>=root+bit){n-=root+bit;root=(root>>1)+bit;}else root>>=1;bit>>=2;}return root;
 }
+#include "instrument-acts.h"
 /* A filled ellipse, from row `top` down. */
 static void ellipse(uint8_t *p,int cx,int cy,int rx,int ry,int top,int ink){
     for(int y=-ry;y<=ry;++y)if(cy+y>=top){int w=(int)isqrt((unsigned)(rx*rx*(ry*ry-y*y)/(ry*ry)));fd_rect(p,cx-w,cy+y,2*w+1,1,ink);}
 }
 /* One eye: open, looking (dx, dy) from its centre, or closed with its lashes; a low cell droops its lid. */
-static void eye(uint8_t *p,const struct flan_input *s,int cx,int cy,int rx,int ry,int dx,int dy,int blink,int squint,int focus){
+static void eye(uint8_t *p,const struct flan_input *s,int cx,int cy,int rx,int ry,struct look look,uint32_t now){
     int fg=s->dark,bg=!fg,w=rx-3,depth=ry/3;
+    int dx=look.dx,dy=look.dy,blink=look.blink,squint=look.squint,focus=look.focus;
     if(blink>=8){
         for(int x=-w;x<=w;++x)fd_rect(p,cx+x,cy+2+(w*w-x*x)*depth/(w*w),1,rx>20?3:2,fg);
         for(int i=-2;i<=2;++i){int x=i*w*3/8,y=cy+2+(rx>20?3:2)+(w*w-x*x)*depth/(w*w);fd_stroke(p,cx+x,y,cx+x+i,y+ry/8,fg);}
@@ -269,6 +263,7 @@ static void eye(uint8_t *p,const struct flan_input *s,int cx,int cy,int rx,int r
     ellipse(p,cx,cy,rx,ry,0,fg);ellipse(p,cx,cy,rx-2,ry-2,0,1);
     int px=rx*(12-focus)/27,py=ry*(13-focus)/40,hl=rx>20?4:2;
     ellipse(p,cx+dx,cy+dy,px,py,0,0);fd_rect(p,cx+dx-px/2,cy+dy-py/2-1,hl,hl,1);fd_rect(p,cx+dx+px/4,cy+dy+py/3,hl/2,hl/2,1);
+    if(look.spiral)eye_spiral(p,cx,cy,rx,ry,look.spiral,(int)(now&0xffffffu));
     /* a modifier held: the lids come down, a sideways look */
     if(blink>squint)squint=blink;
     if(squint)for(int x=-rx;x<=rx;++x){
@@ -298,35 +293,14 @@ static void eyes(uint8_t *p,const struct flan_input *s,const struct flan_duo *du
     int blink = !awake ? 8 : beat < 128 ? (int)beat / 16 : beat < 256 ? 8 : beat < 384 ? (384 - (int)beat) / 16 : 0;
     if (awake && s->battery < 10 && !s->usb) blink = 0;
     int squint=flan_modifiers_merged(s->modifiers)?3:0,focus=s->wpm>=80?4:s->wpm>=50?2:0;
-    bool play=awake&&(s->usb||s->battery>=10)&&flan_surprise_active(duo,now);
-    if(play&&duo->relay){
-        /* Fixate on one moving object. In a split view each pupil has a
-         * different angle, even when the prize is on the other display. */
-        int dir=duo->toss_from<68?1:-1;
-        struct relay_path path=relay_path(s,dir);
-        struct relay_point a=in_flight(duo,path.from,path.to,now-duo->toss_ms);
-        int x=a.x-flan_world_x(s->side);
-        int y=relay_y(a.y,path.lane);
-        dy=path.lane==LANE_SKY||path.lane==LANE_SURFACE?
-            -8-(relay_y(89,path.lane)-y)*2/3:fd_clamp((y-86)/2,-13,13);
-        if(pair){
-            /* Give the incoming arc room above the tall eye. Keep its
-             * lower edge fixed and stay tucked through a chained catch. */
-            int t=now-duo->toss_ms;
-            int tuck=glide(0,5,duo->catch_age||t>1600?3200-t:t,250);
-            eye(p,s,34,86+tuck,27,40-tuck,fd_clamp((x-34)/2,-10,10),dy,0,squint,focus);
-        }
-        else for(int cx=17;cx<68;cx+=34)
-            eye(p,s,cx,86,14,30,fd_clamp((x-cx)/3,-5,5),dy/2,0,squint,focus);
-    }else{
-        if(play){
-            int a=(int)(now-duo->toss_ms)/(duo->prize&1?6:10);
-            dx=fd_sin(a)*11/256;dy=fd_sin(a+64)*7/256;
-            blink=duo->prize%3==1&&s->side&&a%160<36?8:0;
-        }
-        if(pair)eye(p,s,34,86,27,40,dx,dy,blink,squint,focus);
-        else{eye(p,s,17,86,14,30,dx/2,dy/2,blink,squint,focus);eye(p,s,51,86,14,30,dx/2,dy/2,blink,squint,focus);}
+    for(int k=0;k<(pair?1:2);++k){
+        int cx=pair?34:17+34*k;
+        struct look look={dx,dy,blink,squint,focus,0};
+        if(awake)eyes_look(s,duo,now,cx+act_left(s),&look);
+        if(!pair){look.dx/=2;look.dy/=2;}
+        eye(p,s,cx,86,pair?27:14,pair?40:30,look,now);
     }
+    if(awake)eyes_actors(p,s,duo,now);
     if(!awake)fd_center(p,"ZZZ",pair?120:122,2,fg);
     else if (!right_panel(s)) flan_sparkline(p,s,8,133,52,10,fg);
 }
@@ -381,10 +355,14 @@ static __attribute__((noinline)) void seesaw(uint8_t *p,const struct flan_input 
      * every unequal load without rounding the two halves separately. */
     unsigned total = mass[0] + mass[1];
     unsigned share = total ? (mass[0] * 1000 + total / 2) / total : 500;
-    int pivot=pair?68:34,span=pair?68:31,drop=balance_round(((int)motion->tilt-50)*(pair?16:8),50),beam=108;
+    int pivot=pair?68:34,span=pair?68:31,drop=balance_round(((int)motion->tilt-50)*(pair?16:8),50)+seesaw_lean(duo,now,pair?FLAN_WORLD:68),beam=108;
+    {int x=0;const struct flan_act *a;int t=act_age(duo,2,now,&a);
+        if(t>=0)x=seesaw_walker(a,t,pair?FLAN_WORLD:68);
+        seesaw_walk(p,s,duo,now,beam+balance_round(drop*(pivot-x),span)-1);}
     for(int hand=0;hand<2;++hand){int wx=pair?flan_world_center(hand):hand?52:15;
         int cy=beam+balance_round(drop*(pivot-wx),span)-7;
         sand_pan(p,sand,mass[hand],hand,wx-origin,cy,pair?1:2,now,fg);
+        seesaw_riders(p,s,duo,now,hand,wx-origin,cy-(int)isqrt(mass[hand])/(pair?1:2));
     }
     for(int x=pair?0:3;x<(pair?68:65);++x)fd_rect(p,x,beam+balance_round(drop*(pivot-x-origin),span)-1,1,3,fg);
     for(int y=beam+2;y<=137;++y){int half=(y-beam-2)*(pair?17:11)/27;fd_rect(p,pivot-origin-half,y,2*half+1,1,fg);}
@@ -420,7 +398,7 @@ static int heat_finger(int key, int hand) {
     int c = key % 5;
     return key >= 15 ? 4 : hand ? (c < 2 ? 3 : 4-c) : (c > 3 ? 3 : c);
 }
-static void heat(uint8_t *p, const struct flan_input *s, uint32_t age) {
+static void heat(uint8_t *p, const struct flan_input *s, uint32_t age, const struct flan_duo *duo, uint32_t now) {
     bool both = s->shared != 2;
     int fg=s->dark, size=both?9:12, pitch=size+1;
     for (int hand=0; hand<2; ++hand) {
@@ -435,9 +413,11 @@ static void heat(uint8_t *p, const struct flan_input *s, uint32_t age) {
                 y=y0+(44+heat_thumb[hand][i-15][1])*size/12;
             }
             unsigned level=local ? s->heat[i] : flan_peer_level(&s->peer_heat,i);
+            struct key_show show=heat_show(duo,now,hand,i,(both?x+size/2:x+size/2+act_left(s)),act_width(s)/2);
+            y-=show.lift;
             fd_box(p,x,y,size,size,fg);
             for(int v=1;v<size-1;++v)for(int u=1;u<size-1;++u)
-                if(heat_texture(level,u-1,v-1))fd_pixel(p,x+u,y+v,fg);
+                if(heat_texture(level,u-1,v-1)!=show.lit)fd_pixel(p,x+u,y+v,fg);
             if(local && age<300 && i==s->last_key){
                 fd_box(p,x+1,y+1,size-2,size-2,!fg); fd_box(p,x+2,y+2,size-4,size-4,fg);
             }
@@ -526,7 +506,7 @@ static int topo_height(int x, int y, int offset) {
 }
 /* Original radial contours from the first C port (a7dec15). Keep their broad
  * bands and central readouts; use continuous time rather than a 16-second reset. */
-static __attribute__((noinline)) void topo(uint8_t *p,const struct flan_input *s,uint32_t phase){
+static __attribute__((noinline)) void topo(uint8_t *p,const struct flan_input *s,uint32_t phase,const struct flan_duo *duo,uint32_t now){
     int fg=s->dark,side=right_panel(s),bottom=flan_content_bottom(s);
     int shift=(int)(phase/67u%256u)+side*57;
     /* Q4 coordinates keep the original field continuous between native pixels. */
@@ -551,6 +531,11 @@ static __attribute__((noinline)) void topo(uint8_t *p,const struct flan_input *s
         peer_col[d]=7*sin16(u*1147+turn*256)/4096+480-drift+(side?42:-42);
         weight[d]=(k*k*(48-k)+32)/64; /* smoothstep, Q8 */
     }
+    /* The acts: a tremor runs through the ground, or the sea comes in and leaves the summits. */
+    const struct flan_act *quake,*tide;
+    int tremor=act_age(duo,0,now,&quake),flood=act_age(duo,2,now,&tide),sea=1<<20;
+    if(flood>=0)sea=1650-(1650-820)*act_held(flood,2200,tide->length,2000)/256+12*fd_sin(flood/7)/256;
+    bool moved=plate_shift(s,duo,now)!=0;
     /* Adjacent level crossings form connected native contours, including steep slopes. */
     for(int y=FLAN_HEADER_ROWS-1;y<bottom;++y){
         int yy=(y-80)*288/25-cy,left=0;
@@ -558,7 +543,7 @@ static __attribute__((noinline)) void topo(uint8_t *p,const struct flan_input *s
         int peer_v=pair?5*sin16(y*940+(64-turn)*256)/4096:0;
         /* Skip the opaque plate interior. Keep its last row and column
          * for the next crossing test outside the plate. */
-        bool covered=side?(y>=66&&y<91):(y>=54&&y<107);
+        bool covered=!moved&&(side?(y>=66&&y<91):(y>=54&&y<107));
         for(int x=0;x<68;++x){
             if(covered&&x==(side?8:4))x=side?59:63;
             int h=topo_height(x*16-cx,yy,column[x]+vertical);
@@ -568,29 +553,37 @@ static __attribute__((noinline)) void topo(uint8_t *p,const struct flan_input *s
                                      (y-80)*288/25-peer_y,peer_col[d]+peer_v);
                 h=(h*256+(peer-h)*weight[d]+128)/256;
             }
-            int level=h/160;
+            if(tremor>=0){
+                int r=act_distance(x+act_left(s)-act_width(s)/2,y-92),into=tremor/9-r;
+                if(into>0&&into<96)h+=fd_sin(into*8)*(96-into)*(256-act_eased(tremor,1500,900))/65536*2;
+            }
+            bool wet=h>sea;
+            int level=wet?99:h/160;
+            if(wet&&(y&3)==0&&((unsigned)(x+act_left(s)+(y>>2)*5+200-flood/170)%11u<4))fd_pixel(p,x,y,fg);
             if(y>=FLAN_HEADER_ROWS&&((x&&level!=left)||level!=previous[x]))fd_pixel(p,x,y,fg);
             previous[x]=left=level;
         }
     }
 }
 /* Contours, bubbles and visiting actors pass behind the instrument. */
-void flan_instrument_draw(uint8_t *p,const struct flan_input *s){
+void flan_instrument_draw(uint8_t *p,const struct flan_input *s,const struct flan_duo *duo,uint32_t now){
     int side=right_panel(s),fg=s->dark,bg=!fg;
+    if(s->design!=FLAN_PLASMA&&s->design!=FLAN_TOPO)return;
+    int down=plate_shift(s,duo,now);
     if(s->design==FLAN_PLASMA&&!side){
         int width=s->wpm>=100?42:s->wpm>=10?30:26,x=34-width/2;
-        fd_rect(p,x-2,65,width+4,43,bg);fd_box(p,x,67,width,39,fg);
-        wpm_readout(p,s,70,3,fg);
+        fd_rect(p,x-2,65+down,width+4,43,bg);fd_box(p,x,67+down,width,39,fg);
+        wpm_readout(p,s,70+down,3,fg);
     }
     if(s->design!=FLAN_TOPO)return;
     if(!side){
-        fd_rect(p,4,54,60,54,bg);fd_box(p,4,54,60,54,fg);
-        const char *name=flan_layer_label(s);fd_tall(p,name,61,strlen(name)>5?1:2,4,fg);
-        char b[12];snprintf(b,sizeof b,"LAYER %u",s->layer);fd_center(p,b,94,1,fg);
-        if(layer_locked(s))flan_padlock_draw(p,55,94,fg);
+        fd_rect(p,4,54+down,60,54,bg);fd_box(p,4,54+down,60,54,fg);
+        const char *name=flan_layer_label(s);fd_tall(p,name,61+down,strlen(name)>5?1:2,4,fg);
+        char b[12];snprintf(b,sizeof b,"LAYER %u",s->layer);fd_center(p,b,94+down,1,fg);
+        if(layer_locked(s))flan_padlock_draw(p,55,94+down,fg);
     }else{
-        fd_rect(p,8,66,52,26,bg);fd_box(p,8,66,52,26,fg);
-        char b[12];snprintf(b,sizeof b,"%u WPM",s->wpm);fd_center(p,b,75,1,fg);
+        fd_rect(p,8,66+down,52,26,bg);fd_box(p,8,66+down,52,26,fg);
+        char b[12];snprintf(b,sizeof b,"%u WPM",s->wpm);fd_center(p,b,75+down,1,fg);
     }
 }
 static bool life_cell(const struct flan_world *world,unsigned side,int x,int y){
@@ -602,7 +595,13 @@ static bool life_cell(const struct flan_world *world,unsigned side,int x,int y){
  * and escape bands. F(v)=p+v+v²/(L²-L) makes f(F(v/L)) agree with F(v)
  * through second order. No shrinking pixel increments or frame history. */
 struct spiral { int16_t cr,ci,pr,pi,ar,ai,angle,end; };
-static void julia(uint8_t *p,const struct flan_input *s,uint32_t time,bool pair,unsigned dial){
+/* The toss dives into another spiral: it opens from the eye of the one on screen, its rim carried
+ * round by the same turn. A press in the middle of a dive waits for it to finish (duo.c). */
+static bool spiral_open(int x,int y,int t){
+    int far=act_distance(x,y),reach=t*t/30000+t/30,curl=act_bearing(x,y)*3+far*3-t/5;
+    return far+fd_sin(curl)*(6+reach/12)/256+act_bayer[y&3][x&3]/4<reach;
+}
+static void julia(uint8_t *p,const struct flan_input *s,uint32_t time,bool pair,const struct flan_duo *duo,uint32_t now){
     /* c and p in Q14, quadratic term in Q10, arg L in turns/65536,
      * final pixel pitch = round(.09 * 2^22 / (68 * |L|)). */
     static const struct spiral paths[]={
@@ -611,8 +610,10 @@ static void julia(uint8_t *p,const struct flan_input *s,uint32_t time,bool pair,
         {-15663,4506,-9916,2038,354,115,30653,4492},
         {-14746,3277,-9444,1522,394,99,31101,4754},
     };
-    const struct spiral *f=&paths[dial%4];
+    const struct flan_act *act;int opening=act_age(duo,0,now,&act);
     unsigned step=time/512, progress=time%512;
+    for(int route=act?0:1;route<2;++route){
+    const struct spiral *f=&paths[act?route?act->seed:act->from:duo?duo->last.toss&3:0];
     int pitch=5551-(5551-f->end)*(int)progress/512;
     int ox=pair?flan_world_x(s->side)-68:-34;
     /* Switch coordinates one row at a time. Both coordinate systems see
@@ -628,6 +629,7 @@ static void julia(uint8_t *p,const struct flan_input *s,uint32_t time,bool pair,
       for(int y=plane?FLAN_HEADER_ROWS:cut;y<end;++y){
         int u=ox*dx-(y-94)*dy,v=ox*dy+(y-94)*dx;
         for(int x=0;x<68;++x,u+=dx,v+=dy){
+            if(act&&spiral_open(x+ox,y-94,opening)!=route)continue;
             int a=(u+128)>>8,b=(v+128)>>8;
             int re=(a*a-b*b)>>10,im=(a*b)>>9;
             a+=f->pr+((re*f->ar-im*f->ai+8192)>>14);
@@ -645,6 +647,7 @@ static void julia(uint8_t *p,const struct flan_input *s,uint32_t time,bool pair,
         }
       }
     }
+    }
 }
 void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint32_t age,uint32_t action,const struct flan_world *world,
                        const struct flan_duo *duo,uint32_t now,struct flan_scene_state *scene){
@@ -654,19 +657,28 @@ void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint
     if(s->design==FLAN_FRACTALS){bool pair=duo&&s->shared==2;
         uint32_t time=pair?flan_duo_phase(duo,now):phase;
         uint32_t drive=pair?flan_duo_drive(duo,now):motion->drive_ms;
-        julia(p,s,time+drive*2,pair,duo?duo->dial:0);return;}
+        julia(p,s,time+drive*2,pair,duo,now);return;}
     if(s->design==FLAN_EYES){eyes(p,s,duo,now,motion);return;}
     if(s->design==FLAN_SEESAW){seesaw(p,s,duo,motion,&scene->art.sand,now);return;}
-    if(s->design==FLAN_HEAT){heat(p,s,age);return;}
-    if(s->design==FLAN_CITY){flan_city_render(p,s,t,age,duo,motion,flan_content_bottom(s));return;}
-    if(s->design==FLAN_SOLID){flan_solid_render(p,s,phase,duo && s->shared == 2 ? flan_duo_drive(duo,now) : motion->drive_ms,flan_content_bottom(s),&scene->art.mesh,duo?duo->dial:0);return;}
-    if(s->design==FLAN_FIELD){flan_ramiel_render(p,s,phase,duo && s->shared == 2 ? flan_duo_drive(duo,now) : motion->drive_ms,flan_content_bottom(s),&scene->art.mesh);return;}
-    if(s->design==FLAN_MAGI){if(right_panel(s))magi_right(p,s);else magi_left(p,s,motion,motion->event_age);
+    if(s->design==FLAN_HEAT){heat(p,s,age,duo,now);return;}
+    if(s->design==FLAN_CITY){flan_city_render(p,s,t,age,duo,motion,flan_content_bottom(s),now);return;}
+    if(s->design==FLAN_SOLID){flan_solid_render(p,s,phase,duo && s->shared == 2 ? flan_duo_drive(duo,now) : motion->drive_ms,flan_content_bottom(s),&scene->art.mesh,duo,now);return;}
+    if(s->design==FLAN_FIELD){flan_ramiel_render(p,s,phase,duo && s->shared == 2 ? flan_duo_drive(duo,now) : motion->drive_ms,flan_content_bottom(s),&scene->art.mesh,duo,now);return;}
+    if(s->design==FLAN_MAGI){
+        if(!magi_acts(p,s,duo,now)){if(right_panel(s))magi_right(p,s);else magi_left(p,s,motion,motion->event_age);}
+        magi_comb(p,s,duo,now);
     }else if(flan_design_is_otter(s->design)){
         bool pair=duo && s->shared==2;
+        flan_pool_acts(p,s,duo,now);
         flan_otter_render(p,s,t,pair?flan_since(phase,duo->otter_ms):motion->event_age,pair,scene->art.otter);
-    }else if(s->design==FLAN_TOPO){topo(p,s,phase);
+    }else if(s->design==FLAN_TOPO){
+        topo(p,s,phase,duo,now);
+        const struct flan_act *a;int t=act_age(duo,1,now,&a);
+        if(t>=0)topo_relief(p,s,a,t);
+        if((t=act_age(duo,2,now,&a))>=0)topo_boat(p,s,a,t);
     }else if(s->design==FLAN_SONAR){
+        if(sonar_hunt(p,s,duo,now))return;
+        sonar_ping(p,s,duo,now);
         fd_circle(p,34,80,9,fg);fd_circle(p,34,80,18,fg);fd_circle(p,34,80,28,fg);
         fd_stroke(p,6,80,62,80,fg);fd_stroke(p,34,52,34,108,fg);
         if(right_panel(s)){
@@ -699,26 +711,28 @@ void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint
                 int a2=k*256/48,x=bx+fd_sin(a2+64)*ring/256,y=by+fd_sin(a2)*ring/256;
                 if((x-34)*(x-34)+(y-80)*(y-80)<=28*28)fd_pixel(p,x,y,fg);
             }}
-    }else if(s->design==FLAN_PLASMA){
-        uint32_t time=t+(right_panel(s)?3100u:0u);
-        /* Leave room for the combined contour when a keystroke pulls
-         * two drops against the same edge. Keep all work per frame. */
-        const int centres[][3]={{32+11*fd_sin((int)(time/38u & 255u))/256,56+9*fd_sin((int)(time/42u & 255u)+64)/256,289},
-            {35+10*fd_sin((int)(time/51u & 255u)+81)/256,125+14*fd_sin((int)(time/36u & 255u)+64)/256,361},
-            {33+14*fd_sin((int)(time/70u & 255u)+64)/256,89+43*fd_sin((int)(time/61u & 255u))/256,169}};
-        int px=34+(motion->x-34)*7/12,py=motion->y,pw=motion->level*6;
-        for(int y=FLAN_HEADER_ROWS;y<FLAN_CONTENT_END;++y)for(int x=1;x<67;++x){unsigned value=0;
-            for(int i=0;i<3;++i){int dx=x-centres[i][0],dy=y-centres[i][1];value+=centres[i][2]*256/(8+dx*dx+dy*dy);}
-            if(pw){int dx=x-px,dy=y-py;value+=(unsigned)pw*256/(8+dx*dx+dy*dy);}
-            if((value>486&&value<1075)||(value>=1075&&(x+y)%4==0))fd_pixel(p,x,y,fg);
-        }
+    }else if(s->design==FLAN_PLASMA){plasma(p,s,t,motion,duo,now);
     }else if(s->design==FLAN_LIFE){
-        /* This display's land of the world: 22 of its 44 columns. Before there is a world, its first. */
-        for(int y=0;y<40;++y)for(int x=0;x<22;++x)if(life_cell(world,right_panel(s),x,y)){
-            int py=29+y*130/40;
-            int height=(29+(y+1)*130/40-py==4 && life_cell(world,right_panel(s),x,y+1))?3:2;
-            fd_rect(p,(right_panel(s)?0:2)+x*3,py,2,height,fg);
+        /* A pattern on its way gathers the cells around it: they fall in, and it stands where they met. */
+        struct flan_omen o;int left=0;
+        for(unsigned i=0;world&&duo&&!left&&i<8;++i)if(flan_world_omen(world,i,&o)){
+            left=(int)(o.tick*FLAN_TICK_MS-now);
+            if(left<0||left>(FLAN_TURN_AHEAD+1)*FLAN_TICK_MS)left=0;
         }
+        int fall=left?256-fd_smooth(fd_clamp(left*256/(FLAN_TURN_AHEAD*FLAN_TICK_MS),0,256)):0;
+        /* This display's land of the world: 22 of its 44 columns. Before there is a world, its first. */
+        int here=right_panel(s)?22:0;
+        for(int y=0;y<40;++y)for(int x=0;x<22;++x)if(life_cell(world,right_panel(s),x,y)){
+            int px=(here?0:2)+x*3,py=29+y*130/40;
+            int height=(29+(y+1)*130/40-py==4 && life_cell(world,right_panel(s),x,y+1))?3:2;
+            if(left&&here+x>=o.left&&here+x<=o.right&&y>=o.top&&y<=o.bottom){
+                int cx=(here?0:2)+(2*(o.x-here)+o.w)*3/2,cy=29+(2*o.y+o.h)*130/80;
+                px+=(cx-px)*fall/256;py+=(cy-py)*fall/256;height=2;
+            }
+            fd_rect(p,px,py,2,height,fg);
+        }
+        if(left&&left<260)for(int y=0;y<o.h;++y)for(int x=0;x<o.w;++x)if(o.rows[y]>>(o.w-1-x)&1)
+            fd_rect(p,(here?0:2)+(o.x+x-here)*3,29+(o.y+y)*130/40,2,2,fg);
         fd_rect(p,3,132,62,1,fg);
         fd_rect(p,1,133,66,12,bg);
         /* A pair shows the world's age and population; a single right panel counts its own land. */

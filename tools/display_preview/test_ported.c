@@ -175,18 +175,16 @@ static void aquarium_bite(void) {
         assert(ink>100&&ink<6000); /* Readable head, eyes and water, never a solid frame. */
         flan_aquarium_render(after,&s,49000,3200,FLAN_SWIMMERS_ALL,pair,FLAN_CONTENT_END,side);
         assert(memcmp(full,after,sizeof full));
-        /* A newly summoned school swims behind the shark just like residents. */
-        for(int dark=0;dark<2;++dark){
+        /* The ball of fish and the ray pass behind the shark just like residents: its core never changes. */
+        for(int dark=0;dark<2;++dark)for(int kind=1;kind<3;++kind)for(int at=1000;at<8000;at+=500){
             s.dark=dark;s.active=1;s.battery=80;s.shared=pair+1;
             struct flan_scene_state scene={0};
-            struct flan_duo d={.started=true,.toss_ms=45000};
+            struct flan_duo d={.started=true,.design=FLAN_AQUARIUM};
             flan_display_render(empty,&s,46750,3200,3200,NULL,0,&d,46750,&scene);
-            d.tossed=true;
-            for(int n=0;n<48;++n){
-                d.prize=n;
-                flan_display_render(full,&s,46750,3200,3200,NULL,0,&d,46750,&scene);
-                assert(!memcmp(full,empty,sizeof full));
-            }
+            d.acts[0]=(struct flan_act){.ms=46750-at,.kind=kind,.length=flan_act_length(FLAN_AQUARIUM,kind)};
+            flan_display_render(full,&s,46750,3200,3200,NULL,0,&d,46750,&scene);
+            for(int y=74;y<96;++y)for(int x=0;x<68;++x)if(abs(x-cx)<8)
+                assert(white(full,x,y)==white(empty,x,y));
         }
     }
 }
@@ -407,7 +405,7 @@ static void dive_checks(void){
     struct flan_scene_state sc={0};
     for(unsigned dial=0;dial<4;++dial)for(unsigned side=0;side<2;++side){
         struct flan_input s={.design=FLAN_FRACTALS,.active=1,.battery=80,.shared=2,.side=side};
-        struct flan_duo duo={.started=true,.dial=dial,.typed_ms=0};
+        struct flan_duo duo={.started=true,.last={.toss=dial},.typed_ms=0};
         uint8_t a[1360],b[1360];
         for(unsigned quarter=16;quarter<112;++quarter){
             unsigned t=128*quarter-840;
@@ -444,7 +442,7 @@ static void city_beam_checks(void) {
         for (unsigned t=26575; t<27175; t+=25) {
             uint8_t p[FLAN_FRAME_BYTES];
             memset(p, dark?0:255, sizeof p);
-            flan_city_render(p, &s, t, t, NULL, &motion, 160);
+            flan_city_render(p, &s, t, t, NULL, &motion, 160, t);
             for (int y=52; y<=65; ++y) {
                 int half = (y-45)/2;
                 for (int dx=-half; dx<=half; ++dx) {
@@ -469,7 +467,7 @@ static void city_layer_checks(void) {
             int x=-35+a*(pair?206:138)/11000-off;
             int y=40+fd_sin(a/33)/204;
             memset(p,dark?0:255,sizeof p);
-            flan_city_render(p,&s,t,t,NULL,&motion,160);
+            flan_city_render(p,&s,t,t,NULL,&motion, 160, t);
             for(int i=-26;i<=26;++i)if(x+i>=0 && x+i<68){
                 int h=i < -20 ? -i-16 : (676-i*i)/82;
                 assert(white(p,x+i,y)==dark && white(p,x+i,y-h)==dark && white(p,x+i,y+h)==dark);
@@ -491,7 +489,7 @@ static void city_layer_checks(void) {
         for(int a=2200;a<=8800;a+=50){
             unsigned t=117267+a;
             memset(p,dark?0:255,sizeof p);
-            flan_city_render(p,&s,t,t,NULL,&motion,160);
+            flan_city_render(p,&s,t,t,NULL,&motion, 160, t);
             if(cx>=21){
                 assert(white(p,cx-20,41)==dark && white(p,cx-21,41)!=dark);
                 assert(white(p,cx-19,41)!=dark && white(p,cx-1,31)==dark);
@@ -524,7 +522,7 @@ static void city_layer_checks(void) {
     for(int t=3800;t<=13000;t+=25){
         uint8_t p[FLAN_FRAME_BYTES];
         memset(p,255,sizeof p);
-        flan_city_render(p,&s,t,t,NULL,&motion,160);
+        flan_city_render(p,&s,t,t,NULL,&motion, 160, t);
         for(int y=56;y<=62;++y)assert(white(p,26,y)&&!white(p,27,y)&&white(p,28,y));
         int x=t/55-30,y=60+fd_sin(t/9)*3/256;
         if(x>=39 && x<=53)assert(!white(p,x,y)&&white(p,x,y-1)&&white(p,x,y+1));

@@ -94,14 +94,61 @@ static void ride_cyclist(struct ride *r,const struct ride_bike *k){
  ride_bar(r,k,9,35,17,35);ride_bar(r,k,11,36,15,36);ride_bar(r,k,11,37,15,37);ride_bar(r,k,11,38,15,38);
  ride_bar(r,k,11,29,6,30+flap);ride_bar(r,k,6,30+flap,2,29+wave(gust+70,2+r->q/100));
 }
+/* A row of mushrooms pushes up behind the kerb, each with a will of its own. They belong to
+ * the verge, so the ride goes past them. */
+static void ride_mushrooms(struct ride *r){
+ struct flan_panorama *ctx=r->ctx;
+ EACH_ACT(ctx,0,a,t){
+  for(int cell=(r->scroll+ctx->ox)/24-1;cell<(r->scroll+ctx->ox)/24+5;++cell){
+   unsigned n=noise(a->seed*13u+(unsigned)cell);int x=cell*24+(int)(n%9)-r->scroll;
+   if(x<ctx->ox-18||x>ctx->ox+86)continue;
+   int age=t-(int)(n>>6)%1100,gone=linear(t,5100,800);if(age<0)continue;
+   /* Out it comes, too far, and settles. */
+   int grow=age<420?age*300/420:age<640?300-(age-420)*44/220:256;grow=grow*(256-gone)/256;
+   int tall=(20+(int)(n>>10)%22)*grow/256,cap=(7+(int)(n>>15)%6)*grow/256,foot=ride_road(r,x)-5;
+   if(cap<2)continue;
+   int lean=wave((int)r->wall/7+cell*60,3+r->q/60),top=foot-tall,dome=cap*3/4+wave((int)r->wall/5+cell*44,1),stem=1+cap/4;
+   for(int j=0;j<=tall;++j){int bend=lean*j*j/(tall*tall+1),w=stem+(j<3);
+    rect(ctx,x+bend-w-1,foot-j,2*w+3,1,ctx->ink);rect(ctx,x+bend-w,foot-j,2*w+1,1,!ctx->ink);}
+   for(int pass=0;pass<2;++pass)for(int j=-dome-1+pass;j<=2;++j){
+    int e=1-pass,half=j>0?cap-j*2:(cap+e)*root_i((dome+e)*(dome+e)-j*j)/(dome+e);
+    rect(ctx,x+lean-half-(j>0?e:0),top+j,2*half+1+(j>0?2*e:0),1,pass?ctx->ink:!ctx->ink);}
+   for(int s=-1;s<=1;++s){int sx=x+lean+s*cap*9/16,sy=top-dome/2+(s?dome/5:-dome/6);oval(ctx,sx,sy,cap>8?2:1,cap>8?2:1,0);}
+   rect(ctx,x+lean-cap+3,top+1,2*cap-5,1,!ctx->ink);
+  }
+ }
+}
+/* The bicycle leaves the road, crosses the face of the sun and comes back to it. */
+static int ride_lift(const struct flan_panorama *ctx,int *glow){
+ int t;act(ctx,1,&t);*glow=0;if(t<0)return 0;
+ *glow=linear(t,200,1600)-linear(t,5700,1500);
+ return eased(t,500,2700)-eased(t,4200,2700);
+}
+/* Everything runs like wet paint, then climbs back where it was. */
+static void ride_melt(struct flan_panorama *ctx){
+ int t;act(ctx,2,&t);if(t<0)return;
+ int flow=eased(t,0,2600)-eased(t,4100,2300);if(!flow)return;
+ for(int x=ctx->ox;x<ctx->ox+68;++x){
+  int drip=26+wave(x*9,11)+wave(x*23+40,7)+wave(x*4-t/30,9);
+  for(int y=ctx->art_bottom-1;y>=28;--y){
+   int deep=y-28,from=y-drip*flow/256*deep/(ctx->art_bottom-28)*2+wave(y*3+t/9,2)*flow/256;
+   /* Rows are rewritten from the bottom up, so every source is still untouched. */
+   if(from>y)from=y;
+   if(from<28)from=28;
+   dot(ctx,x,y,panel_get(ctx,x,from));
+  }
+ }
+}
 static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int speed,bool pair){
  if(!pair)ctx->ox=0;
  struct ride r={.ctx=ctx,.scroll=(int)(t/48u),.sun_x=pair?104:50,.sun_y=42,.wall=wall,
   .q=fd_clamp((speed-(int)RIDE_CALM)*256/(int)(RIDE_PEAK-RIDE_CALM),0,256)};
+ int glow,lift=ride_lift(ctx,&glow),sun=7+glow*22/256;
+ if(glow){r.sun_y+=glow*17/256;if(!pair)r.sun_x-=glow*15/256;}
  int ink=ctx->ink,x0=ctx->ox,x1=x0+68,ground=88,q=r.q;
  /* Rings leave the sun and travel outwards. At rest there are none; they
   * thicken, wobble and reach further as the ride goes on. */
- int reach=14+q*118/256,stroke=q<20?0:1+(q-20)/72,drift=(int)(wall/50u);
+ int reach=sun+7+q*118/256,stroke=q<20?0:1+(q-20)/72,drift=(int)(wall/50u);
  for(int y=28;y<ground;++y)for(int x=x0;x<x1;++x){
   int dx=x-r.sun_x,dy=y-r.sun_y,far=root_i(dx*dx+dy*dy);
   int bend=(wave(dx*6+(int)(wall/7u),3)+wave(dy*9-(int)(wall/9u),3))*q/256;
@@ -109,11 +156,12 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
   if(!on&&ink)on=noise((unsigned)x*131u+(unsigned)y*7919u)%211==0;
   dot(ctx,x,y,on?ink:!ink);
  }
- for(int k=0;k<8;++k){int a=(int)(wall/40u)+k*32,near=10,tip=13;
+ for(int k=0;k<8;++k){int a=(int)(wall/40u)+k*32,near=sun+3,tip=sun+6;
   line(ctx,r.sun_x+wave(a+64,near),r.sun_y+wave(a,near),r.sun_x+wave(a+64,tip),r.sun_y+wave(a,tip),ink);
  }
- if(ink){oval(ctx,r.sun_x,r.sun_y,7,7,16);oval(ctx,r.sun_x+3,r.sun_y-2,6,6,0);}
- else{oval(ctx,r.sun_x,r.sun_y,7,7,0);ring(ctx,r.sun_x,r.sun_y,7,7,ink);}
+ /* By night the crescent fills as it swells. */
+ if(ink){oval(ctx,r.sun_x,r.sun_y,sun,sun,16);if(glow<230)oval(ctx,r.sun_x+3+glow/6,r.sun_y-2-glow/9,6+glow/13,6+glow/13,0);}
+ else{oval(ctx,r.sun_x,r.sun_y,sun,sun,0);ring(ctx,r.sun_x,r.sun_y,sun,sun,ink);if(sun>9)ring(ctx,r.sun_x,r.sun_y,sun-2,sun-2,ink);}
  /* The town is solid and far away. It sways from its footing like weed in a
   * current, a wave of it passing from house to house. The tallest spire
   * reaches h=29+2, leaving y=56 clear below the rotating rays. */
@@ -128,6 +176,7 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
  for(int k=0;k<6;++k)for(int x=x0;x<x1;++x){int wx=x+r.scroll/2;
   if(mod(wx+k*5,9)>1)dot(ctx,x,ground+3+k*5+wave(wx*4+(int)(wall/10u)+k*37,q*(k+1)/220),ink);
  }
+ ride_mushrooms(&r);
  for(int x=x0;x<x1;++x){int y=ride_road(&r,x),wx=x+r.scroll;
   for(int yy=y-5;yy<y+8;++yy)dot(ctx,x,yy,!ink);
   dot(ctx,x,y-5,ink);dot(ctx,x,y+7,ink);dot(ctx,x,y+8,ink);
@@ -137,8 +186,9 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
   for(int k=0;k<3;++k)if(mod(wx*3+k*5,19)<5)dot(ctx,x,y+18+k*5+mod(wx/7+k,3),ink);
  }
  /* Afterimages trail the rider once things are strange enough. */
- int at=pair?38:14;
- if(q>150){
+ int at=pair?38:14,home=at;
+ at+=(r.sun_x-11-home)*lift/256;
+ if(q>150&&!lift){
   struct ride_bike ghost=ride_bike(&r,at-19);
   ghost.color=ink;ghost.ghost=1;ride_cyclist(&r,&ghost);
   if(q>215)for(int j=0;j<3;++j){
@@ -147,11 +197,20 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
   }
  }
  struct ride_bike bike=ride_bike(&r,at);
+ /* Nose up on the way out, down on the way back; level in front of the disc. */
+ int age,aloft=0,pitch=0;act(ctx,1,&age);
+ if(lift){aloft=(bike.y-r.sun_y-16)*lift/256;int up=fd_clamp((age-500)*256/2700,0,256),down=fd_clamp((age-4200)*256/2700,0,256);
+  pitch=(up*(down-256)+down*(256-down))/5200;bike.lean=bike.lean*(256-lift)/256+pitch+wave(age/8,2)*lift/256;bike.y-=aloft;}
  /* A paper margin keeps the dark figure whole in front of the dark town. */
  static const int8_t margin[4][2]={{1,0},{-1,0},{0,1},{0,-1}};
- bike.color=!ink;for(int i=0;i<4;++i){bike.dx=margin[i][0];bike.dy=margin[i][1];ride_cyclist(&r,&bike);}
- bike.dx=bike.dy=0;bike.color=ink;ride_cyclist(&r,&bike);
+ /* In front of the bright moon he is the dark one. */
+ int dx=at+11-r.sun_x,dy=bike.y-16-r.sun_y,figure=ink&&sun>20&&dx*dx+dy*dy<sun*sun*4/9?0:ink;
+ bike.color=!figure;for(int i=0;i<4;++i){bike.dx=margin[i][0];bike.dy=margin[i][1];ride_cyclist(&r,&bike);}
+ bike.dx=bike.dy=0;bike.color=figure;ride_cyclist(&r,&bike);
  /* A short contact patch follows the actual lane under each tire. */
- for(int hub=at;hub<=at+21;hub+=21)for(int x=hub-3;x<=hub+3;++x)
+ if(aloft<2)for(int hub=at;hub<=at+21;hub+=21)for(int x=hub-3;x<=hub+3;++x)
   dot(ctx,x,ride_road(&r,x)+2,ink);
+ /* Its shadow stays on the road below. */
+ else for(int x=at-6+lift/40;x<=at+27-lift/40;++x)if((x&1)||lift<90)dot(ctx,x,ride_road(&r,x)+3,ink);
+ ride_melt(ctx);
 }

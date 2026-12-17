@@ -632,3 +632,98 @@ static void ramiel_unit(uint8_t *p,struct flan_stage *c,const struct ramiel_batt
         for(int k=0;k<3;++k)line(p,x-6+k*4,y-8-k*2,x-1+k*4,y-12-k*2,!ink,c->top,c->bottom);
     }
 }
+/* ---- What the toss key sets off: the field, the positron rifle and the beam that walks the city. ---- */
+/* One ring of the AT field, whole octagons spreading in the plane of the glass. */
+static void field_ring(uint8_t *p,const struct flan_stage *c,int x,int y,int r,int level,int ink){
+    if(r<3)return;
+    for(int k=0;k<8;++k){int a=k*32+16,X0=SIN(a)*r,Y0=COS(a)*r,X1=SIN(a+32)*r,Y1=COS(a+32)*r,n=r;
+        for(int i=0;i<n;++i){
+            int px=x+((X0+(X1-X0)*i/n)>>8),py=y+((Y0+(Y1-Y0)*i/n)>>8);
+            if(py<c->top||py>=c->bottom||!act_tone(px+k,py,level))continue;
+            fd_pixel(p,px,py,ink);
+            if(r<26&&py+1<c->bottom)fd_pixel(p,px,py+1,ink);
+        }}
+}
+/* A bar of light with a hem of shade: across whichever way it is thin. */
+static void ray(uint8_t *p,const struct flan_stage *c,int x0,int y0,int x1,int y1,int half,int ink){
+    int flat=abs(x1-x0)>abs(y1-y0);
+    for(int hem=1;hem>=0;--hem)for(int j=-half-hem;j<=half+hem;++j)
+        if(!hem||j==-half-1||j==half+1)line(p,x0+(flat?0:j),y0+(flat?j:0),x1+(flat?0:j),y1+(flat?j:0),hem?!ink:ink,c->top,c->bottom);
+}
+/* The cross of light every Angel's blow leaves: up at once, then thinner until it is gone. */
+static void cross_blast(uint8_t *p,const struct flan_stage *c,int x,int base,int tall,int age,int length,int ink){
+    if(age<0||age>=length)return;
+    int up=tall*act_eased(age,-40,320)/256,thin=256-act_linear(age,360,length-360),half=1+tall*thin/4600;
+    int level=thin>110?16:16*thin/110,arm=tall*act_eased(age,90,330)/256/4,bar=base-up+up*5/16;
+    for(int hem=1;hem>=0;--hem)for(int y=base-up-hem;y<=base;++y){
+        int taper=half*act_linear(y-(base-up)+3,0,14)/256;
+        int wide=abs(y-bar)<=half*3/4+hem?arm:taper;
+        if(y<c->top||y>=c->bottom)continue;
+        if(hem){fd_rect(p,x-wide-1,y,2*wide+3,1,!ink);continue;}
+        if(abs(y-bar)>half*3/4)wide=taper;
+        for(int dx=-wide;dx<=wide;++dx)if(act_tone(x+dx,y,level))fd_pixel(p,x+dx,y,ink);
+    }
+    for(int dx=-half*3;dx<=half*3;++dx){int h=half+1-abs(dx)/3;for(int k=0;k<=h;++k)if(base-k<c->bottom&&act_tone(x+dx,base-k,level))fd_pixel(p,x+dx,base-k,ink);}
+}
+/* The rifle takes the whole country's power: the city behind the crystal goes faint until it has fired. */
+static void ramiel_outage(uint8_t *p,const struct flan_stage *c,const struct flan_duo *duo,uint32_t now,int ink){
+    const struct flan_act *a;int t=act_age(duo,1,now,&a);
+    if(t<0)return;
+    int level=12*act_held(t-150,1300,a->length-500,1500)/256;
+    for(int x=0;x<68;++x)for(int y=c->top;y<105;++y)if(act_tone(x+1,y+1,level))fd_pixel(p,x,y,!ink);
+}
+static __attribute__((noinline)) void ramiel_acts(uint8_t *p,struct flan_stage *c,const struct flan_duo *duo,uint32_t now,int cx,int cy,int width,int off,int ink){
+    const struct flan_act *a;int t,ground=111;
+    if((t=act_age(duo,0,now,&a))>=0)for(int k=0;k<5;++k){
+        int u=t-k*230;if(u<0)continue;
+        field_ring(p,c,cx,cy,14+u/17,fd_clamp(16-(u-500)/75,0,16),ink);
+    }
+    if((t=act_age(duo,1,now,&a))>=0){
+        /* Every light of the city runs along the ground to one rifle beyond the left edge. */
+        int muzzle=-off,my=104,fire=2300,through=3500,blast=3750;
+        if(t<fire+900)for(int k=0;k<26;++k){
+            int from=(k*61+19)%(width+20),u=t-(k*67&511),span=500+from*6;
+            if(u<0)continue;
+            int q=u%1000*256/1000,x=from-(from*q>>8);
+            if(u/1000*1000+span/2>fire+500)continue;
+            int y=ground-1-(k&1)-((from-x)*(ground-my)/(from+1));
+            fd_rect(p,x-off,y,3,1,ink);fd_rect(p,x-off,y-1,3,1,!ink);fd_rect(p,x-off,y+1,3,1,!ink);
+        }
+        int charge=act_eased(t,300,fire-300)*(t<fire?256:256-act_eased(t,fire+1500,400))/256;
+        for(int r=charge*11/256;r>=0;r-=r>6?3:2)fd_circle(p,muzzle,my,r+((t/90)&1),r==charge*11/256?!ink:ink);
+        if(t>=fire&&t<fire+1900){
+            int half=t<fire+120?1:t>fire+1600?1+(fire+1900-t)/100:3+((t/70)&1),reach=act_linear(t,fire,160);
+            int sx=cx-25,sy=cy+6;
+            if(t<through){
+                int ex=muzzle+(sx-muzzle)*reach/256,ey=my+(sy-my)*reach/256;
+                ray(p,c,muzzle,my,ex,ey,half,ink);
+                /* The field holds for a moment: the beam splits round it. */
+                if(reach==256){
+                    for(int k=0;k<3;++k)field_ring(p,c,cx,cy,27+k*9+((t/60+k)&1),16-k*4,ink);
+                    for(int k=-1;k<=1;k+=2)ray(p,c,sx,sy+k*3,cx+(k<0?34:6),cy+k*(k<0?62:54),1,ink);
+                }
+            }else{
+                ray(p,c,muzzle,my,cx,cy,half,ink);
+                ray(p,c,cx,cy,cx+120,cy+(cy-my)*120/(cx-muzzle+1),half,ink);
+            }
+        }
+        cross_blast(p,c,cx,ground,ground-c->top-2,t-blast,a->length-blast,ink);
+    }
+    if((t=act_age(duo,2,now,&a))>=0){
+        /* The crystal gathers, then draws its beam over the streets; a cross rises behind each step. */
+        enum{GATHER=900,SWEEP=2100};
+        int blasts=width>68?4:3;
+        int from=width>68?width-58:62,to=6;
+        if(t<GATHER)for(int k=0;k<10;++k){int a1=k*26+t/9,r=34*(GATHER-t)/GATHER+4;
+            line(p,cx+(SIN(a1)*r>>8),cy+(COS(a1)*r>>8),cx+(SIN(a1)*(r+5)>>8),cy+(COS(a1)*(r+5)>>8),ink,c->top,c->bottom);}
+        for(int k=0;k<blasts;++k){
+            int at=GATHER+250+k*SWEEP/blasts,x=from+(to-from)*k/(blasts-1);
+            cross_blast(p,c,x-off,ground,46+(k*29&31),t-at-120,2500,ink);
+        }
+        if(t>=GATHER&&t<GATHER+SWEEP+300){
+            int x=from+(to-from)*act_linear(t,GATHER+200,SWEEP)/256-off;
+            ray(p,c,cx,cy,x,ground,t<GATHER+150||t>GATHER+SWEEP+150?0:1,ink);
+            fd_circle(p,cx,cy,3+(t/80&1),ink);battle_burst(p,x,ground,t%300,ink);
+        }
+    }
+}

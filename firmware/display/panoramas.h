@@ -17,6 +17,10 @@ struct flan_panorama {
     };
     int16_t hunt_a;
     bool hunt_small;
+    /* This frame's acts, and the width they play on: 136 for a pair, 68 alone. */
+    const struct flan_duo *acts;
+    uint32_t wall;
+    int stage;
     /* Per-frame scratch fits inside the scene union. Only clocks are checkpointed. */
     struct flan_alley_light lights[14];
 };
@@ -27,12 +31,10 @@ uint32_t flan_panorama_time(const struct flan_panorama *,unsigned study,uint32_t
 #define FLAN_PANORAMA_CHECKPOINT_BYTES 20
 bool flan_panorama_checkpoint(const struct flan_panorama *,unsigned study,uint8_t out[FLAN_PANORAMA_CHECKPOINT_BYTES]);
 bool flan_panorama_import(struct flan_panorama *,unsigned study,const uint8_t *,size_t);
-/* A third tap starts a relay or serves again on a dual arcade. Only
- * the latter can have a third miniature. None enter habitat snapshots. */
-struct flan_visits { uint16_t ms[3]; uint8_t prize[3],count,width; };
-void flan_panorama_render(struct flan_panorama *,uint8_t *,const struct flan_input *,unsigned study,uint32_t now,uint32_t key_age,const struct flan_visits *);
+struct flan_duo;
+void flan_panorama_render(struct flan_panorama *,uint8_t *,const struct flan_input *,unsigned study,uint32_t now,uint32_t key_age,
+                          const struct flan_duo *acts,uint32_t wall);
 /* Pure query of the input timeline. Caller supplies its framebuffer and status bands. */
 void flan_panorama_draw(struct flan_panorama *,uint8_t *,const struct flan_input *,unsigned study,uint32_t now,uint32_t key_age);
 uint32_t flan_barrio_start(uint32_t wall);
 void flan_barrio_enter(struct flan_panorama *,uint32_t distance);
-void flan_barrio_action(struct flan_panorama *,uint8_t *frame,bool pair,unsigned elapsed,unsigned prize);

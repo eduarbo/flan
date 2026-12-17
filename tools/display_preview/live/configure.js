@@ -66,47 +66,10 @@ const previews=[
   ['link',tr('Mitades separadas','Halves apart'),tr('La derecha no encuentra a la izquierda: no sabe por dónde van las teclas y lo marca con «?».','The right half cannot find the left: it does not know where the keys go and marks it with “?”.'),(s,side)=>side==='right'?{...s,link:0}:s],
   ['layer',tr('Otra capa','Another layer'),tr('Otra capa activa: su ticket se rellena en la izquierda. La derecha muestra solo lo que está en efecto: Shift y ⌘ pulsados y Bloq Mayús.','Another layer active: its ticket fills on the left. The right shows only what is in effect: Shift and ⌘ held, and Caps Lock.'),s=>({...s,layer:Math.min(2,store.config().layers.length-1),modifiers:0x0a,locks:2,mark:0})]];
 let preview='use',bootStart=null,mode='eco',power='none',noticeTimer=null;
-// Use the renderer's clock. A paused tab cannot run down a combo.
+// The act itself is the answer, on both displays. The button only says when they cannot give one.
 const tossButton=$('display-toss');
-const cues=[tr('Lanzar sorpresa','Toss a surprise'),tr('Abrir portal','Open a portal'),
-  tr('Fuegos artificiales','Fireworks'),tr('Llamar al ovni','Call a UFO'),tr('Pasar el premio','Pass the prize'),
-  tr('Invitar al ajolote','Invite the axolotl'),tr('Invitar al murciélago','Invite the bat'),tr('Invitar al pulpo','Invite the octopus'),
-  tr('Invitar a otro','Invite another'),tr('Fusionar','Merge'),tr('Lanzar destellos','Sparkle'),tr('¡Devolver!','Return it!')];
-// Match flan_duo_apply, including a missed serial and a 32-bit clock wrap.
-// Only a catch starts a new flight. Inviting a visitor leaves its clock alone.
-const catchAt=2350,flightMs=3200;
-let serial=0,lastToss=null,encore=0,guest=0,escorts=0,streak=0;
-function previewToss(now,sync){
-  if(now===0){serial=sync.toss;lastToss=null;encore=guest=escorts=streak=0;}
-  if(sync.toss!==serial){
-    const age=(sync.ms-lastToss)>>>0;
-    const next=lastToss!==null&&age<flightMs&&sync.toss===((serial+1)&7);
-    if(next&&guest&&age<catchAt)escorts=Math.min(3,escorts+1);
-    else{
-      streak=next&&guest?1+streak%3:0;
-      guest=!next?0:guest?1+guest%3:encore;
-      encore=!next?0:age<1200?1:age<2200?2:3;
-      lastToss=sync.ms;
-      escorts=0;
-    }
-    serial=sync.toss;
-  }
+function tossAllowed(){
   if(document.body.dataset.step!=='displays'||comparing())return;
-  const age=lastToss===null?flightMs:(now-lastToss)>>>0;
-  let at=0;
-  if(age<flightMs){
-    const ids=sides.map(side=>nativeId(design(side)));
-    if(guest&&ids.some(id=>id<26||id>28))at=age>=catchAt?11:escorts?7+escorts:4+guest;
-    else if(encore&&ids.some(id=>id<26||id>28))at=4;
-    else if(ids.some(id=>[2,4,6].includes(id)))at=age<1200?1:age<2200?2:3;
-  }
-  const label=tossButton.querySelector('span'),returning=at===11;
-  const text=returning?cues[at]+' '+streak+'/3':cues[at];
-  if(label.textContent!==text)label.textContent=text;
-  tossButton.classList.toggle('returning',returning);
-  const remaining=returning?(flightMs-age)/(flightMs-catchAt):guest?(catchAt-age)/catchAt:(flightMs-age)/flightMs;
-  if(at)tossButton.style.setProperty('--remaining',(100*remaining)+'%');
-  else if(tossButton.style.length)tossButton.style.removeProperty('--remaining');
   const paused=off.left||off.right||['rest','low','empty'].includes(preview)||!!booting;
   if(tossButton.disabled!==paused)tossButton.disabled=paused;
 }
@@ -477,7 +440,7 @@ keys=createKeys({store,onSnapshot:snapshot,onSelect:reveal,onPress:pressed=>{por
 editor=createEditor({store,keys,reload:()=>keys.reload(),onLayout:settle});
 // From the displays step: the next key chosen opens ready to become this display's light/dark shortcut.
 $('add-theme-key').addEventListener('click',()=>{stepTarget('keys');editor.prepare({type:'display',target:editing},tr(`Elige la tecla que cambiará ${editing==='both'?'ambas pantallas':'la pantalla '+sideName[editing].toLowerCase()} entre claro y oscuro.`,`Choose the key that will switch ${editing==='both'?'both displays':'the '+sideName[editing].toLowerCase()+' display'} between light and dark.`));});
-ported=createPorted({getState:inputs,getMode:()=>!comparing()&&hasSwitch()?mode:null,present:pixels,getPolarity:theme,canAdvance:()=>comparing()?comparison.running():pairVisible,getDesigns:visibleDesigns,getThemes:()=>comparing()?comparison.themes():null,getBoot:bootPreview,getPets:()=>studyControls.state(),getGames:()=>studyControls.games(),onFrames:(data,now,sync)=>{studyControls.report(data);previewToss(now,sync);},together:comparing,autoKeys:looping,keepAwake:()=>!still,getIdleMs:()=>store.config().settings.idleMs,
+ported=createPorted({getState:inputs,getMode:()=>!comparing()&&hasSwitch()?mode:null,present:pixels,getPolarity:theme,canAdvance:()=>comparing()?comparison.running():pairVisible,getDesigns:visibleDesigns,getThemes:()=>comparing()?comparison.themes():null,getBoot:bootPreview,getPets:()=>studyControls.state(),getGames:()=>studyControls.games(),onFrames:data=>{studyControls.report(data);tossAllowed();},together:comparing,autoKeys:looping,keepAwake:()=>!still,getIdleMs:()=>store.config().settings.idleMs,
   isVisible:()=>comparing()?comparison.visibleIds().length>0:pairVisible,
   status(message,error=false,activity=''){
     lastActivity=error?'error':activity;status();
