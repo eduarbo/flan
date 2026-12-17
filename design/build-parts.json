@@ -217,8 +217,8 @@
       "quantity": 4,
       "url": "https://www.digikey.com/en/products/detail/samtec-inc/BBL-112-G-E/1099342",
       "note": {
-        "en": "Two per half. Keep the plastic carrier. Short posts enter the SL-19 socket. The 3.89 mm stack is nominal. Physical fit in Flan is unverified. Do not combine with Mill-Max 315-003.",
-        "es": "Dos por mitad. Conserva el plástico que alinea los pines. El lado corto entra en el zócalo SL-19. Separación nominal de 3,89 mm. Falta probar el ajuste físico en Flan. No mezcles con Mill-Max 315-003."
+        "en": "Two per half. Keep the plastic carrier. Short posts enter the SL-19 socket. The 3.89 mm stack is nominal. Do not combine with Mill-Max 315-003.",
+        "es": "Dos por mitad. Conserva el plástico que alinea los pines. El lado corto entra en el zócalo SL-19. Separación nominal de 3,89 mm. No mezcles con Mill-Max 315-003."
       },
       "fit": {
         "en": "U1 · Hold purchase. Check retention and frame clearance",

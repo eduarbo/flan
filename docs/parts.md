@@ -1,6 +1,6 @@
 # Parts and buying guide
 
-**Hold U1 purchases.** [Test samples first](#removable-connectors). The public explorer may still list the previous parts.
+**Hold U1 purchases.** [Test samples first](#removable-connectors).
 
 **Use [Build in the explorer](https://flankbd.com/explore/) for your configuration’s itemized list, supplier links, quantities and CSV export.** The reference below documents the component selections.
 

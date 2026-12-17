@@ -15,7 +15,7 @@
 
 ## Plan de cierre de Flan · 13 de diciembre de 2026
 
-**Alcance local.** El configurador sigue dando soporte a revI. Lucca mantiene en paralelo los estudios de la controladora U1 sobre esa PCB y de la [base modular V2](../design/proposals/pcb-v2/README.md). Las comprobaciones digitales no acreditan ajuste físico, carga ni autonomía.
+**Alcance.** El configurador sigue dando soporte a revI. Lucca mantiene en paralelo los estudios de la controladora U1 sobre esa PCB y de la [base modular V2](../design/proposals/pcb-v2/README.md). Las comprobaciones digitales no acreditan ajuste físico, carga ni autonomía.
 
 ### 1. Firmware V1 y configurador
 
@@ -36,7 +36,7 @@
 | 2.1 · Montaje revI | **Parcial**. Las piezas sueltas fallaron. Hay dos plantillas de 24 contactos para evaluación en frío y una [comparación de kits y repuestos](../design/proposals/pcb-v2/README.md#comparación-de-repuestos). | Probar [tiras con portador](parts.md) sin la plantilla. Exigir retención vertical, continuidad y holgura con pantalla y marco tras varios cambios. Confirmar existencias y coste entregado con repuestos en un envío antes de cualquier compra. |
 | 2.2 · Controladora U1 sobre revI | **Parcial**. El montaje A0 pierde margen axial en USB-C. La variante con ranuras de 2.18 y 1.86 mm pasa el DRC en copia, con posiciones de montaje distintas según el cuerpo. | Cotejar el dictamen de JLCPCB con A0, recorte de **9.64 mm** y ranuras delanteras de **1.60 mm**. La consulta mencionaba **9.24 y 1.20 mm**. Exigir límites propios para la variante. Aplicar la [tabla de aceptación de U1](../design/proposals/pcb-v2/u1-a0/README.md#siguiente-etapa-y-aceptación) para USB-C, cableado, batería, protección térmica, RF y consumo. |
 | 2.3 · V2 modular | **Prototipo digital.** Hay dos PCB de estudio, dos flex de Pinnacle con DRC limpio, un controlador de movimiento de banco y tres montajes en el visor sin red. | Validar los puntos siguientes en el orden indicado. El teclado actual conserva su propia guía y sus descargas. |
-| 2.4 · Distribución | **Solo local por indicación de Eduardo**. | Mantener las descargas y el respaldo verificables. La web pública, las publicaciones, los pedidos, la fabricación y el flasheo quedan fuera de esta entrega. |
+| 2.4 · Distribución | **Web publicada el 17 de diciembre por indicación de Eduardo**, con los 31 diseños en la portada y el configurador. | Mantener las descargas y el respaldo verificables. Los pedidos, la fabricación y el flasheo quedan fuera de esta entrega. |
 
 ### Orden de trabajo de la V2
 
