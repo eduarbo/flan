@@ -5597,6 +5597,7 @@
     "El firmware ocupa m\xE1s de lo que admite el controlador.": "The firmware is larger than the controller accepts.",
     "El controlador cambi\xF3 o se desconect\xF3.": "The controller changed or was disconnected.",
     "La unidad cambi\xF3.": "The drive changed.",
+    "Pulsa dos veces seguidas el reset de esta mitad antes de volver a copiar.": "Press this half\u2019s reset twice in a row before copying again.",
     "El controlador recibi\xF3 el firmware y se reinici\xF3.": "The controller received the firmware and restarted.",
     "La copia termin\xF3, pero el controlador sigue en modo de arranque.": "The copy finished, but the controller is still in its bootloader.",
     "La copia se interrumpi\xF3 antes de terminar.": "The copy was interrupted before it finished."
@@ -5690,10 +5691,10 @@
         detail2 = failure[side];
       } else if (receipt.stage === "unconfirmed") {
         heading = tr(`La ${name} sigue en modo de arranque`, `The ${name} half is still in its bootloader`);
-        detail2 = tr("La copia termin\xF3, pero el controlador no se reinici\xF3: no aplic\xF3 el firmware. D\xE9jala conectada e instala de nuevo. Si se repite, copia t\xFA su UF2 a NICENANO (Descargas y verificaci\xF3n).", "The copy finished, but the controller did not restart: it did not apply the firmware. Leave it connected and install again. If it happens again, copy its UF2 to NICENANO yourself (Downloads and verification).");
+        detail2 = tr("La copia termin\xF3, pero el controlador no se reinici\xF3: no aplic\xF3 el firmware. Deja el cable puesto y pulsa dos veces seguidas su reset. NICENANO desaparece y vuelve a aparecer; entonces instala de nuevo.", "The copy finished, but the controller did not restart: it did not apply the firmware. Leave the cable in and press its reset twice in a row. NICENANO goes away and comes back; then install again.");
       } else {
         heading = tr(`La copia a la ${name} se interrumpi\xF3`, `The copy to the ${name} half was interrupted`);
-        detail2 = tr(`Llegaron ${kb(receipt.bytes_sent)} de ${kb(receipt.bytes_expected)} KB: no recibi\xF3 el firmware completo y puede no arrancar. `, `${kb(receipt.bytes_sent)} of ${kb(receipt.bytes_expected)} KB arrived: it did not receive the whole firmware and may not start. `) + (receipt.drive_gone ? tr("Ponla otra vez en modo de arranque e instala de nuevo.", "Put it in its bootloader again and install again.") : tr("Sigue en modo de arranque: instala de nuevo.", "It is still in its bootloader: install again."));
+        detail2 = tr(`Llegaron ${kb(receipt.bytes_sent)} de ${kb(receipt.bytes_expected)} KB: no recibi\xF3 el firmware completo y puede no arrancar. `, `${kb(receipt.bytes_sent)} of ${kb(receipt.bytes_expected)} KB arrived: it did not receive the whole firmware and may not start. `) + (receipt.drive_gone ? tr("Ponla otra vez en modo de arranque e instala de nuevo.", "Put it in its bootloader again and install again.") : tr("Deja el cable puesto, pulsa dos veces seguidas su reset y, cuando vuelva NICENANO, instala de nuevo.", "Leave the cable in, press its reset twice in a row and, when NICENANO is back, install again."));
       }
       $4("install-outcome-title").textContent = heading;
       $4("install-result").textContent = detail2;
@@ -5768,8 +5769,10 @@
         if (run !== runs) return;
         token = found.token;
         device2 = found.available && found.devices.length === 1 ? found.devices[0] : null;
+        const reset = !!device2?.reset;
+        if (reset) device2 = null;
         const other = found.unsupported?.[0];
-        message = device2 ? tr(`${device2.name} detectado \xB7 nice!nano v2. Listo para recibir la mitad ${halfName[side]}.`, `${device2.name} found \xB7 nice!nano v2. Ready to receive the ${halfName[side]} half.`) : found.devices.length > 1 ? tr("Hay varios controladores en modo de arranque. Deja conectado solo el de esta mitad.", "Several controllers are in their bootloader. Leave only this half\u2019s connected.") : other ? tr(`Veo la unidad ${other.name}, pero se identifica como \xAB${other.board || "desconocido"}\xBB, no como un nice!nano v2. No se instalar\xE1 ah\xED.`, `I see the ${other.name} drive, but it identifies as \u201C${other.board || "unknown"}\u201D, not as a nice!nano v2. Nothing will be installed there.`) : bootKeys(getConfig())[side].length ? tr("No veo un nice!nano en modo de arranque. Usa su tecla Boot o pulsa reset dos veces, y comprueba que el cable transmite datos.", "I do not see a nice!nano in its bootloader. Use its Boot key or press reset twice, and check that the cable carries data.") : tr("No veo un nice!nano en modo de arranque. Pulsa reset dos veces y comprueba que el cable transmite datos.", "I do not see a nice!nano in its bootloader. Press reset twice and check that the cable carries data.");
+        message = reset ? tr("NICENANO espera el final de la copia anterior. Con el cable puesto, pulsa dos veces seguidas su reset: la unidad desaparece y vuelve a aparecer.", "NICENANO is waiting for the rest of the previous copy. With the cable in, press its reset twice in a row: the drive goes away and comes back.") : device2 ? tr(`${device2.name} detectado \xB7 nice!nano v2. Listo para recibir la mitad ${halfName[side]}.`, `${device2.name} found \xB7 nice!nano v2. Ready to receive the ${halfName[side]} half.`) : found.devices.length > 1 ? tr("Hay varios controladores en modo de arranque. Deja conectado solo el de esta mitad.", "Several controllers are in their bootloader. Leave only this half\u2019s connected.") : other ? tr(`Veo la unidad ${other.name}, pero se identifica como \xAB${other.board || "desconocido"}\xBB, no como un nice!nano v2. No se instalar\xE1 ah\xED.`, `I see the ${other.name} drive, but it identifies as \u201C${other.board || "unknown"}\u201D, not as a nice!nano v2. Nothing will be installed there.`) : bootKeys(getConfig())[side].length ? tr("No veo un nice!nano en modo de arranque. Usa su tecla Boot o pulsa reset dos veces, y comprueba que el cable transmite datos.", "I do not see a nice!nano in its bootloader. Use its Boot key or press reset twice, and check that the cable carries data.") : tr("No veo un nice!nano en modo de arranque. Pulsa reset dos veces y comprueba que el cable transmite datos.", "I do not see a nice!nano in its bootloader. Press reset twice and check that the cable carries data.");
       } catch (error) {
         if (run !== runs) return;
         device2 = null;
