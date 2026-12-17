@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The explorer's language (viewer/style.css): the page follows the keyboard's theme through the same
-   tokens, set by live/page.js from viewer/home/tokens.js. Shared by Firmware and Demo. */
+   tokens, set by live/page.js from viewer/home/tokens.js. */
 @font-face { font-family: Fraunces; src: url('/assets/fonts/Fraunces-latin.woff2') format('woff2'); font-weight: 300 500; font-display: swap; }
 @font-face { font-family: Inter; src: url('/assets/fonts/Inter-latin.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url('/assets/fonts/JetBrainsMono-latin.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }

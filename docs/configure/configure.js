@@ -3,7 +3,7 @@
   var define_PREVIEW_KEYMAP_default = { layers: [{ name: "base", bindings: [{ behavior: "kp", args: ["Q"] }, { behavior: "kp", args: ["W"] }, { behavior: "kp", args: ["E"] }, { behavior: "kp", args: ["R"] }, { behavior: "kp", args: ["T"] }, { behavior: "kp", args: ["Y"] }, { behavior: "kp", args: ["U"] }, { behavior: "kp", args: ["I"] }, { behavior: "kp", args: ["O"] }, { behavior: "kp", args: ["P"] }, { behavior: "kp", args: ["A"] }, { behavior: "kp", args: ["S"] }, { behavior: "kp", args: ["D"] }, { behavior: "kp", args: ["F"] }, { behavior: "kp", args: ["G"] }, { behavior: "kp", args: ["H"] }, { behavior: "kp", args: ["J"] }, { behavior: "kp", args: ["K"] }, { behavior: "kp", args: ["L"] }, { behavior: "kp", args: ["SEMI"] }, { behavior: "kp", args: ["Z"] }, { behavior: "kp", args: ["X"] }, { behavior: "kp", args: ["C"] }, { behavior: "kp", args: ["V"] }, { behavior: "kp", args: ["B"] }, { behavior: "kp", args: ["N"] }, { behavior: "kp", args: ["M"] }, { behavior: "kp", args: ["COMMA"] }, { behavior: "kp", args: ["DOT"] }, { behavior: "kp", args: ["FSLH"] }, { behavior: "mt", args: ["LCTRL", "ESC"] }, { behavior: "mo", args: ["1"] }, { behavior: "mt", args: ["LSHFT", "SPACE"] }, { behavior: "mt", args: ["RSHFT", "ENTER"] }, { behavior: "mo", args: ["2"] }, { behavior: "mt", args: ["LGUI", "BSPC"] }] }, { name: "numbers", bindings: [{ behavior: "kp", args: ["N1"] }, { behavior: "kp", args: ["N2"] }, { behavior: "kp", args: ["N3"] }, { behavior: "kp", args: ["N4"] }, { behavior: "kp", args: ["N5"] }, { behavior: "kp", args: ["N6"] }, { behavior: "kp", args: ["N7"] }, { behavior: "kp", args: ["N8"] }, { behavior: "kp", args: ["N9"] }, { behavior: "kp", args: ["N0"] }, { behavior: "kp", args: ["ESC"] }, { behavior: "kp", args: ["TAB"] }, { behavior: "kp", args: ["HOME"] }, { behavior: "kp", args: ["UP"] }, { behavior: "kp", args: ["END"] }, { behavior: "kp", args: ["LEFT"] }, { behavior: "kp", args: ["DOWN"] }, { behavior: "kp", args: ["RIGHT"] }, { behavior: "kp", args: ["PG_UP"] }, { behavior: "kp", args: ["PG_DN"] }, { behavior: "kp", args: ["F1"] }, { behavior: "kp", args: ["F2"] }, { behavior: "kp", args: ["F3"] }, { behavior: "kp", args: ["F4"] }, { behavior: "kp", args: ["F5"] }, { behavior: "kp", args: ["F6"] }, { behavior: "kp", args: ["F7"] }, { behavior: "kp", args: ["F8"] }, { behavior: "kp", args: ["F9"] }, { behavior: "kp", args: ["F10"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "symbols", bindings: [{ behavior: "kp", args: ["EXCL"] }, { behavior: "kp", args: ["AT"] }, { behavior: "kp", args: ["HASH"] }, { behavior: "kp", args: ["DLLR"] }, { behavior: "kp", args: ["PRCNT"] }, { behavior: "kp", args: ["CARET"] }, { behavior: "kp", args: ["AMPS"] }, { behavior: "kp", args: ["STAR"] }, { behavior: "kp", args: ["LPAR"] }, { behavior: "kp", args: ["RPAR"] }, { behavior: "kp", args: ["LBKT"] }, { behavior: "kp", args: ["RBKT"] }, { behavior: "kp", args: ["LBRC"] }, { behavior: "kp", args: ["RBRC"] }, { behavior: "kp", args: ["EQUAL"] }, { behavior: "kp", args: ["MINUS"] }, { behavior: "kp", args: ["UNDER"] }, { behavior: "kp", args: ["PLUS"] }, { behavior: "kp", args: ["BSLH"] }, { behavior: "kp", args: ["PIPE"] }, { behavior: "kp", args: ["GRAVE"] }, { behavior: "kp", args: ["TILDE"] }, { behavior: "kp", args: ["DQT"] }, { behavior: "kp", args: ["SQT"] }, { behavior: "kp", args: ["LALT"] }, { behavior: "kp", args: ["DEL"] }, { behavior: "kp", args: ["F11"] }, { behavior: "kp", args: ["F12"] }, { behavior: "kp", args: ["C_VOL_DN"] }, { behavior: "kp", args: ["C_VOL_UP"] }, { behavior: "trans", args: [] }, { behavior: "mo", args: ["3"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "settings", bindings: [{ behavior: "bt", args: ["BT_SEL", "0"] }, { behavior: "bt", args: ["BT_SEL", "1"] }, { behavior: "bt", args: ["BT_SEL", "2"] }, { behavior: "bt", args: ["BT_SEL", "3"] }, { behavior: "bt", args: ["BT_SEL", "4"] }, { behavior: "bt", args: ["BT_CLR"] }, { behavior: "out", args: ["OUT_BLE"] }, { behavior: "out", args: ["OUT_USB"] }, { behavior: "bootloader", args: [] }, { behavior: "sys_reset", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }], keys: [{ side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }], tappingTerm: 200, quickTap: 175, source_sha256: "efe38e2eb0b396f35952181a4b4ddd499e07af897610d64473fae6aa205fddf0", scope: "Scripted key behavior and 3D presses; actual native ZMK/LVGL display rasterization.", id: "classic", name: "Flan cl\xE1sico", firmware_uf2_sha256: "423de39b25680547805cf32f92f06b0c49147a9b7b7140bf6506f0f8c09d9abb" };
 
   // <define:__PREVIEW_PROFILES__>
-  var define_PREVIEW_PROFILES_default = { classic: { layers: [{ name: "base", bindings: [{ behavior: "kp", args: ["Q"] }, { behavior: "kp", args: ["W"] }, { behavior: "kp", args: ["E"] }, { behavior: "kp", args: ["R"] }, { behavior: "kp", args: ["T"] }, { behavior: "kp", args: ["Y"] }, { behavior: "kp", args: ["U"] }, { behavior: "kp", args: ["I"] }, { behavior: "kp", args: ["O"] }, { behavior: "kp", args: ["P"] }, { behavior: "kp", args: ["A"] }, { behavior: "kp", args: ["S"] }, { behavior: "kp", args: ["D"] }, { behavior: "kp", args: ["F"] }, { behavior: "kp", args: ["G"] }, { behavior: "kp", args: ["H"] }, { behavior: "kp", args: ["J"] }, { behavior: "kp", args: ["K"] }, { behavior: "kp", args: ["L"] }, { behavior: "kp", args: ["SEMI"] }, { behavior: "kp", args: ["Z"] }, { behavior: "kp", args: ["X"] }, { behavior: "kp", args: ["C"] }, { behavior: "kp", args: ["V"] }, { behavior: "kp", args: ["B"] }, { behavior: "kp", args: ["N"] }, { behavior: "kp", args: ["M"] }, { behavior: "kp", args: ["COMMA"] }, { behavior: "kp", args: ["DOT"] }, { behavior: "kp", args: ["FSLH"] }, { behavior: "mt", args: ["LCTRL", "ESC"] }, { behavior: "mo", args: ["1"] }, { behavior: "mt", args: ["LSHFT", "SPACE"] }, { behavior: "mt", args: ["RSHFT", "ENTER"] }, { behavior: "mo", args: ["2"] }, { behavior: "mt", args: ["LGUI", "BSPC"] }] }, { name: "numbers", bindings: [{ behavior: "kp", args: ["N1"] }, { behavior: "kp", args: ["N2"] }, { behavior: "kp", args: ["N3"] }, { behavior: "kp", args: ["N4"] }, { behavior: "kp", args: ["N5"] }, { behavior: "kp", args: ["N6"] }, { behavior: "kp", args: ["N7"] }, { behavior: "kp", args: ["N8"] }, { behavior: "kp", args: ["N9"] }, { behavior: "kp", args: ["N0"] }, { behavior: "kp", args: ["ESC"] }, { behavior: "kp", args: ["TAB"] }, { behavior: "kp", args: ["HOME"] }, { behavior: "kp", args: ["UP"] }, { behavior: "kp", args: ["END"] }, { behavior: "kp", args: ["LEFT"] }, { behavior: "kp", args: ["DOWN"] }, { behavior: "kp", args: ["RIGHT"] }, { behavior: "kp", args: ["PG_UP"] }, { behavior: "kp", args: ["PG_DN"] }, { behavior: "kp", args: ["F1"] }, { behavior: "kp", args: ["F2"] }, { behavior: "kp", args: ["F3"] }, { behavior: "kp", args: ["F4"] }, { behavior: "kp", args: ["F5"] }, { behavior: "kp", args: ["F6"] }, { behavior: "kp", args: ["F7"] }, { behavior: "kp", args: ["F8"] }, { behavior: "kp", args: ["F9"] }, { behavior: "kp", args: ["F10"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "symbols", bindings: [{ behavior: "kp", args: ["EXCL"] }, { behavior: "kp", args: ["AT"] }, { behavior: "kp", args: ["HASH"] }, { behavior: "kp", args: ["DLLR"] }, { behavior: "kp", args: ["PRCNT"] }, { behavior: "kp", args: ["CARET"] }, { behavior: "kp", args: ["AMPS"] }, { behavior: "kp", args: ["STAR"] }, { behavior: "kp", args: ["LPAR"] }, { behavior: "kp", args: ["RPAR"] }, { behavior: "kp", args: ["LBKT"] }, { behavior: "kp", args: ["RBKT"] }, { behavior: "kp", args: ["LBRC"] }, { behavior: "kp", args: ["RBRC"] }, { behavior: "kp", args: ["EQUAL"] }, { behavior: "kp", args: ["MINUS"] }, { behavior: "kp", args: ["UNDER"] }, { behavior: "kp", args: ["PLUS"] }, { behavior: "kp", args: ["BSLH"] }, { behavior: "kp", args: ["PIPE"] }, { behavior: "kp", args: ["GRAVE"] }, { behavior: "kp", args: ["TILDE"] }, { behavior: "kp", args: ["DQT"] }, { behavior: "kp", args: ["SQT"] }, { behavior: "kp", args: ["LALT"] }, { behavior: "kp", args: ["DEL"] }, { behavior: "kp", args: ["F11"] }, { behavior: "kp", args: ["F12"] }, { behavior: "kp", args: ["C_VOL_DN"] }, { behavior: "kp", args: ["C_VOL_UP"] }, { behavior: "trans", args: [] }, { behavior: "mo", args: ["3"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "settings", bindings: [{ behavior: "bt", args: ["BT_SEL", "0"] }, { behavior: "bt", args: ["BT_SEL", "1"] }, { behavior: "bt", args: ["BT_SEL", "2"] }, { behavior: "bt", args: ["BT_SEL", "3"] }, { behavior: "bt", args: ["BT_SEL", "4"] }, { behavior: "bt", args: ["BT_CLR"] }, { behavior: "out", args: ["OUT_BLE"] }, { behavior: "out", args: ["OUT_USB"] }, { behavior: "bth", args: ["0", "0"] }, { behavior: "sys_reset", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "bth", args: ["0", "0"] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }], keys: [{ side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }], tappingTerm: 200, quickTap: 175, source_sha256: "efe38e2eb0b396f35952181a4b4ddd499e07af897610d64473fae6aa205fddf0", scope: "Scripted key behavior and 3D presses; actual native ZMK/LVGL display rasterization.", id: "classic", name: "Flan cl\xE1sico", firmware_uf2_sha256: "423de39b25680547805cf32f92f06b0c49147a9b7b7140bf6506f0f8c09d9abb" }, eduarbo: { id: "eduarbo", name: "eduarbo", layers: [{ name: "macOS", id: "macos", bindings: [{ behavior: "ek", args: ["20"], qmk: 20 }, { behavior: "ek", args: ["26"], qmk: 26 }, { behavior: "ek", args: ["8"], qmk: 8 }, { behavior: "ek", args: ["21"], qmk: 21 }, { behavior: "ek", args: ["23"], qmk: 23 }, { behavior: "ek", args: ["28"], qmk: 28 }, { behavior: "ek", args: ["24"], qmk: 24 }, { behavior: "ek", args: ["12"], qmk: 12 }, { behavior: "ek", args: ["18"], qmk: 18 }, { behavior: "ek", args: ["19"], qmk: 19 }, { behavior: "ek", args: ["4"], qmk: 4 }, { behavior: "ek", args: ["22"], qmk: 22 }, { behavior: "ek", args: ["7"], qmk: 7 }, { behavior: "ek", args: ["9"], qmk: 9 }, { behavior: "ek", args: ["10"], qmk: 10 }, { behavior: "ek", args: ["11"], qmk: 11 }, { behavior: "ek", args: ["13"], qmk: 13 }, { behavior: "ek", args: ["14"], qmk: 14 }, { behavior: "ek", args: ["15"], qmk: 15 }, { behavior: "ek", args: ["51"], qmk: 51 }, { behavior: "ek", args: ["29"], qmk: 29 }, { behavior: "ek", args: ["27"], qmk: 27 }, { behavior: "ek", args: ["6"], qmk: 6 }, { behavior: "ek", args: ["25"], qmk: 25 }, { behavior: "ek", args: ["5"], qmk: 5 }, { behavior: "ek", args: ["17"], qmk: 17 }, { behavior: "ek", args: ["16"], qmk: 16 }, { behavior: "ek", args: ["54"], qmk: 54 }, { behavior: "ek", args: ["55"], qmk: 55 }, { behavior: "ek", args: ["42"], qmk: 42 }, { behavior: "et", args: ["11561", "11561"], qmk: 11561 }, { behavior: "et", args: ["8748", "8748"], qmk: 8748 }, { behavior: "et", args: ["14376", "14376"], qmk: 14376 }, { behavior: "et", args: ["14376", "14376"], qmk: 14376 }, { behavior: "et", args: ["17451", "17451"], qmk: 17451 }, { behavior: "et", args: ["12651", "12651"], qmk: 12651 }] }, { name: "Winux", id: "winux", bindings: [{ behavior: "ek", args: ["20"], qmk: 20 }, { behavior: "ek", args: ["26"], qmk: 26 }, { behavior: "ek", args: ["8"], qmk: 8 }, { behavior: "ek", args: ["21"], qmk: 21 }, { behavior: "ek", args: ["23"], qmk: 23 }, { behavior: "ek", args: ["28"], qmk: 28 }, { behavior: "ek", args: ["24"], qmk: 24 }, { behavior: "ek", args: ["12"], qmk: 12 }, { behavior: "ek", args: ["18"], qmk: 18 }, { behavior: "ek", args: ["19"], qmk: 19 }, { behavior: "ek", args: ["4"], qmk: 4 }, { behavior: "ek", args: ["22"], qmk: 22 }, { behavior: "ek", args: ["7"], qmk: 7 }, { behavior: "ek", args: ["9"], qmk: 9 }, { behavior: "ek", args: ["10"], qmk: 10 }, { behavior: "ek", args: ["11"], qmk: 11 }, { behavior: "ek", args: ["13"], qmk: 13 }, { behavior: "ek", args: ["14"], qmk: 14 }, { behavior: "ek", args: ["15"], qmk: 15 }, { behavior: "ek", args: ["51"], qmk: 51 }, { behavior: "ek", args: ["29"], qmk: 29 }, { behavior: "ek", args: ["27"], qmk: 27 }, { behavior: "ek", args: ["6"], qmk: 6 }, { behavior: "ek", args: ["25"], qmk: 25 }, { behavior: "ek", args: ["5"], qmk: 5 }, { behavior: "ek", args: ["17"], qmk: 17 }, { behavior: "ek", args: ["16"], qmk: 16 }, { behavior: "ek", args: ["54"], qmk: 54 }, { behavior: "ek", args: ["55"], qmk: 55 }, { behavior: "ek", args: ["42"], qmk: 42 }, { behavior: "et", args: ["11561", "11561"], qmk: 11561 }, { behavior: "et", args: ["8748", "8748"], qmk: 8748 }, { behavior: "et", args: ["12584", "12584"], qmk: 12584 }, { behavior: "et", args: ["12584", "12584"], qmk: 12584 }, { behavior: "et", args: ["17451", "17451"], qmk: 17451 }, { behavior: "et", args: ["14443", "14443"], qmk: 14443 }] }, { name: "F-Keys", id: "fkeys", bindings: [{ behavior: "ek", args: ["69"], qmk: 69 }, { behavior: "ek", args: ["64"], qmk: 64 }, { behavior: "ek", args: ["65"], qmk: 65 }, { behavior: "ek", args: ["66"], qmk: 66 }, { behavior: "ek", args: ["70"], qmk: 70 }, { behavior: "ek", args: ["169"], qmk: 169 }, { behavior: "ek", args: ["188"], qmk: 188 }, { behavior: "ek", args: ["174"], qmk: 174 }, { behavior: "ek", args: ["187"], qmk: 187 }, { behavior: "ek", args: ["70"], qmk: 70 }, { behavior: "ek", args: ["68"], qmk: 68 }, { behavior: "ek", args: ["61"], qmk: 61 }, { behavior: "ek", args: ["62"], qmk: 62 }, { behavior: "ek", args: ["63"], qmk: 63 }, { behavior: "ek", args: ["71"], qmk: 71 }, { behavior: "ek", args: ["170"], qmk: 170 }, { behavior: "ek", args: ["170"], qmk: 170 }, { behavior: "ek", args: ["168"], qmk: 168 }, { behavior: "ek", args: ["169"], qmk: 169 }, { behavior: "ek", args: ["71"], qmk: 71 }, { behavior: "ek", args: ["67"], qmk: 67 }, { behavior: "ek", args: ["58"], qmk: 58 }, { behavior: "ek", args: ["59"], qmk: 59 }, { behavior: "ek", args: ["60"], qmk: 60 }, { behavior: "ek", args: ["72"], qmk: 72 }, { behavior: "ek", args: ["168"], qmk: 168 }, { behavior: "ek", args: ["190"], qmk: 190 }, { behavior: "ek", args: ["189"], qmk: 189 }, { behavior: "ek", args: ["193"], qmk: 193 }, { behavior: "ek", args: ["72"], qmk: 72 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["225"], qmk: 225 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["229"], qmk: 229 }, { behavior: "trans", args: [], qmk: 1 }] }, { name: "Ajustes", id: "adjust", bindings: [{ behavior: "bt", args: ["BT_CLR"], custom: { type: "btclear" }, qmk: 0, own: true }, { behavior: "out", args: ["OUT_TOG"], custom: { type: "output", to: "toggle" }, qmk: 0, own: true }, { behavior: "gctl", args: ["16"], custom: { type: "game", control: "p1up" }, qmk: 0, own: true }, { behavior: "pwr", args: ["0", "0"], custom: { type: "poweroff" }, qmk: 0, own: true }, { behavior: "ek", args: ["32320"], custom: { type: "basetoggle" }, qmk: 32320, own: true }, { behavior: "dth", args: ["2"], custom: { type: "display", target: "both" }, qmk: 0, own: true }, { behavior: "dds", args: ["6"], custom: { type: "designprev", target: "both" }, qmk: 0, own: true }, { behavior: "gctl", args: ["1"], custom: { type: "game", control: "up" }, qmk: 0, own: true }, { behavior: "dds", args: ["2"], custom: { type: "design", target: "both" }, qmk: 0, own: true }, { behavior: "key_repeat", args: [], custom: { type: "repeat" }, qmk: 0, own: true }, { behavior: "dds", args: ["4"], custom: { type: "designprev", target: "left" }, qmk: 0, own: true }, { behavior: "gctl", args: ["64"], custom: { type: "game", control: "p1left" }, qmk: 0, own: true }, { behavior: "gctl", args: ["32"], custom: { type: "game", control: "p1down" }, qmk: 0, own: true }, { behavior: "gctl", args: ["128"], custom: { type: "game", control: "p1right" }, qmk: 0, own: true }, { behavior: "dds", args: ["0"], custom: { type: "design", target: "left" }, qmk: 0, own: true }, { behavior: "dds", args: ["5"], custom: { type: "designprev", target: "right" }, qmk: 0, own: true }, { behavior: "gctl", args: ["8"], custom: { type: "game", control: "left" }, qmk: 0, own: true }, { behavior: "gctl", args: ["4"], custom: { type: "game", control: "down" }, qmk: 0, own: true }, { behavior: "gctl", args: ["2"], custom: { type: "game", control: "right" }, qmk: 0, own: true }, { behavior: "dds", args: ["1"], custom: { type: "design", target: "right" }, qmk: 0, own: true }, { behavior: "bth", args: ["0", "0"], custom: { type: "bootloader" }, qmk: 0, own: true }, { behavior: "gctl", args: ["512"], custom: { type: "game", control: "reset" }, qmk: 0, own: true }, { behavior: "gctl", args: ["256"], custom: { type: "game", control: "start" }, qmk: 0, own: true }, { behavior: "gctl", args: ["1024"], custom: { type: "game", control: "pause" }, qmk: 0, own: true }, { behavior: "dth", args: ["0"], custom: { type: "display", target: "left" }, qmk: 0, own: true }, { behavior: "dth", args: ["1"], custom: { type: "display", target: "right" }, qmk: 0, own: true }, { behavior: "bt", args: ["BT_SEL", "0"], custom: { type: "bt", profile: 0 }, qmk: 0, own: true }, { behavior: "bt", args: ["BT_SEL", "1"], custom: { type: "bt", profile: 1 }, qmk: 0, own: true }, { behavior: "bt", args: ["BT_SEL", "2"], custom: { type: "bt", profile: 2 }, qmk: 0, own: true }, { behavior: "toss", args: [], custom: { type: "toss" }, qmk: 0, own: true }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }] }, { name: "S\xEDmbolos", id: "symbols", bindings: [{ behavior: "ek", args: ["75"], qmk: 75 }, { behavior: "ek", args: ["36"], qmk: 36 }, { behavior: "ek", args: ["37"], qmk: 37 }, { behavior: "ek", args: ["38"], qmk: 38 }, { behavior: "ek", args: ["39"], qmk: 39 }, { behavior: "ek", args: ["49"], qmk: 49 }, { behavior: "ek", args: ["47"], qmk: 47 }, { behavior: "ek", args: ["48"], qmk: 48 }, { behavior: "ek", args: ["56"], qmk: 56 }, { behavior: "ek", args: ["78"], qmk: 78 }, { behavior: "et", args: ["8712", "8712"], qmk: 8712 }, { behavior: "ek", args: ["33"], qmk: 33 }, { behavior: "ek", args: ["34"], qmk: 34 }, { behavior: "ek", args: ["35"], qmk: 35 }, { behavior: "ek", args: ["46"], qmk: 46 }, { behavior: "ek", args: ["80"], qmk: 80 }, { behavior: "ek", args: ["81"], qmk: 81 }, { behavior: "ek", args: ["82"], qmk: 82 }, { behavior: "ek", args: ["79"], qmk: 79 }, { behavior: "et", args: ["8721", "8721"], qmk: 8721 }, { behavior: "ek", args: ["31859"], qmk: 31859 }, { behavior: "ek", args: ["30"], qmk: 30 }, { behavior: "ek", args: ["31"], qmk: 31 }, { behavior: "ek", args: ["32"], qmk: 32 }, { behavior: "ek", args: ["45"], qmk: 45 }, { behavior: "ek", args: ["53"], qmk: 53 }, { behavior: "ek", args: ["52"], qmk: 52 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }] }, { name: "Gamepad", id: "gamepad", bindings: [{ behavior: "ek", args: ["41"], qmk: 41 }, { behavior: "ek", args: ["26"], qmk: 26 }, { behavior: "ek", args: ["82"], qmk: 82 }, { behavior: "ek", args: ["21"], qmk: 21 }, { behavior: "ek", args: ["23"], qmk: 23 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["4"], qmk: 4 }, { behavior: "ek", args: ["80"], qmk: 80 }, { behavior: "ek", args: ["81"], qmk: 81 }, { behavior: "ek", args: ["79"], qmk: 79 }, { behavior: "ek", args: ["10"], qmk: 10 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["29"], qmk: 29 }, { behavior: "ek", args: ["27"], qmk: 27 }, { behavior: "ek", args: ["6"], qmk: 6 }, { behavior: "ek", args: ["25"], qmk: 25 }, { behavior: "ek", args: ["5"], qmk: 5 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["226"], qmk: 226 }, { behavior: "ek", args: ["44"], qmk: 44 }, { behavior: "ek", args: ["40"], qmk: 40 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }] }], tappingTerm: 250, quickTap: 0, source: { repository: "https://github.com/eduarbo/qmk_userspace", revision: "a420780e81260eea9ad94ffc32829d1efd2f5a1e" }, source_sha256: "1a76ae43d098e381479aa327bf67fd421ad1fae816e55a4eba180f2ff41ae74f", keys: [{ side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }] }, "colemak-dh": { layers: [{ name: "base", bindings: [{ behavior: "kp", args: ["Q"] }, { behavior: "kp", args: ["W"] }, { behavior: "kp", args: ["F"] }, { behavior: "kp", args: ["P"] }, { behavior: "kp", args: ["B"] }, { behavior: "kp", args: ["J"] }, { behavior: "kp", args: ["L"] }, { behavior: "kp", args: ["U"] }, { behavior: "kp", args: ["Y"] }, { behavior: "kp", args: ["SEMI"] }, { behavior: "kp", args: ["A"] }, { behavior: "kp", args: ["R"] }, { behavior: "kp", args: ["S"] }, { behavior: "kp", args: ["T"] }, { behavior: "kp", args: ["G"] }, { behavior: "kp", args: ["M"] }, { behavior: "kp", args: ["N"] }, { behavior: "kp", args: ["E"] }, { behavior: "kp", args: ["I"] }, { behavior: "kp", args: ["O"] }, { behavior: "kp", args: ["Z"] }, { behavior: "kp", args: ["X"] }, { behavior: "kp", args: ["C"] }, { behavior: "kp", args: ["D"] }, { behavior: "kp", args: ["V"] }, { behavior: "kp", args: ["K"] }, { behavior: "kp", args: ["H"] }, { behavior: "kp", args: ["COMMA"] }, { behavior: "kp", args: ["DOT"] }, { behavior: "kp", args: ["FSLH"] }, { behavior: "mt", args: ["LCTRL", "ESC"] }, { behavior: "mo", args: ["1"] }, { behavior: "mt", args: ["LSHFT", "SPACE"] }, { behavior: "mt", args: ["RSHFT", "ENTER"] }, { behavior: "mo", args: ["2"] }, { behavior: "mt", args: ["LGUI", "BSPC"] }] }, { name: "numbers", bindings: [{ behavior: "kp", args: ["N1"] }, { behavior: "kp", args: ["N2"] }, { behavior: "kp", args: ["N3"] }, { behavior: "kp", args: ["N4"] }, { behavior: "kp", args: ["N5"] }, { behavior: "kp", args: ["N6"] }, { behavior: "kp", args: ["N7"] }, { behavior: "kp", args: ["N8"] }, { behavior: "kp", args: ["N9"] }, { behavior: "kp", args: ["N0"] }, { behavior: "kp", args: ["ESC"] }, { behavior: "kp", args: ["TAB"] }, { behavior: "kp", args: ["HOME"] }, { behavior: "kp", args: ["UP"] }, { behavior: "kp", args: ["END"] }, { behavior: "kp", args: ["LEFT"] }, { behavior: "kp", args: ["DOWN"] }, { behavior: "kp", args: ["RIGHT"] }, { behavior: "kp", args: ["PG_UP"] }, { behavior: "kp", args: ["PG_DN"] }, { behavior: "kp", args: ["F1"] }, { behavior: "kp", args: ["F2"] }, { behavior: "kp", args: ["F3"] }, { behavior: "kp", args: ["F4"] }, { behavior: "kp", args: ["F5"] }, { behavior: "kp", args: ["F6"] }, { behavior: "kp", args: ["F7"] }, { behavior: "kp", args: ["F8"] }, { behavior: "kp", args: ["F9"] }, { behavior: "kp", args: ["F10"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "symbols", bindings: [{ behavior: "kp", args: ["EXCL"] }, { behavior: "kp", args: ["AT"] }, { behavior: "kp", args: ["HASH"] }, { behavior: "kp", args: ["DLLR"] }, { behavior: "kp", args: ["PRCNT"] }, { behavior: "kp", args: ["CARET"] }, { behavior: "kp", args: ["AMPS"] }, { behavior: "kp", args: ["STAR"] }, { behavior: "kp", args: ["LPAR"] }, { behavior: "kp", args: ["RPAR"] }, { behavior: "kp", args: ["LBKT"] }, { behavior: "kp", args: ["RBKT"] }, { behavior: "kp", args: ["LBRC"] }, { behavior: "kp", args: ["RBRC"] }, { behavior: "kp", args: ["EQUAL"] }, { behavior: "kp", args: ["MINUS"] }, { behavior: "kp", args: ["UNDER"] }, { behavior: "kp", args: ["PLUS"] }, { behavior: "kp", args: ["BSLH"] }, { behavior: "kp", args: ["PIPE"] }, { behavior: "kp", args: ["GRAVE"] }, { behavior: "kp", args: ["TILDE"] }, { behavior: "kp", args: ["DQT"] }, { behavior: "kp", args: ["SQT"] }, { behavior: "kp", args: ["LALT"] }, { behavior: "kp", args: ["DEL"] }, { behavior: "kp", args: ["F11"] }, { behavior: "kp", args: ["F12"] }, { behavior: "kp", args: ["C_VOL_DN"] }, { behavior: "kp", args: ["C_VOL_UP"] }, { behavior: "trans", args: [] }, { behavior: "mo", args: ["3"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "settings", bindings: [{ behavior: "bt", args: ["BT_SEL", "0"] }, { behavior: "bt", args: ["BT_SEL", "1"] }, { behavior: "bt", args: ["BT_SEL", "2"] }, { behavior: "bt", args: ["BT_SEL", "3"] }, { behavior: "bt", args: ["BT_SEL", "4"] }, { behavior: "bt", args: ["BT_CLR"] }, { behavior: "out", args: ["OUT_BLE"] }, { behavior: "out", args: ["OUT_USB"] }, { behavior: "bth", args: ["0", "0"] }, { behavior: "sys_reset", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "bth", args: ["0", "0"] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }], keys: [{ side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }], tappingTerm: 200, quickTap: 175, source_sha256: "888af64a9acdf442463e103698518ada3b54743c8db439c9575611c24f1d669c", scope: "Scripted key behavior and 3D presses; actual native ZMK/LVGL display rasterization.", id: "colemak-dh", name: "Colemak-DH \xB7 capas Flan" } };
+  var define_PREVIEW_PROFILES_default = { classic: { layers: [{ name: "base", bindings: [{ behavior: "kp", args: ["Q"] }, { behavior: "kp", args: ["W"] }, { behavior: "kp", args: ["E"] }, { behavior: "kp", args: ["R"] }, { behavior: "kp", args: ["T"] }, { behavior: "kp", args: ["Y"] }, { behavior: "kp", args: ["U"] }, { behavior: "kp", args: ["I"] }, { behavior: "kp", args: ["O"] }, { behavior: "kp", args: ["P"] }, { behavior: "kp", args: ["A"] }, { behavior: "kp", args: ["S"] }, { behavior: "kp", args: ["D"] }, { behavior: "kp", args: ["F"] }, { behavior: "kp", args: ["G"] }, { behavior: "kp", args: ["H"] }, { behavior: "kp", args: ["J"] }, { behavior: "kp", args: ["K"] }, { behavior: "kp", args: ["L"] }, { behavior: "kp", args: ["SEMI"] }, { behavior: "kp", args: ["Z"] }, { behavior: "kp", args: ["X"] }, { behavior: "kp", args: ["C"] }, { behavior: "kp", args: ["V"] }, { behavior: "kp", args: ["B"] }, { behavior: "kp", args: ["N"] }, { behavior: "kp", args: ["M"] }, { behavior: "kp", args: ["COMMA"] }, { behavior: "kp", args: ["DOT"] }, { behavior: "kp", args: ["FSLH"] }, { behavior: "mt", args: ["LCTRL", "ESC"] }, { behavior: "mo", args: ["1"] }, { behavior: "mt", args: ["LSHFT", "SPACE"] }, { behavior: "mt", args: ["RSHFT", "ENTER"] }, { behavior: "mo", args: ["2"] }, { behavior: "mt", args: ["LGUI", "BSPC"] }] }, { name: "numbers", bindings: [{ behavior: "kp", args: ["N1"] }, { behavior: "kp", args: ["N2"] }, { behavior: "kp", args: ["N3"] }, { behavior: "kp", args: ["N4"] }, { behavior: "kp", args: ["N5"] }, { behavior: "kp", args: ["N6"] }, { behavior: "kp", args: ["N7"] }, { behavior: "kp", args: ["N8"] }, { behavior: "kp", args: ["N9"] }, { behavior: "kp", args: ["N0"] }, { behavior: "kp", args: ["ESC"] }, { behavior: "kp", args: ["TAB"] }, { behavior: "kp", args: ["HOME"] }, { behavior: "kp", args: ["UP"] }, { behavior: "kp", args: ["END"] }, { behavior: "kp", args: ["LEFT"] }, { behavior: "kp", args: ["DOWN"] }, { behavior: "kp", args: ["RIGHT"] }, { behavior: "kp", args: ["PG_UP"] }, { behavior: "kp", args: ["PG_DN"] }, { behavior: "kp", args: ["F1"] }, { behavior: "kp", args: ["F2"] }, { behavior: "kp", args: ["F3"] }, { behavior: "kp", args: ["F4"] }, { behavior: "kp", args: ["F5"] }, { behavior: "kp", args: ["F6"] }, { behavior: "kp", args: ["F7"] }, { behavior: "kp", args: ["F8"] }, { behavior: "kp", args: ["F9"] }, { behavior: "kp", args: ["F10"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "symbols", bindings: [{ behavior: "kp", args: ["EXCL"] }, { behavior: "kp", args: ["AT"] }, { behavior: "kp", args: ["HASH"] }, { behavior: "kp", args: ["DLLR"] }, { behavior: "kp", args: ["PRCNT"] }, { behavior: "kp", args: ["CARET"] }, { behavior: "kp", args: ["AMPS"] }, { behavior: "kp", args: ["STAR"] }, { behavior: "kp", args: ["LPAR"] }, { behavior: "kp", args: ["RPAR"] }, { behavior: "kp", args: ["LBKT"] }, { behavior: "kp", args: ["RBKT"] }, { behavior: "kp", args: ["LBRC"] }, { behavior: "kp", args: ["RBRC"] }, { behavior: "kp", args: ["EQUAL"] }, { behavior: "kp", args: ["MINUS"] }, { behavior: "kp", args: ["UNDER"] }, { behavior: "kp", args: ["PLUS"] }, { behavior: "kp", args: ["BSLH"] }, { behavior: "kp", args: ["PIPE"] }, { behavior: "kp", args: ["GRAVE"] }, { behavior: "kp", args: ["TILDE"] }, { behavior: "kp", args: ["DQT"] }, { behavior: "kp", args: ["SQT"] }, { behavior: "kp", args: ["LALT"] }, { behavior: "kp", args: ["DEL"] }, { behavior: "kp", args: ["F11"] }, { behavior: "kp", args: ["F12"] }, { behavior: "kp", args: ["C_VOL_DN"] }, { behavior: "kp", args: ["C_VOL_UP"] }, { behavior: "trans", args: [] }, { behavior: "mo", args: ["3"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "settings", bindings: [{ behavior: "bt", args: ["BT_SEL", "0"] }, { behavior: "bt", args: ["BT_SEL", "1"] }, { behavior: "bt", args: ["BT_SEL", "2"] }, { behavior: "bt", args: ["BT_SEL", "3"] }, { behavior: "bt", args: ["BT_SEL", "4"] }, { behavior: "bt", args: ["BT_CLR"] }, { behavior: "out", args: ["OUT_BLE"] }, { behavior: "out", args: ["OUT_USB"] }, { behavior: "bth", args: ["0", "0"] }, { behavior: "sys_reset", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "bth", args: ["0", "0"] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }], keys: [{ side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }], tappingTerm: 200, quickTap: 175, source_sha256: "efe38e2eb0b396f35952181a4b4ddd499e07af897610d64473fae6aa205fddf0", scope: "Scripted key behavior and 3D presses; actual native ZMK/LVGL display rasterization.", id: "classic", name: "Flan cl\xE1sico", firmware_uf2_sha256: "423de39b25680547805cf32f92f06b0c49147a9b7b7140bf6506f0f8c09d9abb" }, eduarbo: { id: "eduarbo", name: "eduarbo", layers: [{ name: "macOS", id: "macos", bindings: [{ behavior: "ek", args: ["20"], qmk: 20 }, { behavior: "ek", args: ["26"], qmk: 26 }, { behavior: "ek", args: ["8"], qmk: 8 }, { behavior: "ek", args: ["21"], qmk: 21 }, { behavior: "ek", args: ["23"], qmk: 23 }, { behavior: "ek", args: ["28"], qmk: 28 }, { behavior: "ek", args: ["24"], qmk: 24 }, { behavior: "ek", args: ["12"], qmk: 12 }, { behavior: "ek", args: ["18"], qmk: 18 }, { behavior: "ek", args: ["19"], qmk: 19 }, { behavior: "ek", args: ["4"], qmk: 4 }, { behavior: "ek", args: ["22"], qmk: 22 }, { behavior: "ek", args: ["7"], qmk: 7 }, { behavior: "ek", args: ["9"], qmk: 9 }, { behavior: "ek", args: ["10"], qmk: 10 }, { behavior: "ek", args: ["11"], qmk: 11 }, { behavior: "ek", args: ["13"], qmk: 13 }, { behavior: "ek", args: ["14"], qmk: 14 }, { behavior: "ek", args: ["15"], qmk: 15 }, { behavior: "ek", args: ["51"], qmk: 51 }, { behavior: "ek", args: ["29"], qmk: 29 }, { behavior: "ek", args: ["27"], qmk: 27 }, { behavior: "ek", args: ["6"], qmk: 6 }, { behavior: "ek", args: ["25"], qmk: 25 }, { behavior: "ek", args: ["5"], qmk: 5 }, { behavior: "ek", args: ["17"], qmk: 17 }, { behavior: "ek", args: ["16"], qmk: 16 }, { behavior: "ek", args: ["54"], qmk: 54 }, { behavior: "ek", args: ["55"], qmk: 55 }, { behavior: "ek", args: ["42"], qmk: 42 }, { behavior: "et", args: ["11561", "11561"], qmk: 11561 }, { behavior: "et", args: ["8748", "8748"], qmk: 8748 }, { behavior: "et", args: ["14376", "14376"], qmk: 14376 }, { behavior: "et", args: ["14376", "14376"], qmk: 14376 }, { behavior: "et", args: ["17451", "17451"], qmk: 17451 }, { behavior: "et", args: ["12651", "12651"], qmk: 12651 }] }, { name: "Winux", id: "winux", bindings: [{ behavior: "ek", args: ["20"], qmk: 20 }, { behavior: "ek", args: ["26"], qmk: 26 }, { behavior: "ek", args: ["8"], qmk: 8 }, { behavior: "ek", args: ["21"], qmk: 21 }, { behavior: "ek", args: ["23"], qmk: 23 }, { behavior: "ek", args: ["28"], qmk: 28 }, { behavior: "ek", args: ["24"], qmk: 24 }, { behavior: "ek", args: ["12"], qmk: 12 }, { behavior: "ek", args: ["18"], qmk: 18 }, { behavior: "ek", args: ["19"], qmk: 19 }, { behavior: "ek", args: ["4"], qmk: 4 }, { behavior: "ek", args: ["22"], qmk: 22 }, { behavior: "ek", args: ["7"], qmk: 7 }, { behavior: "ek", args: ["9"], qmk: 9 }, { behavior: "ek", args: ["10"], qmk: 10 }, { behavior: "ek", args: ["11"], qmk: 11 }, { behavior: "ek", args: ["13"], qmk: 13 }, { behavior: "ek", args: ["14"], qmk: 14 }, { behavior: "ek", args: ["15"], qmk: 15 }, { behavior: "ek", args: ["51"], qmk: 51 }, { behavior: "ek", args: ["29"], qmk: 29 }, { behavior: "ek", args: ["27"], qmk: 27 }, { behavior: "ek", args: ["6"], qmk: 6 }, { behavior: "ek", args: ["25"], qmk: 25 }, { behavior: "ek", args: ["5"], qmk: 5 }, { behavior: "ek", args: ["17"], qmk: 17 }, { behavior: "ek", args: ["16"], qmk: 16 }, { behavior: "ek", args: ["54"], qmk: 54 }, { behavior: "ek", args: ["55"], qmk: 55 }, { behavior: "ek", args: ["42"], qmk: 42 }, { behavior: "et", args: ["11561", "11561"], qmk: 11561 }, { behavior: "et", args: ["8748", "8748"], qmk: 8748 }, { behavior: "et", args: ["12584", "12584"], qmk: 12584 }, { behavior: "et", args: ["12584", "12584"], qmk: 12584 }, { behavior: "et", args: ["17451", "17451"], qmk: 17451 }, { behavior: "et", args: ["14443", "14443"], qmk: 14443 }] }, { name: "F-Keys", id: "fkeys", bindings: [{ behavior: "ek", args: ["69"], qmk: 69 }, { behavior: "ek", args: ["64"], qmk: 64 }, { behavior: "ek", args: ["65"], qmk: 65 }, { behavior: "ek", args: ["66"], qmk: 66 }, { behavior: "ek", args: ["70"], qmk: 70 }, { behavior: "ek", args: ["169"], qmk: 169 }, { behavior: "ek", args: ["188"], qmk: 188 }, { behavior: "ek", args: ["174"], qmk: 174 }, { behavior: "ek", args: ["187"], qmk: 187 }, { behavior: "ek", args: ["70"], qmk: 70 }, { behavior: "ek", args: ["68"], qmk: 68 }, { behavior: "ek", args: ["61"], qmk: 61 }, { behavior: "ek", args: ["62"], qmk: 62 }, { behavior: "ek", args: ["63"], qmk: 63 }, { behavior: "ek", args: ["71"], qmk: 71 }, { behavior: "ek", args: ["170"], qmk: 170 }, { behavior: "ek", args: ["170"], qmk: 170 }, { behavior: "ek", args: ["168"], qmk: 168 }, { behavior: "ek", args: ["169"], qmk: 169 }, { behavior: "ek", args: ["71"], qmk: 71 }, { behavior: "ek", args: ["67"], qmk: 67 }, { behavior: "ek", args: ["58"], qmk: 58 }, { behavior: "ek", args: ["59"], qmk: 59 }, { behavior: "ek", args: ["60"], qmk: 60 }, { behavior: "ek", args: ["72"], qmk: 72 }, { behavior: "ek", args: ["168"], qmk: 168 }, { behavior: "ek", args: ["190"], qmk: 190 }, { behavior: "ek", args: ["189"], qmk: 189 }, { behavior: "ek", args: ["193"], qmk: 193 }, { behavior: "ek", args: ["72"], qmk: 72 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["225"], qmk: 225 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["229"], qmk: 229 }, { behavior: "trans", args: [], qmk: 1 }] }, { name: "Ajustes", id: "adjust", bindings: [{ behavior: "bt", args: ["BT_CLR"], custom: { type: "btclear" }, qmk: 0, own: true }, { behavior: "out", args: ["OUT_TOG"], custom: { type: "output", to: "toggle" }, qmk: 0, own: true }, { behavior: "gctl", args: ["16"], custom: { type: "game", control: "p1up" }, qmk: 0, own: true }, { behavior: "pwr", args: ["0", "0"], custom: { type: "poweroff" }, qmk: 0, own: true }, { behavior: "ek", args: ["32320"], custom: { type: "basetoggle" }, qmk: 32320, own: true }, { behavior: "dth", args: ["2"], custom: { type: "display", target: "both" }, qmk: 0, own: true }, { behavior: "dds", args: ["6"], custom: { type: "designprev", target: "both" }, qmk: 0, own: true }, { behavior: "gctl", args: ["1"], custom: { type: "game", control: "up" }, qmk: 0, own: true }, { behavior: "dds", args: ["2"], custom: { type: "design", target: "both" }, qmk: 0, own: true }, { behavior: "key_repeat", args: [], custom: { type: "repeat" }, qmk: 0, own: true }, { behavior: "dds", args: ["4"], custom: { type: "designprev", target: "left" }, qmk: 0, own: true }, { behavior: "gctl", args: ["64"], custom: { type: "game", control: "p1left" }, qmk: 0, own: true }, { behavior: "gctl", args: ["32"], custom: { type: "game", control: "p1down" }, qmk: 0, own: true }, { behavior: "gctl", args: ["128"], custom: { type: "game", control: "p1right" }, qmk: 0, own: true }, { behavior: "dds", args: ["0"], custom: { type: "design", target: "left" }, qmk: 0, own: true }, { behavior: "dds", args: ["5"], custom: { type: "designprev", target: "right" }, qmk: 0, own: true }, { behavior: "gctl", args: ["8"], custom: { type: "game", control: "left" }, qmk: 0, own: true }, { behavior: "gctl", args: ["4"], custom: { type: "game", control: "down" }, qmk: 0, own: true }, { behavior: "gctl", args: ["2"], custom: { type: "game", control: "right" }, qmk: 0, own: true }, { behavior: "dds", args: ["1"], custom: { type: "design", target: "right" }, qmk: 0, own: true }, { behavior: "pmode", args: [], custom: { type: "pmode" }, qmk: 0, own: true }, { behavior: "gctl", args: ["512"], custom: { type: "game", control: "reset" }, qmk: 0, own: true }, { behavior: "gctl", args: ["256"], custom: { type: "game", control: "start" }, qmk: 0, own: true }, { behavior: "gctl", args: ["1024"], custom: { type: "game", control: "pause" }, qmk: 0, own: true }, { behavior: "dth", args: ["0"], custom: { type: "display", target: "left" }, qmk: 0, own: true }, { behavior: "dth", args: ["1"], custom: { type: "display", target: "right" }, qmk: 0, own: true }, { behavior: "bt", args: ["BT_SEL", "0"], custom: { type: "bt", profile: 0 }, qmk: 0, own: true }, { behavior: "bt", args: ["BT_SEL", "1"], custom: { type: "bt", profile: 1 }, qmk: 0, own: true }, { behavior: "bt", args: ["BT_SEL", "2"], custom: { type: "bt", profile: 2 }, qmk: 0, own: true }, { behavior: "toss", args: [], custom: { type: "toss" }, qmk: 0, own: true }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }] }, { name: "S\xEDmbolos", id: "symbols", bindings: [{ behavior: "ek", args: ["75"], qmk: 75 }, { behavior: "ek", args: ["36"], qmk: 36 }, { behavior: "ek", args: ["37"], qmk: 37 }, { behavior: "ek", args: ["38"], qmk: 38 }, { behavior: "ek", args: ["39"], qmk: 39 }, { behavior: "ek", args: ["49"], qmk: 49 }, { behavior: "ek", args: ["47"], qmk: 47 }, { behavior: "ek", args: ["48"], qmk: 48 }, { behavior: "ek", args: ["56"], qmk: 56 }, { behavior: "ek", args: ["78"], qmk: 78 }, { behavior: "et", args: ["8712", "8712"], qmk: 8712 }, { behavior: "ek", args: ["33"], qmk: 33 }, { behavior: "ek", args: ["34"], qmk: 34 }, { behavior: "ek", args: ["35"], qmk: 35 }, { behavior: "ek", args: ["46"], qmk: 46 }, { behavior: "ek", args: ["80"], qmk: 80 }, { behavior: "ek", args: ["81"], qmk: 81 }, { behavior: "ek", args: ["82"], qmk: 82 }, { behavior: "ek", args: ["79"], qmk: 79 }, { behavior: "et", args: ["8721", "8721"], qmk: 8721 }, { behavior: "ek", args: ["31859"], qmk: 31859 }, { behavior: "ek", args: ["30"], qmk: 30 }, { behavior: "ek", args: ["31"], qmk: 31 }, { behavior: "ek", args: ["32"], qmk: 32 }, { behavior: "ek", args: ["45"], qmk: 45 }, { behavior: "ek", args: ["53"], qmk: 53 }, { behavior: "ek", args: ["52"], qmk: 52 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }] }, { name: "Gamepad", id: "gamepad", bindings: [{ behavior: "ek", args: ["41"], qmk: 41 }, { behavior: "ek", args: ["26"], qmk: 26 }, { behavior: "ek", args: ["82"], qmk: 82 }, { behavior: "ek", args: ["21"], qmk: 21 }, { behavior: "ek", args: ["23"], qmk: 23 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["4"], qmk: 4 }, { behavior: "ek", args: ["80"], qmk: 80 }, { behavior: "ek", args: ["81"], qmk: 81 }, { behavior: "ek", args: ["79"], qmk: 79 }, { behavior: "ek", args: ["10"], qmk: 10 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["29"], qmk: 29 }, { behavior: "ek", args: ["27"], qmk: 27 }, { behavior: "ek", args: ["6"], qmk: 6 }, { behavior: "ek", args: ["25"], qmk: 25 }, { behavior: "ek", args: ["5"], qmk: 5 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "ek", args: ["226"], qmk: 226 }, { behavior: "ek", args: ["44"], qmk: 44 }, { behavior: "ek", args: ["40"], qmk: 40 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }, { behavior: "trans", args: [], qmk: 1 }] }], tappingTerm: 250, quickTap: 0, source: { repository: "https://github.com/eduarbo/qmk_userspace", revision: "a420780e81260eea9ad94ffc32829d1efd2f5a1e" }, source_sha256: "1a76ae43d098e381479aa327bf67fd421ad1fae816e55a4eba180f2ff41ae74f", keys: [{ side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }] }, "colemak-dh": { layers: [{ name: "base", bindings: [{ behavior: "kp", args: ["Q"] }, { behavior: "kp", args: ["W"] }, { behavior: "kp", args: ["F"] }, { behavior: "kp", args: ["P"] }, { behavior: "kp", args: ["B"] }, { behavior: "kp", args: ["J"] }, { behavior: "kp", args: ["L"] }, { behavior: "kp", args: ["U"] }, { behavior: "kp", args: ["Y"] }, { behavior: "kp", args: ["SEMI"] }, { behavior: "kp", args: ["A"] }, { behavior: "kp", args: ["R"] }, { behavior: "kp", args: ["S"] }, { behavior: "kp", args: ["T"] }, { behavior: "kp", args: ["G"] }, { behavior: "kp", args: ["M"] }, { behavior: "kp", args: ["N"] }, { behavior: "kp", args: ["E"] }, { behavior: "kp", args: ["I"] }, { behavior: "kp", args: ["O"] }, { behavior: "kp", args: ["Z"] }, { behavior: "kp", args: ["X"] }, { behavior: "kp", args: ["C"] }, { behavior: "kp", args: ["D"] }, { behavior: "kp", args: ["V"] }, { behavior: "kp", args: ["K"] }, { behavior: "kp", args: ["H"] }, { behavior: "kp", args: ["COMMA"] }, { behavior: "kp", args: ["DOT"] }, { behavior: "kp", args: ["FSLH"] }, { behavior: "mt", args: ["LCTRL", "ESC"] }, { behavior: "mo", args: ["1"] }, { behavior: "mt", args: ["LSHFT", "SPACE"] }, { behavior: "mt", args: ["RSHFT", "ENTER"] }, { behavior: "mo", args: ["2"] }, { behavior: "mt", args: ["LGUI", "BSPC"] }] }, { name: "numbers", bindings: [{ behavior: "kp", args: ["N1"] }, { behavior: "kp", args: ["N2"] }, { behavior: "kp", args: ["N3"] }, { behavior: "kp", args: ["N4"] }, { behavior: "kp", args: ["N5"] }, { behavior: "kp", args: ["N6"] }, { behavior: "kp", args: ["N7"] }, { behavior: "kp", args: ["N8"] }, { behavior: "kp", args: ["N9"] }, { behavior: "kp", args: ["N0"] }, { behavior: "kp", args: ["ESC"] }, { behavior: "kp", args: ["TAB"] }, { behavior: "kp", args: ["HOME"] }, { behavior: "kp", args: ["UP"] }, { behavior: "kp", args: ["END"] }, { behavior: "kp", args: ["LEFT"] }, { behavior: "kp", args: ["DOWN"] }, { behavior: "kp", args: ["RIGHT"] }, { behavior: "kp", args: ["PG_UP"] }, { behavior: "kp", args: ["PG_DN"] }, { behavior: "kp", args: ["F1"] }, { behavior: "kp", args: ["F2"] }, { behavior: "kp", args: ["F3"] }, { behavior: "kp", args: ["F4"] }, { behavior: "kp", args: ["F5"] }, { behavior: "kp", args: ["F6"] }, { behavior: "kp", args: ["F7"] }, { behavior: "kp", args: ["F8"] }, { behavior: "kp", args: ["F9"] }, { behavior: "kp", args: ["F10"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "symbols", bindings: [{ behavior: "kp", args: ["EXCL"] }, { behavior: "kp", args: ["AT"] }, { behavior: "kp", args: ["HASH"] }, { behavior: "kp", args: ["DLLR"] }, { behavior: "kp", args: ["PRCNT"] }, { behavior: "kp", args: ["CARET"] }, { behavior: "kp", args: ["AMPS"] }, { behavior: "kp", args: ["STAR"] }, { behavior: "kp", args: ["LPAR"] }, { behavior: "kp", args: ["RPAR"] }, { behavior: "kp", args: ["LBKT"] }, { behavior: "kp", args: ["RBKT"] }, { behavior: "kp", args: ["LBRC"] }, { behavior: "kp", args: ["RBRC"] }, { behavior: "kp", args: ["EQUAL"] }, { behavior: "kp", args: ["MINUS"] }, { behavior: "kp", args: ["UNDER"] }, { behavior: "kp", args: ["PLUS"] }, { behavior: "kp", args: ["BSLH"] }, { behavior: "kp", args: ["PIPE"] }, { behavior: "kp", args: ["GRAVE"] }, { behavior: "kp", args: ["TILDE"] }, { behavior: "kp", args: ["DQT"] }, { behavior: "kp", args: ["SQT"] }, { behavior: "kp", args: ["LALT"] }, { behavior: "kp", args: ["DEL"] }, { behavior: "kp", args: ["F11"] }, { behavior: "kp", args: ["F12"] }, { behavior: "kp", args: ["C_VOL_DN"] }, { behavior: "kp", args: ["C_VOL_UP"] }, { behavior: "trans", args: [] }, { behavior: "mo", args: ["3"] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }, { name: "settings", bindings: [{ behavior: "bt", args: ["BT_SEL", "0"] }, { behavior: "bt", args: ["BT_SEL", "1"] }, { behavior: "bt", args: ["BT_SEL", "2"] }, { behavior: "bt", args: ["BT_SEL", "3"] }, { behavior: "bt", args: ["BT_SEL", "4"] }, { behavior: "bt", args: ["BT_CLR"] }, { behavior: "out", args: ["OUT_BLE"] }, { behavior: "out", args: ["OUT_USB"] }, { behavior: "bth", args: ["0", "0"] }, { behavior: "sys_reset", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "bth", args: ["0", "0"] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "none", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }, { behavior: "trans", args: [] }] }], keys: [{ side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }], tappingTerm: 200, quickTap: 175, source_sha256: "888af64a9acdf442463e103698518ada3b54743c8db439c9575611c24f1d669c", scope: "Scripted key behavior and 3D presses; actual native ZMK/LVGL display rasterization.", id: "colemak-dh", name: "Colemak-DH \xB7 capas Flan" } };
 
   // <define:__PREVIEW_SIZES__>
   var define_PREVIEW_SIZES_default = { flan36: { keys: [{ side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }], core: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], extras: { classic: [{}, {}, {}, {}], eduarbo: [{}, {}, {}, {}, {}, {}], "colemak-dh": [{}, {}, {}, {}] } }, flan42: { keys: [{ side: "left", ref: "K00", row: 0, column: 0, previewX: 12, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K00", row: 0, column: 6, previewX: 278, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K10", row: 1, column: 0, previewX: 12, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K10", row: 1, column: 6, previewX: 278, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K20", row: 2, column: 0, previewX: 12, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "right", ref: "K20", row: 2, column: 6, previewX: 278, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }], core: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 40, 41], extras: { classic: [{ "0": { behavior: "kp", args: ["TAB"] }, "11": { behavior: "kp", args: ["BSPC"] }, "12": { behavior: "kp", args: ["LCTRL"] }, "23": { behavior: "kp", args: ["SQT"] }, "24": { behavior: "kp", args: ["LSHFT"] }, "35": { behavior: "kp", args: ["ESC"] } }, { "0": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] } }], eduarbo: [{ "0": { behavior: "ek", args: ["43"], qmk: 43 }, "11": { behavior: "ek", args: ["42"], qmk: 42 }, "12": { behavior: "ek", args: ["224"], qmk: 224 }, "23": { behavior: "ek", args: ["52"], qmk: 52 }, "24": { behavior: "ek", args: ["225"], qmk: 225 }, "35": { behavior: "ek", args: ["41"], qmk: 41 } }, { "0": { behavior: "ek", args: ["43"], qmk: 43 }, "11": { behavior: "ek", args: ["42"], qmk: 42 }, "12": { behavior: "ek", args: ["224"], qmk: 224 }, "23": { behavior: "ek", args: ["52"], qmk: 52 }, "24": { behavior: "ek", args: ["225"], qmk: 225 }, "35": { behavior: "ek", args: ["41"], qmk: 41 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "11": { behavior: "trans", args: [], qmk: 1 }, "12": { behavior: "trans", args: [], qmk: 1 }, "23": { behavior: "trans", args: [], qmk: 1 }, "24": { behavior: "trans", args: [], qmk: 1 }, "35": { behavior: "trans", args: [], qmk: 1 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "11": { behavior: "trans", args: [], qmk: 1 }, "12": { behavior: "trans", args: [], qmk: 1 }, "23": { behavior: "trans", args: [], qmk: 1 }, "24": { behavior: "trans", args: [], qmk: 1 }, "35": { behavior: "trans", args: [], qmk: 1 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "11": { behavior: "trans", args: [], qmk: 1 }, "12": { behavior: "trans", args: [], qmk: 1 }, "23": { behavior: "trans", args: [], qmk: 1 }, "24": { behavior: "trans", args: [], qmk: 1 }, "35": { behavior: "trans", args: [], qmk: 1 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "11": { behavior: "trans", args: [], qmk: 1 }, "12": { behavior: "trans", args: [], qmk: 1 }, "23": { behavior: "trans", args: [], qmk: 1 }, "24": { behavior: "trans", args: [], qmk: 1 }, "35": { behavior: "trans", args: [], qmk: 1 } }], "colemak-dh": [{ "0": { behavior: "kp", args: ["TAB"] }, "11": { behavior: "kp", args: ["BSPC"] }, "12": { behavior: "kp", args: ["LCTRL"] }, "23": { behavior: "kp", args: ["SQT"] }, "24": { behavior: "kp", args: ["LSHFT"] }, "35": { behavior: "kp", args: ["ESC"] } }, { "0": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] } }] } }, flan46: { keys: [{ side: "left", ref: "K41", row: 4, column: 1, previewX: 30, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K42", row: 4, column: 2, previewX: 48, previewY: 0, previewAngle: 0 }, { side: "left", ref: "K43", row: 4, column: 3, previewX: 66, previewY: -5, previewAngle: 0 }, { side: "left", ref: "K44", row: 4, column: 4, previewX: 84, previewY: 0, previewAngle: 0 }, { side: "left", ref: "K45", row: 4, column: 5, previewX: 102, previewY: 2, previewAngle: 0 }, { side: "right", ref: "K45", row: 4, column: 11, previewX: 188, previewY: 2, previewAngle: 0 }, { side: "right", ref: "K44", row: 4, column: 10, previewX: 206, previewY: 0, previewAngle: 0 }, { side: "right", ref: "K43", row: 4, column: 9, previewX: 224, previewY: -5, previewAngle: 0 }, { side: "right", ref: "K42", row: 4, column: 8, previewX: 242, previewY: 0, previewAngle: 0 }, { side: "right", ref: "K41", row: 4, column: 7, previewX: 260, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }], core: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], extras: { classic: [{ "0": { behavior: "kp", args: ["N1"] }, "1": { behavior: "kp", args: ["N2"] }, "2": { behavior: "kp", args: ["N3"] }, "3": { behavior: "kp", args: ["N4"] }, "4": { behavior: "kp", args: ["N5"] }, "5": { behavior: "kp", args: ["N6"] }, "6": { behavior: "kp", args: ["N7"] }, "7": { behavior: "kp", args: ["N8"] }, "8": { behavior: "kp", args: ["N9"] }, "9": { behavior: "kp", args: ["N0"] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] } }], eduarbo: [{ "0": { behavior: "ek", args: ["30"], qmk: 30 }, "1": { behavior: "ek", args: ["31"], qmk: 31 }, "2": { behavior: "ek", args: ["32"], qmk: 32 }, "3": { behavior: "ek", args: ["33"], qmk: 33 }, "4": { behavior: "ek", args: ["34"], qmk: 34 }, "5": { behavior: "ek", args: ["35"], qmk: 35 }, "6": { behavior: "ek", args: ["36"], qmk: 36 }, "7": { behavior: "ek", args: ["37"], qmk: 37 }, "8": { behavior: "ek", args: ["38"], qmk: 38 }, "9": { behavior: "ek", args: ["39"], qmk: 39 } }, { "0": { behavior: "ek", args: ["30"], qmk: 30 }, "1": { behavior: "ek", args: ["31"], qmk: 31 }, "2": { behavior: "ek", args: ["32"], qmk: 32 }, "3": { behavior: "ek", args: ["33"], qmk: 33 }, "4": { behavior: "ek", args: ["34"], qmk: 34 }, "5": { behavior: "ek", args: ["35"], qmk: 35 }, "6": { behavior: "ek", args: ["36"], qmk: 36 }, "7": { behavior: "ek", args: ["37"], qmk: 37 }, "8": { behavior: "ek", args: ["38"], qmk: 38 }, "9": { behavior: "ek", args: ["39"], qmk: 39 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "1": { behavior: "trans", args: [], qmk: 1 }, "2": { behavior: "trans", args: [], qmk: 1 }, "3": { behavior: "trans", args: [], qmk: 1 }, "4": { behavior: "trans", args: [], qmk: 1 }, "5": { behavior: "trans", args: [], qmk: 1 }, "6": { behavior: "trans", args: [], qmk: 1 }, "7": { behavior: "trans", args: [], qmk: 1 }, "8": { behavior: "trans", args: [], qmk: 1 }, "9": { behavior: "trans", args: [], qmk: 1 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "1": { behavior: "trans", args: [], qmk: 1 }, "2": { behavior: "trans", args: [], qmk: 1 }, "3": { behavior: "trans", args: [], qmk: 1 }, "4": { behavior: "trans", args: [], qmk: 1 }, "5": { behavior: "trans", args: [], qmk: 1 }, "6": { behavior: "trans", args: [], qmk: 1 }, "7": { behavior: "trans", args: [], qmk: 1 }, "8": { behavior: "trans", args: [], qmk: 1 }, "9": { behavior: "trans", args: [], qmk: 1 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "1": { behavior: "trans", args: [], qmk: 1 }, "2": { behavior: "trans", args: [], qmk: 1 }, "3": { behavior: "trans", args: [], qmk: 1 }, "4": { behavior: "trans", args: [], qmk: 1 }, "5": { behavior: "trans", args: [], qmk: 1 }, "6": { behavior: "trans", args: [], qmk: 1 }, "7": { behavior: "trans", args: [], qmk: 1 }, "8": { behavior: "trans", args: [], qmk: 1 }, "9": { behavior: "trans", args: [], qmk: 1 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "1": { behavior: "trans", args: [], qmk: 1 }, "2": { behavior: "trans", args: [], qmk: 1 }, "3": { behavior: "trans", args: [], qmk: 1 }, "4": { behavior: "trans", args: [], qmk: 1 }, "5": { behavior: "trans", args: [], qmk: 1 }, "6": { behavior: "trans", args: [], qmk: 1 }, "7": { behavior: "trans", args: [], qmk: 1 }, "8": { behavior: "trans", args: [], qmk: 1 }, "9": { behavior: "trans", args: [], qmk: 1 } }], "colemak-dh": [{ "0": { behavior: "kp", args: ["N1"] }, "1": { behavior: "kp", args: ["N2"] }, "2": { behavior: "kp", args: ["N3"] }, "3": { behavior: "kp", args: ["N4"] }, "4": { behavior: "kp", args: ["N5"] }, "5": { behavior: "kp", args: ["N6"] }, "6": { behavior: "kp", args: ["N7"] }, "7": { behavior: "kp", args: ["N8"] }, "8": { behavior: "kp", args: ["N9"] }, "9": { behavior: "kp", args: ["N0"] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] } }] } }, flan54: { keys: [{ side: "left", ref: "K40", row: 4, column: 0, previewX: 12, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K41", row: 4, column: 1, previewX: 30, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K42", row: 4, column: 2, previewX: 48, previewY: 0, previewAngle: 0 }, { side: "left", ref: "K43", row: 4, column: 3, previewX: 66, previewY: -5, previewAngle: 0 }, { side: "left", ref: "K44", row: 4, column: 4, previewX: 84, previewY: 0, previewAngle: 0 }, { side: "left", ref: "K45", row: 4, column: 5, previewX: 102, previewY: 2, previewAngle: 0 }, { side: "right", ref: "K45", row: 4, column: 11, previewX: 188, previewY: 2, previewAngle: 0 }, { side: "right", ref: "K44", row: 4, column: 10, previewX: 206, previewY: 0, previewAngle: 0 }, { side: "right", ref: "K43", row: 4, column: 9, previewX: 224, previewY: -5, previewAngle: 0 }, { side: "right", ref: "K42", row: 4, column: 8, previewX: 242, previewY: 0, previewAngle: 0 }, { side: "right", ref: "K41", row: 4, column: 7, previewX: 260, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K40", row: 4, column: 6, previewX: 278, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K00", row: 0, column: 0, previewX: 12, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K01", row: 0, column: 1, previewX: 30, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K02", row: 0, column: 2, previewX: 48, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K03", row: 0, column: 3, previewX: 66, previewY: 12, previewAngle: 0 }, { side: "left", ref: "K04", row: 0, column: 4, previewX: 84, previewY: 17, previewAngle: 0 }, { side: "left", ref: "K05", row: 0, column: 5, previewX: 102, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K05", row: 0, column: 11, previewX: 188, previewY: 19, previewAngle: 0 }, { side: "right", ref: "K04", row: 0, column: 10, previewX: 206, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K03", row: 0, column: 9, previewX: 224, previewY: 12, previewAngle: 0 }, { side: "right", ref: "K02", row: 0, column: 8, previewX: 242, previewY: 17, previewAngle: 0 }, { side: "right", ref: "K01", row: 0, column: 7, previewX: 260, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K00", row: 0, column: 6, previewX: 278, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K10", row: 1, column: 0, previewX: 12, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K11", row: 1, column: 1, previewX: 30, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K12", row: 1, column: 2, previewX: 48, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K13", row: 1, column: 3, previewX: 66, previewY: 29, previewAngle: 0 }, { side: "left", ref: "K14", row: 1, column: 4, previewX: 84, previewY: 34, previewAngle: 0 }, { side: "left", ref: "K15", row: 1, column: 5, previewX: 102, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K15", row: 1, column: 11, previewX: 188, previewY: 36, previewAngle: 0 }, { side: "right", ref: "K14", row: 1, column: 10, previewX: 206, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K13", row: 1, column: 9, previewX: 224, previewY: 29, previewAngle: 0 }, { side: "right", ref: "K12", row: 1, column: 8, previewX: 242, previewY: 34, previewAngle: 0 }, { side: "right", ref: "K11", row: 1, column: 7, previewX: 260, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K10", row: 1, column: 6, previewX: 278, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K20", row: 2, column: 0, previewX: 12, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K21", row: 2, column: 1, previewX: 30, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K22", row: 2, column: 2, previewX: 48, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K23", row: 2, column: 3, previewX: 66, previewY: 46, previewAngle: 0 }, { side: "left", ref: "K24", row: 2, column: 4, previewX: 84, previewY: 51, previewAngle: 0 }, { side: "left", ref: "K25", row: 2, column: 5, previewX: 102, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K25", row: 2, column: 11, previewX: 188, previewY: 53, previewAngle: 0 }, { side: "right", ref: "K24", row: 2, column: 10, previewX: 206, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K23", row: 2, column: 9, previewX: 224, previewY: 46, previewAngle: 0 }, { side: "right", ref: "K22", row: 2, column: 8, previewX: 242, previewY: 51, previewAngle: 0 }, { side: "right", ref: "K21", row: 2, column: 7, previewX: 260, previewY: 63, previewAngle: 0 }, { side: "right", ref: "K20", row: 2, column: 6, previewX: 278, previewY: 63, previewAngle: 0 }, { side: "left", ref: "K30", row: 3, column: 0, previewX: 79, previewY: 72, previewAngle: 5 }, { side: "left", ref: "K31", row: 3, column: 1, previewX: 101, previewY: 73, previewAngle: -10 }, { side: "left", ref: "K32", row: 3, column: 2, previewX: 122, previewY: 80, previewAngle: -25 }, { side: "right", ref: "K32", row: 3, column: 8, previewX: 168, previewY: 80, previewAngle: 25 }, { side: "right", ref: "K31", row: 3, column: 7, previewX: 189, previewY: 73, previewAngle: 10 }, { side: "right", ref: "K30", row: 3, column: 6, previewX: 211, previewY: 72, previewAngle: -5 }], core: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53], extras: { classic: [{ "0": { behavior: "kp", args: ["GRAVE"] }, "1": { behavior: "kp", args: ["N1"] }, "2": { behavior: "kp", args: ["N2"] }, "3": { behavior: "kp", args: ["N3"] }, "4": { behavior: "kp", args: ["N4"] }, "5": { behavior: "kp", args: ["N5"] }, "6": { behavior: "kp", args: ["N6"] }, "7": { behavior: "kp", args: ["N7"] }, "8": { behavior: "kp", args: ["N8"] }, "9": { behavior: "kp", args: ["N9"] }, "10": { behavior: "kp", args: ["N0"] }, "11": { behavior: "kp", args: ["MINUS"] }, "12": { behavior: "kp", args: ["TAB"] }, "23": { behavior: "kp", args: ["BSPC"] }, "24": { behavior: "kp", args: ["LCTRL"] }, "35": { behavior: "kp", args: ["SQT"] }, "36": { behavior: "kp", args: ["LSHFT"] }, "47": { behavior: "kp", args: ["ESC"] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] }, "10": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] }, "36": { behavior: "trans", args: [] }, "47": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] }, "10": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] }, "36": { behavior: "trans", args: [] }, "47": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] }, "10": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] }, "36": { behavior: "trans", args: [] }, "47": { behavior: "trans", args: [] } }], eduarbo: [{ "0": { behavior: "ek", args: ["53"], qmk: 53 }, "1": { behavior: "ek", args: ["30"], qmk: 30 }, "2": { behavior: "ek", args: ["31"], qmk: 31 }, "3": { behavior: "ek", args: ["32"], qmk: 32 }, "4": { behavior: "ek", args: ["33"], qmk: 33 }, "5": { behavior: "ek", args: ["34"], qmk: 34 }, "6": { behavior: "ek", args: ["35"], qmk: 35 }, "7": { behavior: "ek", args: ["36"], qmk: 36 }, "8": { behavior: "ek", args: ["37"], qmk: 37 }, "9": { behavior: "ek", args: ["38"], qmk: 38 }, "10": { behavior: "ek", args: ["39"], qmk: 39 }, "11": { behavior: "ek", args: ["45"], qmk: 45 }, "12": { behavior: "ek", args: ["43"], qmk: 43 }, "23": { behavior: "ek", args: ["42"], qmk: 42 }, "24": { behavior: "ek", args: ["224"], qmk: 224 }, "35": { behavior: "ek", args: ["52"], qmk: 52 }, "36": { behavior: "ek", args: ["225"], qmk: 225 }, "47": { behavior: "ek", args: ["41"], qmk: 41 } }, { "0": { behavior: "ek", args: ["53"], qmk: 53 }, "1": { behavior: "ek", args: ["30"], qmk: 30 }, "2": { behavior: "ek", args: ["31"], qmk: 31 }, "3": { behavior: "ek", args: ["32"], qmk: 32 }, "4": { behavior: "ek", args: ["33"], qmk: 33 }, "5": { behavior: "ek", args: ["34"], qmk: 34 }, "6": { behavior: "ek", args: ["35"], qmk: 35 }, "7": { behavior: "ek", args: ["36"], qmk: 36 }, "8": { behavior: "ek", args: ["37"], qmk: 37 }, "9": { behavior: "ek", args: ["38"], qmk: 38 }, "10": { behavior: "ek", args: ["39"], qmk: 39 }, "11": { behavior: "ek", args: ["45"], qmk: 45 }, "12": { behavior: "ek", args: ["43"], qmk: 43 }, "23": { behavior: "ek", args: ["42"], qmk: 42 }, "24": { behavior: "ek", args: ["224"], qmk: 224 }, "35": { behavior: "ek", args: ["52"], qmk: 52 }, "36": { behavior: "ek", args: ["225"], qmk: 225 }, "47": { behavior: "ek", args: ["41"], qmk: 41 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "1": { behavior: "trans", args: [], qmk: 1 }, "2": { behavior: "trans", args: [], qmk: 1 }, "3": { behavior: "trans", args: [], qmk: 1 }, "4": { behavior: "trans", args: [], qmk: 1 }, "5": { behavior: "trans", args: [], qmk: 1 }, "6": { behavior: "trans", args: [], qmk: 1 }, "7": { behavior: "trans", args: [], qmk: 1 }, "8": { behavior: "trans", args: [], qmk: 1 }, "9": { behavior: "trans", args: [], qmk: 1 }, "10": { behavior: "trans", args: [], qmk: 1 }, "11": { behavior: "trans", args: [], qmk: 1 }, "12": { behavior: "trans", args: [], qmk: 1 }, "23": { behavior: "trans", args: [], qmk: 1 }, "24": { behavior: "trans", args: [], qmk: 1 }, "35": { behavior: "trans", args: [], qmk: 1 }, "36": { behavior: "trans", args: [], qmk: 1 }, "47": { behavior: "trans", args: [], qmk: 1 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "1": { behavior: "trans", args: [], qmk: 1 }, "2": { behavior: "trans", args: [], qmk: 1 }, "3": { behavior: "trans", args: [], qmk: 1 }, "4": { behavior: "trans", args: [], qmk: 1 }, "5": { behavior: "trans", args: [], qmk: 1 }, "6": { behavior: "trans", args: [], qmk: 1 }, "7": { behavior: "trans", args: [], qmk: 1 }, "8": { behavior: "trans", args: [], qmk: 1 }, "9": { behavior: "trans", args: [], qmk: 1 }, "10": { behavior: "trans", args: [], qmk: 1 }, "11": { behavior: "trans", args: [], qmk: 1 }, "12": { behavior: "trans", args: [], qmk: 1 }, "23": { behavior: "trans", args: [], qmk: 1 }, "24": { behavior: "trans", args: [], qmk: 1 }, "35": { behavior: "trans", args: [], qmk: 1 }, "36": { behavior: "trans", args: [], qmk: 1 }, "47": { behavior: "trans", args: [], qmk: 1 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "1": { behavior: "trans", args: [], qmk: 1 }, "2": { behavior: "trans", args: [], qmk: 1 }, "3": { behavior: "trans", args: [], qmk: 1 }, "4": { behavior: "trans", args: [], qmk: 1 }, "5": { behavior: "trans", args: [], qmk: 1 }, "6": { behavior: "trans", args: [], qmk: 1 }, "7": { behavior: "trans", args: [], qmk: 1 }, "8": { behavior: "trans", args: [], qmk: 1 }, "9": { behavior: "trans", args: [], qmk: 1 }, "10": { behavior: "trans", args: [], qmk: 1 }, "11": { behavior: "trans", args: [], qmk: 1 }, "12": { behavior: "trans", args: [], qmk: 1 }, "23": { behavior: "trans", args: [], qmk: 1 }, "24": { behavior: "trans", args: [], qmk: 1 }, "35": { behavior: "trans", args: [], qmk: 1 }, "36": { behavior: "trans", args: [], qmk: 1 }, "47": { behavior: "trans", args: [], qmk: 1 } }, { "0": { behavior: "trans", args: [], qmk: 1 }, "1": { behavior: "trans", args: [], qmk: 1 }, "2": { behavior: "trans", args: [], qmk: 1 }, "3": { behavior: "trans", args: [], qmk: 1 }, "4": { behavior: "trans", args: [], qmk: 1 }, "5": { behavior: "trans", args: [], qmk: 1 }, "6": { behavior: "trans", args: [], qmk: 1 }, "7": { behavior: "trans", args: [], qmk: 1 }, "8": { behavior: "trans", args: [], qmk: 1 }, "9": { behavior: "trans", args: [], qmk: 1 }, "10": { behavior: "trans", args: [], qmk: 1 }, "11": { behavior: "trans", args: [], qmk: 1 }, "12": { behavior: "trans", args: [], qmk: 1 }, "23": { behavior: "trans", args: [], qmk: 1 }, "24": { behavior: "trans", args: [], qmk: 1 }, "35": { behavior: "trans", args: [], qmk: 1 }, "36": { behavior: "trans", args: [], qmk: 1 }, "47": { behavior: "trans", args: [], qmk: 1 } }], "colemak-dh": [{ "0": { behavior: "kp", args: ["GRAVE"] }, "1": { behavior: "kp", args: ["N1"] }, "2": { behavior: "kp", args: ["N2"] }, "3": { behavior: "kp", args: ["N3"] }, "4": { behavior: "kp", args: ["N4"] }, "5": { behavior: "kp", args: ["N5"] }, "6": { behavior: "kp", args: ["N6"] }, "7": { behavior: "kp", args: ["N7"] }, "8": { behavior: "kp", args: ["N8"] }, "9": { behavior: "kp", args: ["N9"] }, "10": { behavior: "kp", args: ["N0"] }, "11": { behavior: "kp", args: ["MINUS"] }, "12": { behavior: "kp", args: ["TAB"] }, "23": { behavior: "kp", args: ["BSPC"] }, "24": { behavior: "kp", args: ["LCTRL"] }, "35": { behavior: "kp", args: ["SQT"] }, "36": { behavior: "kp", args: ["LSHFT"] }, "47": { behavior: "kp", args: ["ESC"] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] }, "10": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] }, "36": { behavior: "trans", args: [] }, "47": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] }, "10": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] }, "36": { behavior: "trans", args: [] }, "47": { behavior: "trans", args: [] } }, { "0": { behavior: "trans", args: [] }, "1": { behavior: "trans", args: [] }, "2": { behavior: "trans", args: [] }, "3": { behavior: "trans", args: [] }, "4": { behavior: "trans", args: [] }, "5": { behavior: "trans", args: [] }, "6": { behavior: "trans", args: [] }, "7": { behavior: "trans", args: [] }, "8": { behavior: "trans", args: [] }, "9": { behavior: "trans", args: [] }, "10": { behavior: "trans", args: [] }, "11": { behavior: "trans", args: [] }, "12": { behavior: "trans", args: [] }, "23": { behavior: "trans", args: [] }, "24": { behavior: "trans", args: [] }, "35": { behavior: "trans", args: [] }, "36": { behavior: "trans", args: [] }, "47": { behavior: "trans", args: [] } }] } } };
@@ -40,519 +40,57 @@
   }
 
   // tools/display_preview/live/catalog.js
-  var catalog = ["Bongo Cat", "Ramiel", "Luna", "MAGI", "Conejito", "Vida", "Ninja Frog", "Sonar", "Topograf\xEDa", "Nutria", "Acuario", "Plasma", "Ojos", "Balanza", "Mapa de calor", "Ciudad", "3D", "Nutria \xB7 Retrato", "Nutria \xB7 Madre y cr\xEDa", "\xD3rbita", "Bosque", "Expreso", "Abismo", "Nutria", "Canales", "Para\xEDso", "Snake", "Rebote", "Pong", "Callej\xF3n", "Viaje en bici"];
-  var english = ["Bongo Cat", "Ramiel", "Luna", "MAGI", "Bunny", "Life", "Ninja Frog", "Sonar", "Topography", "Otter", "Aquarium", "Plasma", "Eyes", "Balance", "Heat map", "City", "3D", "Otter \xB7 Portrait", "Otter \xB7 Mother and pup", "Orbit", "Forest", "Express", "Abyss", "Otter", "Canals", "Paradise", "Snake", "Rebound", "Pong", "Alley", "Bike ride"];
+  var catalog = ["Bongo Cat", "Ramiel", "Luna", "MAGI", "Conejito", "Vida", "Ninja Frog", "Sonar", "Topograf\xEDa", "Entre mareas", "Acuario", "Plasma", "Ojos", "Balanza", "Mapa de calor", "Ciudad", "3D", , , "\xD3rbita", "Bosque", "Expreso", "Abismo", "Nutria", "Canales", "Para\xEDso", "Snake", "Rebote", "Pong", "Callej\xF3n", "Viaje en bici", "Callej\xF3n mexicano", "Fractales"];
+  var english = ["Bongo Cat", "Ramiel", "Luna", "MAGI", "Bunny", "Life", "Ninja Frog", "Sonar", "Topography", "Between tides", "Aquarium", "Plasma", "Eyes", "Balance", "Heat map", "City", "3D", , , "Orbit", "Forest", "Express", "Abyss", "Otter", "Canals", "Paradise", "Snake", "Rebound", "Pong", "Alley", "Bike ride", "Mexican alley", "Fractals"];
   var designName = (id, lang2) => lang2 === "en" ? english[id] : lang2 === "es" ? catalog[id] : tr(catalog[id], english[id]);
-  var spans = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+  var spans = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
   var sides = ["left", "right"];
   var sideName = { left: tr("Izquierda", "Left"), right: tr("Derecha", "Right") };
   var themeName = { light: tr("claro", "light"), dark: tr("oscuro", "dark") };
 
   // design/proposals/panoramas-20261130/catalog.json
   var catalog_default = [
-    {
-      id: 0,
-      name: "\xD3rbita",
-      name_en: "Orbit",
-      description: "Observatorio y anillos con oclusi\xF3n orbital",
-      description_en: "Observatory and rings with orbital occlusion",
-      group: "panoramas",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 1,
-      name: "Bosque",
-      name_en: "Forest",
-      description: "Bosque, arroyo y luci\xE9rnagas",
-      description_en: "Forest, stream and fireflies",
-      group: "panoramas",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 2,
-      name: "Expreso",
-      name_en: "Express",
-      description: "Desde la ventanilla",
-      description_en: "From the train window",
-      group: "panoramas",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 3,
-      name: "Abismo",
-      name_en: "Abyss",
-      description: "Descenso vertical",
-      description_en: "Vertical descent",
-      group: "panoramas",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 4,
-      name: "Ruta infinita",
-      name_en: "Endless road",
-      description: "Perspectiva frontal",
-      description_en: "Head-on perspective",
-      group: "panoramas",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 5,
-      name: "Pozo industrial",
-      name_en: "Industrial shaft",
-      description: "Fuga central",
-      description_en: "Central vanishing point",
-      group: "panoramas",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 6,
-      name: "Caravana de arena",
-      name_en: "Sand caravan",
-      description: "Caravana lateral",
-      description_en: "Caravan seen from the side",
-      group: "panoramas",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 7,
-      name: "Santuario suspendido",
-      name_en: "Floating sanctuary",
-      description: "Isom\xE9trica y cascadas",
-      description_en: "Isometric view and waterfalls",
-      group: "panoramas",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 8,
-      name: "Frente de tormenta",
-      name_en: "Storm front",
-      description: "Costa y atm\xF3sfera",
-      description_en: "Coast and atmosphere",
-      group: "panoramas",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 9,
-      name: "Relojer\xEDa",
-      name_en: "Clockwork",
-      description: "Engranajes, espiral y escape",
-      description_en: "Gears, hairspring and escapement",
-      group: "panoramas",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 10,
-      name: "Bongo \xB7 Caja de ritmos",
-      name_en: "Bongo \xB7 Drum machine",
-      description: "Ritmo de tus teclas",
-      description_en: "The rhythm of your keys",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 11,
-      name: "Bongo \xB7 Papel continuo",
-      name_en: "Bongo \xB7 Paper roll",
-      description: "Cada tecla deja una marca",
-      description_en: "Every key leaves a mark",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 12,
-      name: "Bongo \xB7 Ovillo",
-      name_en: "Bongo \xB7 Yarn ball",
-      description: "Un juguete compartido",
-      description_en: "A shared toy",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 13,
-      name: "N1 \xB7 Piedra y concha",
-      name_en: "N1 \xB7 Stone and shell",
-      description: "Flota sobre el lomo, abre la concha y se sumerge.",
-      description_en: "Floats on its back, opens the shell and dives.",
-      group: "nutrias",
-      single: true,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 14,
-      name: "N2 \xB7 Entre las olas",
-      name_en: "N2 \xB7 Among the waves",
-      description: "Retrato a ras del agua; el cuerpo queda bajo la superficie.",
-      description_en: "Portrait at water level; the body stays below the surface.",
-      group: "nutrias",
-      single: true,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 15,
-      name: "N3 \xB7 Siesta",
-      name_en: "N3 \xB7 Nap",
-      description: "Deriva y respira, con la piedra sobre la barriga.",
-      description_en: "Drifts and breathes, with the stone on its belly.",
-      group: "nutrias",
-      single: true,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 16,
-      name: "N4 \xB7 Madre y cr\xEDa",
-      name_en: "N4 \xB7 Mother and pup",
-      description: "La cr\xEDa descansa sobre su madre.",
-      description_en: "The pup rests on its mother.",
-      group: "nutrias",
-      single: true,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 17,
-      name: "Nutria",
-      name_en: "Otter",
-      description: "Flota panza arriba, trabaja la concha con su piedra y se sumerge.",
-      description_en: "Floats belly up, works the shell with its stone and dives.",
-      group: "nutrias",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 18,
-      name: "Bongo \xB7 Mezclador",
-      name_en: "Bongo \xB7 Mixer",
-      description: "Agujas, mandos y faders responden al ritmo de las teclas.",
-      description_en: "Needles, knobs and faders follow the rhythm of the keys.",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 19,
-      name: "Bongo \xB7 Mini piano",
-      name_en: "Bongo \xB7 Mini piano",
-      description: "Teclas, martillos y cuerdas responden juntos a cada golpe de Bongo.",
-      description_en: "Keys, hammers and strings answer each of Bongo's strikes together.",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 20,
-      name: "Bongo \xB7 Percusi\xF3n de escritorio",
-      name_en: "Bongo \xB7 Desk percussion",
-      description: "Una taza y dos latas reciben golpes de un l\xE1piz.",
-      description_en: "A pencil strikes a mug and two cans.",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 21,
-      name: "Bongo \xB7 P\xE9ndulos",
-      name_en: "Bongo \xB7 Pendulums",
-      description: "Un impulso se transmite entre las bolas y se amortigua hasta el reposo.",
-      description_en: "An impulse passes between the balls and fades until they rest.",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 22,
-      name: "Astrolabio",
-      name_en: "Astrolabe",
-      description: "Tres anillos articulados rodean un n\xFAcleo; cada pantalla ofrece otro \xE1ngulo.",
-      description_en: "Three jointed rings around a core; each display shows another angle.",
-      group: "optica",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 23,
-      name: "Cristal ensamblable",
-      name_en: "Puzzle crystal",
-      description: "Ocho piezas se separan y vuelven a cerrar un volumen.",
-      description_en: "Eight pieces come apart and close a volume again.",
-      group: "optica",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 24,
-      name: "Escalera infinita",
-      name_en: "Endless staircase",
-      description: "Una peque\xF1a esfera recorre una escalera con una uni\xF3n imposible.",
-      description_en: "A small sphere travels a staircase with an impossible joint.",
-      group: "optica",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 25,
-      name: "Esc\xE1ner f\xF3sil",
-      name_en: "Fossil scanner",
-      description: "Un corte secuencial descubre las c\xE1maras de una concha tridimensional.",
-      description_en: "A sequential cut uncovers the chambers of a three-dimensional shell.",
-      group: "optica",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 26,
-      name: "Motor cin\xE9tico",
-      name_en: "Kinetic engine",
-      description: "Una biela conecta el volante con el pist\xF3n; el desplazamiento sale de su geometr\xEDa.",
-      description_en: "A connecting rod links the flywheel to the piston; the motion comes from its geometry.",
-      group: "optica",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 27,
-      name: "Tejido \xF3ptico",
-      name_en: "Optical weave",
-      description: "Una trama tejida se pliega con ondas que atraviesan la superficie.",
-      description_en: "A woven mesh folds with waves that cross its surface.",
-      group: "optica",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 28,
-      name: "N6 \xB7 Referencia original",
-      name_en: "N6 \xB7 Original reference",
-      description: "Recupera el arte R8 sin estrecharlo ni a\xF1adir tramado: flota, come y se sumerge.",
-      description_en: "Brings back the R8 art without narrowing it or adding dithering: floats, eats and dives.",
-      group: "nutrias",
-      single: true,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 29,
-      name: "Entre mareas",
-      name_en: "Between tides",
-      description: "Vista lateral completa, panza arriba; concha y piedra permanecen apoyadas.",
-      description_en: "Full side view, belly up; shell and stone stay resting on it.",
-      group: "nutrias",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 30,
-      name: "N8 \xB7 Tres cuartos",
-      name_en: "N8 \xB7 Three-quarter view",
-      description: "Otra anatom\xEDa y perspectiva: aletas, torso y cola participan en el movimiento.",
-      description_en: "Another anatomy and perspective: flippers, torso and tail join the movement.",
-      group: "nutrias",
-      single: true,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 31,
-      name: "N9 \xB7 C\xE1mara submarina",
-      name_en: "N9 \xB7 Underwater camera",
-      description: "La c\xE1mara acompa\xF1a la inmersi\xF3n y el regreso, manteniendo el cuerpo dentro de la pantalla.",
-      description_en: "The camera follows the dive and the return, keeping the body inside the display.",
-      group: "nutrias",
-      single: true,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 32,
-      name: "N10 \xB7 Cuidado y v\xEDnculo",
-      name_en: "N10 \xB7 Care and bond",
-      description: "Una cr\xEDa con posturas propias: descansa sobre el vientre, recibe cuidados y busca a su madre.",
-      description_en: "A pup with its own poses: rests on the belly, is cared for and looks for its mother.",
-      group: "nutrias",
-      single: true,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 33,
-      name: "Bongo \xB7 Teatro de sombras",
-      name_en: "Bongo \xB7 Shadow theater",
-      description: "Un teatrino de papel: las teclas animan marionetas articuladas y cambian de acto.",
-      description_en: "A paper puppet theater: keys move jointed puppets and change the act.",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 34,
-      name: "Bongo \xB7 Canicas",
-      name_en: "Bongo \xB7 Marbles",
-      description: "Al teclear se lanzan canicas; gravedad, rebotes y paletas dentro de una m\xE1quina de bolsillo.",
-      description_en: "Typing launches marbles; gravity, bounces and flippers inside a pocket machine.",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 35,
-      name: "Bongo \xB7 Jard\xEDn lunar",
-      name_en: "Bongo \xB7 Moon garden",
-      description: "Las pulsaciones riegan un jard\xEDn en miniatura: brotes, hojas, una flor y visitas de una mariposa.",
-      description_en: "Keystrokes water a miniature garden: sprouts, leaves, a flower and a visiting butterfly.",
-      group: "bongo",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 36,
-      name: "Canales",
-      name_en: "Canals",
-      description: "Muelles, puentes, barcas y una ciudad junto al agua",
-      description_en: "Docks, bridges, boats and a city by the water",
-      group: "panoramas",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 37,
-      name: "Ciudad \xB7 V\xE9rtigo",
-      name_en: "City \xB7 Vertigo",
-      description: "Ca\xF1\xF3n urbano, tren elevado y tr\xE1fico a\xE9reo",
-      description_en: "Urban canyon, elevated train and air traffic",
-      group: "panoramas",
-      single: false,
-      shortlisted: false,
-      static: false
-    },
-    {
-      id: 38,
-      name: "Para\xEDso",
-      name_en: "Paradise",
-      description: "Laguna tropical, oleaje, palmeras y vida junto a la orilla",
-      description_en: "Tropical lagoon, surf, palm trees and life by the shore",
-      group: "panoramas",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 39,
-      name: "Snake",
-      name_en: "Snake",
-      description: "Flechas para girar; el tablero contin\xFAa entre las pantallas.",
-      description_en: "Arrows to turn; the board continues across the displays.",
-      group: "juegos",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 40,
-      name: "Rebote",
-      name_en: "Rebound",
-      description: "Una barra continua. Mu\xE9vela con \u2190/\u2192 o A/D a trav\xE9s de las dos pantallas.",
-      description_en: "One continuous paddle. Move it with \u2190/\u2192 or A/D across both displays.",
-      group: "juegos",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 41,
-      name: "Pong",
-      name_en: "Pong",
-      description: "Jugador 1: W/S. Jugador 2: \u2191/\u2193. Gana quien llegue a siete.",
-      description_en: "Player 1: W/S. Player 2: \u2191/\u2193. First to seven wins.",
-      group: "juegos",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 42,
-      name: "Callej\xF3n",
-      name_en: "Alley",
-      description: "Un paseo por un callej\xF3n que contin\xFAa entre las pantallas.",
-      description_en: "A walk down an alley that continues across the displays.",
-      group: "panoramas",
-      single: false,
-      shortlisted: true,
-      static: false
-    },
-    {
-      id: 43,
-      name: "Viaje en bici",
-      name_en: "Bike ride",
-      description: "El regreso de Albert Hofmann en 1943: el mundo se desborda cuanto m\xE1s r\xE1pido tecleas.",
-      description_en: "Albert Hofmann's ride home in 1943: the faster you type, the more the world overflows.",
-      group: "panoramas",
-      single: false,
-      shortlisted: true,
-      static: false
-    }
+    { native: 9, address: 9, name: "Entre mareas", name_en: "Between tides", description: "La misma nutria vista desde el agua: flota, abre conchas y baja hasta el fondo.", description_en: "The same otter seen from the water: it floats, opens shells and dives to the seabed.", group: "nutrias" },
+    { native: 19, address: 19, name: "\xD3rbita", name_en: "Orbit", description: "Observatorio y anillos con oclusi\xF3n orbital", description_en: "Observatory and rings with orbital occlusion", group: "panoramas" },
+    { native: 20, address: 20, name: "Bosque", name_en: "Forest", description: "Bosque, arroyo y luci\xE9rnagas", description_en: "Forest, stream and fireflies", group: "panoramas" },
+    { native: 21, address: 21, name: "Expreso", name_en: "Express", description: "Desde la ventanilla", description_en: "From the train window", group: "panoramas" },
+    { native: 22, address: 22, name: "Abismo", name_en: "Abyss", description: "Descenso sin fondo entre medusas, calamares y bancos de peces.", description_en: "Endless descent past jellyfish, squid and schools of fish.", group: "panoramas" },
+    { native: 23, address: 36, name: "Nutria", name_en: "Otter", description: "Flota panza arriba, trabaja la concha con su piedra y se sumerge.", description_en: "Floats belly up, works the shell with its stone and dives.", group: "nutrias" },
+    { native: 24, address: 55, name: "Canales", name_en: "Canals", description: "Muelles, puentes, barcas y una ciudad junto al agua", description_en: "Docks, bridges, boats and a city by the water", group: "panoramas" },
+    { native: 25, address: 57, name: "Para\xEDso", name_en: "Paradise", description: "Laguna tropical, oleaje, palmeras y vida junto a la orilla", description_en: "Tropical lagoon, surf, palm trees and life by the shore", group: "panoramas" },
+    { native: 26, address: 58, name: "Snake", name_en: "Snake", description: "Flechas para girar; el tablero contin\xFAa entre las pantallas.", description_en: "Arrows to turn; the board continues across the displays.", group: "juegos" },
+    { native: 27, address: 59, name: "Rebote", name_en: "Rebound", description: "Una barra continua. Mu\xE9vela con \u2190/\u2192 o A/D a trav\xE9s de las dos pantallas.", description_en: "One continuous paddle. Move it with \u2190/\u2192 or A/D across both displays.", group: "juegos" },
+    { native: 28, address: 60, name: "Pong", name_en: "Pong", description: "Jugador 1: W/S. Jugador 2: \u2191/\u2193. Gana quien llegue a siete.", description_en: "Player 1: W/S. Player 2: \u2191/\u2193. First to seven wins.", group: "juegos" },
+    { native: 29, address: 61, name: "Callej\xF3n", name_en: "Alley", description: "Un paseo por un callej\xF3n que contin\xFAa entre las pantallas.", description_en: "A walk down an alley that continues across the displays.", group: "panoramas" },
+    { native: 30, address: 62, name: "Viaje en bici", name_en: "Bike ride", description: "El regreso de Albert Hofmann en 1943: el mundo se desborda cuanto m\xE1s r\xE1pido tecleas.", description_en: "Albert Hofmann's ride home in 1943: the faster you type, the more the world overflows.", group: "panoramas" },
+    { native: 31, address: 63, name: "Callej\xF3n mexicano", name_en: "Mexican alley", description: "Diez rincones del barrio cambian de orden. Sigue al tren de carga, as\xF3mate al canal para ver la trajinera o busca al gato que se rob\xF3 el pescado.", description_en: "Explore ten neighborhoods in a changing order. Follow the freight train, spot a flower-decked trajinera on the canal or look for the cat that stole the fish.", group: "panoramas" },
+    { native: 32, address: 64, name: "Fractales", name_en: "Fractals", description: "Sum\xE9rgete en cuatro espirales de Julia. Al teclear, el zoom se acelera. La acci\xF3n cambia de espiral.", description_en: "Dive into four Julia spirals. Typing speeds up the zoom. Use the action key to switch spirals.", group: "panoramas" }
   ];
 
   // tools/display_preview/live/review-catalog.js
-  var firmwareCount = 19;
-  var ported = { 0: 19, 1: 20, 2: 21, 3: 22, 17: 23, 36: 24, 38: 25, 39: 26, 40: 27, 41: 28, 42: 29, 43: 30 };
-  var nativeId = (id) => id < firmwareCount ? id : ported[id - firmwareCount] ?? null;
-  var reviewId = (id) => id < firmwareCount ? id : Number(Object.keys(ported).find((k) => ported[k] === id)) + firmwareCount;
-  var entries = [
-    ...catalog.slice(0, firmwareCount).map((name, id) => ({ id, native: id, name: designName(id), names: [name, designName(id, "en")], group: "firmware", combo: spans.includes(id), source: "firmware" })),
-    ...catalog_default.map((s) => ({ ...s, name: tr(s.name, s.name_en), description: tr(s.description, s.description_en), names: [s.name, s.name_en], id: s.id + firmwareCount, study: s.id, combo: !s.single, native: ported[s.id] ?? null, source: ported[s.id] === void 0 ? "study" : "firmware" }))
-  ];
-  var activeEntries = entries.filter((e) => e.source === "firmware" ? ![9, 17, 18].includes(e.id) : e.shortlisted);
-  var available = (id) => activeEntries.some((e) => e.id === id);
+  var described = new Map(catalog_default.map((s) => [s.native, s]));
+  var entries = [];
+  catalog.forEach((name, native2) => {
+    const s = described.get(native2), address = s?.address ?? native2;
+    entries[address] = {
+      id: address,
+      native: native2,
+      name: designName(native2),
+      names: [name, designName(native2, "en")],
+      group: s?.group ?? "firmware",
+      description: s ? tr(s.description, s.description_en) : "",
+      combo: spans.includes(native2)
+    };
+  });
+  var activeEntries = entries.filter(Boolean);
+  var nativeId = (id) => entries[id]?.native ?? null;
+  var reviewId = (native2) => described.get(native2)?.address ?? native2;
+  var available = (id) => entries[id] !== void 0;
   var catalog2 = entries.map((e) => e.name);
   var validDesignParam = (v) => typeof v === "string" && /^\d+$/.test(v) && available(Number(v));
-  var filters = [["all", tr("Todos", "All")], ["shortlist", tr("Ideas elegidas", "Shortlist")], ["firmware", "Firmware"], ["panoramas", tr("Panor\xE1micas", "Panoramas")], ["bongo", "Bongo"], ["nutrias", tr("Nutrias", "Otters")]];
-  var plain = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  var matches = (entry2, filter, query = "") => available(entry2.id) && (filter === "all" || filter === "shortlist" && entry2.shortlisted || entry2.group === filter) && entry2.names.some((name) => plain(name).includes(plain(query)));
-  var thumbnail = (id, side, dark) => nativeId(id) !== null ? `/previews/${nativeId(id)}-${side}-${dark ? "dark" : "light"}.png` : `./studies/${id - firmwareCount}-${side === "right" ? 1 : 0}-${dark ? 1 : 0}.png`;
+  var plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  var matches = (entry2, query = "") => entry2.names.some((name) => plain(name).includes(plain(query)));
+  var thumbnail = (id, side, dark) => `/previews/${nativeId(id)}-${side}-${dark ? "dark" : "light"}.png`;
 
   // tools/display_preview/live/pagination.js
   function pagination(node, { count, size, page, change, label = tr("dise\xF1os", "designs") }) {
@@ -607,7 +145,7 @@
     } catch {
     }
     const theme2 = (id) => themes2[id] || "dark";
-    const filtered = () => activeEntries.filter((e) => matches(e, "all", search) && (!selectionOnly || selected.has(e.id)));
+    const filtered = () => activeEntries.filter((e) => matches(e, search) && (!selectionOnly || selected.has(e.id)));
     const pageIds = () => filtered().slice(page * size, page * size + size).map((e) => e.id);
     const observer = new IntersectionObserver((list) => {
       for (const e of list) {
@@ -703,23 +241,22 @@
         canvas.height = 160;
         canvas.dataset.side = side;
         canvas.setAttribute("aria-label", `${name} \xB7 ${side === "left" ? tr("Izquierda", "Left") : tr("Derecha", "Right")}`);
-        caption.textContent = e.single ? tr("Una pantalla", "One display") : side === "left" ? tr("Izquierda", "Left") : tr("Derecha", "Right");
-        if (e.single && side === "right") figure.hidden = true;
+        caption.textContent = side === "left" ? tr("Izquierda", "Left") : tr("Derecha", "Right");
         bezel.append(canvas);
         figure.append(bezel, caption);
         pair.append(figure);
       }
       const actions2 = document.createElement("div");
       actions2.className = "card-actions";
-      const mode = document.createElement("button");
-      mode.type = "button";
-      mode.dataset.themeFor = id;
+      const mode2 = document.createElement("button");
+      mode2.type = "button";
+      mode2.dataset.themeFor = id;
       const updateTheme = () => {
-        mode.textContent = theme2(id) === "dark" ? tr("\u25D0 Oscuro", "\u25D0 Dark") : tr("\u25D0 Claro", "\u25D0 Light");
-        mode.setAttribute("aria-label", tr(`Cambiar ${name} a ${theme2(id) === "dark" ? "claro" : "oscuro"}`, `Switch ${name} to ${theme2(id) === "dark" ? "light" : "dark"}`));
-        mode.setAttribute("aria-pressed", String(theme2(id) === "dark"));
+        mode2.textContent = theme2(id) === "dark" ? tr("\u25D0 Oscuro", "\u25D0 Dark") : tr("\u25D0 Claro", "\u25D0 Light");
+        mode2.setAttribute("aria-label", tr(`Cambiar ${name} a ${theme2(id) === "dark" ? "claro" : "oscuro"}`, `Switch ${name} to ${theme2(id) === "dark" ? "light" : "dark"}`));
+        mode2.setAttribute("aria-pressed", String(theme2(id) === "dark"));
       };
-      mode.onclick = () => {
+      mode2.onclick = () => {
         themes2[id] = theme2(id) === "dark" ? "light" : "dark";
         try {
           localStorage.setItem("flan.review.themes.v1", JSON.stringify(themes2));
@@ -734,7 +271,7 @@
       use.textContent = tr("Probar", "Try");
       use.setAttribute("aria-label", tr("Probar " + name, "Try " + name));
       use.onclick = () => openDesign(id, theme2(id));
-      actions2.append(mode, use);
+      actions2.append(mode2, use);
       card.append(pair, actions2);
       cards.set(id, card);
       grid.append(card);
@@ -797,7 +334,7 @@
 
   // tools/display_preview/live/study-controls.js
   function createStudyControls({ node, changed, now = () => 0 }) {
-    const key = "flan.otter.growth.v1", stages = { 17: 255 }, actions2 = {};
+    const key = "flan.otter.growth.v1", otters = [9, 23].map(reviewId), stages = {}, actions2 = {};
     let age = 0, active = 0, wall = Date.now(), lastActivity2 = 0, lastSave = wall, shown2 = "";
     try {
       const saved = JSON.parse(localStorage.getItem(key));
@@ -829,8 +366,9 @@
     });
     function state() {
       tick();
-      return Object.fromEntries([17].map((id) => [id + firmwareCount, { age, active, stage: stages[id] ?? 255, ...actions2[id] }]));
+      return Object.fromEntries(otters.map((id) => [id, { age, active, stage: stages[id] ?? 255, ...actions2[id] }]));
     }
+    const isGame = (id) => entries[id]?.native >= 26 && entries[id]?.native <= 28;
     let gameBits = 0, gameEdges = 0, gameSerial = 0, gameSurface = null, gameEvents = [], gameOverflow = false;
     const gameSources = /* @__PURE__ */ new Map(), bindingRefs = /* @__PURE__ */ new Map();
     const gameHost = document.getElementById("game-controls");
@@ -881,7 +419,7 @@
       if (document.hidden) releaseGame();
     });
     function show(ids) {
-      const chosen2 = [...new Set(ids)].filter((id) => entries[id]?.study === 17 || entries[id]?.study >= 39 && entries[id]?.study <= 41), signature = chosen2.join(",");
+      const chosen2 = [...new Set(ids)].filter((id) => otters.includes(id) || isGame(id)), signature = chosen2.join(",");
       if (signature === shown2) return;
       shown2 = signature;
       gameSurface?.remove();
@@ -891,14 +429,14 @@
       gameChanged();
       gameEdges = 0;
       if (gameHost) gameHost.hidden = true;
-      node.hidden = !chosen2.some((id) => entries[id].study < 39);
+      node.hidden = !chosen2.some((id) => otters.includes(id));
       node.replaceChildren();
       for (const id of chosen2) {
         const e = entries[id], p = document.createElement("p");
         p.className = "hint";
         p.textContent = e.name + " \xB7 " + e.description;
         node.append(p);
-        if (e.study >= 39 && e.study <= 41 && !gameSurface) {
+        if (isGame(id) && !gameSurface) {
           p.remove();
           const surface = document.createElement("div");
           surface.tabIndex = 0;
@@ -912,7 +450,7 @@
           movement.className = "game-buttons";
           actions3.className = "game-buttons";
           surface.append(movement, actions3);
-          const buttons = e.study === 39 ? [["\u2191", 1], ["\u2190", 8], ["\u2193", 4], ["\u2192", 2]] : e.study === 40 ? [["\u2190", 8], ["\u2192", 2]] : [[tr("J1 \u2191", "P1 \u2191"), 16], [tr("J1 \u2193", "P1 \u2193"), 32], [tr("J2 \u2191", "P2 \u2191"), 1], [tr("J2 \u2193", "P2 \u2193"), 4]];
+          const buttons = e.native === 26 ? [["\u2191", 1], ["\u2190", 8], ["\u2193", 4], ["\u2192", 2]] : e.native === 27 ? [["\u2190", 8], ["\u2192", 2]] : [[tr("J1 \u2191", "P1 \u2191"), 16], [tr("J1 \u2193", "P1 \u2193"), 32], [tr("J2 \u2191", "P2 \u2191"), 1], [tr("J2 \u2193", "P2 \u2193"), 4]];
           for (const [label2, bit] of [[tr("Jugar", "Play"), 256], ...buttons, [tr("Pausa", "Pause"), 1024], [tr("Reiniciar", "Restart"), 512]]) {
             const b = document.createElement("button");
             b.type = "button";
@@ -946,16 +484,16 @@
           gameSurface = surface;
           requestAnimationFrame(() => surface.focus({ preventScroll: true }));
         }
-        if (e.study !== 17) continue;
-        const cap = 3, label = document.createElement("label"), select = document.createElement("select");
+        if (!otters.includes(id)) continue;
+        const label = document.createElement("label"), select = document.createElement("select");
         label.textContent = tr("Etapa de muestra", "Sample stage");
-        [tr("Primeros h\xE1bitos", "First habits"), tr("Destreza", "Skill"), tr("Compa\xF1\xEDa", "Company"), tr("V\xEDnculo y cuidados", "Bond and care")].slice(0, cap + 1).forEach((name, i) => select.add(new Option(name, i)));
+        [tr("Primeros h\xE1bitos", "First habits"), tr("Destreza", "Skill"), tr("Compa\xF1\xEDa", "Company"), tr("V\xEDnculo y cuidados", "Bond and care")].forEach((name, i) => select.add(new Option(name, i)));
         select.add(new Option(tr("Natural \xB7 evoluciona con el tiempo", "Natural \xB7 grows over time"), 255));
-        select.value = String(stages[e.study]);
+        select.value = String(stages[id] ?? 255);
         select.onchange = () => {
-          stages[e.study] = Number(select.value);
-          if (select.value === "3") actions2[e.study] = { action: (actions2[e.study]?.action || 0) + 1, kind: "care" };
-          if (select.value === "2") actions2[e.study] = { action: (actions2[e.study]?.action || 0) + 1, kind: "dive" };
+          stages[id] = Number(select.value);
+          if (select.value === "3") actions2[id] = { action: (actions2[id]?.action || 0) + 1, kind: "care" };
+          if (select.value === "2") actions2[id] = { action: (actions2[id]?.action || 0) + 1, kind: "dive" };
           changed();
         };
         label.append(select);
@@ -964,9 +502,9 @@
           const dive = document.createElement("button");
           dive.textContent = tr("Ver inmersi\xF3n", "Watch the dive");
           dive.onclick = () => {
-            stages[e.study] = 2;
+            stages[id] = 2;
             select.value = "2";
-            actions2[e.study] = { action: (actions2[e.study]?.action || 0) + 1, kind: "dive" };
+            actions2[id] = { action: (actions2[id]?.action || 0) + 1, kind: "dive" };
             changed();
           };
           node.append(dive);
@@ -988,7 +526,7 @@
           const status2 = gameSurface.querySelector("[data-game-status]");
           status2.textContent = m.gameState & 255 ? tr("En juego", "Playing") : m.gameState & 65280 ? tr("Partida terminada \xB7 Enter para volver a jugar", "Game over \xB7 Enter to play again") : m.gameState & 65536 ? tr("En pausa", "Paused") : tr("Listo para jugar", "Ready to play");
         }
-        const progress = node.querySelector(`[data-pet-progress="${m.studyId}"]`);
+        const progress = node.querySelector(`[data-pet-progress="${m.design}"]`);
         if (progress) progress.textContent = tr(`Progreso natural: ${Math.floor(m.petAge / 3600)} h ${Math.floor(m.petAge / 60) % 60} min \xB7 ${["Primeros h\xE1bitos", "Destreza", "Compa\xF1\xEDa", "V\xEDnculo"][m.petStage]}`, `Natural progress: ${Math.floor(m.petAge / 3600)} h ${Math.floor(m.petAge / 60) % 60} min \xB7 ${["First habits", "Skill", "Company", "Bond"][m.petStage]}`);
       }
     }
@@ -1721,6 +1259,102 @@
           "#616e77",
           "#d3ae49",
           "#d25c58"
+        ]
+      }
+    },
+    {
+      id: "atomic-purple",
+      name: "Atomic Purple",
+      name_es: "Morado at\xF3mico",
+      recommended_frame: "gameboy",
+      spools: {
+        base: "Bambu PLA Translucent/Purple",
+        plate: "Bambu PLA Translucent/Purple",
+        frame: "Bambu PLA Translucent/Purple",
+        detail: "Bambu PLA Basic/Black",
+        accent: "Bambu PLA Basic/Black",
+        secondary: "Bambu PLA Basic/Gray",
+        keycaps: "Bambu PLA Translucent/Purple",
+        thumbs: "Bambu PLA Basic/Dark Gray"
+      },
+      base: "#8344b0",
+      plate: "#8344b0",
+      frame: {
+        body: "#8344b0",
+        detail: "#000000",
+        accent: "#000000",
+        secondary: "#8e9089"
+      },
+      keycaps: {
+        base: "#8344b0",
+        thumbs: [
+          "#545454",
+          "#545454",
+          "#545454"
+        ]
+      }
+    },
+    {
+      id: "bondi-blue",
+      name: "Bondi Blue",
+      name_es: "Azul Bondi",
+      recommended_frame: "gameboy",
+      spools: {
+        base: "Bambu PLA Translucent/Teal",
+        plate: "Bambu PLA Translucent/Teal",
+        frame: "Bambu PLA Translucent/Teal",
+        detail: "Bambu PLA Basic/Jade White",
+        accent: "Bambu PLA Basic/Jade White",
+        secondary: "Bambu PLA Basic/Jade White",
+        keycaps: "ELEGOO PLA Translucent/Crystal White",
+        thumbs: "Bambu PLA Translucent/Teal"
+      },
+      base: "#009fa1",
+      plate: "#009fa1",
+      frame: {
+        body: "#009fa1",
+        detail: "#ffffff",
+        accent: "#ffffff",
+        secondary: "#ffffff"
+      },
+      keycaps: {
+        base: "#fdfcf1",
+        thumbs: [
+          "#009fa1",
+          "#009fa1",
+          "#009fa1"
+        ]
+      }
+    },
+    {
+      id: "x-ray",
+      name: "X-Ray",
+      name_es: "Rayos X",
+      recommended_frame: "gameboy",
+      spools: {
+        base: "Bambu PETG Translucent/Clear",
+        plate: "Bambu PETG Translucent/Clear",
+        frame: "Bambu PETG Translucent/Clear",
+        detail: "Bambu PETG Translucent/Translucent Gray",
+        accent: "Bambu PETG HF/Orange",
+        secondary: "Bambu PETG Translucent/Translucent Gray",
+        keycaps: "Bambu PETG Translucent/Clear",
+        thumbs: "Bambu PETG Translucent/Clear"
+      },
+      base: "#e4e7e3",
+      plate: "#e4e7e3",
+      frame: {
+        body: "#e4e7e3",
+        detail: "#8e8e8e",
+        accent: "#f75403",
+        secondary: "#8e8e8e"
+      },
+      keycaps: {
+        base: "#e4e7e3",
+        thumbs: [
+          "#e4e7e3",
+          "#e4e7e3",
+          "#e4e7e3"
         ]
       }
     }
@@ -2982,10 +2616,10 @@
       if (["flan-firmware-4", "flan-firmware-5"].includes(version) && (!value || Array.isArray(value) || typeof value !== "object" || fields(value) !== keys3)) throw Error(tr("Configuraci\xF3n no compatible", "Unsupported configuration"));
       const perDisplay = ["flan-firmware-4", "flan-firmware-5"].includes(version);
       const display = perDisplay ? { design: value.design, theme: value.theme, ...value.favorites !== void 0 ? { favorites: value.favorites } : {}, ...value.percent === false ? { percent: false } : {} } : { design: value, theme: data.theme };
-      if (!Number.isInteger(display.design) || display.design < 0 || display.design >= catalog.length || !["light", "dark"].includes(display.theme)) throw Error(tr("Configuraci\xF3n no compatible", "Unsupported configuration"));
+      if (catalog[display.design] === void 0 || !Number.isInteger(display.design) || !["light", "dark"].includes(display.theme)) throw Error(tr("Configuraci\xF3n no compatible", "Unsupported configuration"));
       if (display.favorites !== void 0) {
         const f = display.favorites;
-        if (!Array.isArray(f) || !f.length || f.length > catalog.length || new Set(f).size !== f.length || !f.includes(display.design) || f.some((i) => !Number.isInteger(i) || i < 0 || i >= catalog.length)) throw Error(tr("Elige al menos un dise\xF1o, incluido el inicial", "Choose at least one design, including the starting one"));
+        if (!Array.isArray(f) || !f.length || new Set(f).size !== f.length || !f.includes(display.design) || f.some((i) => !Number.isInteger(i) || catalog[i] === void 0)) throw Error(tr("Elige al menos un dise\xF1o, incluido el inicial", "Choose at least one design, including the starting one"));
         display.favorites = [...f].sort((a, b) => a - b);
       }
       displays2[side] = display;
@@ -2994,7 +2628,8 @@
     const kept3 = current2 ? data.layers : defaultLayers(keymap2);
     checkLayers(kept3, keymap2);
     const layers = kept3.length;
-    if (!s || fields(Object.fromEntries(Object.entries(s).filter(([k]) => k !== "gui" && k !== "boot"))) !== "idleMs,name,quickTap,sleepMs,tappingTerm" || typeof s.name !== "string" || !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,15}$/.test(s.name)) throw Error(tr("Usa un nombre de 1 a 16 letras sin acentos, n\xFAmeros, espacios, - o _", "Use a name of 1 to 16 letters without accents, numbers, spaces, - or _"));
+    if (!s || fields(Object.fromEntries(Object.entries(s).filter(([k]) => k !== "gui" && k !== "boot" && k !== "layerLockMs"))) !== "idleMs,name,quickTap,sleepMs,tappingTerm" || typeof s.name !== "string" || !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,15}$/.test(s.name)) throw Error(tr("Usa un nombre de 1 a 16 letras sin acentos, n\xFAmeros, espacios, - o _", "Use a name of 1 to 16 letters without accents, numbers, spaces, - or _"));
+    if ("layerLockMs" in s && (!current2 || !Number.isInteger(s.layerLockMs) || s.layerLockMs % 1e3 || s.layerLockMs < 0 || s.layerLockMs > 1e4)) throw Error(tr("Bloqueo de capa de 0 a 10 segundos enteros", "Layer lock requires 0\u201310 whole seconds"));
     if ("gui" in s && (s.gui !== "windows" || keymap2 === "eduarbo")) throw Error(tr("Configuraci\xF3n no compatible", "Unsupported configuration"));
     if ("boot" in s && !bootTreatments.includes(s.boot)) throw Error(tr("Configuraci\xF3n no compatible", "Unsupported configuration"));
     for (const [field, low, high] of [["tappingTerm", 120, 400], ["quickTap", 0, 300], ["idleMs", 1e4, 3e5], ["sleepMs", 6e4, 36e5]]) if (!Number.isInteger(s[field]) || s[field] < low || s[field] > high) throw Error(tr("Fuera de rango: ", "Out of range: ") + { tappingTerm: tr("Mantener (120\u2013400 ms)", "Hold (120\u2013400 ms)"), quickTap: tr("Repetir toque (0\u2013300 ms)", "Quick tap (0\u2013300 ms)"), idleMs: tr("Reposo de pantallas (10\u2013300 s)", "Display idle (10\u2013300 s)"), sleepMs: tr("Suspensi\xF3n (1\u201360 min)", "Sleep (1\u201360 min)") }[field]);
@@ -3003,7 +2638,7 @@
     if (keymap2 === "eduarbo" && s.quickTap !== 0) throw Error(tr("El layout eduarbo necesita Repetir toque en 0", "The eduarbo layout needs Quick tap at 0"));
     if (!Array.isArray(bindings) || bindings.length > layers * keys2) throw Error(tr("Demasiadas teclas", "Too many keys"));
     const seen = /* @__PURE__ */ new Set(), shapes2 = { key: "key,mods,type", modtap: "key,mod,type", layer: "layer,mode,type", none: "type", trans: "type" };
-    if (current2 || version === "flan-firmware-4") Object.assign(shapes2, { display: "target,type", poweroff: "type", bootloader: "type", reset: "type", basetoggle: "type", bt: "profile,type", btclear: "type", output: "to,type", capsword: "type", sticky: "mod,type", repeat: "type", design: "target,type", designprev: "target,type", toss: "type", game: "control,type", layertap: "key,layer,type", click: "button,type", pointer: "dir,type", scroll: "dir,type" });
+    if (current2 || version === "flan-firmware-4") Object.assign(shapes2, { display: "target,type", poweroff: "type", pmode: "type", bootloader: "type", reset: "type", basetoggle: "type", bt: "profile,type", btclear: "type", output: "to,type", capsword: "type", sticky: "mod,type", repeat: "type", design: "target,type", designprev: "target,type", toss: "type", game: "control,type", layertap: "key,layer,type", click: "button,type", pointer: "dir,type", scroll: "dir,type" });
     for (const e of bindings) {
       if (!e || fields(e) !== "action,layer,position" || !Number.isInteger(e.layer) || e.layer < 0 || e.layer >= layers || !Number.isInteger(e.position) || e.position < 0 || e.position >= keys2 || seen.has(e.layer + ":" + e.position)) throw Error(tr("Posici\xF3n no v\xE1lida", "Invalid position"));
       seen.add(e.layer + ":" + e.position);
@@ -3034,7 +2669,7 @@
       layers: kept3.map((l) => ({ source: l.source, name: l.name, short: l.short })),
       left: displays2.left,
       right: displays2.right,
-      settings: { name: s.name, tappingTerm: s.tappingTerm, quickTap: s.quickTap, idleMs: s.idleMs, sleepMs: s.sleepMs, ...s.gui === "windows" ? { gui: "windows" } : {}, ...s.boot ? { boot: s.boot } : {} },
+      settings: { name: s.name, tappingTerm: s.tappingTerm, quickTap: s.quickTap, idleMs: s.idleMs, sleepMs: s.sleepMs, ..."layerLockMs" in s ? { layerLockMs: s.layerLockMs } : {}, ...s.gui === "windows" ? { gui: "windows" } : {}, ...s.boot ? { boot: s.boot } : {} },
       bindings: [...bindings].sort((a, b) => a.layer - b.layer || a.position - b.position).map((e) => ({ layer: e.layer, position: e.position, action: Object.fromEntries(Object.keys(e.action).sort().map((k) => [k, e.action[k]])) }))
     });
   }
@@ -3121,6 +2756,7 @@
     for (const e of config.bindings) p.layers[e.layer].bindings[e.position] = customBinding(e.action, p.id);
     p.tappingTerm = config.settings.tappingTerm;
     p.quickTap = config.settings.quickTap;
+    p.layerLockMs = config.settings.layerLockMs ?? 3e3;
     return p;
   }
   function customLegend(a) {
@@ -3128,6 +2764,7 @@
     if (a.type === "trans") return { tap: "\u2193", hold: "" };
     if (a.type === "layer") return { tap: tr("Capa ", "Layer ") + a.layer, hold: a.mode === "hold" ? tr("Mantener", "Hold") : tr("Alternar", "Toggle") };
     if (a.type === "display") return { tap: "\u25D0", hold: { left: tr("Izq", "Left"), right: tr("Der", "Right"), both: tr("Ambas", "Both") }[a.target] };
+    if (a.type === "pmode") return { tap: "Eco", hold: "Normal" };
     if (a.type === "poweroff") return { tap: tr("Apagar", "Power off"), hold: "2 s" };
     if (a.type === "bootloader") return { tap: "Boot", hold: "2 s" };
     if (a.type === "reset") return { tap: "Reset", hold: "" };
@@ -3139,7 +2776,7 @@
     if (a.type === "sticky") return { tap: { LCTRL: "Ctrl", LSHFT: "Shift", LALT: "Alt", LGUI: "\u2318" }[a.mod], hold: tr("1 tecla", "1 key") };
     if (a.type === "repeat") return { tap: tr("Repetir", "Repeat"), hold: "" };
     if (["design", "designprev"].includes(a.type)) return { tap: a.type === "designprev" ? tr("\u2039 Dise\xF1o", "\u2039 Design") : tr("Dise\xF1o \u203A", "Design \u203A"), hold: { left: tr("Izq", "Left"), right: tr("Der", "Right"), both: tr("Ambas", "Both") }[a.target] };
-    if (a.type === "toss") return { tap: tr("Palo", "Stick"), hold: "" };
+    if (a.type === "toss") return { tap: tr("Azar", "Toss"), hold: "" };
     if (a.type === "game") return { tap: gameLabels[a.control], hold: tr("Juego", "Game") };
     if (a.type === "click") return { tap: { left: tr("Clic", "Click"), right: tr("Clic der.", "Right click"), middle: tr("Clic central", "Middle click") }[a.button], hold: "" };
     if (a.type === "pointer") return { tap: tr("Puntero ", "Pointer ") + { up: "\u2191", down: "\u2193", left: "\u2190", right: "\u2192" }[a.dir], hold: "" };
@@ -3164,18 +2801,18 @@
     for (let i = n; taken.has(short); ++i) short = "L" + i;
     return { layers: [...structuredClone(config.layers), { source: null, name: tr("Capa ", "Layer ") + n, short }] };
   }
-  var retarget = (action, to) => {
-    if (action.type !== "layer" && action.type !== "layertap") return action;
-    if (to.has(action.layer) && to.get(action.layer) > 0) return { ...action, layer: to.get(action.layer) };
-    return action.type === "layer" ? { type: "none" } : { type: "key", key: action.key, mods: 0 };
+  var retarget = (action2, to) => {
+    if (action2.type !== "layer" && action2.type !== "layertap") return action2;
+    if (to.has(action2.layer) && to.get(action2.layer) > 0) return { ...action2, layer: to.get(action2.layer) };
+    return action2.type === "layer" ? { type: "none" } : { type: "key", key: action2.key, mods: 0 };
   };
   function renumber(config, order2) {
     const to = new Map(order2.map((old, i) => [old, i]));
     const bindings = [];
     for (const e of config.bindings) {
       if (!to.has(e.layer)) continue;
-      const action = retarget(structuredClone(e.action), to);
-      bindings.push({ layer: to.get(e.layer), position: e.position, action });
+      const action2 = retarget(structuredClone(e.action), to);
+      bindings.push({ layer: to.get(e.layer), position: e.position, action: action2 });
     }
     return { layers: order2.map((old) => structuredClone(config.layers[old])), bindings, order: order2 };
   }
@@ -3260,7 +2897,7 @@
   }
   function legacy(owner) {
     const query = new URLSearchParams(location.search), theme2 = localStorage.getItem("flan.display.polarity") === "light" ? "light" : "dark";
-    const design2 = (side, fallback) => !owner && validDesignParam(query.get(side)) && nativeId(Number(query.get(side))) !== null ? nativeId(Number(query.get(side))) : fallback;
+    const design2 = (side, fallback) => !owner && validDesignParam(query.get(side)) ? nativeId(Number(query.get(side))) : fallback;
     return {
       keymap: PROFILES.includes(query.get("keymap")) ? query.get("keymap") : "eduarbo",
       left: { design: design2("left", 0), theme: theme2 },
@@ -3350,8 +2987,8 @@
         return saved;
       },
       fromHome,
-      // A layout as a configuration, on the keyboard's size or, to show it elsewhere, on another (Demo's Flan36).
-      config: (id = state.keymap, keyboard = state.keyboard) => build(onSize(state, keyboard), id),
+      // A layout as a configuration.
+      config: (id = state.keymap) => build(state, id),
       // Every layout to choose from, published first.
       layouts: () => [...PROFILES.map((id) => ({ id, name: builtinNames[id], own: false, base: id })), ...Object.entries(state.library).map(([id, l]) => ({ id, name: l.name, own: true, base: l.keymap }))],
       layoutName: (id = state.keymap) => own(id) ? state.library[id]?.name : builtinNames[id],
@@ -3425,238 +3062,46 @@
     };
   }
 
-  // tools/display_preview/live/base.js
-  var scriptBase = typeof document === "undefined" ? "" : document.currentScript?.src || location.href;
-
-  // tools/display_preview/live/eduarbo.js
-  async function loadEduardo() {
-    const url = new URL("./wasm/keymap-eduarbo.mjs", scriptBase);
-    const factory = (await import(
-      /* @vite-ignore */
-      url.href
-    )).default;
-    return factory();
+  // tools/display_preview/live/layer-lock.js
+  function action({ behavior: b, args: [a, k], qmk: q }) {
+    if (b === "et") return { layer: q >> 12 === 4 ? q >> 8 & 15 : 0, escape: (q & 255) === 41 };
+    if (b === "ek") return { layer: [21024, 21088].includes(q & ~31) ? q & 31 : 0, toggle: (q & ~31) === 21088, escape: q === 41 };
+    const tap = b === "kp" ? a : ["lt", "mt"].includes(b) ? k : null;
+    return { layer: ["mo", "lt", "tog"].includes(b) ? Number(a) : 0, toggle: b === "tog", escape: tap === "ESC" || Number(tap) === 458793 };
   }
-  var bits = { LCTRL: 1, LSHFT: 2, LALT: 4, LGUI: 8, RCTRL: 16, RSHFT: 32, RALT: 64, RGUI: 128 };
-  var usages = { 40: "Enter", 41: "Esc", 42: "\u232B", 43: "Tab", 45: "\u2212", 46: "=", 47: "[", 48: "]", 49: "\\", 51: ";", 52: "'", 53: "`", 54: ",", 55: ".", 56: "/", 74: "Home", 75: "PgUp", 77: "End", 78: "PgDn", 79: "\u2192", 80: "\u2190", 81: "\u2193", 82: "\u2191", 107: "F16" };
-  function usageLabel(code) {
-    if (code >= 4 && code <= 29) return String.fromCharCode(61 + code);
-    if (code >= 30 && code <= 39) return String((code - 29) % 10);
-    if (code >= 58 && code <= 69) return "F" + (code - 57);
-    if (code >= 104 && code <= 115) return "F" + (code - 91);
-    return usages[code] || { 57: "Caps Lock", 73: "Ins", 76: "Del", 101: tr("Men\xFA", "Menu"), 224: "Ctrl", 227: "\u2318", 228: "Ctrl", 230: "Alt", 231: "\u2318", 70: "PrtSc", 71: "ScrLk", 72: tr("Pausa", "Pause"), 44: tr("Espacio", "Space"), 225: "Shift", 229: "Shift", 226: "Alt", 168: "Mute", 169: "Vol+", 170: "Vol\u2212", 174: tr("Reprod.", "Play"), 187: tr("Avanzar", "Forward"), 188: tr("Rebob.", "Rewind"), 189: tr("Brillo+", "Bright+"), 190: tr("Brillo\u2212", "Bright\u2212"), 193: "Mission", 31859: "Caps Word" }[code] || "\xB7";
-  }
-  var modifierNames = (mask) => Object.entries(bits).filter(([, bit]) => mask & bit).map(([name]) => name);
-  function outputLabel(page, code) {
-    return page === 12 ? { 233: "Vol+", 234: "Vol\u2212", 226: "Mute", 205: tr("Play/Pausa", "Play/Pause"), 180: tr("Rebobinar", "Rewind"), 179: tr("Avanzar", "Forward"), 112: tr("Brillo\u2212", "Bright\u2212"), 111: tr("Brillo+", "Bright+"), 671: "Mission Control" }[code] || tr("Multimedia", "Media") : usageLabel(code);
-  }
-  function qmkLegend(code, layer = 0) {
-    if (code === 0) return { tap: "", hold: "" };
-    if (code === 1) return { tap: "\u2193", hold: "" };
-    if (code >= 8192 && code <= 16383) {
-      const packed = code >> 8 & 31, mask = packed & 16 ? (packed & 15) << 4 : packed & 15;
-      let hold = mask === 13 ? "Super" : modifierNames(mask).map((m) => ({ LSHFT: "Shift", RGUI: "\u2318", RCTRL: "Ctrl", LALT: "Alt" })[m] || m).join("+");
-      return { tap: layer === 4 && [8, 17].includes(code & 255) ? (code & 255) === 8 ? "\xB4" : "~" : usageLabel(code & 255), hold };
+  var LayerLock = class {
+    constructor(set) {
+      this.set = set;
     }
-    if (code >= 16384 && code <= 20479) return { tap: usageLabel(code & 255), hold: layerLabel("S\xEDmbolos") };
-    return { tap: code === 32320 ? "macOS/Win" : code >= 21088 && code <= 21119 ? "Gamepad" : usageLabel(code), hold: "" };
-  }
-  var EduardoSimulation = class {
-    constructor(module, profile, onChange = () => {
-    }) {
-      this.m = module;
-      this.profile = profile;
-      this.onChange = onChange;
-      this.reset();
+    cancel() {
+      this.pending = null;
     }
-    reset() {
-      this.held = /* @__PURE__ */ new Map();
-      this.directMods = /* @__PURE__ */ new Set();
-      this.sticky = /* @__PURE__ */ new Set();
-      this.volume = 50;
-      this.action = tr("Lista para empezar", "Ready to start");
-      this.releases = 0;
-      this.wpmTicks = 0;
-      this.wpm = 0;
-      this._manualLayer = 0;
-      this.m._ek_init();
-      this.lastGeneration = this.m._ek_generation();
-      this.changed();
+    clear() {
+      this.cancel();
+      if (this.locked) this.set(0);
+      this.locked = null;
     }
-    get manualLayer() {
-      return this._manualLayer;
+    edge(sim, time) {
+      const h = this.pending;
+      this.cancel();
+      if (!h || time < h.due || !sim.activeLayers.includes(h.layer)) return;
+      this.locked = h;
+      this.set(h.layer);
+      sim.action = tr("Capa bloqueada", "Layer locked");
     }
-    set manualLayer(layer) {
-      this._manualLayer = layer;
-      this.m._ek_select_layer(layer);
-    }
-    get layer() {
-      return this.m._ek_layer();
-    }
-    get activeLayers() {
-      const mask = this.m._ek_layers();
-      return [5, 4, 3, 2, 1, 0].filter((l) => mask & 1 << l);
-    }
-    resolve(position) {
-      for (const layer of this.activeLayers) {
-        const b = this.profile.layers[layer].bindings[position];
-        if (b.behavior !== "trans") return b;
+    press(sim, profile, pos, binding, time) {
+      const { layer, toggle, escape } = action(binding);
+      if (this.locked && (pos === this.locked.pos || escape || layer === this.locked.layer)) {
+        this.clear();
+        sim.action = tr("Capa desbloqueada", "Layer unlocked");
+        sim.held.set(pos, { mode: "unlock", binding: { behavior: "none", args: [] }, time });
+        sim.changed();
+        return true;
       }
-      return { behavior: "none", args: [], qmk: 0 };
-    }
-    get mods() {
-      return new Set(modifierNames(this.m._ek_modifiers()));
-    }
-    get pressed() {
-      return [...this.held.keys()];
-    }
-    event(binding, down, tap, time) {
-      if (binding.behavior === "none" || binding.behavior === "trans") return;
-      const [a, b] = binding.args;
-      if (binding.behavior === "pwr" || binding.behavior === "bth") return;
-      if (binding.behavior === "sk") {
-        if (down && !tap) {
-          const index = Object.keys(bits).indexOf(a);
-          this.m._ek_event(224 + index, 1, 0, Math.floor(time) >>> 0);
-          this.sticky.add(index);
-          this.action = tr("Pegajoso: ", "Sticky: ") + a;
-        }
-        return;
-      }
-      if (binding.behavior === "caps_word" || binding.behavior === "key_repeat") {
-        if (down && !tap) this.action = binding.behavior === "caps_word" ? tr("May\xFAsculas por palabra (ZMK)", "Caps Word (ZMK)") : tr("Repetir la \xFAltima tecla (ZMK)", "Repeat the last key (ZMK)");
-        return;
-      }
-      if (binding.behavior === "dth") {
-        if (down && !tap) {
-          this.action = tr("Pantalla: claro/oscuro", "Display: light/dark");
-          this.changed({ type: "theme", target: Number(a) });
-        }
-        return;
-      }
-      if (binding.behavior === "dds") {
-        if (down && !tap) {
-          this.action = Number(a) & 4 ? tr("Pantalla: dise\xF1o anterior", "Display: previous design") : tr("Pantalla: siguiente dise\xF1o", "Display: next design");
-          this.changed({ type: "design", target: Number(a) & 3, direction: Number(a) & 4 ? -1 : 1 });
-        }
-        return;
-      }
-      if (binding.behavior === "gctl") {
-        this.action = tr("Juego de pantalla", "Display game");
-        this.changed({ type: "game", control: Number(a), down });
-        return;
-      }
-      if (binding.behavior === "toss") {
-        if (down && !tap) {
-          this.action = tr("Pantalla: lanzar el palo", "Display: throw the stick");
-          this.changed({ type: "toss" });
-        }
-        return;
-      }
-      if (["mkp", "mmv", "msc"].includes(binding.behavior)) {
-        if (down && !tap) {
-          this.action = { mkp: tr("Rat\xF3n: clic", "Mouse: click"), mmv: tr("Rat\xF3n: puntero", "Mouse: pointer"), msc: tr("Rat\xF3n: rueda", "Mouse: scroll") }[binding.behavior] + " " + a;
-          this.changed({ type: "mouse", what: a });
-        }
-        return;
-      }
-      if (binding.behavior === "bt" || binding.behavior === "out" || ["bootloader", "sys_reset"].includes(binding.behavior)) {
-        if (down) this.changed({ type: binding.behavior === "bt" || binding.behavior === "out" ? a : binding.behavior, profile: Number(b) });
-        return;
-      }
-      this.m._ek_event(binding.qmk, Number(down), Number(tap), Math.floor(time) >>> 0);
-      const generation = this.m._ek_generation();
-      if (generation !== this.lastGeneration) {
-        this.lastGeneration = generation;
-        const encoded = this.m._ek_action(), code = encoded & 65535, page = encoded >>> 16;
-        this.action = [...modifierNames(this.m._ek_action_mods()), outputLabel(page, code)].join(" + ");
-        if (page === 12 && [233, 234].includes(code)) this.volume = Math.max(0, Math.min(100, this.volume + (code === 233 ? 5 : -5)));
-      }
-    }
-    changed(event = null) {
-      const modifierMask = this.m._ek_modifiers(), layer = this.layer;
-      const layerLabel2 = layer < 2 && (modifierMask & 13) === 13 ? modifierMask & 34 ? "Hyper" : "Super" : this.profile.layers[layer].name;
-      this.onChange({ layer, layerLabel: layerLabel2, base: this.m._ek_base(), pressed: this.pressed, modifiers: [...this.mods], modifierMask, action: this.action, volume: this.volume, event, capsWord: !!this.m._ek_caps_word(), oneshot: this.m._ek_oneshot() });
-    }
-    hold(h, time) {
-      if (h.mode !== "pending") return;
-      h.mode = "hold";
-      this.event(h.binding, true, false, time);
-      this.action = tr("Mantener: ", "Hold: ") + qmkLegend(h.binding.qmk).hold;
-    }
-    down(position, time) {
-      if (this.held.has(position)) return;
-      for (const h2 of this.held.values()) if (h2.mode === "pending") this.hold(h2, time);
-      const binding = this.resolve(position), h = { binding, time, mode: binding.behavior === "et" ? "pending" : binding.behavior === "pwr" ? "power" : binding.behavior === "bth" ? "boot" : "key" };
-      this.held.set(position, h);
-      if (h.mode === "key") this.event(binding, true, false, time);
-      else if (h.mode === "power") this.action = tr("Apagar: mant\xE9n 2 s", "Power off: hold 2 s");
-      else if (h.mode === "boot") this.action = tr("Boot: mant\xE9n 2 s", "Boot: hold 2 s");
-      else {
-        const label = qmkLegend(binding.qmk);
-        this.action = tr(`Tocar ${label.tap} / mantener ${label.hold}`, `Tap ${label.tap} / hold ${label.hold}`);
-      }
-      this.changed();
-    }
-    up(position, time) {
-      const h = this.held.get(position);
-      if (!h) return;
-      if (h.mode === "pending") {
-        this.event(h.binding, true, true, time);
-        this.event(h.binding, false, true, time);
-      } else this.event(h.binding, false, false, time);
-      if (h.binding.behavior !== "sk" && this.sticky.size) {
-        for (const index of this.sticky) this.m._ek_event(224 + index, 0, 0, Math.floor(time) >>> 0);
-        this.sticky.clear();
-      }
-      this.held.delete(position);
-      this.releases++;
-      this.changed(h.off ? { type: "power", half: "left" } : null);
-    }
-    advance(time) {
-      let changed = false;
-      for (const h of this.held.values()) if (h.mode === "pending" && time - h.time >= this.profile.tappingTerm) {
-        this.hold(h, time);
-        changed = true;
-      }
-      const before = this.m._ek_modifiers() + 256 * this.m._ek_caps_word();
-      this.m._ek_advance(Math.floor(time) >>> 0);
-      if (changed || before !== this.m._ek_modifiers() + 256 * this.m._ek_caps_word()) this.changed();
-      for (const [position, h] of this.held)
-        if (h.mode === "power" && !h.off && time - h.time >= powerHoldMs) {
-          h.off = true;
-          this.action = tr("Apagar", "Power off");
-          this.changed({ type: "power", half: "right" });
-        } else if (h.mode === "boot" && !h.done && time - h.time >= bootHoldMs) {
-          h.done = true;
-          this.action = tr("Modo de arranque", "Bootloader");
-          this.changed({ type: "bootloader", half: this.profile.keys[position].side });
-        }
-    }
-    directModifier(mod, down) {
-      const index = Object.keys(bits).indexOf(mod);
-      if (index < 0) return;
-      if (down) this.directMods.add(mod);
-      else this.directMods.delete(mod);
-      this.m._ek_event(224 + index, Number(down), 0, Math.floor(performance.now()) >>> 0);
-      this.action = mod;
-      this.changed();
-    }
-    releaseAll(time) {
-      for (const p of [...this.held.keys()]) this.up(p, time);
-      for (const mod of [...this.directMods]) this.directModifier(mod, false);
-      this.m._ek_cancel();
-      this.changed();
-    }
-    tickWpm() {
-      this.wpmTicks++;
-      const value = Math.floor(this.releases * 12 / this.wpmTicks), changed = value !== this.wpm;
-      this.wpm = value;
-      if (this.wpmTicks === 5) {
-        this.releases = 0;
-        this.wpmTicks = 0;
-      }
-      return { value, changed };
+      const ms = profile.layerLockMs ?? 3e3;
+      if (ms && layer && !toggle && !sim.held.size && !sim.directMods.size && !sim.activeLayers.includes(layer))
+        this.pending = { pos, layer, due: time + ms };
+      return false;
     }
   };
 
@@ -3713,6 +3158,12 @@
       this.reset();
     }
     reset() {
+      this.lock = new LayerLock((layer) => {
+        if (this.latched) this.toggled.delete(this.latched);
+        this.latched = layer;
+        if (layer) this.toggled.add(layer);
+      });
+      this.latched = 0;
       this.held = /* @__PURE__ */ new Map();
       this.toggled = /* @__PURE__ */ new Set();
       this.manualLayer = 0;
@@ -3754,6 +3205,7 @@
       return [...keys2];
     }
     directModifier(mod, down) {
+      this.lock.cancel();
       if (down) this.directMods.add(mod);
       else this.directMods.delete(mod);
       this.action = down ? mod : tr(`Soltar ${mod}`, `Release ${mod}`);
@@ -3783,7 +3235,10 @@
     down(i, time) {
       if (this.held.has(i)) return;
       for (const h2 of this.held.values()) if (h2.mode === "pending" && !h2.quick) this.hold(h2);
-      const binding = this.resolve(i), h = { binding, time, mode: ["mt", "lt"].includes(binding.behavior) ? "pending" : binding.behavior === "pwr" ? "power" : binding.behavior === "bth" ? "boot" : "key", quick: time - (this.lastTap.get(i) ?? -Infinity) < keymap.quickTap };
+      this.lock.edge(this, time);
+      const binding = this.resolve(i);
+      if (this.lock.press(this, keymap, i, binding, time)) return;
+      const h = { binding, time, mode: ["mt", "lt"].includes(binding.behavior) ? "pending" : binding.behavior === "pwr" ? "power" : binding.behavior === "bth" ? "boot" : "key", quick: time - (this.lastTap.get(i) ?? -Infinity) < keymap.quickTap };
       this.held.set(i, h);
       const [a, b] = binding.args;
       this.action = binding.behavior === "mt" ? tr(`Tocar ${b} / mantener ${a}`, `Tap ${b} / hold ${a}`) : binding.behavior === "lt" ? tr(`Tocar ${b} / mantener capa ${a}`, `Tap ${b} / hold layer ${a}`) : binding.behavior === "mo" ? tr(`Mantener capa ${a}`, `Hold layer ${a}`) : a || binding.behavior;
@@ -3804,6 +3259,9 @@
       if (binding.behavior === "pwr") {
         this.action = tr("Apagar: mant\xE9n 2 s", "Power off: hold 2 s");
         this.changed();
+      } else if (binding.behavior === "pmode") {
+        this.action = "Eco / Normal";
+        this.changed({ type: "pmode" });
       } else if (binding.behavior === "bth") {
         this.action = tr("Boot: mant\xE9n 2 s", "Boot: hold 2 s");
         this.changed();
@@ -3817,7 +3275,7 @@
         this.action = tr("Juego de pantalla", "Display game");
         this.changed({ type: "game", control: Number(a), down: true });
       } else if (binding.behavior === "toss") {
-        this.action = tr("Pantalla: lanzar el palo", "Display: throw the stick");
+        this.action = tr("Pantalla: lanzar sorpresa", "Display: toss a surprise");
         this.changed({ type: "toss" });
       } else if (["mkp", "mmv", "msc"].includes(binding.behavior)) {
         this.action = { mkp: tr("Rat\xF3n: clic", "Mouse: click"), mmv: tr("Rat\xF3n: puntero", "Mouse: pointer"), msc: tr("Rat\xF3n: rueda", "Mouse: scroll") }[binding.behavior] + " " + a;
@@ -3853,6 +3311,13 @@
       const h = this.held.get(i);
       if (!h) return;
       const b = h.binding;
+      if (h.mode === "unlock") {
+        this.held.delete(i);
+        this.changed();
+        return;
+      }
+      if (h.mode === "pending" && !h.quick && time - h.time >= keymap.tappingTerm) this.hold(h);
+      this.lock.edge(this, time);
       if (b.behavior === "mt" || b.behavior === "lt") {
         if (h.mode === "pending") {
           this.code(b.args[1]);
@@ -3869,6 +3334,7 @@
       this.changed(h.off ? { type: "power", half: "left" } : null);
     }
     releaseAll(time) {
+      this.lock.clear();
       for (const i of [...this.held.keys()]) this.up(i, time);
       this.directMods.clear();
       this.implicitShift = false;
@@ -3908,6 +3374,262 @@
     return args ? { position: findKey(0, ...args) } : null;
   }
 
+  // tools/display_preview/live/base.js
+  var scriptBase = typeof document === "undefined" ? "" : document.currentScript?.src || location.href;
+
+  // tools/display_preview/live/eduarbo.js
+  async function loadEduardo() {
+    const url = new URL("./wasm/keymap-eduarbo.mjs", scriptBase);
+    const factory = (await import(
+      /* @vite-ignore */
+      url.href
+    )).default;
+    return factory();
+  }
+  var bits = { LCTRL: 1, LSHFT: 2, LALT: 4, LGUI: 8, RCTRL: 16, RSHFT: 32, RALT: 64, RGUI: 128 };
+  var usages = { 40: "Enter", 41: "Esc", 42: "\u232B", 43: "Tab", 45: "\u2212", 46: "=", 47: "[", 48: "]", 49: "\\", 51: ";", 52: "'", 53: "`", 54: ",", 55: ".", 56: "/", 74: "Home", 75: "PgUp", 77: "End", 78: "PgDn", 79: "\u2192", 80: "\u2190", 81: "\u2193", 82: "\u2191", 107: "F16" };
+  function usageLabel(code) {
+    if (code >= 4 && code <= 29) return String.fromCharCode(61 + code);
+    if (code >= 30 && code <= 39) return String((code - 29) % 10);
+    if (code >= 58 && code <= 69) return "F" + (code - 57);
+    if (code >= 104 && code <= 115) return "F" + (code - 91);
+    return usages[code] || { 57: "Caps Lock", 73: "Ins", 76: "Del", 101: tr("Men\xFA", "Menu"), 224: "Ctrl", 227: "\u2318", 228: "Ctrl", 230: "Alt", 231: "\u2318", 70: "PrtSc", 71: "ScrLk", 72: tr("Pausa", "Pause"), 44: tr("Espacio", "Space"), 225: "Shift", 229: "Shift", 226: "Alt", 168: "Mute", 169: "Vol+", 170: "Vol\u2212", 174: tr("Reprod.", "Play"), 187: tr("Avanzar", "Forward"), 188: tr("Rebob.", "Rewind"), 189: tr("Brillo+", "Bright+"), 190: tr("Brillo\u2212", "Bright\u2212"), 193: "Mission", 31859: "Caps Word" }[code] || "\xB7";
+  }
+  var modifierNames = (mask) => Object.entries(bits).filter(([, bit]) => mask & bit).map(([name]) => name);
+  function outputLabel(page, code) {
+    return page === 12 ? { 233: "Vol+", 234: "Vol\u2212", 226: "Mute", 205: tr("Play/Pausa", "Play/Pause"), 180: tr("Rebobinar", "Rewind"), 179: tr("Avanzar", "Forward"), 112: tr("Brillo\u2212", "Bright\u2212"), 111: tr("Brillo+", "Bright+"), 671: "Mission Control" }[code] || tr("Multimedia", "Media") : usageLabel(code);
+  }
+  function qmkLegend(code, layer = 0) {
+    if (code === 0) return { tap: "", hold: "" };
+    if (code === 1) return { tap: "\u2193", hold: "" };
+    if (code >= 8192 && code <= 16383) {
+      const packed = code >> 8 & 31, mask = packed & 16 ? (packed & 15) << 4 : packed & 15;
+      let hold = mask === 13 ? "Super" : modifierNames(mask).map((m) => ({ LSHFT: "Shift", RGUI: "\u2318", RCTRL: "Ctrl", LALT: "Alt" })[m] || m).join("+");
+      return { tap: layer === 4 && [8, 17].includes(code & 255) ? (code & 255) === 8 ? "\xB4" : "~" : usageLabel(code & 255), hold };
+    }
+    if (code >= 16384 && code <= 20479) return { tap: usageLabel(code & 255), hold: layerLabel("S\xEDmbolos") };
+    return { tap: code === 32320 ? "macOS/Win" : code >= 21088 && code <= 21119 ? "Gamepad" : usageLabel(code), hold: "" };
+  }
+  var EduardoSimulation = class {
+    constructor(module, profile, onChange = () => {
+    }) {
+      this.m = module;
+      this.profile = profile;
+      this.onChange = onChange;
+      this.reset();
+    }
+    reset() {
+      this.lock = new LayerLock((layer) => this.m._ek_lock_layer(layer));
+      this.held = /* @__PURE__ */ new Map();
+      this.directMods = /* @__PURE__ */ new Set();
+      this.sticky = /* @__PURE__ */ new Set();
+      this.volume = 50;
+      this.action = tr("Lista para empezar", "Ready to start");
+      this.releases = 0;
+      this.wpmTicks = 0;
+      this.wpm = 0;
+      this._manualLayer = 0;
+      this.m._ek_init();
+      this.lastGeneration = this.m._ek_generation();
+      this.changed();
+    }
+    get manualLayer() {
+      return this._manualLayer;
+    }
+    set manualLayer(layer) {
+      this.lock.clear();
+      this._manualLayer = layer;
+      this.m._ek_select_layer(layer);
+    }
+    get layer() {
+      return this.m._ek_layer();
+    }
+    get activeLayers() {
+      const mask = this.m._ek_layers();
+      return [5, 4, 3, 2, 1, 0].filter((l) => mask & 1 << l);
+    }
+    resolve(position) {
+      for (const layer of this.activeLayers) {
+        const b = this.profile.layers[layer].bindings[position];
+        if (b.behavior !== "trans") return b;
+      }
+      return { behavior: "none", args: [], qmk: 0 };
+    }
+    get mods() {
+      return new Set(modifierNames(this.m._ek_modifiers()));
+    }
+    get pressed() {
+      return [...this.held.keys()];
+    }
+    event(binding, down, tap, time) {
+      if (binding.behavior === "none" || binding.behavior === "trans") return;
+      const [a, b] = binding.args;
+      if (binding.behavior === "pwr" || binding.behavior === "bth") return;
+      if (binding.behavior === "sk") {
+        if (down && !tap) {
+          const index = Object.keys(bits).indexOf(a);
+          this.m._ek_event(224 + index, 1, 0, Math.floor(time) >>> 0);
+          this.sticky.add(index);
+          this.action = tr("Pegajoso: ", "Sticky: ") + a;
+        }
+        return;
+      }
+      if (binding.behavior === "caps_word" || binding.behavior === "key_repeat") {
+        if (down && !tap) this.action = binding.behavior === "caps_word" ? tr("May\xFAsculas por palabra (ZMK)", "Caps Word (ZMK)") : tr("Repetir la \xFAltima tecla (ZMK)", "Repeat the last key (ZMK)");
+        return;
+      }
+      if (binding.behavior === "pmode") {
+        if (down && !tap) {
+          this.action = "Eco / Normal";
+          this.changed({ type: "pmode" });
+        }
+        return;
+      }
+      if (binding.behavior === "dth") {
+        if (down && !tap) {
+          this.action = tr("Pantalla: claro/oscuro", "Display: light/dark");
+          this.changed({ type: "theme", target: Number(a) });
+        }
+        return;
+      }
+      if (binding.behavior === "dds") {
+        if (down && !tap) {
+          this.action = Number(a) & 4 ? tr("Pantalla: dise\xF1o anterior", "Display: previous design") : tr("Pantalla: siguiente dise\xF1o", "Display: next design");
+          this.changed({ type: "design", target: Number(a) & 3, direction: Number(a) & 4 ? -1 : 1 });
+        }
+        return;
+      }
+      if (binding.behavior === "gctl") {
+        this.action = tr("Juego de pantalla", "Display game");
+        this.changed({ type: "game", control: Number(a), down });
+        return;
+      }
+      if (binding.behavior === "toss") {
+        if (down && !tap) {
+          this.action = tr("Pantalla: lanzar sorpresa", "Display: toss a surprise");
+          this.changed({ type: "toss" });
+        }
+        return;
+      }
+      if (["mkp", "mmv", "msc"].includes(binding.behavior)) {
+        if (down && !tap) {
+          this.action = { mkp: tr("Rat\xF3n: clic", "Mouse: click"), mmv: tr("Rat\xF3n: puntero", "Mouse: pointer"), msc: tr("Rat\xF3n: rueda", "Mouse: scroll") }[binding.behavior] + " " + a;
+          this.changed({ type: "mouse", what: a });
+        }
+        return;
+      }
+      if (binding.behavior === "bt" || binding.behavior === "out" || ["bootloader", "sys_reset"].includes(binding.behavior)) {
+        if (down) this.changed({ type: binding.behavior === "bt" || binding.behavior === "out" ? a : binding.behavior, profile: Number(b) });
+        return;
+      }
+      this.m._ek_event(binding.qmk, Number(down), Number(tap), Math.floor(time) >>> 0);
+      const generation = this.m._ek_generation();
+      if (generation !== this.lastGeneration) {
+        this.lastGeneration = generation;
+        const encoded = this.m._ek_action(), code = encoded & 65535, page = encoded >>> 16;
+        this.action = [...modifierNames(this.m._ek_action_mods()), outputLabel(page, code)].join(" + ");
+        if (page === 12 && [233, 234].includes(code)) this.volume = Math.max(0, Math.min(100, this.volume + (code === 233 ? 5 : -5)));
+      }
+    }
+    changed(event = null) {
+      const modifierMask = this.m._ek_modifiers(), layer = this.layer;
+      const layerLabel2 = layer < 2 && (modifierMask & 13) === 13 ? modifierMask & 34 ? "Hyper" : "Super" : this.profile.layers[layer].name;
+      this.onChange({ layer, layerLabel: layerLabel2, base: this.m._ek_base(), pressed: this.pressed, modifiers: [...this.mods], modifierMask, action: this.action, volume: this.volume, event, capsWord: !!this.m._ek_caps_word(), oneshot: this.m._ek_oneshot() });
+    }
+    hold(h, time) {
+      if (h.mode !== "pending") return;
+      h.mode = "hold";
+      this.event(h.binding, true, false, time);
+      this.action = tr("Mantener: ", "Hold: ") + qmkLegend(h.binding.qmk).hold;
+    }
+    down(position, time) {
+      if (this.held.has(position)) return;
+      for (const h2 of this.held.values()) if (h2.mode === "pending") this.hold(h2, time);
+      this.lock.edge(this, time);
+      const binding = this.resolve(position);
+      if (this.lock.press(this, this.profile, position, binding, time)) return;
+      const h = { binding, time, mode: binding.behavior === "et" ? "pending" : binding.behavior === "pwr" ? "power" : binding.behavior === "bth" ? "boot" : "key" };
+      this.held.set(position, h);
+      if (h.mode === "key") this.event(binding, true, false, time);
+      else if (h.mode === "power") this.action = tr("Apagar: mant\xE9n 2 s", "Power off: hold 2 s");
+      else if (h.mode === "boot") this.action = tr("Boot: mant\xE9n 2 s", "Boot: hold 2 s");
+      else {
+        const label = qmkLegend(binding.qmk);
+        this.action = tr(`Tocar ${label.tap} / mantener ${label.hold}`, `Tap ${label.tap} / hold ${label.hold}`);
+      }
+      this.changed();
+    }
+    up(position, time) {
+      const h = this.held.get(position);
+      if (!h) return;
+      if (h.mode === "unlock") {
+        this.held.delete(position);
+        this.changed();
+        return;
+      }
+      if (h.mode === "pending" && time - h.time >= this.profile.tappingTerm) this.hold(h, time);
+      this.lock.edge(this, time);
+      if (h.mode === "pending") {
+        this.event(h.binding, true, true, time);
+        this.event(h.binding, false, true, time);
+      } else this.event(h.binding, false, false, time);
+      if (h.binding.behavior !== "sk" && this.sticky.size) {
+        for (const index of this.sticky) this.m._ek_event(224 + index, 0, 0, Math.floor(time) >>> 0);
+        this.sticky.clear();
+      }
+      this.held.delete(position);
+      this.releases++;
+      this.changed(h.off ? { type: "power", half: "left" } : null);
+    }
+    advance(time) {
+      let changed = false;
+      for (const h of this.held.values()) if (h.mode === "pending" && time - h.time >= this.profile.tappingTerm) {
+        this.hold(h, time);
+        changed = true;
+      }
+      const before = this.m._ek_modifiers() + 256 * this.m._ek_caps_word();
+      this.m._ek_advance(Math.floor(time) >>> 0);
+      if (changed || before !== this.m._ek_modifiers() + 256 * this.m._ek_caps_word()) this.changed();
+      for (const [position, h] of this.held)
+        if (h.mode === "power" && !h.off && time - h.time >= powerHoldMs) {
+          h.off = true;
+          this.action = tr("Apagar", "Power off");
+          this.changed({ type: "power", half: "right" });
+        } else if (h.mode === "boot" && !h.done && time - h.time >= bootHoldMs) {
+          h.done = true;
+          this.action = tr("Modo de arranque", "Bootloader");
+          this.changed({ type: "bootloader", half: this.profile.keys[position].side });
+        }
+    }
+    directModifier(mod, down) {
+      this.lock.cancel();
+      const index = Object.keys(bits).indexOf(mod);
+      if (index < 0) return;
+      if (down) this.directMods.add(mod);
+      else this.directMods.delete(mod);
+      this.m._ek_event(224 + index, Number(down), 0, Math.floor(performance.now()) >>> 0);
+      this.action = mod;
+      this.changed();
+    }
+    releaseAll(time) {
+      this.lock.clear();
+      for (const p of [...this.held.keys()]) this.up(p, time);
+      for (const mod of [...this.directMods]) this.directModifier(mod, false);
+      this.m._ek_cancel();
+      this.changed();
+    }
+    tickWpm() {
+      this.wpmTicks++;
+      const value = Math.floor(this.releases * 12 / this.wpmTicks), changed = value !== this.wpm;
+      this.wpm = value;
+      if (this.wpmTicks === 5) {
+        this.releases = 0;
+        this.wpmTicks = 0;
+      }
+      return { value, changed };
+    }
+  };
+
   // tools/display_preview/live/legend.js
   var classicLayers = ["Base", "N\xFAmeros", "S\xEDmbolos", "Ajustes"];
   var pretty = { SPACE: tr("Espacio", "Space"), ENTER: "Enter", BSPC: "\u232B", LSHFT: "Shift", RSHFT: "Shift", LCTRL: "Ctrl", LGUI: "\u2318", SEMI: ";", COMMA: ",", DOT: ".", FSLH: "/", ESC: "Esc", UP: "\u2191", DOWN: "\u2193", LEFT: "\u2190", RIGHT: "\u2192", LBRC: "{", RBRC: "}", LBKT: "[", RBKT: "]", EXCL: "!", AT: "@", HASH: "#", DLLR: "$", PRCNT: "%", CARET: "^", AMPS: "&", STAR: "*", LPAR: "(", RPAR: ")", EQUAL: "=", MINUS: "\u2212", PLUS: "+", UNDER: "_", BSLH: "\\", PIPE: "|", TILDE: "~", GRAVE: "`", DQT: '"', SQT: "'", C_VOL_UP: "Vol+", C_VOL_DN: "Vol\u2212" };
@@ -3923,6 +3645,7 @@
     const [a, b] = binding.args, label = (s) => pretty[s] || (/^N\d$/.test(s) ? s.slice(1) : s || "");
     if (binding.behavior === "bt") return { tap: a === "BT_SEL" ? "BT " + (Number(b) + 1) : tr("Borrar BT", "Clear BT"), hold: "" };
     if (binding.behavior === "out") return { tap: a === "OUT_USB" ? "USB" : a === "OUT_TOG" ? "USB \u21C4 BT" : "Bluetooth", hold: "" };
+    if (binding.behavior === "pmode") return { tap: "Eco", hold: "Normal" };
     if (binding.behavior === "bth") return { tap: "Boot", hold: "2 s" };
     if (binding.behavior === "bootloader" || binding.behavior === "sys_reset") return { tap: binding.behavior === "bootloader" ? "Boot" : "Reset", hold: "" };
     if (binding.behavior === "lt") return { tap: label(b), hold: layerNames()[a] || tr("Capa ", "Layer ") + a };
@@ -3944,7 +3667,7 @@
       }
       if (snapshot2.modifierMask & 34 && !b.custom) label = { ...label, tap: shifted2[label.tap] || label.tap };
       const kb = keymap.layers[snapshot2.layer].bindings[i];
-      return { ...label, inherited, custom: !!kb.custom && !kb.own };
+      return { ...label, inherited, toggle: b.behavior === "pmode", custom: !!kb.custom && !kb.own };
     });
   }
   function frame(keys2 = keymap.keys) {
@@ -3991,8 +3714,10 @@
     }
     button2.classList.toggle("inherited", label.inherited);
     button2.setAttribute("aria-pressed", String(pressed));
-    button2.setAttribute("aria-label", `${label.tap || tr("Sin funci\xF3n", "No function")}${label.hold ? tr(", mantener ", ", hold ") + label.hold : ""} \xB7 ${button2.dataset.side === "left" ? tr("izquierda", "left") : tr("derecha", "right")}${label.custom ? tr(" \xB7 cambiada", " \xB7 changed") : ""}`);
-    if (label.custom) button2.title = tr("El punto: la cambiaste respecto al original", "The dot: you changed it from the original");
+    const action2 = label.toggle ? tr("Alternar Eco y Normal con un toque", "Tap to switch Eco and Normal") : `${label.tap || tr("Sin funci\xF3n", "No function")}${label.hold ? tr(", mantener ", ", hold ") + label.hold : ""}`;
+    button2.setAttribute("aria-label", `${action2} \xB7 ${button2.dataset.side === "left" ? tr("izquierda", "left") : tr("derecha", "right")}${label.custom ? tr(" \xB7 cambiada", " \xB7 changed") : ""}`);
+    if (label.toggle) button2.title = action2;
+    else if (label.custom) button2.title = tr("El punto: la cambiaste respecto al original", "The dot: you changed it from the original");
     else button2.removeAttribute("title");
   }
 
@@ -4359,7 +4084,7 @@
     if (/combos\s*\{/.test(text)) warnings.add(tr("Los combos no se importan.", "The combos are not imported."));
     if (/macros\s*\{|zmk,behavior-macro/.test(text)) warnings.add(tr("Las macros no se importan.", "The macros are not imported."));
     const count = layers.length, layerOk = (n) => Number.isInteger(n) && n > 0 && n < count;
-    function action([behavior, ...args], where) {
+    function action2([behavior, ...args], where) {
       const unsupported = () => {
         warnings.add(tr(`&${behavior} no tiene equivalente aqu\xED (${where}): queda sin acci\xF3n.`, `&${behavior} has no counterpart here (${where}): left without an action.`));
         return { type: "none" };
@@ -4398,6 +4123,7 @@
         const bit = modBit[args[0]];
         return bit ? { type: "sticky", mod: leftMod[bit] } : unsupported();
       }
+      if (behavior === "pmode") return { type: "pmode" };
       if (behavior === "bootloader") return { type: "bootloader" };
       if (behavior === "sys_reset") return { type: "reset" };
       if (behavior === "mkp") {
@@ -4422,7 +4148,7 @@
       return t || tr("Capa ", "Layer ") + i;
     };
     const bindings = [];
-    layers.forEach((layer, l) => layer.bindings.forEach((b, position) => bindings.push({ layer: l, position, action: action(b, tr(`capa ${title(layer, l)}, tecla ${position + 1}`, `layer ${title(layer, l)}, key ${position + 1}`)) })));
+    layers.forEach((layer, l) => layer.bindings.forEach((b, position) => bindings.push({ layer: l, position, action: action2(b, tr(`capa ${title(layer, l)}, tecla ${position + 1}`, `layer ${title(layer, l)}, key ${position + 1}`)) })));
     return { layout: { schema: LAYOUT_SCHEMA, name, ...keyboard !== "flan36" ? { keyboard } : {}, keymap: "classic", layers: layers.map((layer, i) => ({ source: i === 0 ? 0 : null, name: title(layer, i), short: short(layer, i) })), bindings, settings: defaultSettings("classic", keyboard) }, warnings: [...warnings] };
   }
 
@@ -4457,7 +4183,7 @@
   }, onMode = () => {
   } }) {
     const board = $("keymap-board"), stage = $("typing"), tabs = $("layer-tabs"), held = /* @__PURE__ */ new Map(), touch = matchMedia("(hover: none)");
-    let sim = null, engine2 = null, mode = "edit", viewLayer = 0, selected = null, snapshot2 = null, labels2 = [], loading = Promise.resolve();
+    let sim = null, engine2 = null, mode2 = "edit", viewLayer = 0, selected = null, snapshot2 = null, labels2 = [], loading = Promise.resolve();
     function placeKeys(keyboard) {
       if (board.dataset.keyboard === keyboard && board.children.length === keymap.keys.length) return;
       const f = frame();
@@ -4472,9 +4198,9 @@
       if (!snapshot2) return;
       labels2 = keyLabels(sim, snapshot2);
       for (const [i, button2] of [...board.children].entries()) {
-        paintKey(button2, labels2[i], mode === "test" && snapshot2.pressed.includes(i));
+        paintKey(button2, labels2[i], mode2 === "test" && snapshot2.pressed.includes(i));
         button2.classList.toggle("custom", labels2[i].custom);
-        button2.classList.toggle("editing-key", mode === "edit" && selected === i);
+        button2.classList.toggle("editing-key", mode2 === "edit" && selected === i);
       }
       for (const tab2 of tabs.querySelectorAll(".tab[data-tab]")) {
         const on = Number(tab2.dataset.tab) === snapshot2.layer;
@@ -4482,18 +4208,18 @@
         tab2.querySelector(".tab-main").setAttribute("aria-pressed", String(on));
       }
       const hint = $("layer-hint");
-      hint.hidden = mode !== "edit";
+      hint.hidden = mode2 !== "edit";
       hint.textContent = touch.matches ? tr("Toca \u22EF en la capa elegida para renombrarla", "Tap \u22EF on the chosen layer to rename it") + (canReshape(store2.config()) ? tr(" u ordenarla", " or reorder it") : "") : canReshape(store2.config()) ? tr("Doble clic para renombrar \xB7 arrastra para ordenar", "Double-click to rename \xB7 drag to reorder") : tr("Doble clic para renombrar", "Double-click to rename");
       const busy = snapshot2.pressed.length || snapshot2.modifiers.length;
-      $("key-action").textContent = mode === "edit" ? selected === null ? hints.edit : "" : busy ? pretty2(snapshot2.action) : hints[keymap.id === "eduarbo" ? "eduarbo" : "classic"];
-      for (const button2 of $("keys-mode").children) button2.setAttribute("aria-pressed", String(button2.dataset.mode === mode));
+      $("key-action").textContent = mode2 === "edit" ? selected === null ? hints.edit : "" : busy ? pretty2(snapshot2.action) : hints[keymap.id === "eduarbo" ? "eduarbo" : "classic"];
+      for (const button2 of $("keys-mode").children) button2.setAttribute("aria-pressed", String(button2.dataset.mode === mode2));
     }
-    const pretty2 = (action) => action.replace(/\b[LR](CTRL|SHFT|ALT|GUI)\b/g, (_, mod) => ({ CTRL: "Ctrl", SHFT: "Shift", ALT: "Alt", GUI: "\u2318" })[mod]);
+    const pretty2 = (action2) => action2.replace(/\b[LR](CTRL|SHFT|ALT|GUI)\b/g, (_, mod) => ({ CTRL: "Ctrl", SHFT: "Shift", ALT: "Alt", GUI: "\u2318" })[mod]);
     function sync(next) {
       const before = new Set(snapshot2?.pressed || []), added = next.pressed.filter((i) => !before.has(i));
       snapshot2 = next;
       render();
-      if (added.length) onPress(added.map((i) => ({ ...keymap.keys[i], position: i, core: toCore(i) })));
+      if (added.length) onPress(added.map((i) => ({ ...keymap.keys[i], position: i, core: toCore(i), count: keymap.keys.length })));
       onSnapshot(next);
     }
     function release() {
@@ -4530,7 +4256,7 @@
       snapshot2 = null;
       layerTabs(config);
       $("keymap-description").textContent = own(layout) ? tr(`Tuyo, a partir de ${store2.layoutName(id)}. ${descriptions[id]}`, `Yours, based on ${store2.layoutName(id)}. ${descriptions[id]}`) : descriptions[id];
-      showLayer(mode === "edit" ? Math.min(viewLayer, keymap.layers.length - 1) : 0);
+      showLayer(mode2 === "edit" ? Math.min(viewLayer, keymap.layers.length - 1) : 0);
     }
     const reload = (id) => loading = loading.catch(() => {
     }).then(() => load(id));
@@ -4586,7 +4312,7 @@
         if (reshape && i > 0) t.dataset.drag = "true";
         t.querySelector(".tab-main").addEventListener("dblclick", () => renameLayer(i, "name"));
         t.querySelector(".tab-short").addEventListener("click", (event) => {
-          if (i === viewLayer && mode === "edit") {
+          if (i === viewLayer && mode2 === "edit") {
             event.stopPropagation();
             renameLayer(i, "short");
           }
@@ -4667,7 +4393,7 @@
     }
     tabs.addEventListener("pointerdown", (event) => {
       const t = event.target.closest(".tab[data-drag]");
-      if (!t || event.target.closest(".tab-more") || t.classList.contains("editing") || mode !== "edit" || event.button !== 0) return;
+      if (!t || event.target.closest(".tab-more") || t.classList.contains("editing") || mode2 !== "edit" || event.button !== 0) return;
       const from = Number(t.dataset.tab), start = { x: event.clientX, y: event.clientY };
       let dragging = false;
       const grab = { x: event.clientX - t.offsetLeft, y: event.clientY - t.offsetTop }, movable = () => [...tabs.querySelectorAll(".tab[data-drag]")];
@@ -4734,18 +4460,18 @@
       }, 6e3);
     }
     function setMode(next) {
-      mode = next === "test" ? "test" : "edit";
-      if (mode === "test") {
+      mode2 = next === "test" ? "test" : "edit";
+      if (mode2 === "test") {
         selected = null;
         onSelect(null);
         stage.tabIndex = 0;
       } else stage.removeAttribute("tabindex");
-      onMode(mode);
-      showLayer(mode === "edit" ? viewLayer : 0);
+      onMode(mode2);
+      showLayer(mode2 === "edit" ? viewLayer : 0);
     }
     function select(position2) {
       selected = position2;
-      if (position2 !== null && mode !== "edit") {
+      if (position2 !== null && mode2 !== "edit") {
         setMode("edit");
         selected = position2;
       }
@@ -4758,13 +4484,13 @@
     };
     board.addEventListener("click", (event) => {
       const p = position(event);
-      if (mode !== "edit" || p === null) return;
+      if (mode2 !== "edit" || p === null) return;
       select(p);
       if (event.detail === 0) $("edit-kind").querySelector("[aria-pressed=true]")?.focus();
     });
     board.addEventListener("pointerdown", (event) => {
       const p = position(event);
-      if (mode !== "test" || p === null) return;
+      if (mode2 !== "test" || p === null) return;
       event.preventDefault();
       stage.focus({ preventScroll: true });
       sim.down(p, performance.now());
@@ -4775,7 +4501,7 @@
     });
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) board.addEventListener(type, (event) => {
       const p = position(event);
-      if (p !== null && mode === "test") sim.up(p, performance.now());
+      if (p !== null && mode2 === "test") sim.up(p, performance.now());
     });
     function input(code, down) {
       const binding = down ? browserBinding(code) : held.get(code);
@@ -4790,20 +4516,20 @@
       return true;
     }
     function typed(event, down) {
-      if (mode !== "test" || event.isComposing || event.code === "Tab") return;
+      if (mode2 !== "test" || event.isComposing || event.code === "Tab") return;
       if (input(event.code, down)) event.preventDefault();
       if (!down && event.key === "Meta") release();
     }
     stage.addEventListener("keydown", (event) => typed(event, true));
     stage.addEventListener("keyup", (event) => typed(event, false));
     stage.addEventListener("focusout", (event) => {
-      if (mode === "test" && !stage.contains(event.relatedTarget)) release();
+      if (mode2 === "test" && !stage.contains(event.relatedTarget)) release();
     });
     window.addEventListener("blur", () => {
-      if (mode === "test") release();
+      if (mode2 === "test") release();
     });
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && mode === "test") release();
+      if (document.hidden && mode2 === "test") release();
     });
     tabs.addEventListener("click", (event) => {
       const tab2 = event.target.closest(".tab-main[data-layer]");
@@ -4981,11 +4707,11 @@
       }
     })();
     (function frame3() {
-      if (mode === "test" && sim && !document.hidden) sim.advance(performance.now());
+      if (mode2 === "test" && sim && !document.hidden) sim.advance(performance.now());
       requestAnimationFrame(frame3);
     })();
     setInterval(() => {
-      if (mode !== "test" || !sim || document.hidden) return;
+      if (mode2 !== "test" || !sim || document.hidden) return;
       const sample = sim.tickWpm();
       if (sample.changed) onWpm(sample.value);
     }, 1e3);
@@ -4995,7 +4721,7 @@
       setMode,
       showLayer,
       labelAt: (i) => labels2[i],
-      inspect: () => ({ mode, viewLayer, selected, keymap: keymap.id, layers: keymap.layers.length, ...snapshot2 })
+      inspect: () => ({ mode: mode2, viewLayer, selected, keymap: keymap.id, layers: keymap.layers.length, ...snapshot2 })
     };
   }
 
@@ -5032,11 +4758,12 @@
       { title: tr("Pantalla: claro / oscuro", "Display: light / dark"), note: tr("La invierte al pulsar, sin reinstalar; el teclado lo recuerda. A la derecha le llega por el enlace entre mitades.", "Inverts it on each press, without reinstalling; the keyboard remembers it. The right one gets it through the link between the halves."), choices: [[tr("Izquierda", "Left"), { type: "display", target: "left" }], [tr("Derecha", "Right"), { type: "display", target: "right" }], [tr("Ambas", "Both"), { type: "display", target: "both" }]] },
       { title: tr("Pantalla: siguiente dise\xF1o", "Display: next design"), note: tr("Recorre tus dise\xF1os elegidos sin reinstalar.", "Goes through your chosen designs without reinstalling."), choices: [[tr("Izquierda", "Left"), { type: "design", target: "left" }], [tr("Derecha", "Right"), { type: "design", target: "right" }], [tr("Ambas", "Both"), { type: "design", target: "both" }]] },
       { title: tr("Pantalla: anterior dise\xF1o", "Display: previous design"), note: tr("Recorre tus dise\xF1os elegidos sin reinstalar.", "Goes through your chosen designs without reinstalling."), choices: [[tr("Izquierda", "Left"), { type: "designprev", target: "left" }], [tr("Derecha", "Right"), { type: "designprev", target: "right" }], [tr("Ambas", "Both"), { type: "designprev", target: "both" }]] },
-      { title: tr("Pantalla: lanzar el palo", "Display: throw the stick"), note: tr("Con la misma mascota en las dos pantallas, le lanza un palo a la otra: va por \xE9l y lo trae.", "With the same pet on both displays, throws a stick to the other one: it runs after it and brings it back."), choices: [[tr("Lanzar", "Throw"), { type: "toss" }]] },
+      { title: tr("Pantalla: lanzar sorpresa", "Display: toss a surprise"), note: tr("Ocurre algo propio de lo que est\xE9 en pantalla: un eclipse en Callej\xF3n, una mantarraya en Acuario, una votaci\xF3n en MAGI, la pelota de Luna. A veces llega el Vac\xEDo y se come el dibujo. En los juegos se respeta el tablero.", "Something that belongs to whatever is on screen: an eclipse in Alley, a manta ray in Aquarium, a vote in MAGI, Luna and her ball. Now and then the Void comes and eats the picture. Games keep their field in sight."), choices: [[tr("Lanzar", "Throw"), { type: "toss" }]] },
       { title: tr("Perfil Bluetooth", "Bluetooth profile"), note: tr("Cambia al dispositivo emparejado en ese perfil. Borrar libera el perfil en uso para emparejar otro.", "Switches to the device paired on that profile. Clear frees the profile in use to pair another one."), choices: [...[0, 1, 2, 3, 4].map((profile) => [String(profile + 1), { type: "bt", profile }]), [tr("Borrar el actual", "Clear the current one"), { type: "btclear" }]] },
       { title: tr("Salida", "Output"), note: tr("Por d\xF3nde salen las teclas cuando hay USB y Bluetooth a la vez.", "Where the keys go when USB and Bluetooth are both connected."), choices: [["USB", { type: "output", to: "usb" }], ["Bluetooth", { type: "output", to: "ble" }], [tr("Alternar", "Toggle"), { type: "output", to: "toggle" }]] },
       { title: tr("Apagar el teclado", "Power off the keyboard"), note: tr("Mantenla 2 s: se apaga la derecha y, al soltar, la izquierda. Tambi\xE9n con USB. Cada mitad se enciende con su tecla interior del pulgar.", "Hold it 2 s: the right half turns off and, on release, the left one. Also on USB. Each half turns on with its inner thumb key."), choices: [[tr("Apagar al mantener", "Power off on hold"), { type: "poweroff" }]] },
-      { title: tr("Modo de arranque", "Bootloader"), note: tr("Para instalar firmware. Mantenla 2 s y la mitad donde est\xE1 la tecla entra en modo de arranque: aparece NICENANO. Cada mitad necesita la suya.", "To install firmware. Hold it 2 s and the half with the key enters the bootloader: NICENANO appears. Each half needs its own."), choices: [[tr("Boot al mantener", "Boot on hold"), { type: "bootloader" }]] },
+      { title: tr("Energ\xEDa de las pantallas", "Display power"), note: tr("Un toque alterna Eco y Normal en ambas mitades. En reposo, Eco pausa ambos dise\xF1os si alguna mitad usa bater\xEDa. La izquierda guarda tu elecci\xF3n.", "Tap to switch both halves between Eco and Normal. At idle, Eco pauses both designs if either half is on battery. The left half saves your choice."), choices: [["Eco / Normal", { type: "pmode" }]] },
+      { title: tr("Modo de arranque", "Bootloader"), note: tr("Para instalar firmware. Mantenla 2 s y la mitad donde est\xE1 la tecla entra en modo de arranque: aparece NICENANO. Tambi\xE9n puedes pulsar el reset f\xEDsico dos veces.", "To install firmware. Hold it 2 s and the half with the key enters the bootloader: NICENANO appears. You can also double-tap the physical reset."), choices: [[tr("Boot al mantener", "Boot on hold"), { type: "bootloader" }]] },
       { title: "Reset", note: tr("Reinicia la mitad donde est\xE1 la tecla, como desconectarla y volver a conectarla. No borra tu configuraci\xF3n ni los emparejamientos.", "Restarts the half with the key, like unplugging it and plugging it back in. It does not erase your configuration or pairings."), choices: [["Reset", { type: "reset" }]] },
       { title: tr("Base macOS / Winux", "macOS / Winux base"), note: tr("Cambia la capa base entre macOS y Winux. Dura hasta que el teclado se reinicia: al encender vuelve a macOS.", "Switches the base layer between macOS and Winux. It lasts until the keyboard restarts: at power-on it goes back to macOS."), layout: "eduarbo", choices: [[tr("Alternar", "Toggle"), { type: "basetoggle" }]] }
     ],
@@ -5077,8 +4804,8 @@
     if (!["et", "ek"].includes(b.behavior) || !Number.isFinite(code) || code >= 20480) return null;
     return actionCatalog.find((k) => k.page === 7 && !k.mods && k.usage === (code & 255)) || null;
   }
-  var kindOf = (action) => ({ key: "key", modtap: "modtap", layertap: "modtap", layer: "layer", none: "empty", trans: "empty", capsword: "typing", sticky: "typing", repeat: "typing", click: "mouse", pointer: "mouse", scroll: "mouse" })[action.type] || "system";
-  var detail = (action) => action.target ?? action.profile ?? action.to ?? action.mod ?? action.button ?? action.dir ?? action.control;
+  var kindOf = (action2) => ({ key: "key", modtap: "modtap", layertap: "modtap", layer: "layer", none: "empty", trans: "empty", capsword: "typing", sticky: "typing", repeat: "typing", click: "mouse", pointer: "mouse", scroll: "mouse" })[action2.type] || "system";
+  var detail = (action2) => action2.target ?? action2.profile ?? action2.to ?? action2.mod ?? action2.button ?? action2.dir ?? action2.control;
   var sameAction = (a, b) => !!a && a.type === b.type && detail(a) === detail(b);
   var canon = (a) => JSON.stringify(a, Object.keys(a).sort());
   var identical = (a, b) => !!a && !!b && canon(a) === canon(b);
@@ -5147,9 +4874,9 @@
     row.className = "segments";
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", item.title);
-    row.append(...item.choices.map(([label, action]) => {
-      const b = button({ option: action.type + (detail(action) === void 0 ? "" : ":" + detail(action)) }, label);
-      b.action = action;
+    row.append(...item.choices.map(([label, action2]) => {
+      const b = button({ option: action2.type + (detail(action2) === void 0 ? "" : ":" + detail(action2)) }, label);
+      b.action = action2;
       b.message = `${item.title}${item.choices.length > 1 ? ": " + label : ""}`;
       return b;
     }));
@@ -5170,7 +4897,7 @@
         if (!index.has("kp|" + k.id)) index.set("kp|" + k.id, { type: "key", key: k.id, mods: 0 });
       }
       for (const list of Object.values(sections)) for (const item of list) if (!item.layout || item.layout === layout) for (const [, a] of item.choices) add2(a);
-      for (const l of layers) for (const mode of ["hold", "toggle"]) add2({ type: "layer", layer: l, mode });
+      for (const l of layers) for (const mode2 of ["hold", "toggle"]) add2({ type: "layer", layer: l, mode: mode2 });
       const hold = Object.keys(holdMods).filter((mod) => mod !== "SUPER" || layout === "eduarbo");
       for (const k of plainKeys) {
         for (const mod of hold) add2({ type: "modtap", key: k.id, mod });
@@ -5256,8 +4983,8 @@
     }
     function tapHold(key, hold) {
       const label = hold.startsWith("layer:") ? tr("capa ", "layer ") + layerNames()[Number(hold.slice(6))] : holdLabels[hold];
-      const action = hold.startsWith("layer:") ? { type: "layertap", key, layer: Number(hold.slice(6)) } : { type: "modtap", key, mod: hold };
-      return commit(action, tr(`Tocar ${actions[key].label}, mantener ${label}.`, `Tap ${actions[key].label}, hold ${label}.`));
+      const action2 = hold.startsWith("layer:") ? { type: "layertap", key, layer: Number(hold.slice(6)) } : { type: "modtap", key, mod: hold };
+      return commit(action2, tr(`Tocar ${actions[key].label}, mantener ${label}.`, `Tap ${actions[key].label}, hold ${label}.`));
     }
     function render() {
       if (position === null) return;
@@ -5417,8 +5144,8 @@
     $2("edit-target-layer").addEventListener("click", (event) => {
       const b = chosen2(event, "target-layer");
       if (!b) return;
-      const mode = current2()?.mode || pending2.mode;
-      commit({ type: "layer", layer: Number(b.dataset.targetLayer), mode }, tr(`${mode === "hold" ? "Mantiene" : "Alterna"} la capa ${b.textContent}.`, `${mode === "hold" ? "Holds" : "Toggles"} layer ${b.textContent}.`));
+      const mode2 = current2()?.mode || pending2.mode;
+      commit({ type: "layer", layer: Number(b.dataset.targetLayer), mode: mode2 }, tr(`${mode2 === "hold" ? "Mantiene" : "Alterna"} la capa ${b.textContent}.`, `${mode2 === "hold" ? "Holds" : "Toggles"} layer ${b.textContent}.`));
     });
     $2("edit-layer-mode").addEventListener("click", (event) => {
       const b = chosen2(event, "layer-mode");
@@ -5494,9 +5221,9 @@
       await reload();
       keys2.select(null);
     });
-    function prepare(action, hint, targetLayer = null) {
+    function prepare(action2, hint, targetLayer = null) {
       keys2.select(null);
-      suggested = action;
+      suggested = action2;
       keys2.setMode("edit");
       if (targetLayer !== null) keys2.showLayer(targetLayer);
       $2("key-action").textContent = hint;
@@ -5595,18 +5322,28 @@
   var activityText = { Activo: tr("Activo", "Active"), Eco: "Eco", "Bater\xEDa baja": tr("Bater\xEDa baja", "Low battery"), Reposo: tr("Reposo", "Idle") };
   var keyIndex = (position) => position < 0 || position >= 36 ? -1 : position >= 30 ? 15 + (position - 30) % 3 : Math.floor(position / 10) * 5 + position % 5;
   var sampleKeys = [6, 7, 8, 1, 2, 11, 12, 3, 13, 6, 7, 16, 0, 5, 9, 15, 4, 10, 14, 17];
-  function createPorted({ getState, present, canAdvance, getPolarity, status: status2, getDesigns = () => null, getThemes = () => null, getBoot = () => null, getPets = () => null, getGames = () => 0, onFrames = () => {
+  function createPorted({ getState, present, getMode = () => null, canAdvance, getPolarity, status: status2, getDesigns = () => null, getThemes = () => null, getBoot = () => null, getPets = () => null, getGames = () => 0, onFrames = () => {
   }, autoKeys = () => false, keepAwake = () => false, getIdleMs = () => 3e4, together = () => true, isVisible = () => true }) {
     let enabled = false, suspended = false, busy = false, pending2 = false, time = 0, last = performance.now(), due = Infinity;
     let session = crypto.randomUUID(), generation = 0, frames = null, rendered = null, paw = 0;
-    const lastActivity2 = { left: 0, right: 0 };
+    const gamePause = { left: 0, right: 0 };
+    const lastActivity2 = { left: 0, right: 0 }, frozen = { left: null, right: null }, reserve = { left: false, right: false };
     const keys2 = { left: 0, right: 0 };
     const hands = [0, 0], heat = { left: Array(18).fill(0), right: Array(18).fill(0) }, lastKey = { left: 255, right: 255 };
     const sample = { left: 0, right: 0, last: "left" };
     let tosses = 0, sent = null, pulsed = 0;
+    const gaze = { left: 255, right: 255 };
+    function look(side, pos, count = 36) {
+      const w = count === 42 || count === 54 ? 12 : 10;
+      const slot = pos >= count - 6 ? 54 - count + pos : (count <= 42 ? 12 : 0) + 12 * Math.floor(pos / w) + pos % w + (w === 10 ? 1 : 0);
+      gaze[side] = slot;
+      gaze.shared = slot;
+    }
     function strike(side, index) {
       heat[side][index]++;
       lastKey[side] = index;
+      const p = index < 15 ? Math.floor(index / 5) * 10 + index % 5 + (side === "right" ? 5 : 0) : index + 15 + (side === "right" ? 3 : 0);
+      look(side, p);
     }
     function message(now, layer, rest) {
       const current2 = { hand: [hands[0] & 1023, hands[1] & 1023], layer, toss: tosses & 7, life: rest ? 8 : 0 };
@@ -5653,7 +5390,7 @@
         }
         const active = {};
         for (const side of ["left", "right"]) active[side] = autoKeys() || keepAwake() || time - lastActivity2[side] < getIdleMs();
-        const told = message(now, state.left.layer || 0, !active.left);
+        const told = message(now, state.left.layer || 0, !(state.left.active ?? active.left));
         for (const side of ["left", "right"]) payload[side] = {
           ...state[side],
           wpm: state[side].wpm.at(-1),
@@ -5677,19 +5414,50 @@
           clock: 0,
           ...warmth(side, state.right.link)
         };
+        const mode2 = getMode();
+        const joined = !!payload.right.link, paired = joined && payload.left.design === payload.right.design;
+        const sides2 = ["left", "right"];
+        for (const side of sides2) {
+          const s = payload[side];
+          reserve[side] = !s.usb && (s.battery <= 15 || reserve[side] && s.battery < 20);
+        }
+        for (const side of sides2) {
+          const s = payload[side], group = joined ? sides2 : [side];
+          const idle = !(joined ? payload.left.active : s.active);
+          const pause = mode2 && !payload.boot && group.some((k) => !payload[k].usb && (payload[k].battery < 10 || idle && (reserve[k] || mode2 === "eco")));
+          const id = nativeId(s.design), game = id >= 26 && id <= 28;
+          if (id === 12) s.lastKey = (joined ? gaze.shared : gaze[side]) ?? 255;
+          const last2 = frozen[side];
+          if (last2 && (!pause || last2.design !== s.design || last2.paired !== paired)) {
+            if (game && last2.design === s.design) gamePause[side] = gamePause[side] + now - last2.at >>> 0;
+            frozen[side] = null;
+          }
+          if (!game) gamePause[side] = 0;
+          else s.clock = -gamePause[side] >>> 0;
+          if (!pause) continue;
+          const habitat = id === 9 || id >= 19 && id <= 25 || id === 29 || id === 30 || id === 31;
+          const hold = frozen[side] ?? (frozen[side] = {
+            at: now,
+            design: s.design,
+            paired,
+            clock: paired && !game && !habitat ? told.message.ms - now >>> 0 : s.clock
+          });
+          s.now = hold.at;
+          s.clock = hold.clock;
+        }
         try {
           const data = await renderRequest("ported", payload);
           if (!enabled || session !== requestSession) {
             release(requestSession);
             continue;
           }
-          onFrames(data);
+          onFrames(data, now, told.message);
           frames = data;
           rendered = { left: payload.left.design, right: payload.right.design, dark: { left: payload.left.dark, right: payload.right.dark } };
           generation++;
           const pairs = data.designs ? Object.entries(data.designs) : [[null, data]];
           for (const [design2, pair] of pairs) for (const side of ["left", "right"]) present(side, pair[side].frame, design2);
-          const delays = pairs.flatMap(([, pair]) => Object.values(pair).map((x) => x.metrics.next_ms)).filter(Boolean);
+          const delays = pairs.flatMap(([, pair]) => sides2.map((side) => frozen[side] === null ? pair[side].metrics.next_ms : 0)).filter(Boolean);
           const boundaries = autoKeys() ? [] : Object.values(lastActivity2).flatMap((t) => [t + 8e3, t + getIdleMs()]).filter((t) => t > now);
           due = Math.min(Infinity, ...delays.map((t) => now + t), ...boundaries, told.next);
           const modes = pairs.flatMap(([, pair]) => Object.values(pair).map((x) => x.metrics.activity));
@@ -5741,6 +5509,9 @@
         lastActivity2.left = time;
       },
       enable(on) {
+        gamePause.left = gamePause.right = 0;
+        frozen.left = frozen.right = null;
+        reserve.left = reserve.right = false;
         release(session);
         enabled = on;
         session = crypto.randomUUID();
@@ -5748,6 +5519,7 @@
         time = lastActivity2.left = lastActivity2.right = 0;
         due = Infinity;
         keys2.left = keys2.right = 0;
+        gaze.shared = gaze.left = gaze.right = 255;
         hands[0] = hands[1] = tosses = pulsed = sample.left = sample.right = 0;
         sample.last = "left";
         sent = null;
@@ -5774,10 +5546,11 @@
           if (k.side === "left" || state.left.link) hands[k.side === "left" ? 0 : 1]++;
           const index = Number.isInteger(k.position) ? keyIndex(k.core ?? k.position) : -1;
           if (index >= 0) strike(k.side, index);
+          if (Number.isInteger(k.position)) look(k.side, k.position, k.count);
         }
         draw();
       },
-      // The stick for the pet both displays share: the left half tells the right.
+      // A surprise for both displays: the left half tells the right.
       toss() {
         if (enabled) {
           tosses++;
@@ -5786,6 +5559,7 @@
       },
       inspect() {
         return {
+          parked: { left: frozen.left !== null, right: frozen.right !== null },
           enabled,
           generation,
           time,
@@ -5899,7 +5673,7 @@
       const config = getConfig(), found = bootKeys(config)[side], names2 = layerNames().map((name) => layerLabel(name));
       const label = (k) => `${names2[k.layer]} \xB7 ${legend(sizedProfile(config.keymap, config.keyboard).layers[0].bindings[k.position], 0).tap || tr("tecla ", "key ") + (k.position + 1)}`;
       $4("install-boot-text").textContent = found.length ? tr(`Con esta configuraci\xF3n, su tecla Boot queda en ${found.map(label).join(", ")}.`, `With this configuration, its Boot key is on ${found.map(label).join(", ")}.`) : tr(`Esta configuraci\xF3n no deja tecla Boot en la ${halfName[side]}: su pr\xF3xima instalaci\xF3n necesitar\xE1 el bot\xF3n de reset.`, `This configuration leaves no Boot key on the ${halfName[side]} half: its next installation will need the reset button.`);
-      $4("add-boot-key").hidden = !!found.length;
+      $4("add-boot-key").hidden = !!found.length || config.keymap === "eduarbo";
     }
     function report(state) {
       const name = halfName[side], title = name[0].toUpperCase() + name.slice(1), receipt = result(side), kb = (bytes) => Math.round(bytes / 1024);
@@ -5962,7 +5736,7 @@
       $4("install-controls").hidden = state === "busy" || state === "done";
       if (ready && side !== "test") {
         const name = halfName[side];
-        $4("install-instructions").textContent = tr(`Conecta solo la mitad ${name} por USB y ponla en modo de arranque: con su tecla Boot o pulsando reset dos veces. Aparece la unidad NICENANO.`, `Connect only the ${name} half over USB and put it in its bootloader: with its Boot key or by pressing reset twice. The NICENANO drive appears.`);
+        $4("install-instructions").textContent = bootKeys(getConfig())[side].length ? tr(`Conecta solo la mitad ${name} por USB y ponla en modo de arranque: con su tecla Boot o pulsando reset dos veces. Aparece la unidad NICENANO.`, `Connect only the ${name} half over USB and put it in its bootloader: with its Boot key or by pressing reset twice. The NICENANO drive appears.`) : tr(`Conecta solo la mitad ${name} por USB y pulsa dos veces su reset f\xEDsico. Aparece la unidad NICENANO.`, `Connect only the ${name} half over USB and double-tap its reset button. The NICENANO drive appears.`);
         $4("install-confirm-label").textContent = tr(`Conect\xE9 solo la mitad ${name}.`, `I connected only the ${name} half.`);
         $4("install-half").textContent = tr(`Instalar ${name}`, `Install ${name} half`);
         boot();
@@ -5994,7 +5768,7 @@
         token = found.token;
         device2 = found.available && found.devices.length === 1 ? found.devices[0] : null;
         const other = found.unsupported?.[0];
-        message = device2 ? tr(`${device2.name} detectado \xB7 nice!nano v2. Listo para recibir la mitad ${halfName[side]}.`, `${device2.name} found \xB7 nice!nano v2. Ready to receive the ${halfName[side]} half.`) : found.devices.length > 1 ? tr("Hay varios controladores en modo de arranque. Deja conectado solo el de esta mitad.", "Several controllers are in their bootloader. Leave only this half\u2019s connected.") : other ? tr(`Veo la unidad ${other.name}, pero se identifica como \xAB${other.board || "desconocido"}\xBB, no como un nice!nano v2. No se instalar\xE1 ah\xED.`, `I see the ${other.name} drive, but it identifies as \u201C${other.board || "unknown"}\u201D, not as a nice!nano v2. Nothing will be installed there.`) : tr("No veo un nice!nano en modo de arranque. Usa su tecla Boot o pulsa reset dos veces, y comprueba que el cable transmite datos.", "I do not see a nice!nano in its bootloader. Use its Boot key or press reset twice, and check that the cable carries data.");
+        message = device2 ? tr(`${device2.name} detectado \xB7 nice!nano v2. Listo para recibir la mitad ${halfName[side]}.`, `${device2.name} found \xB7 nice!nano v2. Ready to receive the ${halfName[side]} half.`) : found.devices.length > 1 ? tr("Hay varios controladores en modo de arranque. Deja conectado solo el de esta mitad.", "Several controllers are in their bootloader. Leave only this half\u2019s connected.") : other ? tr(`Veo la unidad ${other.name}, pero se identifica como \xAB${other.board || "desconocido"}\xBB, no como un nice!nano v2. No se instalar\xE1 ah\xED.`, `I see the ${other.name} drive, but it identifies as \u201C${other.board || "unknown"}\u201D, not as a nice!nano v2. Nothing will be installed there.`) : bootKeys(getConfig())[side].length ? tr("No veo un nice!nano en modo de arranque. Usa su tecla Boot o pulsa reset dos veces, y comprueba que el cable transmite datos.", "I do not see a nice!nano in its bootloader. Use its Boot key or press reset twice, and check that the cable carries data.") : tr("No veo un nice!nano en modo de arranque. Pulsa reset dos veces y comprueba que el cable transmite datos.", "I do not see a nice!nano in its bootloader. Press reset twice and check that the cable carries data.");
       } catch (error) {
         if (run !== runs) return;
         device2 = null;
@@ -6353,27 +6127,26 @@
   var visibleDesigns = () => comparing() ? comparison.visibleIds() : null;
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var sampleWpm = Array(10).fill(50);
-  var looping = () => !still && (comparing() ? comparison.running() : keys.inspect().mode !== "test");
+  var looping = () => !still && preview !== "rest" && (comparing() ? comparison.running() : keys.inspect().mode !== "test");
   var device = { battery: 76, usb: 0, usbData: 1, ble: 1, profile: 0, profiles: ["connected", "bonded", "bonded", "open", "open"], link: 1, wpm: Array(10).fill(0) };
   var toggled = { left: false, right: false };
   var theme = (side) => chosen(side).theme === "dark" !== toggled[side] ? "dark" : "light";
   var advanced = { left: 0, right: 0 };
-  var firmwareEntries = activeEntries.filter((e) => e.source === "firmware");
-  var cycle = (side) => store.state[side].favorites?.map(reviewId) || firmwareEntries.map((e) => e.id);
+  var cycle = (side) => store.state[side].favorites?.map(reviewId) || activeEntries.map((e) => e.id);
   var design = (side) => {
     const list = cycle(side), i = Math.max(0, list.indexOf(reviewId(store.state[side].design)));
     return trial[side]?.design ?? list[((i + advanced[side]) % list.length + list.length) % list.length];
   };
   var off = { left: false, right: false };
   var keys = null;
-  var ported2 = null;
+  var ported = null;
   var firmware = null;
   var editor = null;
   var shown = structuredClone(store.state);
   languageButtons($3("language"), () => !!firmware?.installing());
   var previews = [
     ["use", tr("En uso", "In use"), tr("Bluetooth \xB7 perfil 1 \xB7 bater\xEDa al 76 %.", "Bluetooth \xB7 profile 1 \xB7 battery at 76%."), (s) => s],
-    ["rest", tr("En reposo", "Idle"), tr("Tras el tiempo de reposo de Ajustes sin teclas: las escenas descansan.", "After the idle time set in Settings without keys: the scenes rest."), (s) => ({ ...s, active: 0 })],
+    ["rest", tr("En reposo", "Idle"), tr("Tras el tiempo de reposo de Ajustes sin teclas: las escenas descansan.", "After the idle time set in Settings without keys: the scenes rest."), (s) => ({ ...s, active: 0, wpm: Array(10).fill(0) })],
     ["usb", tr("Con USB", "On USB"), tr("Cable a un equipo y salida USB: las teclas van por USB. Con USB, el nivel de la pila y el rayo de carga salen del voltaje del cargador, que queda abajo.", "Cable to a computer and USB output: keys go over USB. On USB, the battery level and the charging bolt come from the charger's voltage, shown below."), (s) => ({ ...s, usb: 1, ble: 0, millivolts: 4180 })],
     ["power", tr("Solo carga", "Charging only"), tr("Cable a un cargador: USB solo da corriente, ning\xFAn equipo lo usa, y las teclas siguen por Bluetooth.", "Cable to a charger: USB only supplies power, no computer uses it, and keys stay on Bluetooth."), (s) => ({ ...s, usb: 1, usbData: 0, millivolts: 4180 })],
     ["low", tr("Bater\xEDa baja", "Low battery"), tr("Por debajo del 10 %: un segmento, y las animaciones se detienen para ahorrar lo que queda.", "Below 10%: one segment, and the animations stop to save what is left."), (s) => ({ ...s, battery: 6 })],
@@ -6385,14 +6158,49 @@
   ];
   var preview = "use";
   var bootStart = null;
+  var mode = "eco";
+  var power = "none";
+  var noticeTimer = null;
+  var tossButton = $3("display-toss");
+  function tossAllowed() {
+    if (document.body.dataset.step !== "displays" || comparing()) return;
+    const paused = off.left || off.right || ["rest", "low", "empty"].includes(preview) || !!booting;
+    if (tossButton.disabled !== paused) tossButton.disabled = paused;
+  }
+  tossButton.onclick = () => {
+    ported?.activity();
+    ported?.toss();
+  };
+  var hasSwitch = () => keymap.layers.some((layer) => layer.bindings.some((b) => b.behavior === "pmode"));
+  function chooseMode(value, feedback = false) {
+    mode = value;
+    clearTimeout(noticeTimer);
+    noticeTimer = feedback ? setTimeout(() => {
+      noticeTimer = null;
+      status();
+      ported?.draw();
+    }, 1500) : null;
+    stateNote();
+    status();
+    ported?.draw();
+  }
+  $3("rest-controls").addEventListener("click", (event) => {
+    const button2 = event.target.closest("button");
+    if (button2?.dataset.modePreview) chooseMode(button2.dataset.modePreview);
+    if (button2?.dataset.usb) {
+      power = button2.dataset.usb;
+      stateNote();
+      ported?.draw();
+    }
+  });
   $3("boot-replay").onclick = () => {
-    bootStart = ported2.inspect().time;
-    ported2.draw();
+    bootStart = ported.inspect().time;
+    ported.draw();
   };
   function bootPreview() {
     const variant = bootTreatments.indexOf(store.config().settings.boot);
     if (bootStart === null || variant < 0 || comparing()) return null;
-    const elapsed = Math.floor(ported2.inspect().time - bootStart);
+    const elapsed = Math.floor(ported.inspect().time - bootStart);
     if (elapsed > 900) {
       bootStart = null;
       return null;
@@ -6411,11 +6219,17 @@
     if (b) {
       preview = b.dataset.preview;
       stateNote();
-      ported2?.draw();
+      ported?.draw();
     }
   });
   function stateNote() {
     $3("display-state-note").textContent = previews.find((p) => p[0] === preview)[2];
+    const controls = $3("rest-controls");
+    controls.hidden = preview !== "rest" || !hasSwitch();
+    if (!controls.hidden) {
+      for (const b of controls.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.usb === power || b.dataset.modePreview === mode));
+      $3("display-state-note").textContent = mode === "eco" && power !== "both" ? tr("Eco pausa ambas pantallas en reposo si alguna usa bater\xEDa. Cada una muestra su propia carga.", "Eco pauses both displays at idle when either half runs on battery. Each shows its own charge.") : tr("Cada dise\xF1o conserva su animaci\xF3n habitual. Con una bater\xEDa al 15 % o menos, ambos se pausan en reposo.", "Each design keeps its usual animation. Both pause at idle if either battery is at 15% or less.");
+    }
     for (const b of $3("display-state").children) b.setAttribute("aria-pressed", String(b.dataset.preview === preview));
   }
   function inputs() {
@@ -6442,6 +6256,10 @@
       ...layerNameWords(store.config().layers)
     };
     const shown2 = previews.find((p) => p[0] === preview)[3], left = shown2({ ...common, design: design("left") }, "left"), right = shown2({ ...common, design: design("right") }, "right");
+    if (preview === "rest" && !$3("rest-controls").hidden) {
+      for (const [side, s] of Object.entries({ left, right })) if (power === "both" || power === side) Object.assign(s, { usb: 1, usbData: 0, millivolts: 4180 });
+    }
+    if (noticeTimer) Object.assign(left, layerNameWords(store.config().layers.map((l, i) => i === left.layer ? { ...l, short: mode === "eco" ? "ECO" : "NORM" } : l)));
     const windows = k.keymap === "eduarbo" ? k.base === 1 : store.config().settings.gui === "windows";
     const word = (s, side) => headerWord(s, side, left, { showPercent: store.state[side].percent !== false, windows });
     return { left: { ...left, header: word(left, "left"), band: keysWord(left) }, right: { ...right, header: word(right, "right"), band: keysWord(right) } };
@@ -6468,6 +6286,7 @@
     if (event?.type === "OUT_USB") device.ble = 0;
     if (event?.type === "OUT_BLE") device.ble = 1;
     if (event?.type === "OUT_TOG") device.ble ^= 1;
+    if (event?.type === "pmode") chooseMode(mode === "eco" ? "normal" : "eco", true);
     if (event?.type === "bootloader") {
       booting = event.half;
       status();
@@ -6482,10 +6301,11 @@
       sides.forEach((side, i) => {
         if (event.target === 2 || event.target === i) advanced[side] += event.direction || 1;
       });
+      if (event.target === 2 && store.state.left.design === store.state.right.design && cycle("left").join(",") === cycle("right").join(",")) advanced.right = advanced.left;
       displays();
     }
     if (event?.type === "game") studyControls?.binding(event.control, event.down);
-    if (event?.type === "toss") ported2?.toss();
+    if (event?.type === "toss") ported?.toss();
     if (event?.type === "power") {
       off[event.half] = true;
       displays();
@@ -6493,9 +6313,9 @@
       off[side] = false;
       displays();
     }
-    ported2?.draw();
+    ported?.draw();
   }
-  $3("designs").append(...activeEntries.map(({ name, id, source }) => {
+  $3("designs").append(...activeEntries.map(({ name, id }) => {
     const row = document.createElement("div"), button2 = document.createElement("button"), label = document.createElement("span");
     row.className = "design-choice";
     row.dataset.entry = id;
@@ -6517,27 +6337,25 @@
       pair.append(img);
     }
     button2.append(pair);
-    if (source === "firmware") {
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.dataset.favorite = id;
-      input.setAttribute("aria-label", tr("Incluir " + name + " en anterior / siguiente", "Include " + name + " in previous / next"));
-      input.title = tr("Incluir en anterior / siguiente", "Include in previous / next");
-      input.onchange = () => {
-        for (const side of editing === "both" ? sides : [editing]) {
-          const f = new Set(cycle(side));
-          if (input.checked) f.add(id);
-          else f.delete(id);
-          f.add(reviewId(store.state[side].design));
-          store.setDisplay(side, { favorites: [...f].map(nativeId).sort((a, b) => a - b) });
-        }
-      };
-      row.append(input);
-    }
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.dataset.favorite = id;
+    input.setAttribute("aria-label", tr("Incluir " + name + " en anterior / siguiente", "Include " + name + " in previous / next"));
+    input.title = tr("Incluir en anterior / siguiente", "Include in previous / next");
+    input.onchange = () => {
+      for (const side of editing === "both" ? sides : [editing]) {
+        const f = new Set(cycle(side));
+        if (input.checked) f.add(id);
+        else f.delete(id);
+        f.add(reviewId(store.state[side].design));
+        store.setDisplay(side, { favorites: [...f].map(nativeId).sort((a, b) => a - b) });
+      }
+    };
+    row.append(input);
     return row;
   }));
   function pageDesigns() {
-    const shown2 = new Set(activeEntries.filter((e) => matches(e, "all", designSearch)).map((e) => e.id));
+    const shown2 = new Set(activeEntries.filter((e) => matches(e, designSearch)).map((e) => e.id));
     $3("design-hint").hidden = !shown2.size;
     $3("design-status").textContent = shown2.size ? "" : tr("Ning\xFAn dise\xF1o coincide con tu b\xFAsqueda.", "No designs match your search.");
     for (const button2 of $3("designs").children) {
@@ -6545,7 +6363,7 @@
       button2.hidden = !shown2.has(id);
       if (!button2.hidden) for (const img of button2.querySelectorAll("img")) img.src = thumbnail(id, img.dataset.side, theme(img.dataset.side) === "dark");
     }
-    ported2?.draw();
+    ported?.draw();
   }
   $3("design-search").oninput = (e) => {
     designSearch = e.target.value;
@@ -6553,25 +6371,22 @@
   };
   var visibility = new IntersectionObserver((list) => {
     pairVisible = list[0].isIntersecting;
-    ported2?.draw();
+    ported?.draw();
   }, { threshold: 0.05 });
   visibility.observe(document.querySelector(".screen-pair"));
   pageDesigns();
   function chooseDesign(id, targets = editing === "both" ? sides : [editing]) {
     if (!available(id)) return;
-    if (entries[id].single && targets.length === 2) targets = ["left"];
     for (const side of targets) {
-      if (nativeId(id) !== null) {
-        trial[side] = null;
-        store.setDisplay(side, { design: nativeId(id) });
-      } else trial[side] = { ...chosen(side), design: id };
+      trial[side] = null;
+      store.setDisplay(side, { design: nativeId(id) });
     }
     const url = new URL(location.href);
     for (const side of targets) url.searchParams.set(side, id);
     history.replaceState(null, "", url);
     displays();
     firmware?.changed();
-    ported2?.draw();
+    ported?.draw();
   }
   $3("designs").addEventListener("click", (event) => {
     const b = event.target.closest("[data-design]");
@@ -6585,7 +6400,7 @@
       else store.setDisplay(side, { theme: b.dataset.theme });
     }
     displays();
-    ported2?.draw();
+    ported?.draw();
   });
   function leaveTrial() {
     trial.left = trial.right = null;
@@ -6594,12 +6409,11 @@
     history.replaceState(null, "", url);
     displays();
     firmware?.changed();
-    ported2?.draw();
+    ported?.draw();
   }
   $3("restore-firmware-preview").onclick = leaveTrial;
-  var keepable = () => isTrial() && sides.every((side) => !trial[side] || nativeId(trial[side].design) !== null);
   function keepTrial() {
-    if (!keepable()) return;
+    if (!isTrial()) return;
     for (const side of sides) if (trial[side]) {
       const { design: design2, theme: theme2 } = trial[side];
       trial[side] = null;
@@ -6622,11 +6436,10 @@
     history.replaceState(null, "", url);
     window.scrollTo({ top: 0, behavior: "instant" });
     comparison.fit();
-    ported2?.draw();
+    ported?.draw();
   }
-  comparison = createComparison({ changed: () => ported2?.draw(), openDesign: (id, theme2) => {
-    const targets = entries[id].single ? ["left"] : sides;
-    for (const side of targets) trial[side] = { ...chosen(side), design: id, theme: theme2 };
+  comparison = createComparison({ changed: () => ported?.draw(), openDesign: (id, theme2) => {
+    for (const side of sides) trial[side] = { ...chosen(side), design: id, theme: theme2 };
     const url = new URL(location.href);
     for (const side of sides) {
       url.searchParams.set(side, design(side));
@@ -6639,7 +6452,7 @@
     topHeight();
     stepTarget("displays").scrollIntoView({ block: "start" });
   } });
-  studyControls = createStudyControls({ node: $3("study-controls"), changed: () => ported2?.draw(), now: () => ported2?.inspect().time ?? 0 });
+  studyControls = createStudyControls({ node: $3("study-controls"), changed: () => ported?.draw(), now: () => ported?.inspect().time ?? 0 });
   $3("mode-adjust").onclick = () => workMode(false);
   $3("mode-compare").onclick = () => workMode(true);
   $3("display-percent").addEventListener("change", (event) => store.setDisplay(editing, { percent: event.target.checked }));
@@ -6650,7 +6463,7 @@
     pageDesigns();
     displays();
     centerChosen();
-    ported2?.draw();
+    ported?.draw();
   }
   for (const dir of ["previous", "next"]) $3("assign-" + dir).onclick = () => {
     stepTarget("keys");
@@ -6668,8 +6481,7 @@
   });
   $3("displays-done").onclick = () => {
     if (isTrial()) {
-      if (keepable()) keepTrial();
-      else leaveTrial();
+      keepTrial();
       return;
     }
     const next = returnStep || "settings";
@@ -6691,6 +6503,7 @@
       for (const control of [figure.querySelector("[data-pick]"), $3("display-side").querySelector(`[data-side=${side}]`)]) control.setAttribute("aria-pressed", String(side === editing));
     }
     $3("display-side").querySelector("[data-side=both]").setAttribute("aria-pressed", String(editing === "both"));
+    stateNote();
     const selectedDesign = design(previewSide());
     $3("display-shared").hidden = !entries[selectedDesign].combo || !onTargets((s) => s.design === selectedDesign);
     $3("display-shared").textContent = design("left") === design("right") ? tr("Animaci\xF3n coordinada entre ambas pantallas.", "Animation coordinated across both displays.") : tr("Elige el mismo dise\xF1o en ambas para coordinar la animaci\xF3n.", "Choose the same design on both to coordinate the animation.");
@@ -6712,7 +6525,7 @@
     saveState();
   }
   function saveState() {
-    const state = isTrial() ? "trial" : store.saved ? "saved" : "error", keep = keepable();
+    const state = isTrial() ? "trial" : store.saved ? "saved" : "error", keep = state === "trial";
     const [long, short] = { trial: [tr("Vista previa sin guardar", "Unsaved preview"), tr("Sin guardar", "Not saved")], saved: [tr("Guardado en este navegador", "Saved in this browser"), tr("Guardado", "Saved")], error: [tr("No se pudo guardar en este navegador", "Could not save in this browser"), tr("Sin guardar", "Not saved")] }[state];
     const node = $3("save-state");
     node.dataset.state = state;
@@ -6721,17 +6534,17 @@
     node.title = long;
     $3("open-saves").title = state === "trial" ? tr("Elegir: esta vista previa o tu configuraci\xF3n", "Choose: this preview or your configuration") : tr("Copias con nombre, exportar o importar", "Named copies, export or import");
     $3("keep-trial").hidden = !keep;
-    $3("trial-note").textContent = keep ? tr("Tu configuraci\xF3n guardada sigue intacta hasta que uses estos dise\xF1os.", "Your saved configuration stays intact until you use these designs.") : tr("Puedes ver este dise\xF1o aqu\xED; para instalar, vuelve a tu configuraci\xF3n.", "You can view this design here; to install, go back to your configuration.");
+    $3("trial-note").textContent = tr("Tu configuraci\xF3n guardada sigue intacta hasta que uses estos dise\xF1os.", "Your saved configuration stays intact until you use these designs.");
     $3("displays-saved").textContent = state === "error" ? long : "";
     $3("displays-saved").classList.toggle("error", state === "error");
-    $3("displays-done").textContent = state !== "trial" ? tr("Listo", "Done") : keep ? tr("Usar estos dise\xF1os", "Use these designs") : tr("Volver a mi configuraci\xF3n", "Back to my configuration");
-    $3("displays-discard").hidden = !(state === "trial" && keep);
+    $3("displays-done").textContent = keep ? tr("Usar estos dise\xF1os", "Use these designs") : tr("Listo", "Done");
+    $3("displays-discard").hidden = !keep;
     if ($3("saved-options").open) fillSaves();
   }
   var lastActivity = "";
   var booting = null;
   function status() {
-    $3("engine-status").textContent = lastActivity === "error" ? tr("El simulador no pudo cargar. Recarga la p\xE1gina.", "The simulator could not load. Reload the page.") : booting ? tr(`La mitad ${sideName[booting].toLowerCase()} entrar\xEDa en modo de arranque: aparecer\xEDa NICENANO.`, `The ${sideName[booting].toLowerCase()} half would enter its bootloader: NICENANO would appear.`) : off.left && off.right ? tr("Apagado. Cada mitad se enciende con su tecla interior del pulgar.", "Off. Each half turns on with its inner thumb key.") : off.right ? tr("Derecha apagada; al soltar se apaga la izquierda.", "Right half off; releasing turns off the left.") : (
+    $3("engine-status").textContent = lastActivity === "error" ? tr("El simulador no pudo cargar. Recarga la p\xE1gina.", "The simulator could not load. Reload the page.") : noticeTimer ? mode === "eco" ? "Eco" : "Normal" : booting ? tr(`La mitad ${sideName[booting].toLowerCase()} entrar\xEDa en modo de arranque: aparecer\xEDa NICENANO.`, `The ${sideName[booting].toLowerCase()} half would enter its bootloader: NICENANO would appear.`) : off.left && off.right ? tr("Apagado. Cada mitad se enciende con su tecla interior del pulgar.", "Off. Each half turns on with its inner thumb key.") : off.right ? tr("Derecha apagada; al soltar se apaga la izquierda.", "Right half off; releasing turns off the left.") : (
       // The activity is ported.js's word for the firmware's state; either language is accepted here.
       ["Reposo", "Idle"].includes(lastActivity) ? tr("En reposo: pulsa una tecla en Probar.", "Idle: press a key in Test.") : ["Bater\xEDa baja", "Low battery"].includes(lastActivity) ? tr("Bater\xEDa baja", "Low battery") : ""
     );
@@ -6741,18 +6554,18 @@
   function awake() {
     off.left = off.right = false;
     displays();
-    ported2?.draw();
+    ported?.draw();
   }
   $3("power-on").addEventListener("click", awake);
   function centerChosen() {
     const row = $3("designs"), chosen2 = row.querySelector("[aria-pressed=true]");
     if (chosen2 && row.scrollWidth > row.clientWidth) row.scrollLeft = chosen2.offsetLeft - row.offsetLeft - (row.clientWidth - chosen2.offsetWidth) / 2;
   }
-  var units = { idleMs: 1e3, sleepMs: 6e4 };
-  var settingFields = ["name", "tappingTerm", "quickTap", "idleMs", "sleepMs"];
+  var units = { idleMs: 1e3, sleepMs: 6e4, layerLockMs: 1e3 };
+  var settingFields = ["name", "tappingTerm", "quickTap", "layerLockMs", "idleMs", "sleepMs"];
   function settings() {
     const s = store.config().settings, fixed = store.config().keymap === "eduarbo";
-    for (const field of settingFields) $3("setting-" + field).value = field === "name" ? s.name : s[field] / (units[field] || 1);
+    for (const field of settingFields) $3("setting-" + field).value = field === "name" ? s.name : (s[field] ?? 3e3) / (units[field] || 1);
     $3("quick-tap-note").textContent = fixed ? tr("Fijo en 0: los gestos de este layout lo necesitan.", "Fixed at 0: this layout\u2019s gestures need it.") : tr("Un segundo toque dentro de este tiempo repite la tecla en vez de mantenerla; 0 lo desactiva. Hasta 300 ms.", "A second tap within this time repeats the key instead of holding it; 0 turns it off. Up to 300 ms.");
     $3("gui-note").textContent = tr("C\xF3mo se ve GUI en la pantalla derecha, con las teclas en efecto.", "How GUI looks on the right display, with the keys in effect.");
     $3("gui-row").hidden = fixed;
@@ -6777,6 +6590,7 @@
   });
   async function saveSettings({ gui = store.config().settings.gui, boot = store.config().settings.boot } = {}) {
     const next = Object.fromEntries(settingFields.map((f) => [f, f === "name" ? $3("setting-name").value.trim() : Math.round(Number($3("setting-" + f).value) * (units[f] || 1))]));
+    if (next.layerLockMs === 3e3) delete next.layerLockMs;
     if (gui === "windows") next.gui = "windows";
     if (boot) next.boot = boot;
     try {
@@ -6807,17 +6621,17 @@
   var savesFrom = null;
   var pressedOutside = false;
   function fillSaves() {
-    const preview2 = isTrial(), keep = keepable();
-    $3("saves-intro").textContent = !preview2 ? tr("Tus cambios ya se guardan solos en este navegador. Guarda una copia con nombre para volver a ella despu\xE9s, o exporta el JSON.", "Your changes already save themselves in this browser. Save a named copy to come back to it later, or export the JSON.") : keep ? tr("Est\xE1s viendo una vista previa: \xFAsala en tu configuraci\xF3n o vuelve a la tuya. Despu\xE9s puedes guardar una copia con nombre.", "You are viewing a preview: use it in your configuration or go back to yours. Then you can save a named copy.") : tr("Vuelve a tu configuraci\xF3n para guardar una copia.", "Go back to your configuration to save a copy.");
+    const preview2 = isTrial();
+    $3("saves-intro").textContent = !preview2 ? tr("Tus cambios ya se guardan solos en este navegador. Guarda una copia con nombre para volver a ella despu\xE9s, o exporta el JSON.", "Your changes already save themselves in this browser. Save a named copy to come back to it later, or export the JSON.") : tr("Est\xE1s viendo una vista previa: \xFAsala en tu configuraci\xF3n o vuelve a la tuya. Despu\xE9s puedes guardar una copia con nombre.", "You are viewing a preview: use it in your configuration or go back to yours. Then you can save a named copy.");
     $3("saves-trial").hidden = !preview2;
-    $3("saves-keep").hidden = !keep;
+    $3("saves-keep").hidden = !preview2;
   }
   var focusName = () => (finePointer.matches && !$3("configuration-name").disabled ? $3("configuration-name") : $3("saves-done")).focus();
   function openSaves() {
     savesFrom = document.activeElement;
     fillSaves();
     if (!saves.open) saves.showModal();
-    if (isTrial()) $3(keepable() ? "saves-keep" : "saves-leave").focus();
+    if (isTrial()) $3("saves-keep").focus();
     else if (finePointer.matches && !$3("configuration-name").disabled) $3("configuration-name").focus();
   }
   for (const [id, choose] of [["saves-keep", keepTrial], ["saves-leave", leaveTrial]]) $3(id).onclick = () => {
@@ -6855,6 +6669,7 @@
       else button2.removeAttribute("aria-current");
     }
     if (editor) placeEditor();
+    if (name === "displays") ported?.draw();
     const url = new URL(location.href);
     if (document.body.dataset.ready === "true" && (!url.hash || steps.some((b) => "#" + b.dataset.jump === url.hash))) {
       url.hash = name === "keys" ? "" : name;
@@ -6943,13 +6758,13 @@
     onSnapshot: snapshot,
     onSelect: reveal,
     onPress: (pressed) => {
-      ported2?.press(pressed);
+      ported?.press(pressed);
       studyControls?.activity();
     },
     onWpm: (value) => {
       device.wpm.shift();
       device.wpm.push(value);
-      ported2.draw();
+      if (preview !== "rest") ported.draw();
     },
     onMode: () => {
       toggled.left = toggled.right = off.left = off.right = false;
@@ -6963,8 +6778,9 @@
     stepTarget("keys");
     editor.prepare({ type: "display", target: editing }, tr(`Elige la tecla que cambiar\xE1 ${editing === "both" ? "ambas pantallas" : "la pantalla " + sideName[editing].toLowerCase()} entre claro y oscuro.`, `Choose the key that will switch ${editing === "both" ? "both displays" : "the " + sideName[editing].toLowerCase() + " display"} between light and dark.`));
   });
-  ported2 = createPorted({
+  ported = createPorted({
     getState: inputs,
+    getMode: () => !comparing() && hasSwitch() ? mode : null,
     present: pixels,
     getPolarity: theme,
     canAdvance: () => comparing() ? comparison.running() : pairVisible,
@@ -6973,7 +6789,10 @@
     getBoot: bootPreview,
     getPets: () => studyControls.state(),
     getGames: () => studyControls.games(),
-    onFrames: (data) => studyControls.report(data),
+    onFrames: (data) => {
+      studyControls.report(data);
+      tossAllowed();
+    },
     together: comparing,
     autoKeys: looping,
     keepAwake: () => !still,
@@ -7012,8 +6831,9 @@
       await keys.reload();
       settings();
       editor.summary();
+      stateNote();
     }
-    ported2.draw();
+    ported.draw();
   });
   (async () => {
     await keys.reload();
@@ -7028,7 +6848,7 @@
     editor.summary();
     located();
     stateNote();
-    ported2.enable(true);
+    ported.enable(true);
     firmware.start();
     if (initial.get("mode") === "compare") workMode(true);
     document.body.dataset.ready = "true";
@@ -7041,12 +6861,14 @@
     device,
     off,
     booting: () => booting,
+    displayMode: () => hasSwitch() ? mode : null,
+    modeNotice: () => !!noticeTimer,
     displays: () => {
-      const view = ported2.inspect(), all = view.frames?.designs;
+      const view = ported.inspect(), all = view.frames?.designs;
       return { ...view, frames: all ? { left: all[design("left")]?.left, right: all[design("right")]?.right } : view.frames && { left: view.frames.left, right: view.frames.right }, trial: isTrial(), reviewOpen, shown: { left: design("left"), right: design("right") }, designs: all || view.frames && { pair: view.frames }, editing, preview, looping: looping(), state: inputs(), themes: { left: theme("left"), right: theme("right") } };
     }
   };
-  window.flanPorted = { inspect: () => ({ ...ported2.inspect(), workMode: comparing() ? "compare" : "adjust", comparisonThemes: comparison.themes() }) };
+  window.flanPorted = { inspect: () => ({ ...ported.inspect(), workMode: comparing() ? "compare" : "adjust", comparisonThemes: comparison.themes() }) };
   if ("serviceWorker" in navigator) {
     const older = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => {

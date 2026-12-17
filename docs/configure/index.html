@@ -2,7 +2,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b253b">
 <title>Flan · Firmware</title><script>// A step named in the address is opened by the page once it is ready (configure.js); left there, the browser would first jump to its section.
-if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);}</script><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="./site.css?v=90c1e61a16bb"><link rel="stylesheet" href="./configure.css?v=c7686e628e8f"></head>
+if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);}</script><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="./site.css?v=0e685e5727f6"><link rel="stylesheet" href="./configure.css?v=9a9775a5ee00"></head>
 <body>
 <div class="top">
 <header class="bar">
@@ -33,6 +33,10 @@ if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=lo
 <figure><button class="bezel" data-pick="left" aria-label="Editar la pantalla izquierda" data-en-label="Edit the left display"><canvas id="left-screen" width="68" height="160"></canvas></button><figcaption><span data-en="Left">Izquierda</span><small id="left-caption"></small></figcaption></figure>
 <figure><button class="bezel" data-pick="right" aria-label="Editar la pantalla derecha" data-en-label="Edit the right display"><canvas id="right-screen" width="68" height="160"></canvas></button><figcaption><span data-en="Right">Derecha</span><small id="right-caption"></small></figcaption></figure>
 </div>
+<button type="button" id="display-toss" disabled>
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><rect x="1.5" y="1.5" width="15" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.5" cy="5.5" r="1.3"/><circle cx="12.5" cy="5.5" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="12.5" cy="12.5" r="1.3"/></svg>
+<span data-en="Toss a surprise">Lanzar sorpresa</span>
+</button>
 <section id="game-controls" hidden></section>
 <div id="trial-notice" class="trial-notice" hidden><strong data-en="Design preview">Vista previa del diseño</strong><span id="trial-note" data-en="Your saved firmware is untouched.">Tu firmware guardado sigue intacto.</span><div class="trial-actions"><button type="button" id="keep-trial" class="primary" data-en="Use these designs">Usar estos diseños</button><button id="restore-firmware-preview" class="link" data-en="Back to my configuration">Volver a mi configuración</button></div></div>
 <p id="engine-status" class="micro" role="status"></p>
@@ -94,7 +98,10 @@ if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=lo
 </section>
 <div class="segments"><button id="assign-previous" data-en="Assign previous">Asignar anterior</button><button id="assign-next" data-en="Assign next">Asignar siguiente</button></div>
 <section id="study-controls" hidden></section>
-<div class="display-scenarios"><span class="setting-label" id="display-state-label" data-en="Try a state">Probar estado</span><div id="display-state" class="segments" role="group" aria-labelledby="display-state-label"></div><p id="display-state-note" class="micro"></p></div>
+<div class="display-scenarios"><span class="setting-label" id="display-state-label" data-en="Try a state">Probar estado</span><div id="display-state" class="segments" role="group" aria-labelledby="display-state-label"></div><div id="rest-controls" hidden>
+  <div class="segments" role="group" aria-label="Modo de pantalla simulado" data-en-label="Simulated display mode"><button type="button" data-mode-preview="eco">Eco</button><button type="button" data-mode-preview="normal">Normal</button></div>
+  <div class="segments" role="group" aria-label="Alimentación simulada" data-en-label="Simulated power"><button type="button" data-usb="none" data-en="Batteries">Baterías</button><button type="button" data-usb="left" data-en="Left USB">USB izquierda</button><button type="button" data-usb="right" data-en="Right USB">USB derecha</button><button type="button" data-usb="both" data-en="Both USB">Ambas USB</button></div>
+</div><p id="display-state-note" class="micro"></p></div>
 <p id="display-shared" class="micro" hidden></p>
 <p class="micro"><span data-en="To switch between light and dark without reinstalling, assign ">Para cambiar entre claro y oscuro sin reinstalar, asigna </span><button id="add-theme-key" class="link" data-en="Display: light/dark">Pantalla: claro/oscuro</button><span data-en=" to a key."> a una tecla.</span></p>
 <div class="done-bar" id="displays-done-bar"><span id="displays-saved" class="micro"></span><button type="button" id="displays-discard" class="soft" title="Volver a mi configuración" data-en-title="Back to my configuration" hidden data-en="Discard">Descartar</button><button type="button" id="displays-done" class="primary" data-en="Done">Listo</button></div>
@@ -108,6 +115,8 @@ if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=lo
 <input id="setting-name" class="text" maxlength="16" autocomplete="off" spellcheck="false"></div>
 <div class="setting"><div><label for="setting-tappingTerm" data-en="Hold">Mantener</label><small data-en="Time before a key counts as held instead of tapped. 120 to 400 ms.">Tiempo para que una tecla cuente como mantenida y no como toque. De 120 a 400 ms.</small></div>
 <div class="stepper" data-min="120" data-max="400" data-by="10"><button type="button" data-step="-1" aria-label="Menos tiempo de mantener" data-en-label="Less hold time">−</button><input id="setting-tappingTerm" inputmode="numeric" autocomplete="off" size="4"><span>ms</span><button type="button" data-step="1" aria-label="Más tiempo de mantener" data-en-label="More hold time">+</button></div></div>
+<div class="setting"><div><label for="setting-layerLockMs" data-en="Layer lock">Bloqueo de capa</label><small data-en="Hold a layer key by itself, then release. Tap it again or press Esc to unlock. 1–10 s. Set to 0 to disable.">Mantén solo la tecla de capa y suéltala. Vuelve a pulsarla o usa Esc para desbloquear. De 1 a 10 s. Con 0 se desactiva.</small></div>
+<div class="stepper" data-min="0" data-max="10" data-by="1"><button type="button" data-step="-1" aria-label="Reducir tiempo de bloqueo" data-en-label="Decrease lock time">−</button><input id="setting-layerLockMs" inputmode="numeric" autocomplete="off" size="4"><span>s</span><button type="button" data-step="1" aria-label="Aumentar tiempo de bloqueo" data-en-label="Increase lock time">+</button></div></div>
 <div class="setting"><div><label for="setting-quickTap" data-en="Quick tap">Repetir toque</label><small id="quick-tap-note"></small></div>
 <div class="stepper" data-min="0" data-max="300" data-by="5"><button type="button" data-step="-1" aria-label="Menos tiempo de repetir toque" data-en-label="Less quick tap time">−</button><input id="setting-quickTap" inputmode="numeric" autocomplete="off" size="4"><span>ms</span><button type="button" data-step="1" aria-label="Más tiempo de repetir toque" data-en-label="More quick tap time">+</button></div></div>
 <div class="setting"><div><label for="setting-idleMs" data-en="Display idle">Reposo de pantallas</label><small data-en="After this long without a key press, the displays rest. 10 to 300 s.">Sin pulsar teclas durante este tiempo, las pantallas descansan. De 10 a 300 s.</small></div>
@@ -163,8 +172,8 @@ if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=lo
 <details id="install-help"><summary data-en="Connection and help">Conexión y ayuda</summary>
 <ul class="help">
 <li data-en="First power-up: test over USB before connecting batteries. Check orientation, solder joints and polarity; do not close the BOOST jumper.">Primera puesta en marcha: prueba por USB antes de conectar baterías. Revisa orientación, soldaduras y polaridad; no cierres el puente BOOST.</li>
-<li data-en="Use a USB cable that carries data. For the bootloader, press that half's Boot key or reset twice: the NICENANO drive appears. Both controllers identify themselves the same way; that is why you confirm each half.">Usa un cable USB con datos. Para el modo de arranque, pulsa la tecla Boot de esa mitad o reset dos veces: aparece la unidad NICENANO. Los dos controladores se identifican igual; por eso confirmas cada mitad.</li>
-<li data-en="The firmware built here has a Boot key on the Settings layer: hold it for 2 seconds. On a half without one, for the first install, or if the previous firmware lacks it, press reset twice. The guide shows where it is for your configuration.">El firmware generado aquí trae una tecla Boot en la capa Ajustes: mantenla 2 segundos. En una mitad sin ella, en la primera instalación o si el firmware anterior no la tiene, usa reset dos veces. La guía indica la posición según tu configuración.</li>
+<li data-en="Connect one half at a time with a USB data cable. Both controllers appear as NICENANO in the bootloader.">Conecta una mitad a la vez con un cable USB de datos. En modo de arranque, ambas aparecen como NICENANO.</li>
+<li data-en="The Eduardo layout uses the former Boot position to switch Eco and Normal. Double-tap reset on the half you want to update. If you assign a Boot key, hold it for 2 seconds.">En el perfil Eduardo, Eco / Normal ocupa el lugar de Boot. Pulsa dos veces el reset de la mitad que vas a actualizar. Si asignas una tecla Boot, mantenla 2 segundos.</li>
 <li data-en="Once it receives the complete firmware, the controller restarts on its own and its NICENANO drive goes away: that is how a successful install ends, even if the system warns that the disk was not ejected. If the copy is cut short, the page says so; you can also copy that half's UF2 to NICENANO yourself.">Al recibir el firmware completo, el controlador se reinicia solo y su unidad NICENANO se retira: así termina una instalación correcta, aunque el sistema avise de que el disco no se expulsó. Si la copia se interrumpe antes, la página lo dice; también puedes copiar tú el UF2 de esa mitad a NICENANO.</li>
 <li data-en="For Bluetooth, pick a free profile, unplug the USB from the left half and pair your keyboard's name. Updating keeps the pairings.">Para Bluetooth, elige un perfil libre, desconecta el USB de la izquierda y enlaza el nombre de tu teclado. Actualizar conserva los emparejamientos.</li>
 </ul>
@@ -185,5 +194,5 @@ if(/^#(keys|displays|settings|install)$/.test(location.hash)){window.flanStep=lo
 <p id="configuration-save-status" class="micro" role="status"></p>
 <div class="done-bar"><button type="button" id="saves-done" class="primary" data-en="Done">Listo</button></div>
 </dialog>
-<script src="./configure.js?v=c37d9e1c96a1"></script>
+<script src="./configure.js?v=b85ba7f68093"></script>
 </body></html>
