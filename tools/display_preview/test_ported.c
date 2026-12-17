@@ -189,51 +189,6 @@ static void aquarium_bite(void) {
     }
 }
 
-/* Water inverts with the theme; the otter's pale face and dark fur retain their
- * values. This isolates the animal in real frames, including a vacant paired window. */
-static void overhead_otter(enum flan_design design) {
-    for (int pair = 0; pair <= 1; ++pair) for (int side = 0; side <= 1; ++side) {
-        struct flan_display displays[2] = {0};
-        struct flan_input s = {.side = side, .design = design, .battery = 80, .link = 1,
-                               .shared = pair ? 2 : 1, .active = 1};
-        unsigned surface = 0;
-        for (unsigned t = 0; t <= 10000; t += 125) {
-            if (t == 500) { ++s.keys; ++s.sync.hand[0]; }
-            if (t % 250 == 0) s.sync.ms = t;
-            for (int dark = 0; dark <= 1; ++dark) {
-                s.dark = dark;
-                flan_display_step(&displays[dark], &s, t);
-            }
-            if (t != 0 && t != 4500 && t != 10000) continue;
-            unsigned area = 0;
-            int left = 68, right = -1, top = FLAN_CONTENT_END, bottom = -1;
-            for (int x = 0; x < 68; ++x) for (int y = 45; y < FLAN_CONTENT_END; ++y) {
-                if (white(displays[0].image + 8, x, y) != white(displays[1].image + 8, x, y)) continue;
-                ++area;
-                if (x < left) left = x;
-                if (x > right) right = x;
-                if (y < top) top = y;
-                if (y > bottom) bottom = y;
-            }
-            bool diving = t == 4500;
-            if (pair && side != diving) {
-                if (design == FLAN_OTTER_FAMILY && diving) assert(area > 200 && area < 500); /* Waiting pup. */
-                else assert(area == 0);
-            }
-            else if (diving) {
-                assert(area > 100);
-                if (!pair && design == FLAN_OTTER_FAMILY) assert(3 * area < 2 * surface);
-                else if (!pair) assert(2 * area < surface);
-            } else {
-                assert(area > 350 && (design==FLAN_OTTER_FAMILY ? bottom-top>=right-left : bottom-top>right-left));
-                if (design == FLAN_OTTER_PORTRAIT) assert(area > 3000);
-                else assert(area < 2200);
-                surface = area;
-            }
-        }
-    }
-}
-
 /* A late peripheral sees the same object and angular speed as the central. Give the halves
  * different clocks and draw schedules, then disconnect, type and join them a second time. */
 static void paired_clock_checks(void) {
@@ -556,9 +511,6 @@ int main(void) {
     overlay_checks();
     motion_checks();
     aquarium_bite();
-    overhead_otter(FLAN_OTTER);
-    overhead_otter(FLAN_OTTER_PORTRAIT);
-    overhead_otter(FLAN_OTTER_FAMILY);
     paired_clock_checks();
     food_snapshot_checks();
     balance_contact_checks();
@@ -678,13 +630,14 @@ int main(void) {
         if(FLAN_ACTIVE_DESIGNS & (1ULL << design))assert(flan_design_cycle(flan_design_next(design),FLAN_ACTIVE_DESIGNS,true)==design);
         for (unsigned compiled = 0; compiled < FLAN_DESIGNS; ++compiled) {
             uint8_t restored = compiled, other = (compiled + 1) % FLAN_DESIGNS, kept = other;
-            assert(flan_design_unpack(flan_design_pack(design, compiled), compiled, &restored) && restored == design);
+            bool exists = flan_design_exists(design);
+            assert(flan_design_unpack(flan_design_pack(design, compiled), compiled, &restored) == exists && restored == (exists ? design : compiled));
             assert(!flan_design_unpack(flan_design_pack(design, compiled), other, &kept) && kept == other);
         }
     }
     for (unsigned stored = 0; stored < 65536; stored += 7) {
         uint8_t chosen = 3;
-        assert(flan_design_unpack((uint16_t)stored, (uint8_t)(stored >> 8), &chosen) == ((stored & 255) < FLAN_DESIGNS));
+        assert(flan_design_unpack((uint16_t)stored, (uint8_t)(stored >> 8), &chosen) == flan_design_exists(stored & 255));
     }
     /* A choice stored by firmware of fifteen designs, a nibble each, still applies to its own build. */
     for (unsigned design = 0; design < 15; ++design) for (unsigned compiled = 0; compiled < 15; ++compiled) {

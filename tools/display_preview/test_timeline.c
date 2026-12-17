@@ -23,6 +23,8 @@ static void same(struct flan_panorama *a,struct flan_panorama *b,unsigned id,str
   flan_otter_viewport(x,side,x->pet.pair);flan_otter_viewport(y,side,y->pet.pair);
   memset(p,dark?0:255,sizeof p);memset(q,dark?0:255,sizeof q);
   CHECK(flan_otter_draw(x,p,dark,t)&&flan_otter_draw(y,q,dark,t));CHECK(!memcmp(p,q,sizeof p));
+  memset(p,dark?0:255,sizeof p);memset(q,dark?0:255,sizeof q);
+  CHECK(flan_otter_side(x,p,dark,t,NULL,0)&&flan_otter_side(y,q,dark,t,NULL,0));CHECK(!memcmp(p,q,sizeof p));
  }
 }
 static void alley_clock(void){

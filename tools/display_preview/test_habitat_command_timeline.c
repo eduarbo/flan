@@ -6,6 +6,7 @@
 
 static struct flan_display left,right;
 static struct flan_input l,r;
+static unsigned design=FLAN_NUTRIA;
 static unsigned command_packets,latencies,max_first_age;
 static bool wire_equal(struct flan_wire a,struct flan_wire b){
     return a.param1==b.param1&&a.param2==b.param2&&a.position==b.position;
@@ -22,7 +23,7 @@ static unsigned pump(uint32_t now){
 }
 static void boot(void){
     memset(&left,0,sizeof left);memset(&right,0,sizeof right);command_packets=0;
-    l=(struct flan_input){.design=FLAN_NUTRIA,.battery=76,.active=1,.shared=2,.wpm=40,.dark=1};
+    l=(struct flan_input){.design=design,.battery=76,.active=1,.shared=2,.wpm=40,.dark=1};
     r=l;r.side=1;
     for(unsigned now=0;now<=1000;now+=50){
         flan_display_step(&left,&l,now);pump(now);flan_display_step(&right,&r,now);
@@ -100,7 +101,7 @@ static void immutable_retry_and_serial(void){
     assert(left.habitat.command_serial==1&&left.habitat.seq==seq+1&&left.habitat.keys==keys);
     assert(left.scene.art.nutria.pet.event==4);
     assert(flan_display_habitat_peek(&left,1200,&retry));
-    assert((retry.param2&31u)==31u&&((retry.param2>>5)&255u)==2);
+    assert((retry.param2&31u)==31u&&((retry.param2>>5)&255u)==(design==FLAN_TIDES?4u:2u));
     assert(retry.param1!=first.param1&&left.habitat.offered_command_serial==2);
     assert(flan_display_habitat_receive(&right,retry,1200));flan_display_habitat_commit(&left,1200,true);
     assert(left.habitat.command_serial==2&&left.habitat.seq==seq+2&&left.habitat.keys==keys);
@@ -108,7 +109,7 @@ static void immutable_retry_and_serial(void){
 }
 static void command_checkpoint_replay(void){
     boot();uint32_t now=1100;flan_display_step(&left,&l,now);flan_display_step(&right,&r,now);
-    struct flan_habitat_snapshot before={.version=1,.design=FLAN_NUTRIA,.flags=3,.payload_len=48,
+    struct flan_habitat_snapshot before={.version=1,.design=design,.flags=3,.payload_len=48,
         .wall_ms=now,.world_ms=left.phase_ms,.cutoff_seq=left.habitat.seq};
     assert(flan_otter_checkpoint(&left.scene.art.nutria,left.phase_ms,before.payload));
     l.pet_command=1;l.pet_command_serial=1;l.pet_stage=3;
@@ -143,11 +144,14 @@ static void rejected_command_limit(void){
     assert(left.habitat.command_serial==1&&command_packets==1);same(2100);
 }
 int main(void){
-    const unsigned cadence[]={50,125,250};
-    for(unsigned i=0;i<3;++i)for(unsigned j=0;j<3;++j)for(unsigned command=1;command<=2;++command)
-        first_frame(cadence[i],cadence[j],command);
-    snapshots_keep_motion_and_pending_command(false);snapshots_keep_motion_and_pending_command(true);
-    immutable_retry_and_serial();command_checkpoint_replay();rejected_command_limit();
+    const unsigned cadence[]={50,125,250},views[]={FLAN_NUTRIA,FLAN_TIDES};
+    for(unsigned v=0;v<2;++v){
+        design=views[v];
+        for(unsigned i=0;i<3;++i)for(unsigned j=0;j<3;++j)for(unsigned command=1;command<=2;++command)
+            first_frame(cadence[i],cadence[j],command);
+        snapshots_keep_motion_and_pending_command(false);snapshots_keep_motion_and_pending_command(true);
+        immutable_retry_and_serial();command_checkpoint_replay();rejected_command_limit();
+    }
     printf("PASS: %u command first-frame cases; maximum age %ums; snapshots advance; immutable retries; canonical replay. RAM session=%zu display=%zu event=%zu\n",
         latencies,max_first_age,sizeof(struct flan_habitat_session),sizeof(struct flan_display),sizeof(struct flan_habitat_event));
 }

@@ -27,6 +27,8 @@ bool flan_otter_draw(struct flan_otter *,uint8_t *,unsigned dark,uint32_t now);
 /* The same, with the acts of the toss key on the water, by the clock both halves share. */
 struct flan_duo;
 bool flan_otter_scene(struct flan_otter *,uint8_t *,unsigned dark,uint32_t now,const struct flan_duo *duo,uint32_t wall);
+/* The same animal and the same moment seen from the waterline: sky above it, the sea in section below. */
+bool flan_otter_side(struct flan_otter *,uint8_t *,unsigned dark,uint32_t now,const struct flan_duo *duo,uint32_t wall);
 #define FLAN_OTTER_CHECKPOINT_BYTES 48
 bool flan_otter_checkpoint(struct flan_otter *,uint32_t now,uint8_t out[FLAN_OTTER_CHECKPOINT_BYTES]);
 bool flan_otter_import(struct flan_otter *,const uint8_t *,size_t);

@@ -8,6 +8,7 @@
 #include "view.h"
 #define FLAN_V1_RUNTIME 1
 #include "power.h"
+#include "theme.h"
 static bool selected_eco = true, showing;
 static enum flan_supply peer_supply = SUPPLY_CELL;
 bool flan_supply_connected(void) { return true; }
@@ -241,7 +242,7 @@ static void pair_event(void) {
 
 static void scene_event(void) {
     if (now % 3000 == 1) {
-        input.design = now / 3000;
+        input.design = flan_design_exists(now / 3000) ? now / 3000 : FLAN_ORBIT;
         input.dark = !input.dark;
         input.active = 1;
         animate(animation);
@@ -288,7 +289,10 @@ static void catalog(void) {
     input.shared = 1;
     input.game_pair = 1;
     input.show_percent = 1;
+    unsigned count = 0;
     for (unsigned id = 0; id < FLAN_DESIGN_COUNT; ++id) {
+        if (!flan_design_exists(id)) continue;
+        ++count;
         input.design = id;
         input.active = true;
         input.usb = input.side;
@@ -349,8 +353,8 @@ static void catalog(void) {
         assert(d->last_ms == wall && d->previous.keys == input.keys);
         wall += 500;
     }
-    fprintf(stderr, "Panel %d: %d designs, 60 s pause, games, status and first key OK\n",
-            input.side, FLAN_DESIGN_COUNT);
+    fprintf(stderr, "Panel %d: %u designs, 60 s pause, games, status and first key OK\n",
+            input.side, count);
 }
 
 int main(int argc, char **argv) {

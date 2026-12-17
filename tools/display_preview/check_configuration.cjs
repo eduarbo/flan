@@ -17,7 +17,7 @@ const legacy={schema:'flan-firmware-3',keyboard:'flan36',keymap:'classic',left:2
   await profile(page,'classic');await design(page,'left',2);await design(page,'right',9);
   await theme(page,'right','light');await page.waitForFunction(()=>{const d=flanFirmware.displays().rendered;return d&&d.left===2&&d.right===9&&d.dark.left===1&&d.dark.right===0;});
   assert.deepEqual(await current(page),pairs[0]);
-  assert.equal(await page.locator('#left-caption').textContent(),'Luna · oscuro');assert.equal(await page.locator('#right-caption').textContent(),'Nutria · claro');
+  assert.equal(await page.locator('#left-caption').textContent(),'Luna · oscuro');assert.equal(await page.locator('#right-caption').textContent(),'Entre mareas · claro');
   // Thumbnails are live frames of the display being edited, in its theme; the chosen one is the display itself.
   for(const [side,dark,chosen]of [['left',true,2],['right',false,9]]){
    await pick(page,side);
@@ -35,7 +35,7 @@ const legacy={schema:'flan-firmware-3',keyboard:'flan36',keymap:'classic',left:2
   const jsonDownload=page.waitForEvent('download');await page.locator('#export-configuration').click();const downloaded=await jsonDownload;
   const exported=path.join(out,'configuration-export.json');await downloaded.saveAs(exported);assert.deepEqual(JSON.parse(fs.readFileSync(exported,'utf8')),pairs[0]);
   await design(page,'left',1);await theme(page,'left','light');
-  assert.match(await page.locator('#saved-configurations li').textContent(),/Luna y Nutria.*Flan clásico · Luna oscuro \/ Nutria claro/);
+  assert.match(await page.locator('#saved-configurations li').textContent(),/Luna y Nutria.*Flan clásico · Luna oscuro \/ Entre mareas claro/);
   await page.locator('#saved-configurations [data-load="Luna y Nutria"]').click();
   await page.waitForFunction(()=>document.querySelector('#configuration-save-status').textContent==='Configuración cargada.');assert.deepEqual(await current(page),pairs[0]);
   // A saved configuration is removed with a second press in place, not a system dialog.
@@ -87,11 +87,7 @@ const legacy={schema:'flan-firmware-3',keyboard:'flan36',keymap:'classic',left:2
   await before.goto(base+'/configure/');await before.waitForFunction(()=>document.body.dataset.ready==='true');
   assert.deepEqual(await before.evaluate(()=>[flanFirmware.config().left,flanFirmware.config().settings.name]),[{design:2,theme:'light'},'Mi Flan'],'Migrated once; later visits read the new store');
   await old.close();
-  const otters=config('classic',[17,'light'],[18,'dark']);
-  assert.match(await load(page,otters),/importada/);
-  const otterBuild=await generate(page,otters);
-  assert.deepEqual([otterBuild.receipt.halves.left.design,otterBuild.receipt.halves.right.design],[17,18]);
-  jobs.push(otterBuild.submitted.id);
+  for(const retired of [17,18])assert.match(await load(page,config('classic',[retired,'light'],[0,'dark'])),/no es una configuración/);
   assert.deepEqual(errors,[]);await page.close();
   fs.writeFileSync(path.join(out,'configuration-check.json'),JSON.stringify({pass:true,jobs,builds,checks:['Automatic working copy survives reopening','Earlier browser storage and launcher address migrate once','Named save and reload','Strict JSON import/export; versions 1-3 open with one theme on both displays','One theme per display in simulator, thumbnails, UF2 overlays and receipt','Verified downloads and resource budgets','Stale selection hides downloads and the installer','No page-level light/dark switch','Mobile widths','Invalid inputs and foreign origins rejected'],errors},null,2)+'\n');
   console.log('PASS: automatic and named configurations, a compiled theme per display, verified downloads');

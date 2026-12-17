@@ -2,15 +2,15 @@
 #include <assert.h>
 #include <stdio.h>
 
-static const unsigned designs[]={19,20,21,22,23,24,25,29,30,31};
+static const unsigned designs[]={9,19,20,21,22,23,24,25,29,30,31};
 
 struct observed {unsigned imports,events;bool reject_import;unsigned reject_event;struct flan_habitat_snapshot s;struct flan_habitat_event e[128];};
 static bool imported(void *v,const struct flan_habitat_snapshot *s){struct observed *o=v;if(o->reject_import)return false;++o->imports;o->s=*s;return true;}
 static bool input(void *v,struct flan_habitat_event e){struct observed *o=v;if(o->reject_event&&o->events+1==o->reject_event)return false;assert(o->events<128);o->e[o->events++]=e;return true;}
 static struct flan_habitat_snapshot sample(unsigned design,uint32_t seq,uint32_t ms){
     struct flan_habitat_snapshot s={.version=1,.design=(uint8_t)design,.flags=3,.payload_len=(uint8_t)(flan_habitat_size(design)-16),.wall_ms=10000+ms,.world_ms=ms,.cutoff_seq=seq};
-    for(unsigned i=0;i<s.payload_len;++i)s.payload[i]=(uint8_t)(17+i*3);s.payload[0]=1;s.payload[1]=(uint8_t)(design==23?1:flan_habitat_payload_study(design));
-    if(design!=23)s.payload[2]=s.payload[3]=0;return s;
+    for(unsigned i=0;i<s.payload_len;++i)s.payload[i]=(uint8_t)(17+i*3);s.payload[0]=1;s.payload[1]=(uint8_t)(flan_habitat_otter(design)?1:flan_habitat_payload_study(design));
+    if(!flan_habitat_otter(design))s.payload[2]=s.payload[3]=0;return s;
 }
 static enum flan_habitat_result take(struct flan_habitat_rx *r,struct flan_wire w,struct observed *o){return flan_habitat_rx_take(r,w,imported,input,o);}
 static enum flan_habitat_result send_tx(struct flan_habitat_rx *r,const struct flan_habitat_tx *t,struct observed *o){enum flan_habitat_result rc=0;for(unsigned i=0;i<flan_habitat_tx_steps(t);++i){struct flan_wire w;assert(flan_habitat_tx_wire(t,i,&w));rc=take(r,w,o);}return rc;}
@@ -21,11 +21,11 @@ static void word_and_layout(void){
     struct flan_habitat_event e;assert(flan_habitat_event_make(&e,123,25,255,3,true,1));assert(e.word==0x1fff9u);
     assert(!flan_habitat_event_make(&e,0,18,0,0,false,0));assert(!flan_habitat_event_make(&e,0,26,0,0,false,0));assert(!flan_habitat_event_make(&e,0,23,256,0,false,0));assert(!flan_habitat_event_make(&e,0,23,2,4,false,0));assert(!flan_habitat_event_make(&e,0,23,2,1,false,2));
     assert(flan_habitat_event_make(&e,UINT32_MAX,23,183,3,true,1));struct flan_habitat_tx t;assert(flan_habitat_tx_input(&t,127,UINT32_MAX,e));struct flan_wire w;assert(flan_habitat_tx_steps(&t)==1&&flan_habitat_tx_wire(&t,0,&w));assert(w.position==FLAN_HABITAT_INPUT&&w.param1==UINT32_MAX);assert(flan_habitat_design(w.param2)==23&&flan_habitat_wpm(w.param2)==183&&flan_habitat_stage(w.param2)==3&&flan_habitat_active(w.param2)&&flan_habitat_stimulus(w.param2)==1&&flan_habitat_seq(w.param2)==255&&flan_habitat_epoch(w.param2)==127);assert(!flan_habitat_tx_wire(&t,1,&w));assert(!flan_habitat_tx_input(&t,128,0,e));
-    for(unsigned di=0;di<sizeof designs/sizeof *designs;++di){unsigned d=designs[di];struct flan_habitat_snapshot s=sample(d,42,500),out={0};uint8_t raw[64];assert(flan_habitat_encode(raw,&s));assert(flan_habitat_decode(&out,raw,16+s.payload_len));assert(out.cutoff_seq==42&&out.design==d&&!memcmp(out.payload,s.payload,s.payload_len));assert(flan_habitat_tx_snapshot(&t,3,&s));assert(flan_habitat_tx_steps(&t)==(d==23?10u:8u));s.flags|=4;assert(!flan_habitat_tx_snapshot(&t,3,&s));}
+    for(unsigned di=0;di<sizeof designs/sizeof *designs;++di){unsigned d=designs[di];struct flan_habitat_snapshot s=sample(d,42,500),out={0};uint8_t raw[64];assert(flan_habitat_encode(raw,&s));assert(flan_habitat_decode(&out,raw,16+s.payload_len));assert(out.cutoff_seq==42&&out.design==d&&!memcmp(out.payload,s.payload,s.payload_len));assert(flan_habitat_tx_snapshot(&t,3,&s));assert(flan_habitat_tx_steps(&t)==(flan_habitat_otter(d)?10u:8u));s.flags|=4;assert(!flan_habitat_tx_snapshot(&t,3,&s));}
     assert(sizeof(e)==8&&sizeof(struct flan_habitat_snapshot)==64);
 }
 static void all_snapshot_faults(void){
-    const unsigned sizes[]={19,23,29};
+    const unsigned sizes[]={9,19,23,29};
     for(unsigned di=0;di<sizeof sizes/sizeof *sizes;++di){unsigned d=sizes[di];struct flan_habitat_snapshot s=sample(d,10,500);struct flan_habitat_tx tx;assert(flan_habitat_tx_snapshot(&tx,1,&s));unsigned n=flan_habitat_tx_steps(&tx);struct flan_wire packets[10];for(unsigned i=0;i<n;++i)assert(flan_habitat_tx_wire(&tx,i,&packets[i]));
         for(unsigned pi=0;pi<n;++pi)for(unsigned b=0;b<72;++b){struct flan_habitat_rx r={0};struct observed o={0};for(unsigned i=0;i<n;++i){struct flan_wire w=packets[i];if(i==pi){if(b<32)w.param1^=1u<<b;else if(b<64)w.param2^=1u<<(b-32);else w.position^=(uint8_t)(1u<<(b-64));}(void)take(&r,w,&o);}assert(o.imports==0&&o.events==0);flan_habitat_rx_abort(&r);assert(r.resync);}
         for(unsigned missing=0;missing<n;++missing){struct flan_habitat_rx r={0};struct observed o={0};for(unsigned i=0;i<n;++i)if(i!=missing)(void)take(&r,packets[i],&o);assert(!o.imports&&!o.events);flan_habitat_rx_abort(&r);assert(r.resync);}
@@ -89,33 +89,34 @@ static void command_events(void){
     struct flan_habitat_event e;struct flan_wire w;
     assert(!flan_habitat_command_make(NULL,100,1));
     for(unsigned command=0;command<256;++command){
-        bool valid=command==1||command==2;
+        bool valid=command>=1&&command<=4;unsigned otter=command>2?9:23;
         assert(flan_habitat_command_make(&e,501,command)==valid);
         e=(struct flan_habitat_event){501,31u|command<<5};
         memset(&t,0xa5,sizeof t);unchanged=t;
         assert(flan_habitat_tx_input(&t,3,11,e)==valid);
         if(!valid)assert(!memcmp(&t,&unchanged,sizeof t));
-        boot(&r,&o,23,3,10,500);
+        boot(&r,&o,otter,3,10,500);
         w=(struct flan_wire){501,e.word|11u<<17|3u<<25,FLAN_HABITAT_INPUT};
         assert(take(&r,w,&o)==(valid?FLAN_HABITAT_EVENT:FLAN_HABITAT_RESYNC));
         assert(o.events==(unsigned)valid);
         if(!valid)assert(r.last_seq==10);
     }
-    for(unsigned command=1;command<=2;++command){
+    for(unsigned command=1;command<=4;++command){
+        unsigned otter=command>2?9:23;
         assert(flan_habitat_command_make(&e,501,command));
-        assert(flan_habitat_design(e.word)==31&&flan_habitat_event_design(e.word)==23);
+        assert(flan_habitat_design(e.word)==31&&flan_habitat_event_design(e.word)==otter);
         assert(flan_habitat_command(e.word)==command&&flan_habitat_event_valid(e.word));
         assert(flan_habitat_tx_input(&t,3,11,e)&&flan_habitat_tx_steps(&t)==1);
-        boot(&r,&o,23,3,10,500);assert(send_tx(&r,&t,&o)==FLAN_HABITAT_EVENT);
+        boot(&r,&o,otter,3,10,500);assert(send_tx(&r,&t,&o)==FLAN_HABITAT_EVENT);
         assert(o.events==1&&flan_habitat_command(o.e[0].word)==command);
-        assert(copy(&r,3,sample(23,10,500),&o)==FLAN_HABITAT_RESTORED);
+        assert(copy(&r,3,sample(otter,10,500),&o)==FLAN_HABITAT_RESTORED);
         assert(o.events==2&&o.e[0].world_ms==o.e[1].world_ms&&o.e[0].word==o.e[1].word);
-        assert(copy(&r,3,sample(23,10,500),&o)==FLAN_HABITAT_RESTORED&&o.events==3);
+        assert(copy(&r,3,sample(otter,10,500),&o)==FLAN_HABITAT_RESTORED&&o.events==3);
         boot(&r,&o,19,3,10,500);assert(send_tx(&r,&t,&o)==FLAN_HABITAT_RESYNC&&!o.events);
         for(unsigned bit=13;bit<=16;++bit){
             e.word=31u|command<<5|1u<<bit;assert(!flan_habitat_event_valid(e.word));
             assert(!flan_habitat_tx_input(&t,3,11,e));
-            boot(&r,&o,23,3,10,500);
+            boot(&r,&o,otter,3,10,500);
             assert(take(&r,(struct flan_wire){501,e.word|11u<<17|3u<<25,FLAN_HABITAT_INPUT},&o)==FLAN_HABITAT_RESYNC);
             assert(!o.events&&r.last_seq==10);
         }

@@ -14,8 +14,6 @@ static const struct block far_blocks[] = {
  {75,89,88},{79,86,74},{82,83,67},{92,108,96},{111,125,84},{128,144,95}
 };
 static const struct block near_blocks[]={{-8,19,127},{117,144,97}};
-#define ROOF 97
-#define LEDGE 140
 #define CAT_X 8
 
 static int top_of(const struct block *b, int n, int wx) {

@@ -5,14 +5,14 @@ import base64
 import hashlib
 import json
 from pathlib import Path
-from ported import Workers
+from ported import Workers, AVAILABLE
 from render import png, portrait
 from serve import integer
 ROOT=Path(__file__).resolve().parents[2]
 out=ROOT/'build/display-preview'
 workers=Workers();records=[]
 try:
-    for design in (i for i in range(33) if i not in (9,17,18)):
+    for design in AVAILABLE:
         for dark in (0,1):
             state=dict(design=design,battery=76,usb=0,ble=1,profile=0,bonded=1,connected=1,layer=0,
                        link=1,wpm=50,dark=dark,active=1,keys=0,paw=0,now=0,shared=1)

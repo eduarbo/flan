@@ -32,7 +32,7 @@ let designSearch='',pairVisible=true;
 // Outside the comparison the pair is one firmware pair that changes design as the keyboard does,
 // so state the firmware keeps across designs, such as Life's world, survives a change.
 const visibleDesigns=()=>comparing()?comparison.visibleIds():null;
-// The previews loop on sample typing, as on the Demo wall; in Probar your own keys drive them.
+// The previews loop on sample typing, as in the comparison; in Probar your own keys drive them.
 // With reduced motion they only answer to keys and rest after the configured time.
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,sampleWpm=Array(10).fill(50);
 const looping=()=>!still&&preview!=='rest'&&(comparing()?comparison.running():keys.inspect().mode!=='test');
@@ -43,8 +43,7 @@ const toggled={left:false,right:false};
 const theme=side=>(chosen(side).theme==='dark')!==toggled[side]?'dark':'light';
 // The same for the design key: how many designs ahead of the saved one each display is, while testing.
 const advanced={left:0,right:0};
-const firmwareEntries=activeEntries.filter(e=>e.source==='firmware');
-const cycle=side=>store.state[side].favorites?.map(reviewId)||firmwareEntries.map(e=>e.id);
+const cycle=side=>store.state[side].favorites?.map(reviewId)||activeEntries.map(e=>e.id);
 const design=side=>{const list=cycle(side),i=Math.max(0,list.indexOf(reviewId(store.state[side].design)));return trial[side]?.design??list[((i+advanced[side])%list.length+list.length)%list.length];};
 // The power-off key turns the halves off in turn; here that only blanks their displays.
 const off={left:false,right:false};
@@ -152,18 +151,18 @@ function snapshot(s){
 }
 
 // One catalog sets the initial design and the designs available to its shortcut.
-$('designs').append(...activeEntries.map(({name,id,source})=>{
+$('designs').append(...activeEntries.map(({name,id})=>{
   const row=document.createElement('div'),button=document.createElement('button'),label=document.createElement('span');
   row.className='design-choice';row.dataset.entry=id;button.type='button';button.dataset.design=id;label.textContent=name;button.append(label);row.append(button);
   const pair=document.createElement('span');pair.className='design-preview';
   for(const side of sides){const img=document.createElement('img');img.width=68;img.height=160;img.loading='lazy';img.decoding='async';img.dataset.side=side;img.alt=tr(name+', pantalla '+sideName[side].toLowerCase(),name+', '+sideName[side].toLowerCase()+' display');pair.append(img);}
   button.append(pair);
-  if(source==='firmware'){const input=document.createElement('input');input.type='checkbox';input.dataset.favorite=id;input.setAttribute('aria-label',tr('Incluir '+name+' en anterior / siguiente','Include '+name+' in previous / next'));input.title=tr('Incluir en anterior / siguiente','Include in previous / next');
-    input.onchange=()=>{for(const side of editing==='both'?sides:[editing]){const f=new Set(cycle(side));if(input.checked)f.add(id);else f.delete(id);f.add(reviewId(store.state[side].design));store.setDisplay(side,{favorites:[...f].map(nativeId).sort((a,b)=>a-b)});}};row.append(input);}
+  const input=document.createElement('input');input.type='checkbox';input.dataset.favorite=id;input.setAttribute('aria-label',tr('Incluir '+name+' en anterior / siguiente','Include '+name+' in previous / next'));input.title=tr('Incluir en anterior / siguiente','Include in previous / next');
+  input.onchange=()=>{for(const side of editing==='both'?sides:[editing]){const f=new Set(cycle(side));if(input.checked)f.add(id);else f.delete(id);f.add(reviewId(store.state[side].design));store.setDisplay(side,{favorites:[...f].map(nativeId).sort((a,b)=>a-b)});}};row.append(input);
   return row;
 }));
 function pageDesigns(){
-  const shown=new Set(activeEntries.filter(e=>matches(e,'all',designSearch)).map(e=>e.id));
+  const shown=new Set(activeEntries.filter(e=>matches(e,designSearch)).map(e=>e.id));
   $('design-hint').hidden=!shown.size;
   $('design-status').textContent=shown.size?'':tr('Ningún diseño coincide con tu búsqueda.','No designs match your search.');
   for(const button of $('designs').children){const id=Number(button.dataset.entry);button.hidden=!shown.has(id);
@@ -177,11 +176,7 @@ visibility.observe(document.querySelector('.screen-pair'));
 pageDesigns();
 function chooseDesign(id,targets=editing==='both'?sides:[editing]){
   if(!available(id))return;
-  if(entries[id].single&&targets.length===2)targets=['left'];
-  for(const side of targets){
-    if(nativeId(id)!==null){trial[side]=null;store.setDisplay(side,{design:nativeId(id)});}
-    else trial[side]={...chosen(side),design:id};
-  }
+  for(const side of targets){trial[side]=null;store.setDisplay(side,{design:nativeId(id)});}
   const url=new URL(location.href);for(const side of targets)url.searchParams.set(side,id);history.replaceState(null,'',url);
   displays();firmware?.changed();ported?.draw();
 }
@@ -196,10 +191,9 @@ $('display-theme').addEventListener('click',event=>{
 });
 function leaveTrial(){trial.left=trial.right=null;const url=new URL(location.href);for(const key of ['left','right','leftTheme','rightTheme'])url.searchParams.delete(key);history.replaceState(null,'',url);displays();firmware?.changed();ported?.draw();}
 $('restore-firmware-preview').onclick=leaveTrial;
-// A previewed pair becomes the configuration's, with its themes, when every previewed design is in the firmware.
-const keepable=()=>isTrial()&&sides.every(side=>!trial[side]||nativeId(trial[side].design)!==null);
+// A previewed pair becomes the configuration's, with its themes.
 function keepTrial(){
-  if(!keepable())return;
+  if(!isTrial())return;
   for(const side of sides)if(trial[side]){const {design,theme}=trial[side];trial[side]=null;store.setDisplay(side,{design:nativeId(design),theme});}
   leaveTrial();
 }
@@ -214,8 +208,7 @@ function workMode(compare){
   window.scrollTo({top:0,behavior:'instant'});comparison.fit();ported?.draw();
 }
 comparison=createComparison({changed:()=>ported?.draw(),openDesign:(id,theme)=>{
-  const targets=entries[id].single?['left']:sides;
-  for(const side of targets)trial[side]={...chosen(side),design:id,theme};
+  for(const side of sides)trial[side]={...chosen(side),design:id,theme};
   const url=new URL(location.href);for(const side of sides){url.searchParams.set(side,design(side));url.searchParams.set(side+'Theme',chosen(side).theme);}history.replaceState(null,'',url);
   displays();firmware?.changed();
   workMode(false);topHeight();stepTarget('displays').scrollIntoView({block:'start'});
@@ -232,7 +225,7 @@ for(const pick of document.querySelectorAll('[data-pick]'))pick.addEventListener
 // Listo ends the displays step: back to the step its display was chosen from, otherwise on to Ajustes.
 // While a preview is shown it asks first whether to keep it.
 $('displays-done').onclick=()=>{
-  if(isTrial()){if(keepable())keepTrial();else leaveTrial();return;}
+  if(isTrial()){keepTrial();return;}
   const next=returnStep||'settings';returnStep=null;
   stepTarget(next).scrollIntoView({block:'start',behavior:'instant'});steps.find(b=>b.dataset.jump===next).focus({preventScroll:true});
 };
@@ -264,16 +257,16 @@ function displays(){
 }
 // What is kept: the working configuration saves itself in this browser at each change; a preview is not kept until chosen.
 function saveState(){
-  const state=isTrial()?'trial':store.saved?'saved':'error',keep=keepable();
+  const state=isTrial()?'trial':store.saved?'saved':'error',keep=state==='trial';
   const [long,short]={trial:[tr('Vista previa sin guardar','Unsaved preview'),tr('Sin guardar','Not saved')],saved:[tr('Guardado en este navegador','Saved in this browser'),tr('Guardado','Saved')],error:[tr('No se pudo guardar en este navegador','Could not save in this browser'),tr('Sin guardar','Not saved')]}[state];
   const node=$('save-state');node.dataset.state=state;node.querySelector('.long').textContent=long;node.querySelector('.short').textContent=short;node.title=long;
   $('open-saves').title=state==='trial'?tr('Elegir: esta vista previa o tu configuración','Choose: this preview or your configuration'):tr('Copias con nombre, exportar o importar','Named copies, export or import');
   $('keep-trial').hidden=!keep;
-  $('trial-note').textContent=keep?tr('Tu configuración guardada sigue intacta hasta que uses estos diseños.','Your saved configuration stays intact until you use these designs.'):tr('Puedes ver este diseño aquí; para instalar, vuelve a tu configuración.','You can view this design here; to install, go back to your configuration.');
+  $('trial-note').textContent=tr('Tu configuración guardada sigue intacta hasta que uses estos diseños.','Your saved configuration stays intact until you use these designs.');
   $('displays-saved').textContent=state==='error'?long:'';
   $('displays-saved').classList.toggle('error',state==='error');
-  $('displays-done').textContent=state!=='trial'?tr('Listo','Done'):keep?tr('Usar estos diseños','Use these designs'):tr('Volver a mi configuración','Back to my configuration');
-  $('displays-discard').hidden=!(state==='trial'&&keep);
+  $('displays-done').textContent=keep?tr('Usar estos diseños','Use these designs'):tr('Listo','Done');
+  $('displays-discard').hidden=!keep;
   if($('saved-options').open)fillSaves();
 }
 // One line under the displays: off wins over the firmware's own activity state.
@@ -336,18 +329,17 @@ $('setting-boot').addEventListener('click',async event=>{const b=event.target.cl
 // designs to keep: the preview's or the configuration's.
 const saves=$('saved-options'),finePointer=matchMedia('(pointer: fine)');let savesFrom=null,pressedOutside=false;
 function fillSaves(){
-  const preview=isTrial(),keep=keepable();
+  const preview=isTrial();
   $('saves-intro').textContent=!preview?tr('Tus cambios ya se guardan solos en este navegador. Guarda una copia con nombre para volver a ella después, o exporta el JSON.','Your changes already save themselves in this browser. Save a named copy to come back to it later, or export the JSON.')
-    :keep?tr('Estás viendo una vista previa: úsala en tu configuración o vuelve a la tuya. Después puedes guardar una copia con nombre.','You are viewing a preview: use it in your configuration or go back to yours. Then you can save a named copy.')
-    :tr('Vuelve a tu configuración para guardar una copia.','Go back to your configuration to save a copy.');
-  $('saves-trial').hidden=!preview;$('saves-keep').hidden=!keep;
+    :tr('Estás viendo una vista previa: úsala en tu configuración o vuelve a la tuya. Después puedes guardar una copia con nombre.','You are viewing a preview: use it in your configuration or go back to yours. Then you can save a named copy.');
+  $('saves-trial').hidden=!preview;$('saves-keep').hidden=!preview;
 }
 // The name field takes the focus only where typing does not raise a keyboard over the sheet.
 const focusName=()=>(finePointer.matches&&!$('configuration-name').disabled?$('configuration-name'):$('saves-done')).focus();
 function openSaves(){
   savesFrom=document.activeElement;fillSaves();
   if(!saves.open)saves.showModal();
-  if(isTrial())$(keepable()?'saves-keep':'saves-leave').focus();else if(finePointer.matches&&!$('configuration-name').disabled)$('configuration-name').focus();
+  if(isTrial())$('saves-keep').focus();else if(finePointer.matches&&!$('configuration-name').disabled)$('configuration-name').focus();
 }
 for(const [id,choose] of [['saves-keep',keepTrial],['saves-leave',leaveTrial]])$(id).onclick=()=>{choose();focusName();};
 $('open-saves').onclick=openSaves;

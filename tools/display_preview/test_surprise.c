@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The toss key (duo.h): both halves choose the same act, every design answers with one of its own,
  * it grows out of the scene and leaves it as it was, and a pet plays its part without a jump. */
+#include "theme.h"
 #include "render.h"
 #include "scenes.h"
 #include "drawing.h"
@@ -23,7 +24,7 @@ static bool same(const struct flan_act *a,const struct flan_act *b){
 /* Presses at every rhythm, through the radio packet and the clock wrap. */
 static void choice(void){
     unsigned voids=0,presses=0;
-    for(unsigned design=0;design<FLAN_DESIGN_COUNT;++design){
+    for(unsigned design=0;design<FLAN_DESIGN_COUNT;++design)if(flan_design_exists(design)){
         struct flan_duo left={0},right={0};
         struct flan_sync m={.ms=UINT32_MAX-400000u,.peer_design=design};
         struct flan_link link={design,design,design};
@@ -53,11 +54,11 @@ static void choice(void){
         assert(seen==(1u<<kinds)-1);
     }
     assert(voids*100/presses>=10&&voids*100/presses<=25);
-    printf("PASS: 400 presses in each of %u designs agree on both halves; %u%% of them the Void\n",FLAN_DESIGN_COUNT,voids*100/presses);
+    printf("PASS: 400 presses in each of %u designs agree on both halves; %u%% of them the Void\n",(unsigned)__builtin_popcountll(FLAN_ACTIVE_DESIGNS),voids*100/presses);
 }
 /* A burst of presses fills the four places at most, and a missed message never splits the halves. */
 static void bursts(void){
-    for(unsigned design=0;design<FLAN_DESIGN_COUNT;++design)for(unsigned gap=60;gap<4000;gap=gap*3/2){
+    for(unsigned design=0;design<FLAN_DESIGN_COUNT;++design)if(flan_design_exists(design))for(unsigned gap=60;gap<4000;gap=gap*3/2){
         struct flan_duo left={0},right={0};struct flan_sync m={.ms=UINT32_MAX-9000u};
         flan_duo_apply(&left,&m,design);flan_duo_apply(&right,&m,design);
         for(unsigned i=1;i<40;++i){
@@ -140,7 +141,7 @@ static void answers(void){
 }
 /* The Void grows from nothing in one piece, takes a good part of the picture and gives it back. */
 static void voids(void){
-    for(unsigned design=0;design<FLAN_DESIGN_COUNT;++design)if(!game(design))for(int dark=0;dark<2;++dark){
+    for(unsigned design=0;design<FLAN_DESIGN_COUNT;++design)if(flan_design_exists(design)&&!game(design))for(int dark=0;dark<2;++dark){
         struct flan_input s={.design=design,.battery=76,.active=1,.dark=dark,.link=1,.shared=2,.sync={.peer_design=design}};
         unsigned most=0;
         for(unsigned seed=0;seed<128;seed+=9){

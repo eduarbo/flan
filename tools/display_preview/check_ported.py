@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 from motion_review import check_actions
-from ported import Workers
+from ported import Workers, AVAILABLE
 from serve import integer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,11 +64,11 @@ from firmware_inputs import verify_attestation
 #     Right linked flash 305,796 vs 303,292; RAM unchanged at 48,068.
 #   causal Ramiel combat and Pinball targets/orbit/combos vs a58aa3e                         +2,852
 #     Left +2,872/right +2,852 flash; RAM unchanged. Integer clocks, fixed-step physics,
-#     no allocation or extra radio traffic. Browser-only studies/games are not in this budget.
+#     no allocation or extra radio traffic.
 #   scrolling Tokyo-3 combat, mesh-derived shadows and depth-correct cross, independent paws,
 #   connected contour cells and ambient clock; net linked flash vs c084baa                 +4,936
 #     Left +4,228/right +4,936 flash; RAM remains 64,880/48,068. Depth bands reuse
-#     the existing mesh blend buffer; no new heap or radio payload. Study atlases are separate.
+#     the existing mesh blend buffer; no new heap or radio payload.
 # Ten native ports, original atlases and bounded split protocols: measured right delta
 # 115,700 B on 2026-12-02; a 116,000 B ceiling. RAM remains below the stock widgets.
 # Native art/animation revision vs 6af5267: +8,952 B left / +8,876 B right.
@@ -200,7 +200,12 @@ from firmware_inputs import verify_attestation
 # visitors, their relays and their atlas are gone.
 # Flash 572,824 / 525,200 (+34,356 / +34,192), RAM 65,888 / 49,020 (+16).
 # Right delta 262,660 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 262_936
+# 2026-12-16. Entre mareas, the Nutria from the waterline, takes the number of
+# the first of the three discarded otters. Those otters, their art and the code
+# only they used are gone.
+# Flash 576,344 / 528,752 (+3,520 / +3,552), RAM 65,880 / 49,012 (-8).
+# Right delta 266,212 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 266_488
 
 
 def resources(path, nm):
@@ -246,7 +251,7 @@ def main():
     perf = {side: [] for side in ('left', 'right')}
     snapshots = []
     try:
-        for design in range(33):
+        for design in AVAILABLE:
             for dark in (0, 1):
                 s = dict(design=design, battery=80, usb=0, ble=1, profile=0, bonded=1, connected=1, layer=0,
                          link=1, wpm=60, dark=dark, active=1, keys=0, paw=0, now=0)
@@ -312,7 +317,7 @@ def main():
         'checks': ['identical renderer/view/art sources and attested configuration in host and ARM builds',
                    'pixel parity through original LVGL/Zephyr callbacks', 'idle ambient clocks keep moving; Life evolves slowly, Pinball coasts/attracts, waiting games demonstrate themselves and sand drains; low battery stops redraw/transfer',
                    'animation cap 8 fps battery / <=15 fps USB; Life <=5 fps', 'no steady animation allocations',
-                   '33 native slots (30 active designs), both halves and themes, four layers, five profiles, 0/60/100/150/255 WPM', 'flash within documented feature allowance; no RAM regression'],
+                   '31 native designs, both halves and themes, four layers, five profiles, 0/60/100/150/255 WPM', 'flash within documented feature allowance; no RAM regression'],
         'limits': 'Host times are not MCU timings. No physical battery, input latency, LCD or radio measurements.'}
     (out / 'ported-check.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))

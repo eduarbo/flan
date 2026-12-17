@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// What each key shows for one simulation snapshot; Firmware and Demo draw the same map.
+// What each key shows for one simulation snapshot.
 import {keymap,toCore} from './keymap.js';
 import {customLegend,layerLabel} from './customize.js';
 import {qmkLegend} from './eduarbo.js';
@@ -10,7 +10,6 @@ const pretty={SPACE:tr('Espacio','Space'),ENTER:'Enter',BSPC:'⌫',LSHFT:'Shift'
 const shifted={'1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')','−':'_','=':'+','[':'{',']':'}','\\':'|','/':'?',';':':',"'":'"','`':'~',',':'<','.':'>'};
 // As the configuration names them (withLayers in customize.js); the layout's own names otherwise.
 export const layerNames=()=>keymap.layers.map((l,i)=>layerLabel(l.title||(keymap.id==='eduarbo'?l.name:classicLayers[i])||'Capa '+i));
-export const layerName=snapshot=>snapshot.layerLabel?layerLabel(snapshot.layerLabel):layerNames()[snapshot.layer];
 export function legend(binding,layer){
   if(binding.custom?.type==='layertap')return {tap:legend({behavior:'kp',args:[binding.custom.key]},layer).tap,hold:layerNames()[binding.custom.layer]||tr('Capa ','Layer ')+binding.custom.layer};
   if(binding.custom?.type==='layer')return {tap:layerNames()[binding.custom.layer]||tr('Capa ','Layer ')+binding.custom.layer,hold:binding.custom.mode==='hold'?tr('Mantener','Hold'):tr('Alternar','Toggle')};

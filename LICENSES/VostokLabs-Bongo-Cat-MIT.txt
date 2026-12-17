@@ -1,5 +1,5 @@
 Bongo Cat sprites: VostokLabs / Bongo Cat Monitor, https://github.com/vostoklabs/bongo_cat_monitor
-commit 104701e111b203fcbfa904f8b6d2f52db8864ff6, vendored unchanged in design/proposals/display-bongo-reference/vendor/vostoklabs/LICENSE.txt
+commit 104701e111b203fcbfa904f8b6d2f52db8864ff6, vendored unchanged in design/display-art/vendor/vostoklabs/LICENSE.txt
 
 MIT License
 

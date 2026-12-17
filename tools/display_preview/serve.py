@@ -11,7 +11,7 @@ import subprocess
 import signal
 import re
 from urllib.parse import unquote, urlsplit
-from ported import Workers
+from ported import Workers, AVAILABLE
 from firmware_jobs import BuildJobs, BusyError
 from flash_device import Flasher
 
@@ -79,9 +79,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/health':
             return self.respond(200, b'{"status":"ready","engine":"native-zmk-lvgl"}', 'application/json')
         files = {'/': BUILD / 'live/index.html', '/demo.html': BUILD / 'live/demo.html',
-                 '/app.js': BUILD / 'live/app.js', '/configure.js': BUILD / 'live/configure.js',
+                 '/configure.js': BUILD / 'live/configure.js',
                  '/wasm-worker.js': BUILD / 'live/wasm-worker.js',
-                 **{'/' + name: HERE / 'live' / name for name in ('style.css', 'site.css', 'configure.css')},
+                 **{'/' + name: HERE / 'live' / name for name in ('site.css', 'configure.css')},
                  '/favicon.ico': ROOT / 'docs/favicon.ico',
                  '/assets/Fraunces.woff2': ROOT / 'docs/assets/fonts/Fraunces-latin.woff2'}
         files.update({'/wasm/' + name: BUILD / 'wasm' / name for name in
@@ -89,12 +89,7 @@ class Handler(BaseHTTPRequestHandler):
         files.update({'/wasm/keymap-eduarbo.' + ext: BUILD / 'wasm' / ('keymap-eduarbo.' + ext) for ext in ('mjs', 'wasm')})
         files.update({'/assets/fonts/' + font: ROOT / 'docs/assets/fonts' / font for font in ('Fraunces-latin.woff2', 'Inter-latin.woff2', 'JetBrainsMono-latin.woff2')})
         files.update({f'/previews/{design}-{side}-{theme}.png': BUILD / f'ported-{design}-{side}-{theme}.png'
-                      for design in range(33) if design not in (9,17,18) for side in ('left', 'right') for theme in ('light', 'dark')})
-        assets = json.loads((BUILD / 'live/assets.json').read_text())
-        files.update({'/assets/' + name: ROOT / 'docs/assets' / name for name in assets.values()})
-        companions = json.loads((BUILD / 'live/companion-assets.json').read_text())
-        files.update({url: ROOT / 'build/display-concepts/characters' / name
-                      for url, name in companions.items()})
+                      for design in AVAILABLE for side in ('left', 'right') for theme in ('light', 'dark')})
         target = files.get(path)
         if not target or not target.is_file():
             return self.respond(404, b'Not found', 'text/plain')
@@ -150,7 +145,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args()
-    for file in (BUILD / 'left/preview', BUILD / 'right/preview', BUILD / 'live/app.js', BUILD / 'live/configure.js'):
+    for file in (BUILD / 'left/preview', BUILD / 'right/preview', BUILD / 'live/configure.js'):
         if not file.is_file():
             parser.error(f'Missing build: {file}')
     server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)

@@ -2,7 +2,6 @@
 // Scripted visual behavior, driven by the attested keymap. No host HID actions.
 import {LayerLock} from './layer-lock.js';
 import {customizeProfile,actions,powerHoldMs,bootHoldMs} from './customize.js';
-import {eduarboScenarios} from './eduarbo.js';
 import {tr} from './i18n.js';
 export const profiles=__PREVIEW_PROFILES__;
 // Each size's keys where they sit, and what its added keys do in each layout (keymap-sizes.json from export_keymap.py).
@@ -34,7 +33,7 @@ export const toCore=position=>keymap.coreOf?keymap.coreOf[position]:position;
 export function selectKeymap(id,config){if(!profiles[id])throw Error(tr('Perfil desconocido','Unknown profile'));base=sizedProfile(id,config?.keyboard);keymap=customizeProfile(base,config);return keymap;}
 const modifiers=new Set(['LCTRL','RCTRL','LSHFT','RSHFT','LGUI','RGUI','LALT','RALT']);
 const shifted=new Set(['EXCL','AT','HASH','DLLR','PRCNT','CARET','AMPS','STAR','LPAR','RPAR','LBRC','RBRC','UNDER','PLUS','PIPE','TILDE','DQT']);
-export const modifierBits={LCTRL:1,LSHFT:2,LALT:4,LGUI:8,RCTRL:16,RSHFT:32,RALT:64,RGUI:128};
+const modifierBits={LCTRL:1,LSHFT:2,LALT:4,LGUI:8,RCTRL:16,RSHFT:32,RALT:64,RGUI:128};
 export const keyId=i=>keymap.keys[i].side+':'+keymap.keys[i].ref;
 export function findKey(layer,behavior,...args){
   const i=(base?.id===keymap.id?base:profiles[keymap.id]||keymap).layers[layer].bindings.findIndex(b=>b.behavior===behavior&&b.args.join(' ')==args.join(' '));
@@ -139,25 +138,4 @@ export function browserBinding(code){
   const special={Space:['mt','LSHFT','SPACE'],Enter:['mt','RSHFT','ENTER'],Backspace:['mt','LGUI','BSPC'],Escape:['mt','LCTRL','ESC'],Digit1:['mo','1'],Digit2:['mo','2'],Semicolon:['kp','SEMI'],Comma:['kp','COMMA'],Period:['kp','DOT'],Slash:['kp','FSLH']};
   const args=special[code]||(/^Key[A-Z]$/.test(code)?['kp',code.slice(3)]:null);
   return args?{position:findKey(0,...args)}:null;
-}
-
-export function scenarios(){
-  if(keymap.id==='eduarbo')return eduarboScenarios();
-  const base=(behavior,...args)=>findKey(0,behavior,...args),number=base('mo','1'),symbol=base('mo','2'),settings=findKey(2,'mo','3');
-  const result={};let steps;
-  const wait=ms=>steps.push({type:'wait',ms}),caption=text=>steps.push({type:'caption',text});
-  const down=key=>steps.push({type:'down',key}),up=key=>steps.push({type:'up',key});
-  const tap=(key,label)=>{if(label)caption(label);down(key);wait(125);up(key);wait(210);};
-  const kp=(layer,code)=>tap(findKey(layer,'kp',code));
-  const hold=key=>{down(key);wait(340);};const release=key=>{up(key);wait(250);};
-  const enterSettings=()=>{hold(symbol);hold(settings);};const exitSettings=()=>{release(settings);release(symbol);};
-  const create=(id,title,build)=>{steps=[];caption(title);build();wait(750);result[id]={title,steps};};
-  create('typing',tr('Escritura · ambas mitades','Typing · both halves'),()=>{for(const c of 'FLAN')kp(0,c);tap(base('mt','LSHFT','SPACE'));for(const c of 'KEYBOARD')kp(0,c);tap(base('mt','RSHFT','ENTER'));});
-  create('numbers',tr('Números, navegación y F1–F10','Numbers, navigation and F1–F10'),()=>{caption(tr('Mantén el pulgar de Números → capa 1','Hold the Numbers thumb → layer 1'));hold(number);for(const c of ['N1','N2','N3','N4','N5','N6','N7','N8','N9','N0'])kp(1,c);caption(tr('Navegación: Home, flechas, End y páginas','Navigation: Home, arrows, End and pages'));for(const c of ['HOME','UP','LEFT','DOWN','RIGHT','END','PG_UP','PG_DN'])kp(1,c);caption(tr('Teclas de función','Function keys'));kp(1,'F1');kp(1,'F10');release(number);});
-  create('symbols',tr('Símbolos, volumen y F11/F12','Symbols, volume and F11/F12'),()=>{caption(tr('Mantén el pulgar de Símbolos → capa 2','Hold the Symbols thumb → layer 2'));hold(symbol);for(const c of ['LBRC','EXCL','AT','HASH','EQUAL','PLUS','RBRC'])kp(2,c);caption(tr('Volumen: el control afecta solo a la demo','Volume: the control only affects the demo'));kp(2,'C_VOL_DN');kp(2,'C_VOL_DN');kp(2,'C_VOL_UP');kp(2,'F11');kp(2,'F12');release(symbol);});
-  create('holdtap',tr('Tocar y mantener · modificadores','Tap and hold · modifiers'),()=>{caption(tr('Ctrl/Esc: toque corto → Escape','Ctrl/Esc: short tap → Escape'));tap(base('mt','LCTRL','ESC'));caption(tr('Shift/Espacio: mantener → mayúsculas','Shift/Space: hold → capitals'));hold(base('mt','LSHFT','SPACE'));for(const c of 'FLAN')kp(0,c);release(base('mt','LSHFT','SPACE'));caption(tr('El mismo pulgar, tocado → espacio','The same thumb, tapped → space'));tap(base('mt','LSHFT','SPACE'));caption(tr('Ctrl + C: atajo simulado, sin tocar el portapapeles','Ctrl + C: a simulated shortcut, the clipboard is left alone'));hold(base('mt','LCTRL','ESC'));kp(0,'C');release(base('mt','LCTRL','ESC'));caption(tr('Shift/Enter: toque → salto de línea','Shift/Enter: tap → new line'));tap(base('mt','RSHFT','ENTER'));caption(tr('GUI/Backspace: toque → borrar','GUI/Backspace: tap → delete'));tap(base('mt','LGUI','BSPC'));caption(tr('GUI + L: solo se representa el atajo','GUI + L: the shortcut is only shown'));hold(base('mt','LGUI','BSPC'));kp(0,'L');release(base('mt','LGUI','BSPC'));});
-  create('settings',tr('Perfiles Bluetooth y salida USB','Bluetooth profiles and USB output'),()=>{caption(tr('Símbolos + pulgar izquierdo → capa 3','Symbols + left thumb → layer 3'));enterSettings();for(let p=0;p<5;p++){caption(tr(`Seleccionar perfil ${p+1}`,`Select profile ${p+1}`));tap(findKey(3,'bt','BT_SEL',String(p)));wait(350);}caption(tr('Borrar el emparejamiento simulado del perfil 2','Clear the simulated pairing of profile 2'));tap(findKey(3,'bt','BT_SEL','1'));tap(findKey(3,'bt','BT_CLR'));steps.push({type:'external',values:{'left-usb':true},text:tr('Evento externo: USB conectado','External event: USB connected')});caption(tr('Seleccionar salida USB desde el keymap','Select USB output from the keymap'));tap(findKey(3,'out','OUT_USB'));wait(800);caption(tr('Volver a Bluetooth y al perfil 1','Back to Bluetooth and profile 1'));tap(findKey(3,'out','OUT_BLE'));tap(findKey(3,'bt','BT_SEL','0'));exitSettings();});
-  create('power',tr('Batería, carga y enlace entre mitades','Battery, charging and the link between halves'),()=>{steps.push({type:'external',values:{'left-battery':8,'right-battery':5,'left-usb':false,'right-usb':false},text:tr('Evento externo: batería baja; no se pulsa una tecla','External event: low battery; no key is pressed')});wait(1500);steps.push({type:'external',values:{link:0},text:tr('Evento externo: se pierde el enlace de la derecha','External event: the right half loses its link')});wait(1500);steps.push({type:'external',values:{'left-usb':true,'right-usb':true,link:1},text:tr('USB alimenta ambas mitades; enlace recuperado','USB powers both halves; link restored')});wait(1500);});
-  create('system',tr('Bootloader y reinicio · solo demostración','Bootloader and reset · demo only'),()=>{caption(tr('La acción de sistema se representa, no se ejecuta','The system action is shown, not run'));enterSettings();caption(tr('Boot: mantenida 2 s, esa mitad entra en modo de arranque','Boot: held 2 s, that half enters its bootloader'));const boot=findKey(3,'bth','0','0');down(boot);wait(bootHoldMs+200);up(boot);wait(1000);tap(findKey(3,'sys_reset'));exitSettings();});
-  result.all={title:tr('Recorrido completo','Full tour'),steps:Object.values(result).flatMap(s=>[{type:'section',text:s.title},...s.steps])};return result;
 }

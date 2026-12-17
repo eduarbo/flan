@@ -10,13 +10,13 @@
 #define FLAN_HABITAT_BEGIN 0xf5u
 #define FLAN_HABITAT_END 0xf6u
 #define FLAN_HABITAT_INPUT 0xf7u
-#define FLAN_HABITAT_VERSION 1u
 #define FLAN_HABITAT_RUNNING 1u
 #define FLAN_HABITAT_PAIR 2u
-#define FLAN_HABITAT_FIFO 16u
-#define FLAN_HABITAT_BYTES 64u
-/* Nutria command in bits 5..12: 1 care, 2 dive; bits 13..16 must be zero.
- * Reserved design tag; old receivers reject it instead of treating it as input. */
+/* Otter command in bits 5..12: 1 care, 2 dive, and the same plus 2 for the view from the
+ * waterline; bits 13..16 must be zero. Reserved design tag; old receivers reject it
+ * instead of treating it as input. */
+#define FLAN_HABITAT_NUTRIA 23u
+#define FLAN_HABITAT_TIDES 9u
 #define FLAN_HABITAT_COMMAND_TAG 31u
 
 /* Serial comparisons require fewer than 2^31 outstanding values. */
@@ -30,7 +30,8 @@ struct flan_habitat_snapshot {
 };
 _Static_assert(sizeof(struct flan_habitat_event)==8,"event FIFO contract");
 _Static_assert(sizeof(struct flan_habitat_snapshot)==64,"snapshot RAM contract");
-static inline bool flan_habitat_design_valid(unsigned design){return (design>=19&&design<=25)||design==29||design==30||design==31;}
+static inline bool flan_habitat_otter(unsigned design){return design==FLAN_HABITAT_NUTRIA||design==FLAN_HABITAT_TIDES;}
+static inline bool flan_habitat_design_valid(unsigned design){return (design>=19&&design<=25)||design==29||design==30||design==31||design==FLAN_HABITAT_TIDES;}
 /* Input 31 is already Nutria's command. Use unused input 18 for the
  * Mexican alley. Snapshots keep the real catalog id, including 31. */
 static inline unsigned flan_habitat_tag(unsigned id){return id==31?18:id;}
@@ -39,19 +40,20 @@ static inline unsigned flan_habitat_wpm(uint32_t word){return word>>5&255u;}
 static inline unsigned flan_habitat_stage(uint32_t word){return word>>13&3u;}
 static inline bool flan_habitat_active(uint32_t word){return (word>>15&1u)!=0;}
 static inline unsigned flan_habitat_stimulus(uint32_t word){return word>>16&1u;}
-static inline unsigned flan_habitat_hits(uint32_t word){return flan_habitat_stimulus(word);}
 static inline unsigned flan_habitat_seq(uint32_t word){return word>>17&255u;}
 static inline unsigned flan_habitat_epoch(uint32_t word){return word>>25&127u;}
 static inline unsigned flan_habitat_command(uint32_t word){return flan_habitat_design(word)==FLAN_HABITAT_COMMAND_TAG?flan_habitat_wpm(word):0;}
-static inline unsigned flan_habitat_event_design(uint32_t word){return flan_habitat_design(word)==FLAN_HABITAT_COMMAND_TAG?23u:flan_habitat_design(word)==18?31u:flan_habitat_design(word);}
+/* 1 care, 2 dive, in either view. */
+static inline unsigned flan_habitat_action(unsigned command){return command>2?command-2:command;}
+static inline unsigned flan_habitat_event_design(uint32_t word){return flan_habitat_design(word)==FLAN_HABITAT_COMMAND_TAG?(flan_habitat_wpm(word)>2?FLAN_HABITAT_TIDES:FLAN_HABITAT_NUTRIA):flan_habitat_design(word)==18?31u:flan_habitat_design(word);}
 static inline bool flan_habitat_event_valid(uint32_t word){
     unsigned design=flan_habitat_design(word),command=flan_habitat_command(word);
-    if(design==FLAN_HABITAT_COMMAND_TAG)return (command==1||command==2)&&
+    if(design==FLAN_HABITAT_COMMAND_TAG)return command>=1&&command<=4&&
         (word&0x1ffffu)==(FLAN_HABITAT_COMMAND_TAG|command<<5);
     return flan_habitat_design_valid(flan_habitat_event_design(word));
 }
 static inline bool flan_habitat_command_make(struct flan_habitat_event *e,uint32_t world_ms,unsigned command){
-    if(!e||(command!=1&&command!=2))return false;
+    if(!e||command<1||command>4)return false;
     *e=(struct flan_habitat_event){world_ms,FLAN_HABITAT_COMMAND_TAG|command<<5};return true;
 }
 static inline bool flan_habitat_event_make(struct flan_habitat_event *e,uint32_t world_ms,
@@ -61,11 +63,11 @@ static inline bool flan_habitat_event_make(struct flan_habitat_event *e,uint32_t
 }
 static inline uint32_t flan_habitat_u32(const uint8_t *p){return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
 static inline void flan_habitat_put(uint8_t *p,uint32_t v){for(unsigned i=0;i<4;++i)p[i]=(uint8_t)(v>>(i*8));}
-static inline unsigned flan_habitat_size(unsigned design){return design==23?64:flan_habitat_design_valid(design)?44:0;}
+static inline unsigned flan_habitat_size(unsigned design){return flan_habitat_otter(design)?64:flan_habitat_design_valid(design)?44:0;}
 static inline unsigned flan_habitat_payload_study(unsigned design){static const uint8_t map[]={0,1,2,3,17,36,38};return design==31?44:design==30?43:design==29?42:design>=19&&design<=25?map[design-19]:255;}
 static inline bool flan_habitat_snapshot_valid(const struct flan_habitat_snapshot *s){
     if(!s||s->version!=1||(s->flags&~3u)||!flan_habitat_size(s->design)||s->payload_len!=flan_habitat_size(s->design)-16||s->payload[0]!=1)return false;
-    if(s->design==23)return s->payload[1]==((s->flags&FLAN_HABITAT_PAIR)!=0);
+    if(flan_habitat_otter(s->design))return s->payload[1]==((s->flags&FLAN_HABITAT_PAIR)!=0);
     return s->payload[1]==flan_habitat_payload_study(s->design)&&!s->payload[2]&&!s->payload[3];
 }
 static inline bool flan_habitat_encode(uint8_t out[64],const struct flan_habitat_snapshot *s){

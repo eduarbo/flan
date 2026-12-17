@@ -6,7 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 const here=path.dirname(fileURLToPath(import.meta.url)),out=path.resolve(here,'../../build/display-preview/live');
 const require=createRequire(path.resolve(here,'../../viewer/package.json'));
-await require('esbuild').build({entryPoints:[path.join(here,'live/keymap.js')],bundle:true,format:'esm',platform:'node',outfile:path.join(out,'scenario-engine.mjs'),define:{__PREVIEW_KEYMAP__:fs.readFileSync(path.join(out,'keymap.json'),'utf8'),__PREVIEW_PROFILES__:fs.readFileSync(path.join(out,'keymap-profiles.json'),'utf8')}});
+await require('esbuild').build({stdin:{contents:"export * from './live/keymap.js';export {scenarios} from './keymap_scenarios.js';",resolveDir:here},bundle:true,format:'esm',platform:'node',outfile:path.join(out,'scenario-engine.mjs'),define:{__PREVIEW_KEYMAP__:fs.readFileSync(path.join(out,'keymap.json'),'utf8'),__PREVIEW_PROFILES__:fs.readFileSync(path.join(out,'keymap-profiles.json'),'utf8')}});
 const {KeySimulation,scenarios,findKey,browserBinding}=await import(pathToFileURL(path.join(out,'scenario-engine.mjs')));
 const reports={};
 for(const [id,scenario] of Object.entries(scenarios())){
@@ -41,4 +41,4 @@ manual.down(browserBinding('Digit2').position,1000);manual.down(browserBinding('
 assert.equal(snapshot.layer,3);manual.down(browserBinding('KeyW').position,1200);assert.equal(snapshot.event.profile,1);
 manual.releaseAll(1300);assert.equal(snapshot.layer,0);assert.deepEqual(snapshot.pressed,[]);assert.equal('output' in snapshot,false);
 fs.writeFileSync(path.join(out,'scenarios-check.json'),JSON.stringify({pass:true,scenarios:reports,wpm_window:true},null,2));
-console.log('PASS 8 scenarios: layers, held keys, modifiers, profiles, outputs, system markers and WPM window');
+console.log(`PASS ${Object.keys(reports).length} scenarios: layers, held keys, modifiers, profiles, outputs, system markers and WPM window`);

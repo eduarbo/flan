@@ -39,8 +39,6 @@ class Handler(BaseHTTPRequestHandler):
         try:
             with urlopen(request, timeout=60 if path.startswith('/api/flash/') else 15) as response:
                 data, kind = response.read(), response.headers.get('Content-Type', 'application/octet-stream')
-                if kind.startswith('text/html'):
-                    data = data.replace(b'src="/app.js"', b'src="/configure/app.js"').replace(b'href="/style.css"', b'href="/configure/style.css"')
                 self.reply(response.status, data, kind, response.headers.get('Content-Disposition'))
         except HTTPError as error:
             self.reply(error.code, error.read(), 'application/json')

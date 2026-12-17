@@ -7,7 +7,7 @@ const out=path.resolve(__dirname,'../../build/review-ui-20261201'),base=process.
  for(const theme of ['matcha','eva-01'])for(const [width,height]of [[1440,900],[800,600],[390,844],[320,740]]){
   const p=await b.newPage({viewport:{width,height}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(theme=>localStorage.setItem('flan.home.look',JSON.stringify({theme})),theme);
-  await p.goto(base+'/configure/demo.html?mode=compare&group=shortlist');await p.waitForFunction(()=>window.flanPorted?.inspect().frames?.designs);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
+  await p.goto(base+'/configure/?mode=compare');await p.waitForFunction(()=>window.flanPorted?.inspect().frames?.designs);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
   const geometry=await p.locator('.comparison-card:visible').evaluateAll(cs=>cs.map(c=>{
    const title=c.querySelector('.compare-heading').getBoundingClientRect(),pair=c.querySelector('.comparison-pair').getBoundingClientRect(),actions=c.querySelector('.card-actions').getBoundingClientRect(),card=c.getBoundingClientRect();
    return {fit:title.top>=card.top&&title.bottom<=pair.top&&pair.bottom<=actions.top&&actions.bottom<=card.bottom,width:card.width,height:card.height};}));

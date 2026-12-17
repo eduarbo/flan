@@ -127,7 +127,7 @@ En Flan36, toca **Ajustes + Z** para alternar el modo. La capa suele llamarse
 **CFG** y puede estar renombrada. La izquierda indica **ECO** o **NORM** durante
 1,5 s y guarda la elección. Instala ambas mitades de la misma generación.
 
-Los 30 diseños activos admiten ambos modos, incluso con diseños distintos en cada mitad.
+Los 31 diseños admiten ambos modos, incluso con diseños distintos en cada mitad.
 
 - **Eco** viene seleccionado de inicio. Al entrar en reposo, ambas pantallas se
   pausan si alguna mitad usa batería. Con los dos USB se mantiene el ritmo habitual.
@@ -194,7 +194,7 @@ Arriba de cada pantalla va la misma cabecera, con cualquier diseño (68 × 28 px
 carga detenida, desconexión, mitades separadas y otra capa. No cambia el firmware guardado.
 
 El catálogo está siempre visible, con previews estáticos del C nativo: busca,
-las 30 opciones aparecen juntas, sin paginación. Pulsa una tarjeta para animarla en el par principal. **Ambas**, **Izquierda** y **Derecha** eligen qué
+las 31 opciones aparecen juntas, sin paginación. Pulsa una tarjeta para animarla en el par principal. **Ambas**, **Izquierda** y **Derecha** eligen qué
 configuras. Claro/oscuro se aplica a esa pantalla o combo, nunca a la página.
 
 **Comparar diseños** abre una cuadrícula plana, con búsqueda y paginación de 1 a

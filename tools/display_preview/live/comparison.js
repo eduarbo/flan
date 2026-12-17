@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {entries,activeEntries,matches} from './review-catalog.js';
+import {activeEntries,matches} from './review-catalog.js';
 import {pagination} from './pagination.js';
 import {tr} from './i18n.js';
 export function createComparison({changed,openDesign}){
@@ -14,7 +14,7 @@ export function createComparison({changed,openDesign}){
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   try{const saved=JSON.parse(localStorage.getItem('flan.review.themes.v1'));for(const e of activeEntries)if(['dark','light'].includes(saved?.[e.id]))themes[e.id]=saved[e.id];}catch{}
   const theme=id=>themes[id]||'dark';
-  const filtered=()=>activeEntries.filter(e=>matches(e,'all',search)&&(!selectionOnly||selected.has(e.id)));
+  const filtered=()=>activeEntries.filter(e=>matches(e,search)&&(!selectionOnly||selected.has(e.id)));
   const pageIds=()=>filtered().slice(page*size,page*size+size).map(e=>e.id);
   const observer=new IntersectionObserver(list=>{for(const e of list){const id=Number(e.target.dataset.compareDesign);if(e.isIntersecting)visible.add(id);else visible.delete(id);}changed();},{threshold:.01});
   function fit(){
@@ -64,7 +64,7 @@ export function createComparison({changed,openDesign}){
     for(const side of ['left','right']){
       const figure=document.createElement('figure'),bezel=document.createElement('div'),canvas=document.createElement('canvas'),caption=document.createElement('figcaption');
       bezel.className='bezel';canvas.width=68;canvas.height=160;canvas.dataset.side=side;canvas.setAttribute('aria-label',`${name} · ${side==='left'?tr('Izquierda','Left'):tr('Derecha','Right')}`);
-      caption.textContent=e.single?tr('Una pantalla','One display'):side==='left'?tr('Izquierda','Left'):tr('Derecha','Right');if(e.single&&side==='right')figure.hidden=true;
+      caption.textContent=side==='left'?tr('Izquierda','Left'):tr('Derecha','Right');
       bezel.append(canvas);figure.append(bezel,caption);pair.append(figure);
     }
     const actions=document.createElement('div');actions.className='card-actions';

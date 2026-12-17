@@ -3,7 +3,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-static const unsigned designs[]={19,20,21,22,23,24,25,FLAN_ALLEY,FLAN_RIDE,FLAN_ALLEY_MX};
+static const unsigned designs[]={FLAN_TIDES,19,20,21,22,23,24,25,FLAN_ALLEY,FLAN_RIDE,FLAN_ALLEY_MX};
 static struct flan_display left,right;
 static unsigned checks,packets,pixels;
 static uint8_t image_a[FLAN_FRAME_BYTES],image_b[FLAN_FRAME_BYTES];
@@ -11,7 +11,7 @@ static void equal(unsigned design,uint32_t now) {
     assert(left.habitat.ready&&right.habitat.ready);
     assert(left.phase_ms==right.phase_ms);
     uint8_t a[48]={0},b[48]={0};
-    if(design==FLAN_NUTRIA){
+    if(flan_design_is_otter(design)){
         assert(flan_otter_checkpoint(&left.scene.art.nutria,left.phase_ms,a));
         assert(flan_otter_checkpoint(&right.scene.art.nutria,right.phase_ms,b));
     }else{
@@ -78,38 +78,38 @@ static void scenario(unsigned design,unsigned lc,unsigned rc){
     for(unsigned now=123000;now<=124000;now+=50){pump(now,false,false);flan_display_step(&left,&l,now);flan_display_step(&right,&r,now);}
     equal(design,124000);
     // Explicit care is a sequenced event, not a hidden local mutation.
-    if(design==FLAN_NUTRIA){l.pet_command=1;l.pet_command_serial=1;flan_display_step(&left,&l,125000);
+    if(flan_design_is_otter(design)){l.pet_command=1;l.pet_command_serial=1;flan_display_step(&left,&l,125000);
       for(unsigned now=125000;now<=126000;now+=50){pump(now,false,false);flan_display_step(&left,&l,now);flan_display_step(&right,&r,now);}equal(design,126000);}
 }
-static void first_and_failures(void){
+static void first_and_failures(unsigned design){
     memset(&left,0,sizeof(left));memset(&right,0,sizeof(right));
-    struct flan_input l={.design=FLAN_NUTRIA,.battery=76,.active=1,.shared=2,.wpm=40};
+    struct flan_input l={.design=design,.battery=76,.active=1,.shared=2,.wpm=40};
     struct flan_input r=l;r.side=1;
     flan_display_step(&left,&l,0);
     for(unsigned now=0;now<=450;now+=50)pump(now,false,false);
     // All ten wires arrive before replica's first step, then imported after scene reset.
-    assert(right.habitat.count==10);flan_display_step(&right,&r,500);flan_display_step(&left,&l,500);equal(FLAN_NUTRIA,500);
+    assert(right.habitat.count==10);flan_display_step(&right,&r,500);flan_display_step(&left,&l,500);equal(design,500);
     // A repeated enqueue failure consumes neither seq nor stimulus, stops after3 attempts.
     l.keys=10;flan_display_step(&left,&l,1000);uint32_t seq=left.habitat.seq;
     for(unsigned now=1000;now<1150;now+=50)pump(now,true,false);
     struct flan_wire wire;assert(left.habitat.seq==seq&&left.habitat.failures==3&&!flan_display_habitat_peek(&left,2000,&wire));
     l.keys=11;flan_display_step(&left,&l,2000);assert(left.habitat.failures==0);
     for(unsigned now=2000;now<=2500;now+=50){pump(now,false,false);flan_display_step(&right,&r,now);flan_display_step(&left,&l,now);}
-    equal(FLAN_NUTRIA,2500);
+    equal(design,2500);
     // Overflow is explicit, bounded, and cannot silently apply an arbitrary tail.
     for(unsigned i=0;i<16;++i)assert(flan_display_habitat_receive(&right,(struct flan_wire){0,0,FLAN_HABITAT_INPUT},2600));
     assert(!flan_display_habitat_receive(&right,(struct flan_wire){0,0,FLAN_HABITAT_INPUT},2600));
     assert(right.habitat.failed&&!right.habitat.ready&&right.habitat.count==0);
     left.habitat.need_snapshot=true;
     for(unsigned now=2700;now<=3300;now+=50){pump(now,false,false);flan_display_step(&right,&r,now);flan_display_step(&left,&l,now);}
-    equal(FLAN_NUTRIA,3300);
+    equal(design,3300);
     // Disconnect returns each half to local ownership; reconnect rebuilds one authority.
     l.shared=r.shared=0;l.pet_stage=2;r.pet_stage=3;
     flan_display_step(&left,&l,3500);flan_display_step(&right,&r,3500);
     l.shared=r.shared=2;
     flan_display_step(&left,&l,4000);flan_display_step(&right,&r,4000);
     for(unsigned now=4000;now<=4600;now+=50){pump(now,false,false);flan_display_step(&right,&r,now);flan_display_step(&left,&l,now);}
-    equal(FLAN_NUTRIA,4600);assert(right.scene.art.nutria.pet.stage==2);
+    equal(design,4600);assert(right.scene.art.nutria.pet.stage==2);
 }
 static void critical_inputs(void) {
     for(unsigned di=0;di<sizeof designs/sizeof *designs;++di){unsigned design=designs[di];
@@ -144,7 +144,7 @@ static void joining(void){
     }
 }
 int main(void){joining();critical_inputs();
-    first_and_failures();
+    first_and_failures(FLAN_NUTRIA);first_and_failures(FLAN_TIDES);
     for(unsigned di=0;di<sizeof designs/sizeof *designs;++di)for(unsigned i=0;i<3;++i){unsigned cadence[]={50,125,250};scenario(designs[di],cadence[i],cadence[2-i]);}
     printf("PASS: %u two-context checkpoints, %u packets, %u pixel comparisons; session=%zu display=%zu\n",checks,packets,pixels,sizeof(struct flan_habitat_session),sizeof(struct flan_display));
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The keymap step. One map, two uses: choose a key to change it, or press keys to try the layout.
-// The simulation is the one the Demo plays; nothing is typed into the page or kept.
+// Nothing is typed into the page or kept.
 import {KeySimulation,keymap,browserBinding,selectKeymap,profiles,toCore} from './keymap.js';
 import {EduardoSimulation,loadEduardo} from './eduarbo.js';
 import {keyLabels,keyButton,paintKey,layerNames,refit,frame} from './legend.js';

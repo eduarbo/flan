@@ -107,20 +107,3 @@ export class EduardoSimulation{
  releaseAll(time){this.lock.clear();for(const p of [...this.held.keys()])this.up(p,time);for(const mod of [...this.directMods])this.directModifier(mod,false);this.m._ek_cancel();this.changed();}
  tickWpm(){this.wpmTicks++;const value=Math.floor(this.releases*12/this.wpmTicks),changed=value!==this.wpm;this.wpm=value;if(this.wpmTicks===5){this.releases=0;this.wpmTicks=0;}return {value,changed};}
 }
-
-export function eduarboScenarios(){
- const result={};let steps;const wait=ms=>steps.push({type:'wait',ms}),caption=text=>steps.push({type:'caption',text});
- const down=key=>steps.push({type:'down',key}),up=key=>steps.push({type:'up',key});
- const hold=key=>{down(key);wait(300);},release=key=>{up(key);wait(180);},tap=key=>{down(key);wait(90);up(key);wait(200);};
- const create=(id,title,build)=>{steps=[];caption(title);build();wait(600);result[id]={title,steps};};
- create('typing',tr('Tu base · escribir y usar los pulgares','Your base · typing and the thumbs'),()=>{for(const p of [13,18,10,25])tap(p);tap(31);hold(31);tap(13);release(31);tap(32);tap(35);});
- create('symbols',tr('Números, navegación y español','Numbers, navigation and Spanish'),()=>{caption(tr('Tab/Símbolos: números en la izquierda, flechas en H/J/K/L','Tab/Symbols: numbers on the left, arrows on H/J/K/L'));hold(34);for(const p of [21,22,23,11,12,13,15,16,17,18])tap(p);caption(tr('Acento agudo: Alt+E en macOS, después la vocal','Acute accent: Alt+E on macOS, then the vowel'));tap(10);release(34);tap(10);hold(34);hold(31);tap(6);tap(7);release(31);release(34);});
- create('super',tr('Super · atajos del navegador','Super · browser shortcuts'),()=>{hold(30);for(const p of [12,13,11,14,2,3,4])tap(p);release(30);});
- create('hyper',tr('Hyper · una combinación para tus apps','Hyper · one combination for your apps'),()=>{caption(tr('Esc + Tab: ⌘⌥⌃⇧; el lanzador se configura en el ordenador','Esc + Tab: ⌘⌥⌃⇧; the launcher is set up on the computer'));hold(30);hold(34);tap(13);tap(18);release(30);release(34);});
- create('fkeys',tr('Funciones y multimedia','Function keys and media'),()=>{hold(30);hold(35);for(const p of [12,17,18,6])tap(p);release(35);release(30);});
- create('oneshot',tr('Modificador de un solo uso','One-shot modifier'),()=>{caption(tr('Super + toque en F16 prepara Ctrl para la siguiente tecla','Super + a tap on F16 readies Ctrl for the next key'));hold(30);tap(35);release(30);tap(22);});
- create('caps',tr('Caps Word · nombres y constantes','Caps Word · names and constants'),()=>{hold(34);tap(20);release(34);for(const p of [13,18,10,25])tap(p);tap(31);});
- create('settings',tr('Ajustes · Bluetooth y macOS/Winux','Settings · Bluetooth and macOS/Winux'),()=>{hold(30);hold(32);tap(6);tap(11);tap(10);tap(17);release(32);release(30);caption(tr('Winux: Return mantiene Ctrl; el cambio dura esta sesión','Winux: Return holds Ctrl; the change lasts this session'));hold(32);tap(22);release(32);hold(30);hold(32);tap(17);release(32);release(30);});
- create('gamepad',tr('Gamepad · entrada y salida','Gamepad · in and out'),()=>{hold(30);hold(32);tap(16);release(32);release(30);for(const p of [1,2,11,12,13,31])tap(p);hold(30);hold(33);tap(16);release(33);release(30);});
- result.all={title:tr('Recorrido de tu layout','Tour of your layout'),steps:Object.values(result).flatMap(s=>[{type:'section',text:s.title},...s.steps])};return result;
-}

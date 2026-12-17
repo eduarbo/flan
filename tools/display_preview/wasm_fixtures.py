@@ -12,6 +12,7 @@ from build import sha
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
+from firmware_configuration import AVAILABLE
 from firmware_inputs import verify_attestation
 
 
@@ -35,7 +36,7 @@ def main():
             assert sha(binary) == host[side]['binary_sha256']
     fixtures = {'ported': [], 'stock': [], 'binding': 'Wasm/native/ARM shared sources, compiled configuration and binary hashes verified'}
     names = ['battery', 'usb', 'ble', 'profile', 'bonded', 'connected', 'layer', 'link', 'wpm', 'dark', 'active', 'keys', 'paw', 'now', 'design', 'modifiers']
-    for design in range(33):
+    for design in AVAILABLE:
         for dark in (0, 1):
             states = [[76, 0, 1, 0, 7, 1, 0, 1, 0, dark, 1, 0, 0, 0, design]]
             for i in range(1, 41):
@@ -56,7 +57,7 @@ def main():
     # in turn, a surprise triggered. Rows are as the worker and the native workers leave them (ported.py).
     shared = names + ['keymap', 'millivolts', 'shared', 'syncMs', 'handLeft', 'handRight', 'syncLayer', 'toss', 'clock', 'heat0', 'heat1', 'heat2', 'lastKey', 'life']
     shared += ['cell', *(f'names{i}' for i in range(10)), 'header', 'band']
-    for design in (2, 3, 5, 9, 10, 12, 13, 14, 17, 18):
+    for design in (2, 3, 5, 10, 12, 13, 14):
         states = []
         for i in range(48):
             now, left, right = i * 250, min(i, 20) * 2, max(0, i - 20) * 3
@@ -125,6 +126,23 @@ def main():
                     samples.append(dict(frame=data['frame'], metrics={'next_ms': data['metrics']['next_ms']}))
             workers.render(dict(session='recover', release=True), integer)
             fixtures['ported'].append(dict(design=f'recover-{design}', dark=1,
+                                           states=states['left'], right_states=states['right'], expected=expected))
+        # Both otters keep one scene between the halves: their messages cross here as they do in the
+        # page, with typing from either hand and two tosses.
+        for design in (9, 23):
+            expected = {'left': [], 'right': []}
+            states = {'left': [], 'right': []}
+            for i in range(160, 256):  # At 60 WPM.
+                for side, name in enumerate(states):
+                    states[name].append(dict(inputs(i, design, side, 1), shared=1, toss=(i >= 168) + (i >= 220)))
+                result = workers.render(dict(session='otters', left=states['left'][-1],
+                                             right=states['right'][-1]), integer)
+                for name, samples in expected.items():
+                    data = result[name]
+                    samples.append(dict(frame=data['frame'], metrics={'next_ms': data['metrics']['next_ms']}))
+            workers.render(dict(session='otters', release=True), integer)
+            assert all(len({sample['frame'] for sample in samples}) > 48 for samples in expected.values()), design
+            fixtures['ported'].append(dict(design=f'otters-{design}', dark=1,
                                            states=states['left'], right_states=states['right'], expected=expected))
     finally:
         workers.close()

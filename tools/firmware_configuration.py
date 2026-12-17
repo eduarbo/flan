@@ -14,8 +14,10 @@ SCHEMA = 'flan-display-1'
 CUSTOM = ('flan-firmware-3', 'flan-firmware-4', 'flan-firmware-5')
 # Schemas with a design and a theme for each display.
 PER_DISPLAY = ('flan-firmware-4', 'flan-firmware-5')
-# The catalog of firmware/display (enum flan_design).
+# The catalog of firmware/display (enum flan_design). A keyboard keeps its choice by number, so a
+# number that loses its design stays empty.
 DESIGNS = 33
+AVAILABLE = tuple(i for i in range(DESIGNS) if i not in (17, 18))
 SIDES = ('left', 'right')
 
 
@@ -58,11 +60,11 @@ def validate(data):
         if schema in PER_DISPLAY and data[side].get('percent', False) is not False:
             raise ValueError('A display hides its battery percentage with "percent": false, or leaves it out')
         design = design_of(data, side)
-        if type(design) is not int or not 0 <= design < DESIGNS:
-            raise ValueError('Design must be an integer from 0 to %d' % (DESIGNS - 1))
+        if type(design) is not int or design not in AVAILABLE:
+            raise ValueError('Design must be one of the %d in the catalog' % len(AVAILABLE))
         if schema=='flan-firmware-5' and 'favorites' in data[side]:
             f=data[side]['favorites']
-            if type(f) is not list or not f or len(f)>DESIGNS or any(type(i) is not int or not 0<=i<DESIGNS for i in f) or len(set(f))!=len(f) or design not in f:
+            if type(f) is not list or not f or any(type(i) is not int or i not in AVAILABLE for i in f) or len(set(f))!=len(f) or design not in f:
                 raise ValueError('Favorites must contain the initial design and unique valid designs')
         if theme_of(data, side) not in ('light', 'dark'):
             raise ValueError('Theme must be light or dark')
@@ -127,8 +129,8 @@ def overlay(config, side):
     if config['schema']=='flan-firmware-5':
         if side == 'left': extra += f'CONFIG_FLAN_LAYER_LOCK_MS={config["settings"].get("layerLockMs", 3000)}\n'
         for target,key in [(side,'CYCLE_MASK'),('right' if side=='left' else 'left','PEER_CYCLE_MASK')]:
-            chosen=config[target].get('favorites',[i for i in range(DESIGNS) if i not in (9,17,18)])
-            mask=sum(1<<i for i in set(chosen+[design_of(config,target)]))
+            chosen=config[target].get('favorites',AVAILABLE)
+            mask=sum(1<<i for i in {*chosen,design_of(config,target)})
             extra+=f'CONFIG_FLAN_DISPLAY_{key}=0x{mask:x}\n'
     # The right half sends nothing about its display: the left is told what it was built with, and
     # a scene spans both displays when the two show the same design.

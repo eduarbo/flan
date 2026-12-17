@@ -5,7 +5,7 @@ import json
 import statistics
 import subprocess
 import time
-from ported import BUILD, Workers
+from ported import AVAILABLE, BUILD, Workers
 from serve import integer
 
 
@@ -21,10 +21,10 @@ def main():
     try:
         for now, keys in times:
             start = time.monotonic()
-            frames.append(workers.render(dict(session='gallery-a', designs=list(range(19)), left=state(now, keys), right=state(now, keys)), integer)['designs'])
+            frames.append(workers.render(dict(session='gallery-a', designs=list(AVAILABLE[:19]), left=state(now, keys), right=state(now, keys)), integer)['designs'])
             durations.append((time.monotonic() - start) * 1000)
         # A separate native process receives the same timeline, with no batching.
-        for design in range(19):
+        for design in AVAILABLE[:19]:
             commands = ''.join(' '.join(map(str, [*state(now, keys).values(), design])) + '\n' for now, keys in times)
             for side in ('left', 'right'):
                 output = subprocess.check_output([str(BUILD / f'companions-{side}' / 'preview')], input=commands.encode())
@@ -41,7 +41,7 @@ def main():
         assert workers.sessions['gallery-a'][5] is pair, 'Retain selected scene state'
         assert all(p.poll() is not None for p in removed.values()), 'Stop deselected scenes'
         for session in ('gallery-b', 'gallery-c'):
-            workers.render(dict(session=session, designs=list(range(19)), left=state(), right=state()), integer)
+            workers.render(dict(session=session, designs=list(AVAILABLE[:19]), left=state(), right=state()), integer)
         assert 'gallery-a' not in workers.sessions
         assert all(p.poll() is not None for p in pair.values()), 'Eviction stops the entire session'
         assert sum(len(p) for p in workers.sessions.values()) == 38
@@ -50,7 +50,7 @@ def main():
         workers.render({'session': 'gallery-b', 'release': True}, integer)
         assert 'gallery-b' not in workers.sessions
         before = sum(len(p) for p in workers.sessions.values())
-        for invalid in ([], list(range(34)), [33], [0, 0], [True], ['0']):
+        for invalid in ([], list(range(32)), [17], [33], [0, 0], [True], ['0']):
             try:
                 workers.render(dict(session='invalid', designs=invalid, left=state(), right=state()), integer)
                 raise AssertionError('Accepted invalid selection')

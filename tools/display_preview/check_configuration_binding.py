@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
-from firmware_configuration import DESIGNS, validate, identifier, directory
+from firmware_configuration import AVAILABLE, validate, identifier, directory
 from firmware_customization import defaults, default_layers
 from firmware_jobs import verified_files
 
@@ -24,12 +24,12 @@ def main():
     # The pair check_configuration.cjs builds: Luna dark on the left, Nutria light on the right.
     config = {'schema':'flan-firmware-5','keyboard':'flan36','keymap':'classic','layers':default_layers('classic'),'left':{'design':2,'theme':'dark'},'right':{'design':9,'theme':'light'},'settings':defaults('classic'),'bindings':[]}
     themes = ('dark', 'light')
-    for left in range(DESIGNS):
-        for right in range(DESIGNS):
+    for left in AVAILABLE:
+        for right in AVAILABLE:
             for a in themes:
                 for b in themes:
                     assert validate(dict(config, left={'design':left,'theme':a}, right={'design':right,'theme':b}))
-    for bad in (dict(config, battery=100), dict(config, left=2), dict(config, right={'design':DESIGNS,'theme':'dark'}), dict(config, left={'design':2,'theme':'auto'}), dict(config, theme='dark'), dict(config, keyboard='flan48')):
+    for bad in (dict(config, battery=100), dict(config, left=2), dict(config, right={'design':17,'theme':'dark'}), dict(config, left={'design':2,'theme':'auto'}), dict(config, theme='dark'), dict(config, keyboard='flan48')):
         try:
             validate(bad)
             raise AssertionError('Accepted invalid configuration')
@@ -67,7 +67,7 @@ def main():
     assert result.returncode != 0 and 'local-only' in result.stderr
     for name, expected in baseline.items():
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected
-    report = {'pass': True, 'configurations_validated': (DESIGNS * len(themes)) ** 2, 'tamper_rejected_and_restored': True,
+    report = {'pass': True, 'configurations_validated': (len(AVAILABLE) * len(themes)) ** 2, 'tamper_rejected_and_restored': True,
               'publication_rejected': True, 'published_artifacts_unchanged': len(baseline)}
     (ROOT / 'build/display-preview/configuration-binding-check.json').write_text(json.dumps(report, indent=2) + '\n')
     print('PASS: schema, tamper rejection/restoration and local-only publication boundary')

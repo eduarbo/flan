@@ -21,11 +21,9 @@ Regeneración desde la raíz:
 python3 design/proposals/panoramas-20261130/pack_forest.py
 python3 design/proposals/review-20261130/pack_pose_atlas.py
 python3 design/proposals/panoramas-20261130/pack_paradise.py
-python3 design/proposals/panoramas-20261130/build.py
 ```
 
-El manifest del paquete registra fuentes y conversores. `motion.py` produce
+`../../review-20261130/motion.py` produce
 capturas del mismo C a resolución nativa, en ambos temas. No se usan imágenes de
 mayor resolución para presentar un resultado que el display no pueda dibujar.
-Estos escenarios siguen fuera de los UF2; la revisión digital no es prueba física
-ni aceptación artística del usuario.
+La revisión digital no es prueba física.

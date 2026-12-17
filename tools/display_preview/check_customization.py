@@ -113,8 +113,8 @@ class Configuration(unittest.TestCase):
         self.assertIn('CONFIG_FLAN_DISPLAY_CYCLE_MASK=0x20000000\n',right)
         for side in ('left','right'): del c[side]['favorites']
         validate(c)
-        self.assertIn('CONFIG_FLAN_DISPLAY_CYCLE_MASK=0x1fff9fdff\n',overlay(c,'left'))
-        for reserved in (33,34):
+        self.assertIn('CONFIG_FLAN_DISPLAY_CYCLE_MASK=0x1fff9ffff\n',overlay(c,'left'))
+        for reserved in (17,18,33,34):
             bad=copy.deepcopy(c);bad['left']['design']=reserved
             with self.assertRaises(ValueError): validate(bad)
             bad=copy.deepcopy(c);bad['left']['favorites']=[29,reserved]

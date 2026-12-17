@@ -7,10 +7,17 @@ from pathlib import Path
 import re
 import select
 import subprocess
+import sys
 import threading
 import time
 
-BUILD = Path(__file__).resolve().parents[2] / 'build/display-preview'
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from firmware_configuration import AVAILABLE
+
+BUILD = ROOT / 'build/display-preview'
+# Designs whose halves keep one scene or one match between them, over the radio.
+SHARED = {i for i in AVAILABLE if i == 9 or 19 <= i <= 31}
 
 
 class Workers:
@@ -114,9 +121,11 @@ class Workers:
             return {}
         designs = data.get('designs')
         if designs is not None:
-            if type(designs) is not list or not 1 <= len(designs) <= 33:
-                raise ValueError('Expected 1–33 designs')
+            if type(designs) is not list or not 1 <= len(designs) <= len(AVAILABLE):
+                raise ValueError('Expected 1–%d designs' % len(AVAILABLE))
             designs = [integer(i, 0, 32) for i in designs]
+            if not set(designs) <= set(AVAILABLE):
+                raise ValueError('No such design')
             if len(set(designs)) != len(designs):
                 raise ValueError('Repeated design')
         slots = designs if designs is not None else ['pair']
@@ -186,7 +195,7 @@ class Workers:
                     for side in ('left', 'right'):
                         result[slot][side] = self.exchange(pair[side], ' '.join(map(str, prepared[side])), deadline, frame=True)
                     native_pair = (prepared['left'][14] == prepared['right'][14] and
-                                   19 <= prepared['left'][14] <= 31 and
+                                   prepared['left'][14] in SHARED and
                                    prepared['left'][18] == prepared['right'][18] == 2)
                     if native_pair:
                         self.pump(pair, prepared, deadline)

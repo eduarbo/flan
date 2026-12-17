@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
-from firmware_configuration import read, directory, identifier, design_of, theme_of, percent_of, DESIGNS
+from firmware_configuration import read, directory, identifier, design_of, theme_of, percent_of, AVAILABLE
 from firmware_customization import layers_of, uses
 from firmware_customization import theme_toggle, power_off, design_key, game_keys, layer_names_words, boot_treatment
 from firmware_inputs import verify_attestation, build_directory, sha
@@ -98,9 +98,8 @@ def verify(config_path, nm):
         assert lv_config(build_directory(side, 'configured') / 'zephyr/.config') == lv_config(build_directory(side, 'companions') / 'zephyr/.config')
         compiled = (build_directory(side, 'configured') / 'zephyr/.config').read_text()
         for mask_side, symbol in ((side, 'CYCLE_MASK'), ('right' if side == 'left' else 'left', 'PEER_CYCLE_MASK')):
-            active = [i for i in range(DESIGNS) if i not in (9,17,18)]
-            choices = config[mask_side].get('favorites', active) + [design_of(config, mask_side)] if config['schema'] == 'flan-firmware-5' else active
-            mask = sum(1 << i for i in set(choices))
+            choices = {*config[mask_side].get('favorites', AVAILABLE), design_of(config, mask_side)} if config['schema'] == 'flan-firmware-5' else AVAILABLE
+            mask = sum(1 << i for i in choices)
             match = re.search(r'^CONFIG_FLAN_DISPLAY_' + symbol + r'=(0x[0-9a-fA-F]+)$', compiled, re.M)
             assert match and int(match[1], 16) == mask, 'Compiled favorites mismatch'
         match = re.search(r'^CONFIG_FLAN_DISPLAY_BOOT=(\d+)$', compiled, re.M)
@@ -133,7 +132,7 @@ def verify(config_path, nm):
         # Deliberately conflicting runtime design/theme must not override compiled settings.
         wrong = [row.copy() for row in states]
         for row in wrong:
-            row[9], row[14] = 1 - dark, (design + 1) % DESIGNS
+            row[9], row[14] = 1 - dark, AVAILABLE[(AVAILABLE.index(design) + 1) % len(AVAILABLE)]
             row[16] = 1 - keymap
             row[31:41] = [0x4f4f4f4f] * 10
             row[41] ^= 4 | (16 if keymap == 0 else 0)

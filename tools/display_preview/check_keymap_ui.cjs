@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The same C gestures in both pages: tried in the Firmware page, played on the 3D keyboard in the Demo.
+// The same C gestures as the keyboard, tried in the configurator.
 const {chromium}=require('./firmware_page.cjs').inSpanish(require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright'));
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {config,open,keys,current,shown,poses,pick,profile,mode,load,noOverflow,noPageSwitch}=require('./firmware_page.cjs');
@@ -107,34 +107,8 @@ const out=path.resolve(__dirname,'../../build/display-preview/keymaps');
   const [awake,resting]=await Promise.all([idle('no-preference',true),idle('reduce',false)]);
   assert.deepEqual(awake,{looping:false,activity:[1],status:''});
   assert.equal(resting.looping,false);assert.deepEqual(resting.activity,[2]);assert.match(resting.status,/En reposo/);
-  // Demo page: the same simulation on the 3D keyboard, with a theme per display and no page switch.
-  await page.goto((process.env.FLAN36_PREVIEW_URL||'http://127.0.0.1:8770')+'/configure/demo.html?display=ported&mode=adjust&view=keymap&keymap=eduarbo&polarity=dark');
-  await page.waitForFunction(()=>window.flanDemo?.inspect().keymap==='eduarbo'&&window.flanPorted?.inspect().frames?.left);await noPageSwitch(page);
-  const state=()=>page.evaluate(()=>flanDemo.inspect());
-  await page.evaluate(()=>flanDemo.restart(false));await page.locator('#typing').focus();
-  assert.equal((await state()).base,0);assert.equal((await state()).keymapMemoryBytes,65536);
-  await page.keyboard.down('Digit1');await page.keyboard.down('Digit3');await page.waitForFunction(()=>flanDemo.inspect().layer===3);
-  await page.keyboard.press('KeyU');assert.equal(await page.locator('#profile').inputValue(),'1');await page.keyboard.up('Digit3');await page.keyboard.up('Digit1');
-  await page.evaluate(()=>flanDemo.restart(false));
-  await page.locator('#left-theme [data-theme=light]').click();
-  await page.waitForFunction(()=>{const p=flanPorted.inspect();return p.polarity.left==='light'&&p.polarity.right==='dark'&&p.rendered.dark.left===0&&p.rendered.dark.right===1;});
-  await page.screenshot({path:path.join(out,'demo-map.png')});
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight),false);
-  await page.setViewportSize({width:1280,height:720});
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight),false);
-  assert.equal(await page.locator('#configuration').evaluate(el=>el.scrollHeight>el.clientHeight+1),false);
-  await page.setViewportSize({width:390,height:844});await noOverflow(page);
-  await page.setViewportSize({width:1440,height:900});await page.locator('#show-keyboard').click();await page.waitForFunction(()=>flanPorted.inspect().modelReady);
-  await page.locator('#typing').focus();await page.keyboard.down('Digit5');await page.waitForFunction(()=>flanDemo.inspect().keys.some(k=>k.pressed&&k.depth>1));await page.keyboard.up('Digit5');
-  await page.locator('#keymap-profile').selectOption('colemak-dh');await page.waitForFunction(()=>flanDemo.inspect().keymap==='colemak-dh');
-  await page.evaluate(()=>flanDemo.restart(false));await page.locator('#typing').focus();await page.keyboard.press('KeyE');assert.equal((await state()).action,'F');
-  // The Demo never writes the configuration.
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('flan.firmware.working.v1')).keymap),'classic');
-  await page.locator('#mode-compare').click();await page.waitForFunction(()=>Object.keys(flanPorted.inspect().frames?.designs||{}).length===19);
-  assert.equal(await page.locator('#adjustment').isVisible(),false);
-  assert.equal(await page.locator('#key-editor,#generate-firmware,#installation,#firmware-dialog').count(),0,'Configuring lives in the Firmware page only');
   assert.deepEqual(errors,[]);
-  fs.writeFileSync(path.join(out,'browser-check.json'),JSON.stringify({pass:true,checks:['One picker for the display chosen on the pair or in the step','Pair and thumbnails loop on sample typing; own keys in Probar; no standby unless reduced motion','Shared C keys and layer/modifier pixels in the Firmware page','Symbols, Shift, Hyper and both release orders','Overlapping modifier ownership','Winux session','36 CAD-positioned keys, pointer holds and 3D travel','Three profiles and physical Colemak mapping','Versioned JSON and legacy import','No page-level theme switch; a theme per display','Demo separate from configuration and read-only','Desktop, compact, mobile >=40 px keys'],errors},null,2)+'\n');
-  console.log('PASS: layouts, live C gestures, 3D, saved profiles, per-display themes and responsive map');
+  fs.writeFileSync(path.join(out,'browser-check.json'),JSON.stringify({pass:true,checks:['One picker for the display chosen on the pair or in the step','Pair and thumbnails loop on sample typing; own keys in Probar; no standby unless reduced motion','Shared C keys and layer/modifier pixels in the Firmware page','Symbols, Shift, Hyper and both release orders','Overlapping modifier ownership','Winux session','36 CAD-positioned keys, pointer holds','Three profiles and physical Colemak mapping','Versioned JSON and legacy import','No page-level theme switch; a theme per display','Desktop, compact, mobile >=40 px keys'],errors},null,2)+'\n');
+  console.log('PASS: layouts, live C gestures, saved profiles, per-display themes and responsive map');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

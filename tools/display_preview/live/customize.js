@@ -88,9 +88,9 @@ export function normalizeConfig(data){
   if(['flan-firmware-4','flan-firmware-5'].includes(version)&&(!value||Array.isArray(value)||typeof value!=='object'||fields(value)!==keys))throw Error(tr('Configuración no compatible','Unsupported configuration'));
   const perDisplay=['flan-firmware-4','flan-firmware-5'].includes(version);
   const display=perDisplay?{design:value.design,theme:value.theme,...(value.favorites!==undefined?{favorites:value.favorites}:{}),...(value.percent===false?{percent:false}:{})}:{design:value,theme:data.theme};
-  if(!Number.isInteger(display.design)||display.design<0||display.design>=nativeDesigns.length||!['light','dark'].includes(display.theme))throw Error(tr('Configuración no compatible','Unsupported configuration'));
+  if(nativeDesigns[display.design]===undefined||!Number.isInteger(display.design)||!['light','dark'].includes(display.theme))throw Error(tr('Configuración no compatible','Unsupported configuration'));
   if(display.favorites!==undefined){const f=display.favorites;
-   if(!Array.isArray(f)||!f.length||f.length>nativeDesigns.length||new Set(f).size!==f.length||!f.includes(display.design)||f.some(i=>!Number.isInteger(i)||i<0||i>=nativeDesigns.length))throw Error(tr('Elige al menos un diseño, incluido el inicial','Choose at least one design, including the starting one'));
+   if(!Array.isArray(f)||!f.length||new Set(f).size!==f.length||!f.includes(display.design)||f.some(i=>!Number.isInteger(i)||nativeDesigns[i]===undefined))throw Error(tr('Elige al menos un diseño, incluido el inicial','Choose at least one design, including the starting one'));
    display.favorites=[...f].sort((a,b)=>a-b);
   }
   displays[side]=display;

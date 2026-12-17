@@ -1,40 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Packs the reference artwork into firmware/display/assets.{c,h,json}. It needs no server of its
-// own running: it serves the prepared artwork to one headless page for the length of the run.
+// Packs the artwork of design/display-art into firmware/display/assets.{c,h,json}. It needs no server
+// of its own running: it serves that folder to one headless page for the length of the run.
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import crypto from 'node:crypto';import {createRequire} from 'node:module';import {fileURLToPath} from 'node:url';import {execFileSync} from 'node:child_process';
-import {prepareReferenceArt} from './reference_art.mjs';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(path.join(root,'viewer/package.json'));
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),art=path.join(root,'design/display-art'),require=createRequire(path.join(root,'viewer/package.json'));
 const {build}=require('esbuild'),{chromium}=require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright');
+for(const source of JSON.parse(fs.readFileSync(path.join(art,'vendor/provenance.json'))))for(const file of source.files){
+ const bytes=fs.readFileSync(path.join(art,'vendor',source.id,file.path));
+ if(bytes.length!==file.bytes||crypto.createHash('sha256').update(bytes).digest('hex')!==file.sha256)throw Error('Changed artwork: '+file.path);
+}
 const result=await build({stdin:{contents:`
-import {loadSprites,drawSprite} from './design/proposals/display-bongo-reference/render.js';
-import {load,nativeAquaticSprites} from './design/proposals/display-characters-r10/render.js';
-import {nativeFirmwarePets} from './design/proposals/display-characters-r6/render.js';
-import {nativeLifeSeeds} from './design/proposals/display-interfaces-r3/motion.js';
-import {glyphs} from './design/proposals/display-interfaces-r1/pixels.js';
-window.packFirmware=async()=>{
- await Promise.all([loadSprites(),load()]);const out={bongo:[],marine:[],glyphs,pets:nativeFirmwarePets(),seeds:nativeLifeSeeds()};
- const c=document.createElement('canvas');c.width=c.height=64;
- for(const [body,face,paw,effect]of [['body','face','up',null],['body','face','left',null],['body','face','right',null],['body','sleep',null,'z1']]){
-  for(const polarity of ['light','dark']){drawSprite(c,{body,face,paw,effect},true,polarity);out.bongo.push(Array.from(c.getContext('2d').getImageData(0,0,64,64).data));}
- }
- for(const [id,s]of Object.entries(nativeAquaticSprites())){
-  const index=['puffer','octopus'].includes(id)?1:0,frame=s.frames[index].mono;
-  out.marine.push({id,w:s.w,h:s.h,rgba:Array.from(frame.getContext('2d').getImageData(0,0,s.w,s.h).data)});
- }
- return out;
-};`,resolveDir:root,loader:'js'},bundle:true,format:'iife',target:'es2020',write:false});
-// The renderers load their sheets by relative address.
-const art=prepareReferenceArt(),types={'.png':'image/png','.gif':'image/gif','.json':'application/json'};
+import {bongo,glyphs,lifeSeeds,marine,pets} from './art.js';
+window.packFirmware=async luna=>({bongo:await bongo(),marine:await marine(),glyphs,pets:await pets(luna),seeds:lifeSeeds()});`,resolveDir:art,loader:'js'},bundle:true,format:'iife',target:'es2020',write:false});
 const server=http.createServer((request,response)=>{
  const file=path.resolve(art,'.'+decodeURIComponent(new URL(request.url,'http://localhost').pathname));
- if(!file.startsWith(art+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){response.writeHead(404);response.end();return;}
- response.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(response);
+ if(!file.startsWith(art+path.sep)||!file.endsWith('.png')||!fs.existsSync(file)){response.writeHead(404);response.end();return;}
+ response.setHeader('Content-Type','image/png');fs.createReadStream(file).pipe(response);
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base=`http://127.0.0.1:${server.address().port}`,browser=await chromium.launch({headless:true});let data;
 try{
  const page=await browser.newPage();await page.route(base+'/export',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Flan firmware art</title>'}));
- await page.goto(base+'/export');await page.addScriptTag({content:result.outputFiles[0].text});data=await page.evaluate(()=>packFirmware());
+ await page.goto(base+'/export');await page.addScriptTag({content:result.outputFiles[0].text});data=await page.evaluate(luna=>packFirmware(luna),fs.readFileSync(path.join(art,'vendor/luna/luna.c'),'utf8'));
 }finally{await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 const pack=(rgba,mask=false)=>{const out=new Uint8Array(Math.ceil(rgba.length/32));for(let i=0;i<rgba.length/4;i++)if(mask?rgba[i*4+3]>=128:rgba[i*4]>=128)out[i>>3]|=1<<(7-(i&7));return out;};
 const list=bytes=>Array.from(bytes,x=>'0x'+x.toString(16).padStart(2,'0')).join(',');

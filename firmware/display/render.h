@@ -18,20 +18,19 @@
 #define FLAN_HISTORY 32
 #define FLAN_HISTORY_MS 2000
 #define FLAN_LAYER_SLOTS 8
+/* A keyboard keeps its choice by number, so numbers are never reassigned: 17 and 18 have no design. */
 enum flan_design { FLAN_BONGO, FLAN_FIELD, FLAN_LUNA, FLAN_MAGI, FLAN_BUNNY,
-    FLAN_LIFE, FLAN_FROG, FLAN_SONAR, FLAN_TOPO, FLAN_OTTER, FLAN_AQUARIUM, FLAN_PLASMA,
-    FLAN_EYES, FLAN_SEESAW, FLAN_HEAT, FLAN_CITY, FLAN_SOLID, FLAN_OTTER_PORTRAIT, FLAN_OTTER_FAMILY,
+    FLAN_LIFE, FLAN_FROG, FLAN_SONAR, FLAN_TOPO, FLAN_TIDES, FLAN_AQUARIUM, FLAN_PLASMA,
+    FLAN_EYES, FLAN_SEESAW, FLAN_HEAT, FLAN_CITY, FLAN_SOLID, FLAN_UNUSED_17, FLAN_UNUSED_18,
     FLAN_ORBIT, FLAN_FOREST, FLAN_EXPRESS, FLAN_ABYSS, FLAN_NUTRIA, FLAN_CANALS, FLAN_PARADISE, FLAN_SNAKE, FLAN_ARKANOID, FLAN_PONG, FLAN_ALLEY, FLAN_RIDE, FLAN_ALLEY_MX, FLAN_FRACTALS, FLAN_DESIGN_COUNT };
 static inline bool flan_design_is_game(unsigned id) { return id >= FLAN_SNAKE && id <= FLAN_PONG; }
-static inline bool flan_design_is_habitat(unsigned id) { return (id >= FLAN_ORBIT && id <= FLAN_PARADISE) || id == FLAN_ALLEY || id == FLAN_RIDE || id == FLAN_ALLEY_MX; }
+static inline bool flan_design_is_habitat(unsigned id) { return (id >= FLAN_ORBIT && id <= FLAN_PARADISE) || id == FLAN_ALLEY || id == FLAN_RIDE || id == FLAN_ALLEY_MX || id == FLAN_TIDES; }
+/* The same animal from above and from the waterline: one engine, two drawings. */
+static inline bool flan_design_is_otter(unsigned id) { return id == FLAN_NUTRIA || id == FLAN_TIDES; }
 static inline unsigned flan_habitat_study(unsigned id) {
     static const uint8_t study[] = {0,1,2,3,17,36,38};
     return id == FLAN_ALLEY_MX ? 44 : id == FLAN_RIDE ? 43 : id == FLAN_ALLEY ? 42 : id >= FLAN_ORBIT && id <= FLAN_PARADISE ? study[id-FLAN_ORBIT] : 0;
 }
-static inline bool flan_design_is_otter(unsigned id) {
-    return id == FLAN_OTTER || id == FLAN_OTTER_PORTRAIT || id == FLAN_OTTER_FAMILY;
-}
-#define FLAN_OTTER_TILE_BYTES (48 * 76 / 4)
 _Static_assert(FLAN_LIFE == FLAN_LIFE_DESIGN, "duo.h names the automaton's place in the catalog");
 enum flan_activity { FLAN_ACTIVE, FLAN_ECO, FLAN_STANDBY, FLAN_LOW_CELL };
 static inline unsigned flan_activity_mode(unsigned battery,bool usb,bool active,uint32_t idle){
@@ -189,7 +188,7 @@ struct flan_mesh {
 };
 struct flan_scene_state {
     struct flan_motion motion;
-    union { uint8_t sprite[512]; struct { uint8_t pixels[512]; uint32_t hit_ms[2]; uint16_t hand[2]; } bongo; uint8_t otter[FLAN_OTTER_TILE_BYTES]; struct flan_mesh mesh; struct flan_sand sand; struct flan_pinball pinball; struct flan_panorama panorama; struct flan_otter nutria; struct gr_runtime game; } art;
+    union { uint8_t sprite[512]; struct { uint8_t pixels[512]; uint32_t hit_ms[2]; uint16_t hand[2]; } bongo; struct flan_mesh mesh; struct flan_sand sand; struct flan_pinball pinball; struct flan_panorama panorama; struct flan_otter nutria; struct gr_runtime game; } art;
 };
 /* Habitat models stay in scene.art; this bounded session owns their wire history.
  * All fields are display-thread owned, including the ingress FIFO. */

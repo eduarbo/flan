@@ -146,42 +146,6 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
  line(ctx,bike+7,125,bike+3,129,ctx->ink);line(ctx,bike+3,129,pedalx,pedaly,ctx->ink);
  line(ctx,bike+7,125,bike+10,129,ctx->ink);line(ctx,bike+10,129,bike+14-pedalx+bike,266-pedaly,ctx->ink);
  for(int k=0;k<2;++k){int x=bike+k*12;line(ctx,x-wave(crank,2),134-wave(crank+64,2),x+wave(crank,2),134+wave(crank+64,2),ctx->ink);}
-
-
-}
-static void vertical_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
- city_sky(ctx,t);
- /* A deep street canyon: vanishing point above an elevated rail station. */
- const int vx=71,vy=72;
- for(int k=0;k<5;++k){int x=43+k*13,h=10+(int)(noise(k+814)%28);city_facade(ctx,x,85-h,8,h,k+710);}
- P(ctx->ink?2:1,0,28,25,38,51,145,0,145);P(ctx->ink?8:5,25,38,35,33,58,145,51,145);
- P(ctx->ink?9:3,136,28,112,36,88,145,136,145);P(ctx->ink?4:7,112,36,104,32,82,145,88,145);
- /* Rows project from the same vanishing point; windows grow towards the viewer. */
- for(int y=43;y<143;y+=8){int l=25+(y-38)*26/107,r=112-(y-36)*24/109;
-  line(ctx,0,y,l,y+3,ctx->ink);line(ctx,r,y+3,135,y,ctx->ink);
-  for(int x=4;x<l-2;x+=7)if(!ctx->ink||noise(x+y*3)%3)line(ctx,x,y+2,x+2,y+5,ctx->ink);
-  for(int x=r+4;x<134;x+=7)if(!ctx->ink||noise(x+y*7)%3)line(ctx,x,y+2,x+2,y+5,ctx->ink);}
- for(int x=54;x<90;x+=7)line(ctx,vx+(x-vx)/6,vy,x,145,ctx->ink);
- /* A glass elevator travels along the receding facade, waits, then returns. */
- unsigned lift=t%23000;int travel=lift<8000?fd_smooth((int)lift*256/8000):lift<11500?256:lift<19500?256-fd_smooth((int)(lift-11500)*256/8000):0;
- int ey=54+travel*66/256,ex=26+(ey-38)*26/107;
- line(ctx,31,49,50,130,ctx->ink);line(ctx,35,49,54,130,ctx->ink);
- P(0,ex-1,ey,ex+5,ey-2,ex+7,ey+8,ex+1,ey+10);line(ctx,ex+1,ey+1,ex+4,ey,ctx->ink);line(ctx,ex+2,ey+5,ex+5,ey+4,ctx->ink);
- /* Elevated railway: sleepers move in perspective, train windows remain attached. */
- line(ctx,48,108,97,96,ctx->ink);line(ctx,48,113,97,101,ctx->ink);line(ctx,56,111,56,143,ctx->ink);line(ctx,91,103,91,143,ctx->ink);
- int train=mod((int)(t/85),230)-55;
- for(int k=0;k<3;++k){int x=train-k*15,y=108-(x-48)*12/49;
-  if(x<44||x>102)continue;P(ctx->ink?15:6,x,y-8,x+13,y-11,x+13,y-3,x,y);
-  for(int j=2;j<12;j+=4){line(ctx,x+j,y-6-j/4,x+j+1,y-6-j/4,!ctx->ink);line(ctx,x+j,y-5-j/4,x+j+1,y-5-j/4,!ctx->ink);}dot(ctx,x+2,y,ctx->ink);dot(ctx,x+11,y-2,ctx->ink);}
- /* Air traffic banks around the towers instead of following one repeated straight loop. */
- unsigned pass=t%37000;if(pass>4500&&pass<14000){int a=pass-4500,x=38+a*64/9500,y=49+wave(a/65,12),bank=wave(a/35,3);
-  P(ctx->ink?14:8,x-6,y,x,y-3,x+6,y,x+1,y+2);line(ctx,x-6,y,x-10,y-2-bank,ctx->ink);line(ctx,x+6,y,x+10,y-2+bank,ctx->ink);dot(ctx,x,y-1,!ctx->ink);}
- /* Rooftop in the foreground; antenna cables, vents and a tiny observer provide scale. */
- P(ctx->ink?16:5,0,139,43,130,61,138,61,145,0,145);line(ctx,3,139,43,132,!ctx->ink);rect(ctx,17,132,10,5,ctx->ink);for(int x=19;x<26;x+=2)line(ctx,x,132,x,135,!ctx->ink);
- line(ctx,8,104,8,136,ctx->ink);line(ctx,1,110,16,110,ctx->ink);line(ctx,3,106,13,106,ctx->ink);line(ctx,8,116,24,132,ctx->ink);
- oval(ctx,44,126,2,2,16);line(ctx,44,129,44,135,ctx->ink);line(ctx,44,131,49,129,ctx->ink);line(ctx,44,135,41,138,ctx->ink);line(ctx,44,135,47,137,ctx->ink);
- if(ctx->ink){unsigned rain=t%52000;if(rain>27000&&rain<43000)for(int k=0;k<19;++k){unsigned n=noise(k+971);int y=32+mod((int)(n>>8)+(int)t/35,108),x=n%136;line(ctx,x,y,x-2,y+5,ctx->ink);}}
- else if(age<2000){int x=67+(int)age/100,y=57-age/180;line(ctx,x-3,y,x,y+1,ctx->ink);line(ctx,x,y+1,x+3,y,ctx->ink);}
 }
 /* A sheltered tropical bay. Every wave follows the same shoreline, not a moving floor. */
 #include "paradise.h"

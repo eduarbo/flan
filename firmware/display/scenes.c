@@ -41,7 +41,7 @@ static bool layer_locked(const struct flan_input *s){return s->layer_mark==FLAN_
 static void slashes(uint8_t *p,int x,int y,int w,int h,int fg){for(int j=y;j<y+h;++j)for(int i=x;i<x+w;++i)if((i+j)%5<2)fd_pixel(p,i,j,fg);}
 bool flan_design_is_pet(unsigned id){return id==FLAN_LUNA||id==FLAN_BUNNY||id==FLAN_FROG;}
 bool flan_design_rests(unsigned id){return id==FLAN_BONGO||id==FLAN_SEESAW||id==FLAN_HEAT;}
-bool flan_design_spans(unsigned id){return id==FLAN_FRACTALS||flan_design_is_game(id)||flan_design_is_habitat(id)||flan_design_is_pet(id)||id==FLAN_AQUARIUM||flan_design_is_otter(id)||id==FLAN_LIFE||id==FLAN_FIELD||id==FLAN_SOLID;}
+bool flan_design_spans(unsigned id){return id==FLAN_FRACTALS||flan_design_is_game(id)||flan_design_is_habitat(id)||flan_design_is_pet(id)||id==FLAN_AQUARIUM||id==FLAN_LIFE||id==FLAN_FIELD||id==FLAN_SOLID;}
 /* Eight-pixel landscape tiles, in ink on the panel's paper. The little landmarks sit
  * in world coordinates so a running pet crosses one continuous trail. */
 static const uint8_t landmarks[][8] = {
@@ -667,10 +667,6 @@ void flan_scene_render(uint8_t *p,const struct flan_input *s,uint32_t phase,uint
     if(s->design==FLAN_MAGI){
         if(!magi_acts(p,s,duo,now)){if(right_panel(s))magi_right(p,s);else magi_left(p,s,motion,motion->event_age);}
         magi_comb(p,s,duo,now);
-    }else if(flan_design_is_otter(s->design)){
-        bool pair=duo && s->shared==2;
-        flan_pool_acts(p,s,duo,now);
-        flan_otter_render(p,s,t,pair?flan_since(phase,duo->otter_ms):motion->event_age,pair,scene->art.otter);
     }else if(s->design==FLAN_TOPO){
         topo(p,s,phase,duo,now);
         const struct flan_act *a;int t=act_age(duo,1,now,&a);

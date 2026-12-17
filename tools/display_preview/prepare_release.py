@@ -19,8 +19,6 @@ for side in ('left','right'):
     assert manifest['wasm']['modules']['companions-'+side]['firmware_uf2_sha256']==receipt['outputs']['zmk.uf2']
 files=set(selection())|{'configure/offline-worker.js','simulator-build.json'}
 files.update(url.lstrip('/')+('index.html' if url.endswith('/') else '') for url in manifest['assets'])
-# Compatibility URLs redirect into the same configurator; no second demo interface.
-files.add('proposals/index.html')
 for name in sorted(files):
     src=source/name
     assert src.is_file() and src.resolve().is_relative_to(source.resolve()),name

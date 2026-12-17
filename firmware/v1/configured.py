@@ -13,7 +13,7 @@ if not __debug__:
     raise SystemExit("Enable assertions.")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from firmware_configuration import read, directory, devicetree, SIDES
+from firmware_configuration import AVAILABLE, SIDES, devicetree, design_of, directory, read
 from firmware_customization import keymap_source
 sys.path.insert(0, str(ROOT / 'tools/display_preview'))
 from firmware_jobs import verified_files
@@ -21,26 +21,31 @@ from firmware_inputs import verify_attestation
 
 
 def expanded(config):
-    """Opt in only for the original list of every active V1 design."""
+    """Opt in to the designs the catalog gained since this pair: both displays cycle through them all."""
     if os.environ.get("FLAN36_EXTEND_CATALOG") != "1":
         return config
     from copy import deepcopy
     current = deepcopy(config)
     for side in SIDES:
-        assert config[side]["favorites"] == [i for i in range(31) if i not in (9, 17, 18)]
-        current[side]["favorites"].extend([31, 32])
+        assert set(config[side]["favorites"]) <= set(AVAILABLE)
+        current[side]["favorites"] = list(AVAILABLE)
     return current
 
 
-def updated_masks(text):
+def cycle_mask(config, side):
+    return sum(1 << i for i in {*config[side]["favorites"], design_of(config, side)})
+
+
+def updated_masks(text, side, config):
     if "CONFIG_ZMK_SPLIT_ROLE_CENTRAL=y\n" in text and "CONFIG_FLAN_LAYER_LOCK_MS=" not in text:
         assert text.count("CONFIG_FLAN_DISPLAY=y\n") == 1
         text = text.replace("CONFIG_FLAN_DISPLAY=y\n", "CONFIG_FLAN_DISPLAY=y\nCONFIG_FLAN_LAYER_LOCK_MS=3000\n")
     if os.environ.get("FLAN36_EXTEND_CATALOG") == "1":
-        for flag in ("CYCLE_MASK", "PEER_CYCLE_MASK"):
-            key = "CONFIG_FLAN_DISPLAY_" + flag + "="
-            assert text.count(key + "0x7ff9fdff\n") == 1
-            text = text.replace(key + "0x7ff9fdff\n", key + "0x1fff9fdff\n")
+        new = expanded(config)
+        for flag, half in (("CYCLE_MASK", side), ("PEER_CYCLE_MASK", SIDES[side == "left"])):
+            line = "CONFIG_FLAN_DISPLAY_%s=0x%x\n"
+            assert text.count(line % (flag, cycle_mask(config, half))) == 1
+            text = text.replace(line % (flag, cycle_mask(config, half)), line % (flag, cycle_mask(new, half)))
     return text
 
 
@@ -92,10 +97,10 @@ def mode_notes(config):
                      if shortcuts[side])
 
 
-def check_inputs(before, after):
+def check_inputs(before, after, side, config):
     flag = "CONFIG_DT_HAS_FLAN_POWER_MODE_ENABLED=y\n"  # Devicetree-derived Kconfig flag.
     cfg = (after / ".config").read_text()
-    assert cfg.count(flag) == 1 and cfg.replace(flag, "") == updated_masks((before / ".config").read_text())
+    assert cfg.count(flag) == 1 and cfg.replace(flag, "") == updated_masks((before / ".config").read_text(), side, config)
 
     def tree(folder):
         # dtc renumbers phandles after removing &bootloader. The source tree
@@ -134,7 +139,7 @@ def rollback_pair(folder, config, job_id):
         for name in (".config", "zephyr.dts"):
             old = (root / "zephyr" / name).read_bytes()
             assert hashlib.sha256(old).hexdigest() == receipt["outputs"][name]
-            expected = updated_masks(old.decode()).encode() if name == ".config" else old
+            expected = updated_masks(old.decode(), side, manifest["configuration"]).encode() if name == ".config" else old
             assert expected == (folder / "firmware" / side / "zephyr" / name).read_bytes()
         filename = f"{config['keyboard']}-{side}.uf2"
         pair[side] = (other / "export" / filename).read_bytes()
@@ -155,11 +160,11 @@ def check(folder, config, previous, *, update=False):
     output.mkdir(parents=True, exist_ok=True)
     files = {name: (folder / "export" / name).read_bytes()
              for name in ("configuration.json", "verification.json")}
+    installed = json.loads((previous / "configuration.json").read_text())
     rollback_id = os.environ.get("FLAN36_ROLLBACK_ID")
     if update:
         # Keep the exact compiled Eco/Normal baseline as the recovery pair.
         assert rollback_id in (None, previous.name)
-        assert os.environ.get("FLAN36_EXTEND_CATALOG") != "1"
         rollback_id = previous.name
     rollback = rollback_pair(folder, config, rollback_id) if rollback_id else {}
     recovery = ("El respaldo conserva Eco y Normal con el mismo mapa y sin tecla Boot."
@@ -168,12 +173,12 @@ def check(folder, config, previous, *, update=False):
         before = previous / "firmware" / side / "zephyr"
         after = folder / "firmware" / side / "zephyr"
         if update:
-            for name in (".config", "zephyr.dts"):
-                assert (before / name).read_bytes() == (after / name).read_bytes()
+            assert updated_masks((before / ".config").read_text(), side, installed) == (after / ".config").read_text()
+            assert (before / "zephyr.dts").read_bytes() == (after / "zephyr.dts").read_bytes()
             tree = (after / "zephyr.dts").read_text()
             assert "&pmode" in tree and "&bootloader" not in tree and "&bth" not in tree
         else:
-            check_inputs(before, after)
+            check_inputs(before, after, side, installed)
         _, uf2 = validate_board(after, keyboard, side, "companions", settings["idleMs"],
                                 settings["sleepMs"], len(config["layers"]), still=True, runtime=True)
         original = (before / "zmk.uf2").read_bytes()

@@ -62,13 +62,13 @@ config FLAN_DISPLAY_DESIGN_KEY
 
 config FLAN_DISPLAY_CYCLE_MASK
     hex "Designs selected for this half's previous/next shortcut"
-    default 0x1fff9fdff
+    default 0x1fff9ffff
     range 0x1 0x1ffffffff
     depends on FLAN_DISPLAY
 
 config FLAN_DISPLAY_PEER_CYCLE_MASK
     hex "Designs selected for the other half's shortcut"
-    default 0x1fff9fdff
+    default 0x1fff9ffff
     range 0x1 0x1ffffffff
     depends on FLAN_DISPLAY
 

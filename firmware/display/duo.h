@@ -51,7 +51,7 @@ struct flan_duo {
     uint8_t home:1, tempo:7;          /* resting half and recent typing surplus, in 10 ms units */
     uint8_t design;                   /* whose acts these are */
     uint32_t typed_ms;                /* when the hand last typed */
-    uint32_t scene_ms, active_ms, drive_ms, launch_ms, otter_ms; /* continuous scene and typing clocks at the last burst */
+    uint32_t scene_ms, active_ms, drive_ms, launch_ms; /* continuous scene and typing clocks at the last burst */
     uint32_t fed_ms;                  /* fed half and fish present when this portion fell */
     uint8_t walk_from, walk_to;        /* 0..135 world pixels */
     uint8_t excursion, pace;           /* out-and-back run, pixels and px/s */

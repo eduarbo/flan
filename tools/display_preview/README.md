@@ -4,10 +4,6 @@ Compile the firmware's original widgets on macOS and capture their pixels. The
 ZMK workspace stays read-only. Preview commands do not replace published UF2s,
 deploy the site or flash a device.
 
-Current review: [one configurator and nine proposals](#native-study-library-2026-12-02).
-Older reference-renderer sections below describe development tools, not additional
-user-facing demo pages.
-
 ```sh
 export FLAN36_ZMK_WORKSPACE=/absolute/path/to/pinned-zmk-workspace
 python3 tools/display_preview/build.py
@@ -65,26 +61,20 @@ development/reference entry point and the optional UF2 compiler; the static
 site at 8770 does not need it for simulation.
 
 ```sh
-node tools/display_preview/build_live.mjs --committed-model
+node tools/display_preview/build_live.mjs
 python3 tools/display_preview/serve.py --port 8766
 ```
 
-Open `http://127.0.0.1:8770/configure/`. The former demo URL redirects here. The 3D keyboard reuses the site's original model,
-materials and mesh packs in an isolated bundle; its two screen textures receive
-live C/LVGL framebuffers. Enlarged pixel views show the same frames. Controls
-change battery, USB power, endpoint, BLE profile/bond/connection, layer, split
-link, boot artwork and WPM history. The scenario player animates the corresponding
-physical keycaps, including held thumbs and chords, and drives the display state.
-The selected scenario repeats until paused. Single-step, restart and playback
-speed remain available. Focus **Probar teclas** to take manual control; no typed
+Open `http://127.0.0.1:8770/configure/`. The 3D keyboard reuses the site's original model,
+materials and mesh packs; its two screen textures receive live C/LVGL framebuffers.
+In **Teclas → Probar** the same keys drive the map, the model and the displays; no typed
 text is stored or reproduced. Letter/punctuation codes map to physical Flan
 positions regardless of the selected layer. With **Flan clásico**, hold `1` for Numbers, `2` for
 Symbols, or `2` then `1` for Settings; the two on-screen thumb buttons also work.
 Shift/Ctrl/Alt/GUI directly probe modifier state. Space/Enter/Escape/Backspace
 retain the actual thumb tap/hold behavior (200 ms). Tab leaves the capture area.
 Blur, hidden pages and Command release clear held keys; OS-reserved shortcuts
-may not reach the page. Manual typing replaces scenario playback; Play resumes
-it. Power, charging and radio events remain separate controls because keyboard
+may not reach the page. Power, charging and radio events remain separate controls because keyboard
 input cannot establish them.
 
 `export_keymap.py` reads the attested `flan36.keymap` and `design/key-order.json`:
@@ -112,62 +102,12 @@ loopback API for development comparisons. Browser clock/event behavior and nativ
 process startup are not the firmware scheduler. Right-hand artwork selection
 represents another boot.
 
-`build_live.mjs` adapts the 3D model API in memory for screen textures and key travel;
-it does not edit or rebuild the public site. It records model/pack hashes under
-`build/display-preview/live/`. The preview uses the existing locked dependencies
-in `viewer/node_modules`. Stop the task-owned server with Ctrl-C after review.
+`build_live.mjs` builds the page and records its inputs under
+`build/display-preview/live/`. It uses the locked dependencies in
+`viewer/node_modules`. `check_scenarios.mjs` verifies the keymap scenarios.
 
-Verify the scenario semantics and the running UI:
+## Shared firmware port
 
-```sh
-node tools/display_preview/check_scenarios.mjs
-FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_live.cjs
-```
-
-Reports/screenshots under `build/display-preview/live/` regenerate from these
-checks. The browser check verifies depressed key geometry, held-layer combinations,
-tap/hold, native display state, pause/step and narrow layout. Model movement is
-illustrative; 1.2 mm visual travel is not a hardware travel measurement.
-
-## Bongo Cat and the aquatic window on the keyboard
-
-Open `http://127.0.0.1:8766/demo.html?display=companions`. Bongo Cat uses the left display and
-the aquatic window uses the right, with the same live canvases on the model and
-in the enlarged views. The display selector returns to the native firmware.
-The proposed pair opens from above so both screens and all keys fit; orbit and
-the original 3D view remain available.
-
-The Bongo Cat artwork comes from the retained reference sprites; the aquatic
-window reuses the round-10 renderer. Status follows live controls and keymap scenarios, not a
-fixed timeline. Keydown lowers Bongo Cat's corresponding paw; right-half keys also drop
-food into the window. Left-only keys do not trigger the right screen. With the
-split link down, right keys still feed their local window but do not wake Bongo Cat.
-Repeated keys tap the paws; the aquatic feeding action can finish. Pause freezes the scene; manual typing
-continues the reaction. The existing layer, profile, power and modifier demos
-remain available.
-
-This mode remains the **browser reference**. The experimental C port described
-below is a separate selector option. Published UF2 files and receipts are unchanged.
-The original firmware mode still runs the original C widgets.
-
-```sh
-node tools/display_preview/build_live.mjs
-# If unrelated model edits are pending, build with --committed-model to use HEAD.
-FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_companions.cjs
-FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/export_companions.cjs
-```
-
-The build also gathers the reference artwork (`reference_art.mjs`) and an exact
-PNG/GIF asset allowlist for the loopback server. It accepts encoded spaces in sprite filenames
-without exposing arbitrary files. The browser check verifies display textures,
-key travel, reactions, layers, power, native-mode return and mobile layout.
-The export captures the actual WebGL page for a 16-second GIF. It removes its
-temporary frames and closes its browser. Outputs are ignored and reproducible
-under `build/display-preview/live/`.
-
-## Shared firmware port (19 designs)
-
-Open `http://127.0.0.1:8766/demo.html?display=ported&polarity=dark` after the builds below.
 `firmware/display/` is an external ZMK module; the pinned workspace stays clean.
 Its `render.c`, `drawing.c`, `header.c`, `scenes.c`, `assets.c`, `duo.c`, `life.c` and `view.c` compile into both ARM UF2s and the Mac
 preview with LVGL 8.3.7 and each candidate's actual generated configuration.
@@ -190,11 +130,6 @@ and sand finishes landing/draining. Aquarium admissions change only off-screen;
 existing swimmers complete their route. Critical battery stops rendering, and
 ZMK deep sleep separately stops the timer at the configured sleep timeout.
 These are digital scheduling limits; physical battery consumption is unmeasured.
-The browser studies use the same activity classification, a shared power snapshot
-and fixed cached frames for a critically low half. They do not freeze a healthy
-peer or admit game input from the critical player's controls. Those study caches
-exist only in the browser module, not the current ARM image.
-
 Deep sleep and battery below 10% without USB stop motion. Status changes remain
 visible. Repeated keys coalesce; unchanged frames do not invalidate LVGL, and
 only changed physical rows are flushed. The only radio traffic the displays add
@@ -265,8 +200,7 @@ marks a latched layer.
 | Topografía | Each panel has its own elliptical summit. Both summits share a clock and blend over 16 columns per side. Contours continue behind the layer and WPM plates. |
 | Plasma | Typing adds a local pulse to three moving drops. The pulse subsides as typing stops. The left speed readout stays above the drops. |
 | Nutria | Fixed overhead view of a tidal pool. The otter floats on its back inside broken rings. To forage its body sinks until only the head stands out of the water; it looks, ducks, and swims below as an outline. Rings open where it surfaces head first, it looks both ways and lies back to open the shell on its chest stone. In a pair one otter crosses between adjacent viewports. On one panel the dive and bubbles turn four pixels farther in, leaving room for the flippers. A hunt finishes before another can start. |
-| Nutria · Retrato | A close overhead camera follows the face and forepaws on the surface and pulls back on the dive. |
-| Nutria · Madre y cría | A smaller pale-faced pup floats at its mother's shoulder, stays behind on the surface during the hunt and rejoins her on her return. Each animal occupies one position in the shared pool. |
+| Entre mareas | The same otter from the waterline, in profile: the sky, the swell and the kelp above, the water below. Each key is a blow of the shell against the stone on her chest. A dive follows her under the surface to the bed and back. Her day, her pup and her visitors are those of Nutria, so both views agree on what she is doing. |
 | Acuario | Jelly bell and filaments deform out of phase, fins and octopus arms articulate. A small hunter retreats from the puffer. A shark approaches from the front as the fish flee, bites and swims below the window. |
 | Ojos | The pupils track the last physical key, including the stagger, extra rows and thumbs. After 2.2 seconds they resume a slow idle path. The lids blink on a shared beat. The left keeps a WPM trace. |
 | Balanza | Hand shares move the plank gradually. Suspended pans carry the weights, clear of the narrow support even at 100/0. A single display shows both percentages above their pans. Empty pans start at 50.0% each. |
@@ -339,7 +273,7 @@ FLAN36_DISPLAY_PROFILE=companions sh tools/build_firmware.sh
 python3 tools/check_firmware.py --zephyr "$FLAN36_ZMK_WORKSPACE/zephyr" --profile companions
 python3 tools/display_preview/build.py
 python3 tools/display_preview/build.py --profile companions
-node tools/display_preview/build_live.mjs --committed-model
+node tools/display_preview/build_live.mjs
 python3 tools/display_preview/serve.py --port 8766
 ```
 
@@ -378,9 +312,7 @@ documented flash allowance, RAM at or below stock and zero heap allocations
 in steady animation.
 
 After rebuilding the Wasm fixtures and starting the current local configurator,
-run the checks against its live canvases. The old `demo.html` route redirects
-to the configurator. The earlier `check_ported.cjs` and `check_input.cjs`
-scripts require controls from the retired demo.
+run the checks against its live canvases.
 
 ```sh
 export FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright
@@ -403,47 +335,26 @@ tools/display_preview/export_firmware_assets.mjs`, which needs no server
 running; inspect the resulting diff, then rebuild candidates. Original art and licensing remain in the proposal
 directories. No real device has been flashed or measured.
 
-### Full catalog and compile-time selection
+### Catalog and compile-time selection
 
-The same C renderer contains all 19 designs, in this exact index order: Bongo
-Cat, Ramiel, Luna, MAGI, Conejito, Vida, Ninja Frog, Sonar, Topografía,
-Nutria, Acuario, Plasma, Ojos, Balanza, Mapa de calor, Ciudad, 3D, Nutria · Retrato, Nutria · Madre y cría.
-`CONFIG_FLAN_DISPLAY_DESIGN` selects
-one per half at build time (default 0 left, 10 right). Slots 9, 17 and 18 retain compatibility code but are retired from active selection.
-The simulator selects the 16 active firmware designs at runtime; the ten studies
-listed below are a separate C/Wasm build until their ARM ports are verified. The Firmware page saves the
-choice of each half and builds a verified local pair. Existing configurations with the former cassette (slot 9) select the otter.
+The same C renderer contains the 31 designs, numbered 0–32 in `enum flan_design`
+(`render.h`). A keyboard keeps its choice by number, so a number that loses its
+design stays empty: 17 and 18 name nothing, and `flan_design_exists()` says so
+to the keymap, the stored choice and the cycle masks. 9 is Entre mareas.
+`CONFIG_FLAN_DISPLAY_DESIGN` selects one per half at build time (default 0 left,
+10 right). The configurator saves the choice of each half and builds a verified
+local pair.
 
 Luna, Conejito and Ninja Frog keep their authored native poses and coverage;
 RLE with optional XOR deltas packs these without changing pixels. The exporter
 compares every decoded C pose against the monochrome source, byte for byte.
-Dark themes keep body/eye fills and add an exterior keyline. The unused Bongo
-blink pose is retained in the original artwork but omitted from firmware data.
-Geometry uses integer arithmetic and a 256-entry sine table. Only the chosen
+Dark themes keep body/eye fills and add an exterior keyline. Geometry uses integer arithmetic and a 256-entry sine table. Only the chosen
 scene renders. The peripheral gets the central's WPM and route through the split message. MAGI can therefore report the speed peak and mean even on the right.
 
-The original Bongo-left resting artwork is retained in both themes. Historical catalog resources before the current revision, compared with the attested stock
-firmware (bytes):
-
-| Half | Stock flash | Catalog flash | Stock RAM | Catalog RAM |
-|---|---:|---:|---:|---:|
-| Left | 337912 | 341752 | 77024 | 64832 |
-| Right | 262540 | 296552 | 60188 | 48036 |
-| Right, no display | 170300 | 170300 | 32452 | 32452 |
-
-These are compiled storage/allocation sizes, not measured power or MCU time.
-Runtime heap allocations during motion remain zero. The right half is 34,012
-bytes over stock: 372 for the supply readout and the periodic full refresh,
-8,344 for the three designs that use both displays, the left half's messages and
-the automaton's world, 728 for the cell watch, and -272 net for the shared header,
-the bottom band with the keys the left sends the right, less the layer names,
-captions and low-cell flag the designs no longer draw, 15,572 for the
-initial seventeen-design catalog: Ciudad, 3D and Ramiel, the rebuilt aquarium,
-the redesigned scenes, the WPM history, the reactions to keys and the left's WPM
-sent to the right. Continuous motion and the revised readouts add 708 linked
-bytes. The aquatic encounters, otter, keyboard desk, MAGI and 3D gallery add another 3,224 linked bytes, including the space reclaimed by removing the cassette and specializing the scenes per half. The three overhead otter views add 2,844 linked bytes on the right and 2,840 on the left. Their 912-byte tile shares the mesh workspace. The mother and pup are drawn in sequence, so a second animal uses the same tile. Object deltas are listed in `check_ported.py`. Persistent feeding, the angular shark, moving terrain, suspended pans, city visitors and a single paired Ramiel add 2,492 linked bytes on the right and 2,540 on the left versus `1095aab`, with unchanged linked RAM. That revision left the central image 3,840 bytes above stock. That correction brought it to 5,988 bytes above stock. The measured maximum display-renderer C stack chain is 936 bytes on the left and 944 on the right. `check_ported.py` holds
-the pair to stock plus the documented feature allowance (`DISPLAY_ALLOWANCE`, then 39,728 bytes) and to stock's RAM; the
-application partition is 811,008 bytes. Additions must be measured again.
+`check_ported.py` measures flash and RAM against the stock firmware and holds the
+pair to a documented allowance (`DISPLAY_ALLOWANCE`) and to stock's RAM; the
+application partition is 811,008 bytes. Motion allocates nothing. These are
+compiled sizes, not measured power or MCU time. Additions must be measured again.
 
 ### The cell watch
 
@@ -576,12 +487,12 @@ changes of design and rest, a missed stretch mended by a copy, damaged copies
 refused, and the kept form. None of this has run on the keyboard: the radio
 timing, the copy and the flash writes are untested on hardware.
 
-## Firmware page and Demo
+## Configurator
 
 After building the [WebAssembly modules](#browser-webassembly-simulator):
 
 ```sh
-node tools/display_preview/build_live.mjs --committed-model
+node tools/display_preview/build_live.mjs
 python3 tools/display_preview/check_ported.py "${CROSS_COMPILE}nm"
 python3 tools/display_preview/build_site.py --base-ref HEAD
 python3 tools/display_preview/build_browser_site.py --base-ref HEAD
@@ -592,7 +503,6 @@ python3 tools/display_preview/serve.py --port 8766
 
 One configurator at `http://127.0.0.1:8770/configure/`. **Configurar** and
 **Comparar pantallas** are exclusive modes in one document, without an iframe.
-`live/demo.html` is only a compatibility redirect, preserving query and hash.
 The keyboard is loaded lazily inside the same preview. Entering it from comparison
 uses a temporary selection and preserves the saved firmware. Display themes are
 independent of page colors. The page inherits the site's visual tokens.
@@ -628,42 +538,14 @@ working configuration in the browser (`flan.firmware.working.v1`); it imports
 the earlier per-layout key and the page-wide theme once and leaves them in
 place. The launcher's address carries no state.
 
-**Demo** keeps two exclusive work areas. *Todos* starts with all 19 designs
-animated together, each with its left and right halves, without creating a
-WebGL context. The selection menu offers a quantity selector and checkboxes for
-any subset of 1–19, retained in the URL (`compare` is a comma-separated list of
-catalog indices); at least one design stays selected and **Ver todos** restores
-all nineteen. The wall has its own *Claro*/*Oscuro*. *En el teclado* shows the
-pair on the 3D model, the key map or the displays alone, with a theme per
-display, connection/layer/energy controls and the scenario player. The Demo
-opens with the saved configuration and never writes it; `polarity=dark|light`
-in its address sets both displays for one visit.
-
-The wall uses one clock and alternating simulated key presses every 240 ms
-to keep all scenes active; its initial WPM input is 50. **Pausar** freezes that
-clock, and hidden tabs do not advance it. These are host-side demo inputs, not a
-change to the firmware's event-driven animation or power policy. The wall uses
-fixed sample inputs, isolated from the pair. Right panels continue to
-use their actual local status. The browser worker batches the selected designs in
-one message while preserving separate C/LVGL state for every panel. Switching
-to *En el teclado* hides the wall completely and restores the per-half designs,
-input state and engine. **Solo pantallas** hides the keyboard; **Teclado** loads
-the existing 3D model lazily. Switching to the wall pauses the scenario and its
-WPM sampling, closes the picker and preserves both sets of selections.
-`mode=adjust&view=displays` directly opens the displays alone; legacy
-`view=displays` links without a mode still open the wall.
-
-The wall chooses its columns and a whole-number display scale from the available
-viewport. Desktop layouts from 800 × 600 to 1920 × 1080 fit all 19 without page
-scroll; narrow mobile layouts retain a readable grid with necessary vertical
-scroll. Comparison and adjustment occupy mutually exclusive work areas.
-
-The Demo's side column groups per-half design and theme, the visual catalog,
-typing and keymap scenarios. Connection/layer/power controls and the
-original/reference engines remain in disclosure panels. Mobile places display
-selection above the preview. The keyboard wears the Flan36 look saved on the
-homepage, or the site's opening look. The local homepage links to the Firmware
-page and, separately, to the Demo; the explorer and downloads stay intact.
+**Comparar pantallas** shows every design as a left and right pair, with search,
+a page size of 1–12 and a theme per card. One clock and alternating simulated
+presses every 240 ms keep the visible pairs active. **Pausar** freezes that clock;
+hidden tabs and cards do not advance it. **Probar** opens a pair on the keyboard
+without writing the saved configuration. These inputs are host-side, not a change
+to the firmware's event-driven animation or power policy. The browser worker
+batches the visible designs in one message while preserving separate C/LVGL state
+for every panel.
 
 `viewer/configurator/home.html` and `home.css` provide the local homepage
 addition. `build_site.py` overlays them on an explicit committed homepage,
@@ -677,24 +559,6 @@ uncommitted work. `serve_site.py` serves this static package and optionally
 proxies UF2 compilation. It does not render screens. Publication still requires
 explicit approval.
 
-```sh
-FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_site.cjs
-```
-
-This verifies the actual homepage and its two destinations, all 48
-design/half/theme choices, a different theme on each display, typing, per-half
-catalog selection, lazy 3D loading and texture handoff, the absence of a page
-theme switch, existing navigation and widths from 320 to 1440 px on both pages. Screenshots and
-`browser-check.json` regenerate under `build/local-site/`. An optional contact sheet can be regenerated with ImageMagick:
-
-```sh
-magick montage -font /System/Library/Fonts/Supplemental/Arial.ttf -pointsize 12 \
-  -background '#252523' -fill '#eee7d7' -label '%f' \
-  build/display-preview/ported-{0..11}-{left,right}-dark.png \
-  -filter point -resize 200% -tile 6x4 -geometry 136x320+12+8 \
-  build/display-preview/catalog-dark.png
-```
-
 Comparison and transport checks:
 
 ```sh
@@ -702,19 +566,10 @@ python3 tools/display_preview/check_workers.py
 FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_comparison.cjs
 ```
 
-The first compares 96 batched frames with independent runs of the same native
-executables, checks retained scene state, release/eviction, invalid selections
-and the 48-process ceiling. It records host-only latency/RSS in
-`build/display-preview/workers-check.json`. The browser check verifies motion in
-all 24 panels, every selection count, arbitrary subsets and reload, exact pause,
-the wall theme with character identity, whole-number panel scale, mode exclusivity, frozen inactive editing
-state, retained per-half choices, display-only adjustment, desktop fit and keyboard
-handoff. It reproduces the reported Bongo/Luna comparison versus Luna/slot 9 editing
-case without an overlapping sidebar. It regenerates
-`build/local-site/comparison-check.json`, `comparison-{dark,light,1,6,mobile,picker}.png`,
-`modes-{adjust,compare,adjust-mobile}.png` and `keyboard-compact.png`.
-This comparison changes only host transport/layout; existing ARM binaries and
-their source attestations remain unchanged.
+The first compares batched frames with independent runs of the same native
+executables, and checks retained scene state, release/eviction, invalid selections
+and the process ceiling. The second covers search, page sizes, themes per card,
+pause, the trial on the keyboard and the saved configuration.
 
 The host, candidate
 UF2s, generated catalog PNGs and local bundles are reproducible ignored build
@@ -755,8 +610,8 @@ compiler, UF2 and Wasm hashes. There are four lazily loaded modules: catalog and
 original widgets, for left and right. Each catalog module is about 156 KB including
 its JS loader (about 69 KB gzip). A single Web Worker caches each compiled module
 once and instantiates independent scene state with **256 KiB fixed memory** per
-screen, no growth, filesystem or thread runtime. Comparing all 19 designs keeps
-38 instances / **9.5 MiB Wasm linear memory**; one pair uses 512 KiB. These exclude
+screen, no growth, filesystem or thread runtime. Comparing 12 designs keeps
+24 instances / **6 MiB Wasm linear memory**; one pair uses 512 KiB. These exclude
 browser/JS, code, canvases and optional WebGL memory. Deselection and mode/session
 release drop unused instances; GC determines when the browser reclaims them.
 Frames transfer as 1,360 binary bytes, without HTTP, JSON or base64 in the live
@@ -773,7 +628,7 @@ Build the native reference after bridge changes, then qualify and package:
 ```sh
 python3 tools/display_preview/build.py --profile companions --workspace "$FLAN36_ZMK_WORKSPACE"
 python3 tools/display_preview/wasm_fixtures.py
-node tools/display_preview/build_live.mjs --committed-model
+node tools/display_preview/build_live.mjs
 python3 tools/display_preview/build_site.py --base-ref HEAD
 python3 tools/display_preview/build_browser_site.py --base-ref HEAD
 FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_wasm.cjs
@@ -784,22 +639,18 @@ python3 -m http.server 8771 --bind 127.0.0.1 --directory build/browser-site
 Open `/configure/?mode=compare`. On localhost/HTTPS, the service
 worker caches a complete simulator version, then shows **Simulador disponible
 sin conexión**. Reload and animation continue after the file server stops.
-The cache is about 14.6 MB including the existing 3D model, fonts and preserved
-reference artwork; it does not include API responses or generated UF2s. Only
+The cache includes the 3D model and the fonts; it does not include API responses or generated UF2s. Only
 this simulator's named caches are retired when a newer complete version activates.
 File serving is still needed for the first load: `file://` is not the delivery
 path. Other product pages are preserved online but are not promised offline.
 
 The check starts its own plain static server, compares **4,620 browser frames**
 and redraw/allocation metrics with native C, checks memory bounds and release,
-then stops that server and reloads offline. It exercises all 19 designs, the
-wall theme, pause, lazy 3D, typing, Settings, original widgets and the reference
+then stops that server and reloads offline. It exercises every design, the
+comparison theme, pause, lazy 3D, typing, Settings, original widgets and the reference
 mode, then opens the Firmware page from the same cache: it simulates and saves
 presets, and reports that it cannot compile. It writes `wasm-check.json` and `wasm-offline-*.png` in ignored
 `build/display-preview/`; `wasm_fixtures.py` regenerates `wasm-fixtures.json`.
-On this Mac, rendering all 38 screens in Chromium took 2.5 ms on average
-and 3.6 ms at most over 50 samples. The physical controller timing and power draw remain unmeasured.
-
 The Firmware page still saves/imports/exports configurations without a backend.
 Compiling ARM UF2s requires the optional local build service and is unavailable
 offline. Source-bound configured packages must be regenerated after bridge changes;
@@ -809,7 +660,7 @@ older receipts remain preserved, but cannot be presented as current builds.
 
 The local default is **eduarbo**, with macOS first and Winux for the session.
 **Mapa de teclas** shows the actual CAD positions and updates legends while keys
-are held. The Demo keeps the 3D view, the displays alone and the wall of all designs. **Flan clásico** preserves the existing profile;
+are held. **Flan clásico** preserves the existing profile;
 **Colemak-DH · capas Flan** replaces its alpha arrangement with the official
 matrix version. [Layouts and gestures](../../docs/keymaps.md) documents the
 source, host bindings and precise scope of each implementation.
@@ -824,7 +675,7 @@ The peripheral remains local and adds no split traffic.
 ```sh
 python3 tools/keymap_profiles.py --check
 python3 tools/display_preview/build_keymap_wasm.py
-node tools/display_preview/build_live.mjs --committed-model
+node tools/display_preview/build_live.mjs
 python3 tools/display_preview/build_browser_site.py --base-ref HEAD
 clang -std=gnu11 -O1 -g -fsanitize=address,undefined -Wall -Wextra -Werror \
   -Ifirmware/keymaps/eduarbo tools/display_preview/test_keymap.c \
@@ -1177,7 +1028,7 @@ keyboard: powering off and waking by key, with USB and on battery, is untested.
 The Eduardo profile binds `&pmode` instead of Boot at the former settings
 position. Only explicit edits can add Boot to this profile. The generated
 pair uses the revI module and one shared choice, persisted on the left.
-All 30 active designs use the same policy, including different designs on the two halves.
+All 31 designs use the same policy, including different designs on the two halves.
 Eco pauses both linked displays at idle when either half runs on battery.
 Each half falls back to its own supply when disconnected. Normal preserves
 each design's native cadence. Both modes respect low charge. Each status header uses its local supply.
@@ -1270,58 +1121,18 @@ configured build/check/native/verify commands above for each JSON file. The
 default eduarbo and Colemak pairs are generated by `check_keymap_downloads.cjs`.
 Shared Wasm fixtures, parity, fixed memory and offline operation are checked by
 `check_wasm.cjs`; `check_keymap_ui.cjs` covers gestures and profiles in both pages,
-the looping previews of the Firmware page, the theme per display and the separation of the Demo, which it confirms never
-writes the configuration. `firmware_page.cjs` holds the steps these checks share. All generated binaries, screenshots, packages
+the looping previews of the page and the theme per display. `firmware_page.cjs` holds the steps these checks share. All generated binaries, screenshots, packages
 and local receipts stay ignored and reproducible from these commands.
 
-## Reference artwork
+## Original artwork
 
-The first twelve designs began as browser prototypes in `design/proposals/`. A gallery
-of those prototypes on port 8767 was retired on 2026-11-23: the Demo's wall
-shows the same twelve from the firmware's own C. What remains of them:
-
-- The artwork and its renderers, unchanged and with their licenses, in the
-  proposal directories. `reference_art.mjs` gathers them in
-  `build/display-concepts/characters/`.
-- The Demo's reference pair (`display=companions`), which draws Bongo Cat and
-  the aquatic window with those renderers.
-- `export_firmware_assets.mjs`, which packs the artwork for the firmware. It
-  serves that folder to one headless page for the length of the run and checks
-  every authored pose through the C decoder.
-
-Character renderers preserve body fills, eyes and markings: a one-pixel exterior
-keyline separates dark shapes from the dark environment. Luna uses an
-exterior-paper mask; the other pets and marine species retain their source
-alpha. Geometric interfaces use polarity inversion.
-
-The Demo accepts `&polarity=dark|light` for one visit and has a theme per
-display instead of a page switch.
-Both the enlarged views and 3D screen textures receive the same themed pixels.
-The native C firmware mode keeps its own original pixels.
-
-The aquatic window uses continuous, periodic paths, gradual avoidance and
-inflation, and a feeding envelope with zero slope at its ends. Individual species
-have tail, flipper, bell or tentacle motion. A stable sprite silhouette replaces
-abrupt switches between unlike poses. Positions remain floating point until the
-last rasterization step; the display stays monochrome with no smoothing.
-
-Use formulas for geometric effects and aquatic trajectories; retain the artwork
-and authored pose sequences for pets. This follows the owner's preference for a
-hybrid approach, not an all-procedural rewrite. Original art and licenses remain
-unchanged.
-
-```sh
-node tools/display_preview/build_live.mjs --committed-model
-FLAN36_PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tools/display_preview/check_companions.cjs
-```
-
-The check covers key travel, reactions, polarity texture parity, layers, power
-and the native renderer switch on the reference pair, and that the preserved
-character GIFs still match their recorded hashes. It does not qualify hardware
-refresh, battery use or physical display quality.
-
-The model can be isolated from unrelated working edits with `--committed-model`;
-its exact Git revision and source hash are recorded in the live inputs receipt.
+`design/display-art/` holds the sheets of Bongo Cat, Luna, Conejito, Ninja Frog and
+the aquarium's animals, with their licenses, prompts and hashes.
+`export_firmware_assets.mjs` packs them for the firmware: it serves that folder to
+one headless page for the length of the run and checks every pose through the C
+decoder. A one-pixel exterior keyline separates dark shapes from the dark
+environment; body fills, eyes and markings stay. The other scenes keep their art,
+packers and notices in `design/proposals/`.
 
 ## Iterate and reuse on the site
 
@@ -1351,14 +1162,7 @@ feedback; objects, native executables and PNGs can be regenerated with the comma
 above. The initial pre-existing `build/display-preview/stubs/` is preserved; builds
 use the versioned adapters in this directory instead.
 
-## Native-resolution studies and November 30 corrections
-
-The configurator keeps its searchable catalog visible. It pages six designs and
-only sends visible firmware thumbnails plus the chosen pair to Wasm. Study cards
-open the same keyboard review view without modifying the saved UF2 configuration.
-The comparison wall pages 1–12 designs from a custom subset of the 25 active entries and
-suspends offscreen cards. Navigation does not change the saved configuration. `check_visibility.cjs` covers rendering, selection and 320,
-390 and 1440 pixel layouts.
+## Scenes, checks and samples
 
 A portion of aquarium food lasts up to 40 seconds. Four grains sink continuously;
 nearby fish follow a bounded pursuit, eat at mouth contact, then leave before
@@ -1426,7 +1230,7 @@ Use the reported peak frames for visual inspection.
 
 `test_barrio.c` checks ten zones per shuffle, three separated encounters per
 block of 6–10 lots, both themes and widths, reentry and rest.
-`test_surprise.c` covers the toss key in the 33 slots: how often each act and
+`test_surprise.c` covers the toss key in the 31 designs: how often each act and
 the Void come, that no two neighbors repeat, bursts of presses, queues and
 hearts, the two halves of a pair at the join, that each act answers on every
 half within 0.9 s, stays out of the header and of the games' field, and
@@ -1502,90 +1306,13 @@ Both sides show the same frame at 8 fps, enlarged without interpolation.
 `test_ported.c` checks distinct gaze frames on all four layouts, 2× outward
 motion and the transitions between successive depths on all four Julia paths.
 
-Original code studies remain outside the firmware catalog, pending art choice.
-The earlier procedural otters were rejected; they are not approved alternatives.
-The native R8-derived N5 is a separate static study before animation:
+### Current catalog and release review
 
-
-```sh
-python3 design/proposals/otter-native-20261130/pack.py
-python3 design/proposals/otter-native-20261130/render.py
-python3 design/proposals/fauna-20261130/render.py
-python3 design/proposals/panoramas-20261130/build.py
-python3 design/proposals/review-20261130/render.py
-python3 design/proposals/review-20261130/seams.py
-# Repackage with build_browser_site.py, then open /configure/demo.html?mode=compare.
-python3 tools/display_preview/start_local.py
-```
-
-The panorama gallery runs its C drawing code in a separate Wasm module and
-animates only the selected study. Native PNGs contain exactly 68 × 160 pixels
-and two levels. The additional otter and panorama studies have not been added to a UF2.
-The existing Bongo drum-machine option is shared with the experimental firmware; four additional companions are now available in the study library.
-
-
-### Local art correction review (2026-11-30)
-
-Scope and unfulfilled results remain in [the review plan](../../design/proposals/review-20261130/PLAN.md).
-Corrections use the same renderer in native capture, Wasm and ARM. Rebuild the
-companions profile and browser package with the commands above, then run:
-
-```sh
-python3 design/proposals/review-20261130/motion.py 10 --name acuario-natural --end 100000 --sample-ms 2000,4000,6000,10000,80000,82000,84000,88000
-python3 design/proposals/review-20261130/motion.py 8 --name topografia-original --end 36000
-python3 design/proposals/review-20261130/motion.py 13 --name balanza-restored --end 26000 --pets
-python3 design/proposals/review-20261130/motion.py 3 --name magi-original --end 16000 --states
-python3 design/proposals/review-20261130/motion.py 16 --name geometry-clearance --end 64000
-python3 tools/display_preview/start_local.py
-```
-
-Each capture writes two theme GIFs, timestamped native PNGs, a temporal strip and
-source hashes under ignored `build/art-review-20261130/<name>/`. The temporary
-capture executable is removed. These are real C pixels, not enlarged artwork.
-Inspect complete sequences; a temporal strip alone does not establish motion quality.
-The live comparison is `/configure/demo.html?display=ported&mode=compare&view=displays&polarity=dark&compare=3,8,10,13`.
-
-`test_food.c` also checks monotonic easing and head-first movement during feeding
-and departure; `test_ported.c` covers stable console readouts and the former Topography clock reset.
-The owner rejected the new field and console compositions; the current revision
-recovers the early contours and angular console without the fictional names.
-The November 30 correction measured +2,148 bytes left / +2,460 right versus 737715f. `check_ported.py`
-records that attribution. At that checkpoint the allowance had 1,228 bytes spare
-and RAM was 64,832 / 48,036 bytes; later recovery changes are accounted for in the current checker. There is no framebuffer allocation per frame.
-Host timings and static ARM stack analysis do not measure physical power or stack high-water use.
-
-The comparison catalog has visible category filters, search, selection checkboxes,
-numbered pages and a result range. The default page size adapts to the viewport;
-users can choose 1–12. Only current-page visible cards request rendering. Each
-card controls its own display/combo theme; the keyboard view offers one control
-for a matching combo or independent controls for different displays. Page colour
-still follows the saved keyboard look. There is no page-wide display toggle.
-
-```sh
-FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node tools/display_preview/check_comparison.cjs
-FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node tools/display_preview/check_comparison_layout.cjs
-```
-
-These write captures and reports in `build/review-ui-20261201/`: selection,
-independent themes, keyboard textures and input, configuration preservation, and
-layouts at 320, 390, 800 and 1440 pixels in the Matcha/EVA palettes.
-
-`check_startup.cjs` opens three independent simulator tabs and completes their
-Wasm/offline loads. The loopback server uses a 128-connection backlog after
-concurrent requests reproduced connection resets with the default queue. Run it
-with the same `FLAN36_PLAYWRIGHT_MODULE` setting. The simulator still renders
-inside the browser; this change only affects local static-file delivery.
-
-
-### Current local catalog and release review (2026-12-13)
-
-The local firmware contains all 30 active designs, including Órbita, Bosque,
-Expreso, Abismo, Nutria, Canales, Paraíso, Snake, Rebote, Pong, Callejón,
-Viaje en bici, Callejón mexicano and Fractales. Three retired slots remain reserved for compatibility. Browser
-URLs keep their historical IDs; `review-catalog.js` maps them to native IDs
-0–32 for saved configurations.
-Historical study modules remain only for local regression checks; the offline
-cache and release candidate exclude their duplicate binaries and thumbnails.
+The firmware contains 31 designs, including Órbita, Bosque,
+Expreso, Abismo, Nutria, Entre mareas, Canales, Paraíso, Snake, Rebote, Pong, Callejón,
+Viaje en bici, Callejón mexicano and Fractales. Page addresses keep
+the numbers they were published with; `review-catalog.js` maps them to the
+firmware's.
 `FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node tools/display_preview/check_native_catalog.cjs`
 checks the served worker, independent native instances, game input/transport,
 themes and pet previews. It saves native 136×160 paired captures and a report in
@@ -1594,10 +1321,9 @@ named review. Nutria's first mouth/bite poses appear at 5,500–7,500 ms in that
 `FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node tools/display_preview/check_native_configuration.cjs`
 exercises the actual editor, saved JSON and local compiler with Nutria/Pong and all
 11 game actions; it verifies both UF2 downloads and saves the ZIP without flashing.
-Vértigo, Entre mareas, Relojería, previous Bongo companions and older otters remain
-retired. Bongo Cat's second screen is Pinball.
+Bongo Cat's second screen is Pinball.
 
-Pantallas displays all 30 static pairs without pagination. Selecting a design
+Pantallas displays all 31 static pairs without pagination. Selecting a design
 animates only that pair. Animated comparison is a separate mode, with search and
 1–12 items per page. Themes belong to each display/combo. Homepage cards link to
 the same configurator; preview URLs do not overwrite saved firmware settings.
@@ -1637,8 +1363,7 @@ shows only inside the pool of a lantern, a shop or a lamp. Viaje en bici is
 Albert Hofmann's ride home of 19 April 1943: the distance covered is the scene
 clock, and how strange the scene looks is that clock's speed, from a calm road
 at rest to a ringing sky, a swaying old town and afterimages at full typing
-speed. Expreso's range continues over a saddle between motifs. Paraíso replaces the retired
-Vértigo with rooted palms, a bay, shore-following waves, sailboat and dolphin
+speed. Expreso's range continues over a saddle between motifs. Paraíso has rooted palms, a bay, shore-following waves, sailboat and dolphin
 breaches. Bosque adds bank visits, drinking and fishing. Órbita uses legible
 probe/dish silhouettes, front/back ring occlusion, a moon, comets and eclipses.
 The same C generates native captures and Wasm.
@@ -1678,9 +1403,8 @@ the previous dated HTML and reports the failure in JSON. The negative tests
 exercise missing slots, duplicates, swapped neighbors, a missing comparison
 and a suppressed second press on the right. Two more reject a reordered
 timeline and a shortened Rebote with no change in total frames. Each recording lasts 21 s, enough for two whole acts.
-The 528 checks cover both
-presses, hands, contrasts and layouts across 33 slots, including three
-legacy slots. The separate C tests above measure variety.
+The 496 checks cover both
+presses, hands, contrasts and layouts across the 31 designs. The separate C tests above measure variety.
 
 ### Motion review
 
@@ -1793,16 +1517,6 @@ the pole and lamp at 24.75–25.625 s, and the coast at 33–35 and 54–56 s.
 The wire clears the striped sun, the wings have a one-pixel margin, and
 the streaks of speed stay below the birds. The test compares the sky
 with the isolated foreground in 17,434 positions across both themes.
-In the paired otter family, check the third return at
-51 s. `test_food.c` isolates the fur in the two themes and checks for water
-between the faces in 828 poses along all three paths. In the two full-body
-archive designs, check the outer edges at 21.625–24 s. Only the solo camera
-pulls back to fit the turn. The portrait keeps its close crop. The same test
-draws off-screen strips for 2,576 views in each tone and checks that the
-pup stays separate from the returning tail in 600 views.
-In the archival otter portrait the school passes behind the whiskers at
-45.5 s. Compare the outline against the animal alone in 192 poses
-across both polarities in `test_food.c`.
 For Luna and Ninja Frog, follow the empty panel's arrow at 0, 19.375
 and 27.5 s. It stays below the horizon and above the ground. In Acuario
 beside Ojos, the school passes above the blue fish at 27.875–29.125 s.
@@ -1846,8 +1560,8 @@ split clock and existing packet, with no additional animation timer.
 Omit `--previous "$PRIOR"` for the current renderer alone.
 Open `build/display-preview/movimiento/revision.html` offline. Check a joined
 view and a mixed view with single stepping at the same time in both versions.
-`motion.json` records 33 paired and 33 mixed sequences per build. At 125 ms intervals,
-65 tracks contain 544 frame pairs each. The paired Rebote track runs
+`motion.json` records 31 paired and 31 mixed sequences per build. At 125 ms intervals,
+61 tracks contain 544 frame pairs each. The paired Rebote track runs
 for 1,024 frame pairs to cover the return of the wall. Select Rebote,
 Mismo diseño and Último ladrillo to jump to 116.25 seconds. The LCD body comparison covers rows
 28–143. `held` includes deliberate holds. `repeat` gives the length and the two
@@ -1896,29 +1610,22 @@ minutes and on low power. Browser growth remains separate; stage previews do not
 change natural progress. Off-state hardware time is not invented without an RTC.
 
 ```sh
-python3 design/proposals/panoramas-20261130/build.py
-python3 design/proposals/panoramas-20261130/check_native.py
 # Run after check_ported.py, which also writes diagnostic thumbnails:
 python3 tools/display_preview/build_thumbnails.py
-node tools/display_preview/build_live.mjs --committed-model
+node tools/display_preview/build_live.mjs
 python3 tools/display_preview/build_site.py --base-ref HEAD
 python3 tools/display_preview/build_browser_site.py --base-ref HEAD
 python3 tools/display_preview/start_local.py
-FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node design/proposals/panoramas-20261130/check.cjs
-FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node design/proposals/panoramas-20261130/check_browser.cjs
 FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node tools/display_preview/check_editor_layout.cjs
 FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node tools/display_preview/check_runtime_cycle.cjs
 FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node tools/display_preview/check_configured_build.cjs
 FLAN36_PLAYWRIGHT_MODULE=/path/to/playwright node tools/display_preview/check_games.cjs
 python3 tools/display_preview/check_scene_units.py
-python3 design/proposals/review-20261130/motion.py 40 --study --games --step-ms 50 --end 10000 --name arkanoid
 python3 design/proposals/review-20261130/motion.py 27 --games --step-ms 50 --end 14000 --name rebote-played
 python3 design/proposals/review-20261130/motion.py 23 --care --step-ms 50 --end 18000 --name otter-care
 python3 design/proposals/review-20261130/motion.py 23 --dive --step-ms 50 --end 12000 --name otter-dive-head
 python3 design/proposals/review-20261130/motion.py 23 --family --step-ms 50 --end 30000 --name otter-care-mirrored
-python3 design/proposals/review-20261130/motion.py 36 --study --end 65000 --name canals
-python3 design/proposals/review-20261130/motion.py 38 --study --end 65000 --name paradise
-python3 design/proposals/review-20261130/motion.py 17 --study --dive --step-ms 50 --end 24000 --name otter-dive
+python3 design/proposals/review-20261130/motion.py 9 --dive --step-ms 50 --end 12000 --name tides-dive
 ```
 
 `check_scene_units.py` covers pure cores, full two-display rendering, delayed
@@ -1928,13 +1635,13 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-16 reference ARM build links 30 designs at 538,468/491,008 bytes
-flash and 65,872/49,004 bytes RAM, left/right. Both host checks and the local
-compiler use the 228,744-byte display allowance in `check_ported.py`, based on
-the measured right delta of 228,468 bytes over stock plus 276 bytes.
-Linked RAM stays 11,152/11,184 bytes below stock. Configured game bindings add
+The 2026-12-16 reference ARM build links 31 designs at 576,344/528,752 bytes
+flash and 65,880/49,012 bytes RAM, left/right. Both host checks and the local
+compiler use the 266,488-byte display allowance in `check_ported.py`, based on
+the measured right delta of 266,212 bytes over stock plus 276 bytes.
+Linked RAM stays 11,144/11,176 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
-estimated renderer call chain uses 1,620 bytes on both halves through the Abyss hunt.
+estimated renderer call chain uses 1,660 bytes on both halves through the Abyss hunt.
 The street light list uses the existing scene union on each display. The
 skyline and storefront routines have separate stack frames on ARM.
 This excludes callers, interrupts and library internals. Physical current, radio, keyboard and LCD behavior remain unverified.
@@ -1953,11 +1660,7 @@ allowed 768 more bytes of flash for it (`verify_configuration.py`). How long a
 real half takes to be ready, and so how much of the treatment is seen, has not
 been measured on a keyboard.
 
-Claude's completed earlier reviews remain evidence for their exact versions.
-The latest joint review is blocked by an IN_DOUBT provider-dispatch reservation;
-no bypass or unsupported journal change was made. Native checks and Codex's
-visual review do not stand in for that review or Eduardo's artistic acceptance.
-See the [active review plan](../../design/proposals/review-20261130/PLAN.md).
+See the [review plan](../../design/proposals/review-20261130/PLAN.md) for the history of these reviews.
 
 `prepare_release.py` assembles a source-bound static-site candidate under ignored
 `build/release-site` and checks references and firmware attestations. Use an empty
@@ -1965,9 +1668,7 @@ destination. It does not publish or promote the new UF2s; public downloads remai
 unchanged. The public browser can simulate and export configuration, while UF2
 compilation/install still needs the local companion.
 
-### Historical candidate: portion recovery (2026-12-01)
-
-The following measurements and art descriptions precede the sand/interaction revision above.
+### Sand, portions and encounters
 
 The display thread publishes an eight-byte aquarium portion snapshot atomically;
 the system work queue sends it on change and at most every four seconds while
@@ -1977,22 +1678,6 @@ itself continuously. Native tests cover twenty coalescing gaps from 200 to
 4,000 ms, exact food frames, expiry, design changes and idle deadlines. This does
 not establish physical BLE behavior or recovery of every fauna-admission event.
 
-The restored balance keeps its bar and blocks, continuous contact and readable
-100% values; a tie has no misleading hand badge. Retained procedural otters have
-completed cracking strokes, trailing bubbles, full departure ripples, bounded
-key counts, attached arms and aligned blinks. The portrait camera leaves room
-for its face. These older otters remain unapproved art; the new bitmap
-perspectives are separate proposals.
-
-
-Final local ARM measurement after the joint review: 344,780 bytes flash and
-64,880 bytes RAM on the left; 299,824 and 48,068 on the right. The fixed
-37,700-byte display flash allowance has 416 bytes left on the right. New studies
-remain outside those images. No heap allocations were added to steady animation;
-physical energy use is unmeasured.
-
-### Sand and aquarium revision (2026-12-02)
-
 Balanza holds eight bounded batches, commits three grains per key only after their
 900 ms flight, caps each mass at 400, and drains one grain per 1.5 s. Pans stay
 horizontal as the beam tilts. Standby finishes/drains the pile at 1 fps, then
@@ -2000,32 +1685,3 @@ stops; the low-cell guard still stops animation. The scene union absorbs the
 state, with no linked-RAM increase. Aquarium encounters use smooth local
 avoidance, threat-triggered inflation/escape and contact-based crab feeding;
 authored facing is preserved. Existing portion recovery remains intact.
-
-Local ARM: left flash/RAM 346,764/64,880 bytes, right 301,852/48,068; no-display
-170,300/32,452. The feature adds 1,984/2,028 flash bytes relative to f764567 and
-zero RAM. The explicit allowance is 39,728 bytes over stock, retaining 416 bytes
-headroom. Stack call-chain estimate is 1,016 bytes on either display build; this
-is static analysis, not on-device stack/energy measurement.
-
-Bounded Bongo motion check (continuous 80 ms typing, no live-object replacement):
-
-```sh
-clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all \
-  -Ifirmware/display design/proposals/panoramas-20261130/test_companions.c \
-  firmware/display/{drawing,assets}.c -o build/display-preview/test-companions
-build/display-preview/test-companions
-```
-
-The follow-up visual correction replaces Pinball's wire-only components with solid
-bumper caps, rubber slingshots, thicker flippers and a 5-pixel ball. It retains the
-existing collision state and per-hand controls. Paraíso uses an asymmetric bay
-and curved palm fronds; its boat stays on the water. Órbita keeps the complete
-planet/ring in the right panel and the small satellite behind it, above the dish.
-Nutria uses registered whole poses: both forepaws bring food to the muzzle, the
-bite shrinks, and the empty shell remains. Swimming preserves a readable face;
-complete mother/pup poses replace overlaid limbs and floating food.
-The three games have larger shapes and shared combo HUDs; Rebote has one paddle.
-Final native sequences are `pinball-final`, `paradise-final`, `orbit-final`,
-`otter-feeding-final`, `snake-final`, `arkanoid-final` and `pong-final` under
-`build/art-review-20261130/`; each manifest has its regeneration command.
-These are visual revisions for review, not claims of artistic acceptance.

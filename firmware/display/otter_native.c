@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "otter_native.h"
 #include "drawing.h"
-#include "../../design/proposals/otter-perspectives-20261201/sprites.h"
 #include "../../design/proposals/otter-native-20261130/feeding-poses.h"
 #include "../../design/proposals/otter-native-20261130/behavior-poses.h"
 #include "../../design/proposals/otter-native-20261130/care-poses.h"
 #include "../../design/proposals/otter-native-20261130/peek-poses.h"
+#include "../../design/proposals/otter-native-20261130/pup-poses.h"
+#include "../../design/proposals/otter-native-20261130/side-poses.h"
 #include <stdlib.h>
 static void world_pixel(struct flan_otter *ctx,uint8_t *p,int x,int y,int c){fd_pixel(p,x-ctx->view_offset,y,c);}
 static void world_stroke(struct flan_otter *ctx,uint8_t *p,int x,int y,int X,int Y,int c){fd_stroke(p,x-ctx->view_offset,y,X-ctx->view_offset,Y,c);}
@@ -470,13 +471,22 @@ static void native_motion(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32
  /* What it caught comes up in its paws, beside the neck. */
  if(event==2&&age>=DIVE_OUT&&age<DIVE_PEEK)carried_shell(ctx,p,hx-12,hy-2,dark);
 }
+#include "nutria-side.h"
 
 void flan_otter_viewport(struct flan_otter *ctx,unsigned side,unsigned pair){ctx->view_offset=pair?side*68:0;ctx->view_width=pair?136:68;}
 bool flan_otter_care(struct flan_otter *ctx,uint32_t t){return otter_command(ctx,t,4,3);}
 bool flan_otter_dive(struct flan_otter *ctx,uint32_t t){return otter_command(ctx,t,2,2);}
-bool flan_otter_scene(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t,const struct flan_duo *duo,uint32_t wall){
+static bool staged(struct flan_otter *ctx,uint32_t t){
  if(!otter_project(ctx,t))return false;
  if(!ctx->view_width)ctx->view_width=ctx->projected.pair?136:68;
+ return true;
+}
+bool flan_otter_scene(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t,const struct flan_duo *duo,uint32_t wall){
+ if(!staged(ctx,t))return false;
  native_motion(ctx,p,dark,t,duo,wall);return true;
+}
+bool flan_otter_side(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t,const struct flan_duo *duo,uint32_t wall){
+ if(!staged(ctx,t))return false;
+ side_motion(ctx,p,dark,t,duo,wall);return true;
 }
 bool flan_otter_draw(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t){return flan_otter_scene(ctx,p,dark,t,NULL,0);}

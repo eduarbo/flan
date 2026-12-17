@@ -14,7 +14,8 @@ respuesta al comando, la variedad y el juicio visual sobre la escena.
 | Revisión visual de principio a fin | Once pasadas completas con correcciones, duodécima en pausa | Eduardo revisa antes en el teclado. Al retomar, recorrer las 66 secuencias completas y repetir si aparece otro defecto. |
 | Análisis de movimiento y selección visual | Segunda pasada sin otro defecto reproducible en la muestra | El análisis automático cubrió todos los cuadros. La inspección visual anterior cubrió fragmentos de cada diseño y zonas señaladas. |
 | Sorpresas propias de cada vista | Rehechas el 16 de diciembre, por probar en el teclado | Sección «Sorpresas propias de cada vista». Película de todas en `build/display-preview/sorpresas.mp4`. |
-| Palo en cada diseño | Verificado en el mismo motor | 528 de 528 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
+| Solo los diseños vigentes | Hecho el 16 de diciembre | Sección «Entre mareas y limpieza». 31 diseños, sin nutrias descartadas ni estudios. |
+| Palo en cada diseño | Verificado en el mismo motor | 496 de 496 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
 | Detección de omisiones | Verificada | Los siete casos de `test_motion_review.py` cubren omisiones, duplicados, orden, duración por pista y estado después de un fallo. Cambiar entre sí los tiempos de Rebote antes pasaba inadvertido pese a recortar la partida. |
 
 ### Movimiento · revisión visual completa desde `1e7eefa`
@@ -409,7 +410,7 @@ escenario, su luz y sus reglas. `flan_toss_act` elige y `act_ms` en
 | 30 | Viaje en bici | Hongos · vuelo · todo se derrite |
 | 31 | Callejón mexicano | Los del callejón · alguien del barrio |
 | 32 | Fractales | Otra ruta |
-| 9, 17, 18 | Nutrias de archivo | Lluvia |
+| 9 | Entre mareas | Cardumen · lobo marino · gaviota |
 
 **El Vacío** sale en una de cada cinco pulsaciones, nunca dos veces
 seguidas ni en los juegos. Nace en un punto, crece por raíces, espirales
@@ -422,7 +423,7 @@ La página de Fandom que envió Eduardo no permite lectura automática.
 por un solo recorrido con aceleración. Si está ocupada, un corazón
 confirma la pulsación y la siguiente espera su turno.
 
-**Pruebas.** `test_surprise.c` recorre los 33 ID: reparto, ráfagas,
+**Pruebas.** `test_surprise.c` recorre los 31 diseños: reparto, ráfagas,
 colas, unión de las dos mitades, respuesta de cada mitad antes de 0,9 s
 y escena intacta al terminar. `motion_review.py` compara cada pulsación
 con la misma escena sin ella. Prueban que hay respuesta y que no deja
@@ -444,6 +445,54 @@ completa de los perfiles, la comparación con el par instalado, las pruebas
 ARM de plazos, diseños y bloqueo de capa, y siete pruebas de navegador.
 Falta la prueba física: refresco, radio, consumo y cómo se ven las
 sorpresas en el panel.
+
+### Entre mareas y limpieza · 16 de diciembre de 2026
+
+Eduardo vio las seis nutrias que había dibujado el proyecto y pidió quitar
+del firmware las descartadas y toda la basura. Solo le gustó la perspectiva
+de la sexta, Entre mareas, y pidió una variante de la Nutria así.
+
+**Entre mareas (ID 9).** Es la misma Nutria vista de perfil, a ras del agua.
+Comparte motor, reloj, hábitos, cría y visitas con la de arriba (ID 23, sin
+un solo píxel distinto). Cada tecla es un golpe de la concha contra la
+piedra. Al bucear la cámara la sigue hasta el fondo. El arte son 34 piezas
+dibujadas a mano en filas nativas (`art/side/poses.json`) y la escena está
+en `firmware/display/nutria-side.h`.
+
+El primer dibujo tenía las patas y los brazos sueltos sobre el cuerpo, y
+Eduardo lo vio. Se había revisado a tamaño de panel y no ampliado. Se
+redibujó entero sobre la anatomía de la sexta: tronco, cadera y cuello son
+una pieza y todo miembro nace dentro de ella. En oscuro el contorno rodea a
+todo el animal y ya no corta los tobillos. `pack_pose_atlas.py` rechaza una
+pata que no entre en el cuerpo.
+
+En pareja, el motor local no pasaba los mensajes de este diseño entre
+mitades y se quedaba en la pantalla de carga. `ported.py` ya lo incluye. El
+relevo del teclado nunca dependió de esa lista.
+
+**Qué se quitó.**
+- Las tres nutrias descartadas (9, 17 y 18) y el código que solo usaban.
+  17 y 18 quedan como números vacíos, porque el teclado guarda su elección
+  por número. `flan_design_exists()` los rechaza en teclas, en lo guardado
+  y en las rotaciones.
+- Los estudios, sus renderers y su módulo Wasm, la carpeta
+  `otter-perspectives-20261201` y la página Demo retirada.
+- Las maquetas de personajes r6 a r10, las de interfaz r1 a r4 y Bongo. El
+  arte que sí se usa está junto en `design/display-art/`. `assets.c` sale
+  idéntico byte a byte.
+- Las pruebas y los documentos que solo hablaban de lo anterior.
+
+**Tamaño.** Izquierda 576 344 B de Flash y 65 880 B de RAM, derecha 528 752 B
+y 49 012 B. La cadena de dibujo más larga usa 1 660 B de pila.
+
+**Par para instalar.** `c8a78c2f…`, con Entre mareas entre los favoritos de
+las dos mitades y lo demás igual que en `10a3e610…`, que queda como respaldo
+dentro del ZIP `build/flan-v1.2/configured/c8a78c2f…/`. Izquierda 593 552 B de
+Flash y 69 000 B de RAM, derecha 533 832 B y 51 516 B. Pasan la calificación
+completa, las pruebas ARM contra el par anterior y siete pruebas de
+navegador. Las otras 30 vistas salen idénticas en la película de sorpresas.
+`wasm_fixtures.py` compara ahora las dos nutrias en pareja con el relevo
+real entre mitades, que antes no se probaba. Falta la prueba física.
 
 ### Palo · alcance y resultados
 

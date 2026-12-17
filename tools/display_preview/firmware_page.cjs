@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Shared steps for the browser checks of the Firmware page (live/index.html, served at /configure/).
-const crypto=require('node:crypto'),assert=require('node:assert/strict');
+const crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 // The local site under test: FLAN36_PREVIEW_URL, or this checkout's usual port.
 const base=process.env.FLAN36_PREVIEW_URL||'http://127.0.0.1:8770';
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -12,6 +12,11 @@ const layers=keymap=>({eduarbo:[['macOS','MAC'],['Winux','WIN'],['F-Keys','FN'],
 const config=(keymap,left=[0,'dark'],right=[10,'dark'],extra={})=>({schema:'flan-firmware-5',keyboard:'flan36',keymap,layers:layers(keymap),
   left:{design:left[0],theme:left[1]},right:{design:right[0],theme:right[1]},settings:settings(keymap),bindings:[],...extra});
 const sorted=c=>({...c,bindings:[...c.bindings].sort((a,b)=>a.layer-b.layer||a.position-b.position)});
+// The designs of the catalog, as the page has them: `id` in its addresses, `native` in the firmware.
+const names=Function('return '+fs.readFileSync(path.join(__dirname,'live/catalog.js'),'utf8').match(/^export const catalog=(.+);$/m)[1])();
+const scenes=JSON.parse(fs.readFileSync(path.join(__dirname,'../../design/proposals/panoramas-20261130/catalog.json'),'utf8'));
+const designs=[];names.forEach((name,native)=>designs.push({id:scenes.find(s=>s.native===native)?.address??native,native,name}));
+designs.sort((a,b)=>a.id-b.id);
 async function open(page){
   await page.goto(base+'/configure/');
   await page.waitForFunction(()=>document.body.dataset.ready==='true'&&window.flanFirmware.displays().frames?.left);
@@ -134,4 +139,4 @@ function inSpanish(playwright){
   };
   return playwright;
 }
-module.exports={inSpanish,thumbnail,base,sha,settings,config,sorted,open,keys,current,displays,shown,poses,lit,pick,design,theme,profile,mode,layer,choose,assign,noNativeControls,load,generate,saveZip,noOverflow,noPageSwitch};
+module.exports={inSpanish,designs,thumbnail,base,sha,settings,config,sorted,open,keys,current,displays,shown,poses,lit,pick,design,theme,profile,mode,layer,choose,assign,noNativeControls,load,generate,saveZip,noOverflow,noPageSwitch};

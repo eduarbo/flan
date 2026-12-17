@@ -18,7 +18,6 @@ void flan_duo_align(struct flan_duo *d, uint32_t ms) {
     d->drive_ms = 0u - 420u;
     d->typed_ms = ms - 420u;
     d->launch_ms = ms - 7000u;
-    d->otter_ms = ms - 14000u;
     d->marine_mask = d->feed_mask = FLAN_SWIMMERS_ALL;
 }
 
@@ -33,7 +32,7 @@ static const uint16_t act_ms[33][FLAN_ACTS] = {
     [6] = {4400, 5700, 6000},           /* the frog: a fly, a log in its place, bamboo */
     [7] = {2600, 7400, 7400},           /* sonar: an answered ping, an animal, a submarine */
     [8] = {2400, 7200, 8200},           /* map: a tremor, the country standing up, the tide */
-    [9] = {3800}, [17] = {3800}, [18] = {3800}, /* the archived otters: a shower */
+    [9] = {5200, 6400, 7000},           /* the otter from the waterline: a shoal, a sea lion, a gull on her feet */
     [10] = {3600, 8200, 8400},          /* aquarium: air, a shoal, a ray */
     [11] = {3400, 6000, 6200},          /* drops: a whirl, a burst, a heart */
     [12] = {2400, 6400, 6400},          /* eyes: a start, a fly, a spell */
@@ -159,7 +158,6 @@ void flan_duo_apply(struct flan_duo *d, const struct flan_sync *m, unsigned desi
         unsigned spent=flan_since(m->ms,d->active_ms)/10;
         d->tempo=charge<=spent?0:charge-spent<127?charge-spent:127;
         d->active_ms = m->ms;
-        if (flan_since(d->scene_ms, d->otter_ms) >= 14000) d->otter_ms = d->scene_ms;
         if (delta[0] + delta[1] >= 2 && flan_since(m->ms, d->launch_ms) >= 7000) d->launch_ms = m->ms;
         uint8_t hand = delta[0] != delta[1] ? delta[1] > delta[0] : d->typed;
         d->typed = hand; d->typed_ms = m->ms;

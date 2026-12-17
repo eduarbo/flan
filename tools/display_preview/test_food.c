@@ -86,134 +86,11 @@ static void school_crossing(void){
   }
  }
 }
-/* Once fully visible, each fry must be a single silhouette, even as the
- * school rounds the bend. Only the eye may cut into the middle. */
+/* Clears one connected silhouette. */
 static void flood_ink(uint8_t *p,int x,int y){
  if(x<0||x>=68||y<28||y>=160||!fd_bit(p,x*160+159-y))return;
  fd_pixel(p,x,y,0);
  for(int u=-1;u<=1;u++)for(int w=-1;w<=1;w++)flood_ink(p,x+u,y+w);
-}
-static void fry_turn(void){
- uint8_t p[1360];
- struct view v={.p=p,.ox=68,.top=28,.bottom=160,.ink=1};
- for(int lap=0;lap<12;lap++){
-  int span=9300+(lap%4)*730;
-  for(int t=3000;t<=span-900;t+=25){
-   memset(p,0,sizeof p);
-   tide_fry(&v,lap*20500u+t);
-   int fish=0;
-   for(int x=0;x<68;x++)for(int y=65;y<125;y++)if(fd_bit(p,x*160+159-y)){
-    flood_ink(p,x,y);++fish;
-   }
-   assert(fish==(lap%3==1?1:2));
-  }
- }
-}
-/* Run the tide school behind a rolling muzzle. Compare with the same
- * otter alone. Any surviving fish pixel needs a pixel of water around it
- * on the otter side, including at the ends of the whiskers. */
-static void otter_fry(void) {
-    unsigned poses = 0, surviving = 0;
-    uint8_t art[2][FLAN_FRAME_BYTES], tile[FLAN_OTTER_TILE_BYTES];
-    for (int ink = 0; ink <= 1; ++ink) for (int n = 0; n < 96; ++n) {
-        uint32_t t = 45000 + 25 * n;
-        int depth = 25 + n*3/4, scale = 440 - 258*depth/100;
-        otter_tile(tile, t, t - 44125, depth, false);
-        for (int fish = 0; fish < 2; ++fish) {
-            struct view v = {.p = art[fish], .ox = 68, .top = 28, .bottom = 160, .ink = ink};
-            memset(v.p, ink ? 0 : 255, sizeof art[fish]);
-            if (fish) tide_fry(&v, t);
-            otter_draw(&v, tile, 65+n/2, 95-n/4, 20+n, scale, depth, true);
-        }
-        ++poses;
-        for (int x = 1; x < 67; ++x) for (int y = 65; y < 125; ++y) {
-            int bit = x*160+159-y;
-            if (fd_bit(art[0], bit) == fd_bit(art[1], bit)) continue;
-            ++surviving;
-            for (int i = -1; i <= 1; ++i) for (int j = -1; j <= 1; ++j)
-                assert(fd_bit(art[0], bit+i*160+j) != ink);
-        }
-    }
-    assert(surviving > 2000);
-    printf("Tide school: %u pixels clear of the otter in %u poses\n", surviving, poses);
-}
-/* Fixed fur stays the same colour in both themes. Require a strip of
- * water between the returning muzzle and the pup on all three arcs. */
-static void otter_return(void) {
-    uint8_t art[2][FLAN_FRAME_BYTES], tile[FLAN_OTTER_TILE_BYTES];
-    for (uint32_t dive = 0; dive < 36; ++dive) {
-        for (uint32_t age = 6350; age <= 6900; age += 25) {
-            for (int dark = 0; dark <= 1; ++dark) {
-                struct flan_input s = {.design = FLAN_OTTER_FAMILY, .dark = dark};
-                memset(art[dark], dark ? 0 : 255, sizeof art[dark]);
-                flan_otter_render(art[dark], &s, 16125 + dive * 14000 + age, age, true, tile);
-            }
-            int gap = 0;
-            for (int y = 97; y < 117; ++y) {
-                int clear = 1;
-                for (int x = 43; x < 65; ++x) {
-                    int bit = x * 160 + 159 - y;
-                    if (fd_bit(art[0], bit) == fd_bit(art[1], bit)) clear = 0;
-                }
-                gap += clear;
-            }
-            assert(gap > 0);
-        }
-    }
-}
-/* Render the two strips just outside the full-body view. Both must stay
- * blank, even as the tail sweeps past the flippers on the way home. */
-static void otter_borders(void) {
-    uint8_t art[FLAN_FRAME_BYTES], tile[FLAN_OTTER_TILE_BYTES];
-    unsigned poses = 0;
-    for (int width = 68; width <= FLAN_WORLD; width += 68)
-        for (int angle = -100; angle <= 60; ++angle)
-            for (int n = 0; n < 8; ++n) {
-                int depth = (n / 2) * 33;
-                int scale = 272 - depth * 90 / 100;
-                int wx = otter_fit(n % 2 ? width - 27 : 25, angle, &scale, width);
-                assert(scale >= 182 && scale <= 272);
-                if (width == FLAN_WORLD) assert(scale == 272 - depth * 90 / 100);
-                otter_tile(tile, 960 + n * 1920, 7100, depth, false);
-                for (int ink = 0; ink <= 1; ++ink) {
-                    struct view v = {.p = art, .top = 0, .bottom = 160, .ink = ink};
-                    memset(art, ink ? 0 : 255, sizeof art);
-                    for (v.ox = -68; v.ox <= width; v.ox += width + 68)
-                        otter_draw(&v, tile, wx, 86, angle, scale, depth, false);
-                    for (unsigned j = 0; j < sizeof art; ++j) assert(art[j] == (ink ? 0 : 255));
-                }
-                ++poses;
-            }
-    printf("Otter: %u full-body poses within the outer borders in both themes\n", poses);
-}
-/* Keep the pup legible where the adult's tail passes behind it. */
-static void otter_reunion(void) {
-    uint8_t family[FLAN_FRAME_BYTES], pup[FLAN_FRAME_BYTES], tile[FLAN_OTTER_TILE_BYTES];
-    unsigned poses = 0;
-    for (int ink = 0; ink <= 1; ++ink) for (int pair = 0; pair <= 1; ++pair) {
-        struct flan_input s = {.design = FLAN_OTTER_FAMILY, .dark = ink};
-        struct view v = {.p = pup, .top = FLAN_HEADER_ROWS, .bottom = FLAN_CONTENT_END, .ink = ink};
-        for (int dive = 0; dive < 6; ++dive) for (int age = 7450; age <= 8650; age += 50) {
-            uint32_t t = 16125 + dive * 14000 + age;
-            memset(family, ink ? 0 : 255, sizeof family);
-            memset(pup, ink ? 0 : 255, sizeof pup);
-            flan_otter_render(family, &s, t, age, pair, tile);
-            otter_pup(&v, tile, t, age);
-            int visible = 0;
-            for (int x = 32; x < 68; ++x) for (int y = 78; y < 154; ++y) {
-                int bit = x * 160 + 159 - y;
-                if (fd_bit(pup, bit) != ink) continue;
-                ++visible;
-                for (int i = -1; i <= 1 && x+i < 68; ++i) for (int j = -1; j <= 1; ++j) {
-                    int at = bit + i*160 + j;
-                    assert(fd_bit(pup, at) == fd_bit(family, at));
-                }
-            }
-            assert(visible > 50);
-            ++poses;
-        }
-    }
-    printf("Otter: pup visible in front of the tail in %u poses\n", poses);
 }
 /* The complete crab cycle includes both coral and anemone crossings.
  * Compare every intended mark and its immediate neighbours with bare art. */
@@ -434,13 +311,12 @@ static void falling_grains(void){
 int main(void){
  setbuf(stdout,NULL);
  tank_residents();plant_roots();shark_clearance();crab_meal();sand_edges();falling_grains();
- otter_fry();otter_return();otter_borders();otter_reunion();
- fry_turn();crossing_water();school_crossing();
+ crossing_water();school_crossing();
  quiet_water();
  for(int q=1;q<=256;++q)assert(fd_smooth(q)>=fd_smooth(q-1));
  /* Quiet admissions change only off-screen. A key and the next radio message
   * cannot resurrect a fish already excluded from its current crossing. */
- _Static_assert(sizeof(struct flan_duo)==92,"Admissions must use existing padding");
+ _Static_assert(sizeof(struct flan_duo)==88,"Admissions must use existing padding");
  struct flan_duo d={0};struct flan_sync m={0};flan_duo_apply(&d,&m,FLAN_AQUARIUM);
  uint8_t previous=d.marine_mask;unsigned reduced=0;
  for(uint32_t t=25;t<=240000;t+=25){

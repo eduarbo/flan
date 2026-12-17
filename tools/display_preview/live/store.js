@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The working configuration: one automatic copy in this browser. Firmware edits it; Demo only reads it.
+// The working configuration: one automatic copy in this browser.
 // Layouts are the three published ones, each with this browser's changes, and layouts of one's own:
 // a name, the published layout it starts from, and its keys, layers and settings. One's own can be
 // made, renamed, removed, and shared as a file or a link.
@@ -49,7 +49,7 @@ function onSize(state,keyboard){
 // The Firmware page (`owner`) shows the address's designs as a preview it does not keep (configure.js).
 function legacy(owner){
   const query=new URLSearchParams(location.search),theme=localStorage.getItem('flan.display.polarity')==='light'?'light':'dark';
-  const design=(side,fallback)=>!owner&&validDesignParam(query.get(side))&&nativeId(Number(query.get(side)))!==null?nativeId(Number(query.get(side))):fallback;
+  const design=(side,fallback)=>!owner&&validDesignParam(query.get(side))?nativeId(Number(query.get(side))):fallback;
   return {keymap:PROFILES.includes(query.get('keymap'))?query.get('keymap'):'eduarbo',left:{design:design('left',0),theme},right:{design:design('right',10),theme},
     layouts:read('flan.custom.layouts.v1')||{}};
 }
@@ -101,8 +101,8 @@ export function createStore({owner=false}={}){
     get state(){return state;},
     get saved(){return saved;},
     fromHome,
-    // A layout as a configuration, on the keyboard's size or, to show it elsewhere, on another (Demo's Flan36).
-    config:(id=state.keymap,keyboard=state.keyboard)=>build(onSize(state,keyboard),id),
+    // A layout as a configuration.
+    config:(id=state.keymap)=>build(state,id),
     // Every layout to choose from, published first.
     layouts:()=>[...PROFILES.map(id=>({id,name:builtinNames[id],own:false,base:id})),...Object.entries(state.library).map(([id,l])=>({id,name:l.name,own:true,base:l.keymap}))],
     layoutName:(id=state.keymap)=>own(id)?state.library[id]?.name:builtinNames[id],

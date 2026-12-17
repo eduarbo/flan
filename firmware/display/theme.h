@@ -20,7 +20,8 @@ static inline bool flan_theme_unpack(uint8_t stored, bool compiled, bool *dark) 
  * compiled one it was changed from in the high. Firmware built with another design starts from its
  * own again. Slot 32 uses the extended split encoding in duo.h. */
 #define FLAN_DESIGNS 33
-#define FLAN_ACTIVE_DESIGNS 0x1fff9fdffULL
+#define FLAN_ACTIVE_DESIGNS 0x1fff9ffffULL
+static inline bool flan_design_exists(unsigned id) { return id < FLAN_DESIGNS && (FLAN_ACTIVE_DESIGNS & (1ULL << id)); }
 static inline uint8_t flan_design_cycle(uint8_t design,uint64_t mask,bool previous) {
     for(unsigned i=0;i<FLAN_DESIGNS;++i){design=(design+(previous?FLAN_DESIGNS-1:1))%FLAN_DESIGNS;if(mask&(1ULL<<design))return design;}
     return design;
@@ -40,7 +41,7 @@ static inline void flan_design_step(uint8_t *left, uint8_t *right, uint32_t key,
 }
 static inline uint16_t flan_design_pack(uint8_t design, uint8_t compiled) { return (uint16_t)(design | compiled << 8); }
 static inline bool flan_design_unpack(uint16_t stored, uint8_t compiled, uint8_t *design) {
-    if ((stored & 255) >= FLAN_DESIGNS || (stored >> 8) != compiled) return false;
+    if (!flan_design_exists(stored & 255) || (stored >> 8) != compiled) return false;
     *design = stored & 255;
     return true;
 }

@@ -86,9 +86,9 @@ function pack(){const parts=[];let offset=0;return {parts,blob(bytes){const at=[
 // The display designs the published configurator offers: those with native previews in docs/previews, in the
 // firmware's index order. Spanish names come from the configurator's catalog; a design without an English name here
 // stops the build. The default pair is what the firmware starts with (validation/screen-art.json).
-const DISPLAY_EN={0:'Bongo Cat',1:'Ramiel',2:'Luna',3:'MAGI',4:'Bunny',5:'Life',6:'Ninja Frog',7:'Sonar',8:'Topography',10:'Aquarium',
+const DISPLAY_EN={0:'Bongo Cat',1:'Ramiel',2:'Luna',3:'MAGI',4:'Bunny',5:'Life',6:'Ninja Frog',7:'Sonar',8:'Topography',9:'Between tides',10:'Aquarium',
   11:'Plasma',12:'Eyes',13:'Balance',14:'Heat map',15:'City',16:'3D',19:'Orbit',20:'Forest',21:'Express',22:'Abyss',23:'Otter',24:'Canals',
-  25:'Paradise',26:'Snake',27:'Rebound',28:'Pong',29:'Alley',30:'Bike ride'};
+  25:'Paradise',26:'Snake',27:'Rebound',28:'Pong',29:'Alley',30:'Bike ride',31:'Mexican alley',32:'Fractals'};
 export const DISPLAY_FEATURED=[0,1,10,16,24,25];
 // The firmware worker the home shares with the configurator (configure/wasm-worker.js) and the configurator's own links
 // take a design by its review ID, not by its firmware index; both come from the configurator's catalog.

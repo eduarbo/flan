@@ -8,7 +8,7 @@ import {execFileSync} from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(root+'/viewer/package.json');
 const {build}=require('esbuild'),out=root+'/build/display-preview/keymaps';
 const profiles=JSON.parse(fs.readFileSync(root+'/build/display-preview/live/keymap-profiles.json'));
-await build({stdin:{contents:"export * from './tools/display_preview/live/keymap.js';export * from './tools/display_preview/live/eduarbo.js';export {customBinding} from './tools/display_preview/live/customize.js';",resolveDir:root},bundle:true,platform:'node',format:'cjs',outfile:out+'/keymap-test.cjs',define:{__PREVIEW_KEYMAP__:JSON.stringify(profiles.classic),__PREVIEW_PROFILES__:JSON.stringify(profiles)}});
+await build({stdin:{contents:"export * from './tools/display_preview/live/keymap.js';export * from './tools/display_preview/live/eduarbo.js';export {customBinding} from './tools/display_preview/live/customize.js';export {scenarios} from './tools/display_preview/keymap_scenarios.js';",resolveDir:root},bundle:true,platform:'node',format:'cjs',outfile:out+'/keymap-test.cjs',define:{__PREVIEW_KEYMAP__:JSON.stringify(profiles.classic),__PREVIEW_PROFILES__:JSON.stringify(profiles)}});
 const {KeySimulation,EduardoSimulation,customBinding,selectKeymap,scenarios,browserBinding,usageLabel}=require(out+'/keymap-test.cjs');
 const config=(keymap,bindings)=>({settings:{tappingTerm:keymap==='eduarbo'?250:200,quickTap:keymap==='eduarbo'?0:175},bindings});
 assert.equal(usageLabel(104),'F13');assert.equal(usageLabel(115),'F24');assert.equal(usageLabel(76),'Del');

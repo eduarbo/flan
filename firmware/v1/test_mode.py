@@ -2,6 +2,11 @@
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 import struct
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from firmware_configuration import AVAILABLE
 from test_input import Matrix
 from test_arm import (uc, STACK, END, CALLBACK, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC,
                       UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)
@@ -228,13 +233,13 @@ def exercise(original, central, peripheral, size, layers, *, update=False):
             # Both supplies have been delivered through the linked callbacks.
             # Exercise each actual ARM wrapper with both shared and mixed scenes.
             expected = 0 if eco and cell in (a, b) else 125
-            for x in range(33):
-                for y in range(33):
+            for x in AVAILABLE:
+                for y in AVAILABLE:
                     shared = 2 if x == y else 1
                     result = (left.frame(0, *a, design=x, shared=shared),
                               right.frame(1, *b, design=y, shared=shared))
                     assert result == (expected, expected), (eco, a, b, x, y, result)
-    print("ARM deadlines: 1089 ordered pairs x 4 supply combinations x 2 modes OK")
+    print(f"ARM deadlines: {len(AVAILABLE) ** 2} ordered pairs x 4 supply combinations x 2 modes OK")
     for low_side in (0, 1):
         for percent, idle, expected in ((15, True, 0), (19, True, 0), (20, True, 125),
                                          (10, False, 125), (9, False, 0), (80, True, 125)):

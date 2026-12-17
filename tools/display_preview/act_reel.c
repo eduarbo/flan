@@ -14,8 +14,8 @@ enum { COLS = 4, GAP = 6, W = 136, TOP = 28, H = 160 - TOP, LABEL = 14, TICK = 1
        WIDTH = COLS * (W + GAP) - GAP, HEIGHT = LABEL + 2 * H + GAP };
 static uint8_t sheet[HEIGHT][WIDTH];
 
-/* The order of live/catalog.js, without the three profiles that are only kept for old keyboards. */
-static const uint8_t order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32};
+/* The order of live/catalog.js. */
+static const uint8_t order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32};
 static const struct { const char *design, *act[FLAN_ACTS]; } name[FLAN_DESIGN_COUNT] = {
     [FLAN_BONGO] = {"BONGO CAT", {"A TODO", "PELOTEO", "CONCIERTO"}},
     [FLAN_FIELD] = {"RAMIEL", {"CAMPO AT", "POSITRONES", "CRUCES"}},
@@ -26,6 +26,7 @@ static const struct { const char *design, *act[FLAN_ACTS]; } name[FLAN_DESIGN_CO
     [FLAN_FROG] = {"NINJA FROG", {"MOSCA", "SUSTITUCION", "BAMBU"}},
     [FLAN_SONAR] = {"SONAR", {"CARDUMEN", "BALLENA", "SUBMARINO"}},
     [FLAN_TOPO] = {"TOPOGRAFIA", {"TEMBLOR", "RELIEVE", "MAREA"}},
+    [FLAN_TIDES] = {"ENTRE MAREAS", {"CARDUMEN", "LOBO MARINO", "GAVIOTA"}},
     [FLAN_AQUARIUM] = {"ACUARIO", {"AIRE", "CARDUMEN", "MANTARRAYA"}},
     [FLAN_PLASMA] = {"PLASMA", {"REMOLINO", "ESTALLIDO", "CORAZON"}},
     [FLAN_EYES] = {"OJOS", {"SUSTO", "MOSCA", "HIPNOSIS"}},

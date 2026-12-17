@@ -20,14 +20,12 @@ from ported import Workers
 from serve import integer
 
 OUT = Path(__file__).resolve().parents[2] / "build/display-preview/movimiento"
-# The last three slots are retained by the renderer for previous profiles.
 GROUPS = (
     (0, 3, 13, 14, 7, 8),
     (2, 4, 6, 10, 12, 5),
     (1, 11, 15, 16, 19, 32),
-    (20, 21, 22, 23, 24, 25),
+    (20, 21, 22, 23, 9, 24, 25),
     (29, 30, 31, 26, 27, 28),
-    (9, 17, 18),
 )
 IDS = sum(GROUPS, ())
 # Keep the body from y=28 through 143 without the changing header/key chips.
@@ -36,7 +34,7 @@ TAPS = (384, 412, 440, 446, 452, 456, 459, 462, 473, 494, 515)
 
 
 # What the key can bring to each stable firmware slot. Check names against the
-# exported catalog too: the two entries called Nutria have different IDs.
+# exported catalog too; a number without a design has no row of its own.
 ACTIONS = (
     ("BONGO", "Bongo Cat", "Teclea hasta el TILT, pelotea con el pinball o toca con MULTIBALL."),
     ("FIELD", "Ramiel", "Campo AT, rifle de positrones o explosiones en cruz."),
@@ -47,7 +45,7 @@ ACTIONS = (
     ("FROG", "Ninja Frog", "Mosca, sustitución por un tronco o corte de bambú. Un corazón si está ocupada."),
     ("SONAR", "Sonar", "Responde un cardumen, o una sola pantalla descubre ballena o submarino."),
     ("TOPO", "Topografía", "Temblor, relieve en pie o marea con velero."),
-    ("OTTER", "Nutria", "Lluvia sobre el agua."),
+    ("TIDES", "Entre mareas", "Cardumen, lobo marino o gaviota."),
     ("AQUARIUM", "Acuario", "Cortina de aire, cardumen o mantarraya."),
     ("PLASMA", "Plasma", "Remolino, estallido o corazón."),
     ("EYES", "Ojos", "Susto, mosca o hipnosis."),
@@ -55,8 +53,8 @@ ACTIONS = (
     ("HEAT", "Mapa de calor", "Onda, gusano de luz o ecualizador."),
     ("CITY", "Ciudad", "Señal en el cielo, apagón o visita gigante."),
     ("SOLID", "3D", "La figura se pliega en la siguiente."),
-    ("OTTER_PORTRAIT", "Nutria · Retrato", "Lluvia sobre el agua."),
-    ("OTTER_FAMILY", "Nutria · Madre y cría", "Lluvia sobre el agua."),
+    ("UNUSED_17", None, ""),
+    ("UNUSED_18", None, ""),
     ("ORBIT", "Órbita", "Estrellas fugaces, lanzamiento o llamada contestada."),
     ("FOREST", "Bosque", "Ráfaga, ciervo viejo o cárabo."),
     ("EXPRESS", "Expreso", "Otro tren, túnel o aguacero."),
@@ -81,14 +79,12 @@ def catalog_names():
     symbols = [part.strip() for part in body.split(",")]
     catalog = next(line for line in (here / "live/catalog.js").read_text().splitlines()
                    if line.startswith("export const catalog="))
-    names = ast.literal_eval(catalog.split("=", 1)[1].rstrip(";"))
+    names = ast.literal_eval(catalog.split("=", 1)[1].rstrip(";").replace(",,,", ",None,None,"))
     if (symbols != ["FLAN_" + key for key, _, _ in ACTIONS] + ["FLAN_DESIGN_COUNT"]
             or names != [name for _, name, _ in ACTIONS]
-            or any(not effect.strip() for _, _, effect in ACTIONS)
-            or sorted(IDS) != list(range(len(names)))):
+            or any(name and not effect.strip() for _, name, effect in ACTIONS)
+            or sorted(IDS) != [i for i, name in enumerate(names) if name]):
         raise ValueError("El catálogo, las acciones y los ID del firmware no coinciden")
-    for idx in (9, 17, 18):
-        names[idx] += " · archivo"
     return names
 
 

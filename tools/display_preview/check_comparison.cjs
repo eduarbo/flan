@@ -3,12 +3,12 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('./firmware_page.cjs').inSpanish(require(process.env.FLAN36_PLAYWRIGHT_MODULE||'playwright'));
 const out=path.resolve(__dirname,'../../build/review-ui-20261201'),base=process.env.FLAN36_PREVIEW_URL||'http://127.0.0.1:8770';fs.mkdirSync(out,{recursive:true});
-const retained=require('../../design/proposals/panoramas-20261130/catalog.json').filter(e=>e.shortlisted).map(e=>e.id+19),active=[...Array(19).keys()].filter(i=>![9,17,18].includes(i)).concat(retained);
+const active=require('./firmware_page.cjs').designs.map(d=>d.id);
 (async()=>{const browser=await chromium.launch(),errors=[];try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>errors.push(e.message));
  const ready=()=>page.waitForFunction(()=>document.body.dataset.ready==='true');
  const wait=()=>page.waitForFunction(()=>{const s=window.flanPorted?.inspect();return s?.frames?.designs&&Object.keys(s.frames.designs).sort().join(',')===[...document.querySelectorAll('.comparison-card:not([hidden])')].map(e=>e.dataset.compareDesign).sort().join(',');});
- await page.goto(base+'/configure/demo.html?mode=compare&group=shortlist&perPage=6');await ready();await wait();
+ await page.goto(base+'/configure/?mode=compare&perPage=6');await ready();await wait();
  assert.equal(new URL(page.url()).pathname,'/configure/');assert.equal(await page.locator('iframe,#keyboard,[data-filter]').count(),0);assert.equal(await page.locator('.bench').isVisible(),false);
  assert.equal(await page.locator('.comparison-card').count(),active.length);
  const seen=[];for(let i=0;i<Math.ceil(active.length/6);i++){await wait();seen.push(...await page.locator('.comparison-card:visible').evaluateAll(cs=>cs.map(c=>Number(c.dataset.compareDesign))));if(i+1<Math.ceil(active.length/6))await page.locator('#comparison-pages [aria-label="Página siguiente"]').click();}assert.deepEqual(seen,active);
@@ -28,15 +28,16 @@ const retained=require('../../design/proposals/panoramas-20261130/catalog.json')
  await page.waitForFunction(()=>flanFirmware.displays().state.left.modifiers!==0);await page.keyboard.up('Shift');
  await page.keyboard.down('Digit5');await page.waitForFunction(()=>flanFirmware.keys().layer===4);await page.keyboard.up('Digit5');await page.keyboard.press('a');
  await page.locator('#restore-firmware-preview').click();assert.deepEqual(await page.evaluate(()=>flanFirmware.config()),saved);
- await page.locator('[data-jump=displays]').click();await page.locator('#design-search').fill('deriva');await page.locator('#designs [data-design="36"]').click();
+ await page.locator('[data-jump=displays]').click();await page.locator('#design-search').fill('nutria');await page.locator('#designs [data-design="36"]').click();
  await page.waitForFunction(()=>flanFirmware.displays().shown.left===36);assert.equal(await page.locator('#study-controls select').inputValue(),'255');
  const progress=await page.evaluate(()=>localStorage.getItem('flan.otter.growth.v1'));await page.locator('#study-controls select').selectOption('3');await page.waitForTimeout(1000);assert.equal(await page.evaluate(()=>localStorage.getItem('flan.otter.growth.v1')),progress);
  assert.deepEqual(await page.evaluate(()=>flanFirmware.config()),saved);await page.locator('#restore-firmware-preview').click();
  await page.goto(base+'/configure/?left=16&right=16#displays');await ready();await page.waitForFunction(()=>flanFirmware.displays().shown.left===16);assert.deepEqual(await page.evaluate(()=>flanFirmware.config()),saved);
  await page.reload();await ready();assert.deepEqual(await page.evaluate(()=>flanFirmware.config()),saved);
  await page.locator('#restore-firmware-preview').click();assert.equal(new URL(page.url()).searchParams.has('left'),false);
- await page.goto(base+'/configure/demo.html?mode=compare&compare=9,17,18,28,38,48,51,52,53,54,56&left=51&right=28');await ready();await wait();
- for(const id of [9,17,18,28,38,48,51,52,53,54,56])assert.equal(await page.locator(`[data-compare-design="${id}"],#designs [data-design="${id}"]`).count(),0);
- assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'integration.json'),JSON.stringify({pass:true,catalog:active,retained},null,2)+'\n');
+ // A saved address may name designs that no longer exist.
+ await page.goto(base+'/configure/?mode=compare&compare=17,18,23&left=18&right=28');await ready();await wait();
+ assert.deepEqual(await page.locator('.comparison-card:visible').evaluateAll(cs=>cs.map(c=>Number(c.dataset.compareDesign))).then(ids=>ids.filter(id=>id===17||id===18)),[]);
+ assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'integration.json'),JSON.stringify({pass:true,catalog:active},null,2)+'\n');
  console.log(`PASS: ${active.length} designs, flat search, 1–12/page, per-combo themes, exclusive compare/edit, live keymap and preserved configuration/pet age`);
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

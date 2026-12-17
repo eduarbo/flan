@@ -31,23 +31,12 @@ static void scene_readout(uint8_t *p, const struct flan_input *s) {
     char label[16];
     unsigned id=s->design;
     int y;
-    if(flan_design_is_otter(id)&&s->side){
-        unsigned count=s->keys;
-        if(count<1000000u)snprintf(label,sizeof label,count==1?"%u KEY":"%u KEYS",count);
-        else {
-            unsigned unit=0;
-            while(count>=1000u){count/=1000u;++unit;}
-            snprintf(label,sizeof label,"%u%c KEYS",count,"KMG"[unit-1]);
-        }
-        y=34;
-    }else{
-        if(id==FLAN_AQUARIUM||flan_design_is_otter(id))y=FLAN_HEADER_ROWS+2;
-        else if(flan_design_is_pet(id)||(id==FLAN_SONAR&&!s->side))y=FLAN_METRIC_Y;
-        else if(id==FLAN_BONGO&&!s->side)y=106;
-        else return;
-        if(s->side)flan_usb_label(s,label);
-        else snprintf(label,sizeof label,"%u WPM",s->wpm);
-    }
+    if(id==FLAN_AQUARIUM)y=FLAN_HEADER_ROWS+2;
+    else if(flan_design_is_pet(id)||(id==FLAN_SONAR&&!s->side))y=FLAN_METRIC_Y;
+    else if(id==FLAN_BONGO&&!s->side)y=106;
+    else return;
+    if(s->side)flan_usb_label(s,label);
+    else snprintf(label,sizeof label,"%u WPM",s->wpm);
     if(!label[0])return;
     int w=6*(int)strlen(label)-1;
     fd_rect(p,(68-w)/2-2,y-2,w+4,11,!s->dark);
@@ -85,9 +74,10 @@ static void render_scene(uint8_t *p, const struct flan_input *s, uint32_t phase,
         return;
     }
     if (flan_design_is_habitat(s->design)) {
-        if (s->design == FLAN_NUTRIA) {
+        if (flan_design_is_otter(s->design)) {
             flan_otter_viewport(&scene->art.nutria, s->side, s->shared == 2);
-            flan_otter_scene(&scene->art.nutria, p, s->dark, phase, duo, now);
+            if (s->design == FLAN_TIDES) flan_otter_side(&scene->art.nutria, p, s->dark, phase, duo, now);
+            else flan_otter_scene(&scene->art.nutria, p, s->dark, phase, duo, now);
         } else {
             flan_panorama_render(&scene->art.panorama,p,s,flan_habitat_study(s->design),phase,age,duo,now);
         }
@@ -242,9 +232,10 @@ static void habitat_sign(uint8_t *p,const struct flan_input *s) {
         {"PARAISO",{0x0cc0,0x13f0,0x1f08,0x2244,0x0444,0x0840,0x0870,0x1060,0x10ff,0x3fc0,0x01bc,0x1e00}},
         {"CALLEJON",{0x0180,0x07e0,0x0810,0x15a8,0x15a8,0x15a8,0x15a8,0x0810,0x07e0,0x0180,0x03c0,0x0240}},
         {"EN BICI",{0x0038,0x0020,0x1c20,0x0820,0x0fe0,0x1450,0x3a9c,0x4d2a,0x9f25,0x8421,0x4812,0x300c}},
-        {"CALLEJON MX",{0x3ffc,0x5556,0xaaaa,0x2004,0x2104,0x2384,0xfffe,0x8002,0xfffe,0x2828,0x2828,0x1010}}
+        {"CALLEJON MX",{0x3ffc,0x5556,0xaaaa,0x2004,0x2104,0x2384,0xfffe,0x8002,0xfffe,0x2828,0x2828,0x1010}},
+        {"MAREAS",{0x000c,0x301e,0x7b3f,0x7fff,0x3ffe,0xc1c3,0x3e3c,0x0000,0x0820,0x1c50,0x0820,0x0000}}
     };
-    unsigned i=s->design<=FLAN_PARADISE?s->design-FLAN_ORBIT:7+s->design-FLAN_ALLEY;
+    unsigned i=s->design==FLAN_TIDES?10:s->design<=FLAN_PARADISE?s->design-FLAN_ORBIT:7+s->design-FLAN_ALLEY;
     int ink=s->dark;
     memset(p,ink?0:255,FLAN_FRAME_BYTES);
     for(int y=0;y<12;++y)for(int x=0;x<16;++x)
@@ -287,14 +278,14 @@ static bool habitat_apply(void *opaque, struct flan_habitat_event e) {
     if (!flan_habitat_event_valid(e.word) || flan_habitat_event_design(e.word) != h->design) return false;
     unsigned command=flan_habitat_command(e.word);
     if (command) {
-        bool ok=command==1?flan_otter_care(&d->scene.art.nutria,e.world_ms):
+        bool ok=flan_habitat_action(command)==1?flan_otter_care(&d->scene.art.nutria,e.world_ms):
             flan_otter_dive(&d->scene.art.nutria,e.world_ms);
         if (!ok) return false;
         h->accepted_word=(h->accepted_word&~(3u<<13))|(uint32_t)d->scene.art.nutria.pet.stage<<13;
         h->latest_world=e.world_ms; h->dirty=true;
         return true;
     }
-    bool ok = h->design == FLAN_NUTRIA ? flan_otter_input(&d->scene.art.nutria,e.world_ms,
+    bool ok = flan_design_is_otter(h->design) ? flan_otter_input(&d->scene.art.nutria,e.world_ms,
         flan_habitat_stimulus(e.word),flan_habitat_stage(e.word),h->combo) :
         flan_panorama_input(&d->scene.art.panorama,flan_habitat_study(h->design),e.world_ms,
         flan_habitat_wpm(e.word),flan_habitat_active(e.word));
@@ -310,7 +301,7 @@ static bool habitat_import(void *opaque, const struct flan_habitat_snapshot *s) 
     struct flan_habitat_session *h = &d->habitat;
     if (s->design != h->design || !(s->flags & FLAN_HABITAT_PAIR)) return false;
     bool ok;
-    if (h->design == FLAN_NUTRIA) {
+    if (flan_design_is_otter(h->design)) {
         ok = flan_otter_import(&d->scene.art.nutria,s->payload,s->payload_len);
         if (ok) {
             h->accepted_word = (h->authority ? h->accepted_word & 0x9fe0u : 0) |
@@ -355,7 +346,7 @@ static bool habitat_snapshot(struct flan_display *d, uint32_t wall) {
         .flags=FLAN_HABITAT_PAIR | (d->habitat_clock.running?FLAN_HABITAT_RUNNING:0),
         .wall_ms=wall,.world_ms=flan_scene_now(&d->habitat_clock,wall),.cutoff_seq=h->seq};
     bool ok;
-    if (h->design == FLAN_NUTRIA) {
+    if (flan_design_is_otter(h->design)) {
         s.payload_len=48;
         ok=flan_otter_checkpoint(&d->scene.art.nutria,s.world_ms,s.payload);
     } else {
@@ -374,11 +365,12 @@ bool flan_display_habitat_peek(struct flan_display *d, uint32_t now, struct flan
     if (h->offered) return flan_habitat_tx_wire(&h->tx,h->tx_step,wire);
     if (h->tx.kind && wall-h->last_part_wall<HABITAT_PART_MS) return false;
     if (!h->tx.kind) {
-        if (h->design==FLAN_NUTRIA&&h->ready&&!h->failed&&!h->need_snapshot&&h->powered&&
+        if (flan_design_is_otter(h->design)&&h->ready&&!h->failed&&!h->need_snapshot&&h->powered&&
             h->desired_command_serial!=h->command_serial&&
             (h->desired_command==1||h->desired_command==2)) {
             struct flan_habitat_event e;
-            if (!flan_habitat_command_make(&e,flan_scene_now(&d->habitat_clock,wall),h->desired_command)||
+            if (!flan_habitat_command_make(&e,flan_scene_now(&d->habitat_clock,wall),
+                    h->desired_command+(h->design==FLAN_TIDES?2u:0u))||
                 !flan_habitat_tx_input(&h->tx,h->epoch,h->seq+1u,e)) return false;
             h->offered_command_serial=h->desired_command_serial; h->tx_step=0;
         } else if (h->need_snapshot) {
@@ -502,7 +494,7 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
         if (powered && s->keys!=h->keys) e.word^=1u<<16;
         if (e.word!=h->accepted_word&&!habitat_apply(d,e)) h->failed=true;
         h->keys=s->keys;
-        if (powered && s->design==FLAN_NUTRIA&&s->pet_command_serial!=h->command_serial) {
+        if (powered && flan_design_is_otter(s->design)&&s->pet_command_serial!=h->command_serial) {
             if(s->pet_command==1)flan_otter_care(&d->scene.art.nutria,d->phase_ms);
             else if(s->pet_command==2)flan_otter_dive(&d->scene.art.nutria,d->phase_ms);
             h->command_serial=s->pet_command_serial;
@@ -607,11 +599,9 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
     uint32_t elapsed = now - d->last_ms, age = fresh ? duration : now - d->press_ms;
     uint32_t old_phase = d->phase_ms;
     struct flan_motion *m = &d->scene.motion;
-    bool otter = flan_design_is_otter(s->design);
     if (d->running) {
         uint32_t step = elapsed < duration ? elapsed : duration;
         d->phase_ms += step;
-        if (otter && m->event_age < 14000) m->event_age += step;
     }
     if (d->running && !switched) {
         uint32_t since = d->last_ms - d->press_ms;
@@ -671,7 +661,7 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
     }
     /* Shared admissions use message time, so neither panel's cadence can change the tank. */
     if (span && !flan_design_is_habitat(s->design) && !flan_design_is_game(s->design)) {
-        d->phase_ms = s->design == FLAN_FIELD || s->design == FLAN_SOLID || otter ? flan_duo_phase(duo, shared) : shared;
+        d->phase_ms = s->design == FLAN_FIELD || s->design == FLAN_SOLID ? flan_duo_phase(duo, shared) : shared;
         if (s->design == FLAN_AQUARIUM) d->marine_mask = flan_aquarium_admit(duo->marine_mask, duo->last.ms, shared, duo->active_ms, true);
     }
     /* Change admissions only off-screen, as a swimmer's round begins. Those in the tank finish theirs;
@@ -689,10 +679,8 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
             (s->design == FLAN_CITY && s->wpm >= 48 && since >= (s->dark ? 2600u : 7000u)) ||
             (s->design == FLAN_SONAR && local_key && s->last_key < 18 && since >= 700) ||
             (s->design == FLAN_MAGI && since >= 560) ||
-            (otter && m->event_age >= 14000) ||
             (s->design == FLAN_SEESAW && since >= 350)) {
             d->event_ms = now;
-            if (otter) m->event_age = 0;
             m->origin = s->design == FLAN_CITY && !s->dark ? (uint8_t)(m->origin + 1) :
                 s->design == FLAN_SONAR ? s->last_key : s->design == FLAN_SEESAW ?
                 (duo ? duo->typed : (s->side || s->paw)) : (uint8_t)(s->keys * 37u);
@@ -714,7 +702,7 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
     /* Idle is quiet ambient motion. ZMK's sleep event separately stops the timer. */
     if(mode==FLAN_STANDBY)period=s->design==FLAN_FIELD||s->design==FLAN_AQUARIUM?125:250;
     if (s->design == FLAN_LIFE && mode == FLAN_STANDBY && (s->usb || s->battery >= 10)) { d->running = true; period = 2000; }
-    if (!otter) m->event_age = now - d->event_ms;
+    m->event_age = now - d->event_ms;
     uint32_t tap = now - d->tap_ms;
     m->tap_age = tap < 3200 ? (uint16_t)tap : 3200;
     if (s->design == FLAN_BONGO && powered) {

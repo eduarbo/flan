@@ -141,15 +141,12 @@ Both the catalog and original widgets use the same C, pinned LVGL and compiled
 configuration as the native reference. A static package can reload and run
 offline after its simulator assets are cached. No rendering API is required.
 
-The [shared-C catalog](../tools/display_preview/README.md#current-local-catalog-and-release-review-2026-12-02)
-contains 26 active designs in one configurator, all linked into the local firmware.
-Three legacy IDs remain reserved, so the native catalog has 29 slots.
-**Configurar** and **Comparar pantallas** are exclusive modes. Pantallas shows
-all 26 static pairs without pagination; only the selected pair animates.
-Animated comparison pages 1–12 designs to bound rendering work.
-`/configure/demo.html` redirects to `/configure/`. Each display/combo has its own
-light/dark control. Relojería, Mini Piano, Entre mareas, Vértigo, the older otters
-and Bongo's earlier companions are retired; Bongo Cat pairs with Pinball.
+The [shared-C catalog](../tools/display_preview/README.md#current-catalog-and-release-review)
+has 31 designs in one configurator, all linked into the local firmware.
+**Configurar** and **Comparar pantallas** are
+exclusive modes. Pantallas shows every static pair without pagination; only the
+selected pair animates. Animated comparison pages 1–12 designs to bound rendering
+work. Each display/combo has its own light/dark control.
 The homepage links native static pairs to the same configurator.
 
 Órbita, Bosque, Expreso, Abismo, Nutria, Canales, Paraíso, Callejón and Viaje en
@@ -159,6 +156,7 @@ synchronize the pair;
 no framebuffer crosses the split. Missing messages freeze the replica until a
 valid checkpoint, rather than allowing its world to diverge.
 Nutria eats with both forepaws, dives head-first and later gains companionship.
+Entre mareas is the same otter from the waterline: one state, two cameras.
 Its powered time and activity persist in hardware settings; a powered-off keyboard
 has no elapsed-time clock. The browser keeps its own progress separately. Stage
 previews do not advance either saved age.
@@ -179,9 +177,9 @@ has proximity-based avoidance, fast pursuit/escape and contact-based feeding.
 Ramiel coordinates ten geometric forms with incoming hits, defense and varied counterattacks; 3D keeps a whole coordinated object on each
 half. Pines use the same ground profile as their terrain. Earthly night scenes
 change to daytime in light mode; space and deep water retain their environment. Fixed buffers
-and integer math keep linked RAM below the stock widgets: 65,864/48,996 bytes
-left/right. Current flash is 426,024/378,384 bytes, within the 811,008-byte
-application partition. The static renderer stack estimate is 1,440 bytes per half; it excludes ZMK
+and integer math keep linked RAM below the stock widgets: 65,880/49,012 bytes
+left/right. Current flash is 576,344/528,752 bytes, within the 811,008-byte
+application partition. The static renderer stack estimate is 1,660 bytes per half; it excludes ZMK
 callers, interrupts and library internals and is not a hardware high-water mark.
 The downloads above use the original widgets.
 See [the browser build and parity checks](../tools/display_preview/README.md#browser-webassembly-simulator)

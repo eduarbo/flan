@@ -305,8 +305,6 @@ static int terrain(int x,int span,unsigned seed,int height){
  int a=(int)(noise((unsigned)cell+seed)%(unsigned)(height*2+1))-height,b=(int)(noise((unsigned)(cell+1)+seed)%(unsigned)(height*2+1))-height;
  return a+(b-a)*q/256;
 }
-/* World-anchored ink keeps the mountain facets attached while the camera passes. */
-static void train_tone(struct flan_panorama *ctx,int x,int y,int wx,int level){dot(ctx,x,y,bayer[y&3][wx&3]<level?ctx->ink:!ctx->ink);}
 static void train_tree(struct flan_panorama *ctx,int x,int ground,int h,unsigned seed){
  int lean=(int)(seed%3)-1,tip=ground-h;
  /* Dark needles keep their identity at night, edged by reflected moonlight. */
@@ -799,57 +797,5 @@ static void abyss_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
   int x=9+n%(pair?118:50),y=28+mod((int)(n/118)-cam,132);
   if(x>=ctx->ox&&x<ctx->ox+68&&y<ctx->art_bottom-1&&!(abyss_cover(ctx,x,1,y,y)&1u))
    dot(ctx,x,y,ctx->ink);
- }
-}
-static void precision_wheel(struct flan_panorama *ctx,int x,int y,int radius,int teeth,int phase){
- /* Machined annulus: fixed lighting, rotating teeth and broad pierced spokes. */
- if(radius>8){
-  int outer=radius-2,inner=radius-(radius<16?4:6);
-  for(int dy=-outer;dy<=outer;++dy)for(int dx=-outer;dx<=outer;++dx){
-   int d=dx*dx+dy*dy;
-   if(d<=outer*outer&&d>=inner*inner)shade(ctx,x+dx,y+dy,dx+dy<0?4:12);
-  }
-  ring(ctx,x,y,inner,inner,ctx->ink);
- }
- ring(ctx,x,y,radius-2,radius-2,ctx->ink);
- for(int i=0;i<teeth;++i){int a=phase+i*256/teeth,half=64/teeth;
-  line(ctx,x+wave(a-half,radius-2),y+wave(a+64-half,radius-2),x+wave(a-half,radius),y+wave(a+64-half,radius),ctx->ink);
-  line(ctx,x+wave(a-half,radius),y+wave(a+64-half,radius),x+wave(a+half,radius),y+wave(a+64+half,radius),ctx->ink);
-  line(ctx,x+wave(a+half,radius),y+wave(a+64+half,radius),x+wave(a+half,radius-2),y+wave(a+64+half,radius-2),ctx->ink);
- }
- for(int i=0;i<3;++i){int a=phase+i*256/3,tx=wave(a+64,2),ty=-wave(a,2);
-  int ax=x+wave(a,3),ay=y+wave(a+64,3),bx=x+wave(a,radius-(radius<16?4:5)),by=y+wave(a+64,radius-(radius<16?4:5));
-  if(radius>15){P(12,ax-tx,ay-ty,bx-tx,by-ty,bx+tx,by+ty,ax+tx,ay+ty);line(ctx,ax-tx,ay-ty,bx-tx,by-ty,!ctx->ink);}
-  else line(ctx,ax,ay,bx,by,ctx->ink);
- }
- int hub=radius>15?3:radius>8?2:1;
- if(radius>15)oval(ctx,x,y,5,5,16);
- ring(ctx,x,y,hub,hub,ctx->ink);dot(ctx,x,y,!ctx->ink);
-}
-static int meshed(int phase,int teeth,int next,int angle){return angle*(teeth+next)/next+128-128/next-phase*teeth/next;}
-static void clockwork_selected(struct flan_panorama *ctx,uint32_t t){
- P(0,4,39,10,33,126,33,132,39,132,136,126,142,10,142,4,136);
- for(int x=13;x<127;x+=110)for(int y=39;y<142;y+=96){ring(ctx,x,y,2,2,ctx->ink);line(ctx,x-1,y+1,x+1,y-1,ctx->ink);}
- int beat=(int)(t/450),a=beat*4,b=meshed(a,32,16,0),c=meshed(b,16,8,64),d=meshed(c,8,16,64),e=meshed(d,16,32,64);
- precision_wheel(ctx,30,69,23,32,a);precision_wheel(ctx,30,101,12,16,b);
- precision_wheel(ctx,46,101,6,8,c);precision_wheel(ctx,62,101,12,16,d);precision_wheel(ctx,94,101,23,32,e);
- precision_wheel(ctx,94,74,6,8,meshed(e,32,8,128));
- /* Fixed bridges are heavier than the moving wheels; their jewels expose the bearings. */
- P(3,18,64,41,64,43,68,37,73,23,73,18,69);ring(ctx,30,69,3,3,ctx->ink);ring(ctx,30,69,2,2,!ctx->ink);dot(ctx,30,69,ctx->ink);line(ctx,22,66,37,66,ctx->ink);
- P(3,54,96,67,96,70,101,66,105,54,105);line(ctx,57,98,65,98,ctx->ink);
- P(3,88,96,100,96,105,101,98,106,86,105);line(ctx,90,98,98,98,ctx->ink);
- ring(ctx,62,101,3,3,ctx->ink);ring(ctx,94,101,3,3,ctx->ink);ring(ctx,62,101,2,2,!ctx->ink);ring(ctx,94,101,2,2,!ctx->ink);dot(ctx,62,101,ctx->ink);dot(ctx,94,101,ctx->ink);
- /* The balance is the right-hand focal point; its spring's outer attachment never moves. */
- int theta=wave((int)(t%900)*256/900,72),cx=108,cy=50;
- ring(ctx,cx,cy,14,14,ctx->ink);
- for(int k=0;k<4;++k){int z=theta+k*64;dot(ctx,cx+wave(z,13),cy+wave(z+64,13),ctx->ink);}
- line(ctx,cx+wave(theta,12),cy+wave(theta+64,12),cx-wave(theta,12),cy-wave(theta+64,12),ctx->ink);
- for(int i=0;i<768;++i){int z=i+theta*(768-i)/768,r=3+i/96;dot(ctx,cx+wave(z,r),cy+wave(z+64,r),ctx->ink);}
- ring(ctx,cx,cy,2,2,ctx->ink);line(ctx,cx,cy+10,cx+4,cy+10,ctx->ink);
- /* The pallet rocks on the same beat as the train, between escape wheel and balance. */
- ring(ctx,98,64,2,2,ctx->ink);
- for(int k=0;k<2;++k){int angle=k?176:96,in=((beat&1)==k),outer=in?7:10,inner=in?4:7;
-  int x=94+wave(angle,outer),y=74+wave(angle+64,outer);
-  line(ctx,98,64,x,y,ctx->ink);line(ctx,x,y,94+wave(angle,inner),74+wave(angle+64,inner),ctx->ink);
  }
 }

@@ -19,7 +19,6 @@ enum flan_swimmer { FLAN_GOLD, FLAN_BLUE, FLAN_TURTLE, FLAN_PUFFER, FLAN_JELLY, 
 /* feeding: bit 0 is the fed half; bits 8+ retain admissions at the portion's birth. */
 void flan_aquarium_tank(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t feed_age, uint8_t visible, bool span, int bottom, unsigned feeding);
 /* The acts of the toss key (duo.h), in front of the tank: a curtain of air, a shoal, a ray. */
-void flan_pool_acts(uint8_t *p, const struct flan_input *s, const struct flan_duo *duo, uint32_t now);
 void flan_aquarium_acts(uint8_t *p, const struct flan_input *s, const struct flan_duo *duo, uint32_t now, int bottom);
 void flan_aquarium_shark(uint8_t *p, const struct flan_input *s, uint32_t phase, bool span, int bottom);
 static inline void flan_aquarium_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t feed_age, uint8_t visible, bool span, int bottom, unsigned feeding) {
@@ -31,6 +30,3 @@ static inline void flan_aquarium_render(uint8_t *p, const struct flan_input *s, 
 uint8_t flan_aquarium_arrivals(uint32_t before, uint32_t after, bool span);
 /* Commit admissions at off-screen round starts, using the activity known before this interval. */
 uint8_t flan_aquarium_admit(uint8_t mask, uint32_t before, uint32_t after, uint32_t active, bool span);
-
-/* The overhead otter shares the mesh workspace and draws a second animal sequentially. */
-void flan_otter_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t event_age, bool paired, uint8_t tile[static FLAN_OTTER_TILE_BYTES]);

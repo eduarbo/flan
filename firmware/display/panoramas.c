@@ -27,13 +27,6 @@ static void poly(struct flan_panorama *ctx,const int *p,int n,int level){poly_ed
 #define P(level,...) do{const int pts[]={__VA_ARGS__};poly(ctx,pts,sizeof(pts)/sizeof(int)/2,level);}while(0)
 static void oval(struct flan_panorama *ctx,int x,int y,int rx,int ry,int level){for(int j=-ry;j<=ry;++j)for(int i=-rx;i<=rx;++i)if(i*i*ry*ry+j*j*rx*rx<=rx*rx*ry*ry)shade(ctx,x+i,y+j,level);}
 static void ring(struct flan_panorama *ctx,int x,int y,int rx,int ry,int c){for(int a=0;a<256;++a)dot(ctx,x+wave(a,rx),y+wave(a+64,ry),c);}
-static void stars(struct flan_panorama *ctx,uint32_t t){for(unsigned i=0;i<34;++i){unsigned h=noise(i+31);int x=h%FLAN_WORLD,y=31+h/FLAN_WORLD%108;dot(ctx,x,y,ctx->ink);if(i%13==0&&t/1600%3!=i%3){dot(ctx,x-1,y,ctx->ink);dot(ctx,x+1,y,ctx->ink);dot(ctx,x,y-1,ctx->ink);dot(ctx,x,y+1,ctx->ink);}}}
-static void pine(struct flan_panorama *ctx,int x,int base,int h,int tone){
- rect(ctx,x-1,base-h,3,h,ctx->ink);
- for(int k=0;k<5;++k){int y=base-h+k*h/7,w=3+k*h/14;P(tone,x,y-7,x-w,y+12,x-2,y+9,x-w-3,y+19,x+w+3,y+19,x+2,y+9,x+w,y+12);}
-}
-static void ridge(struct flan_panorama *ctx,int y,int depth,int cam,int tone){for(int x=ctx->ox;x<ctx->ox+68;++x){int wx=x+cam,yy=y+wave(wx*2,depth)+wave(wx*5,depth/3);for(int j=yy;j<ctx->art_bottom;++j)shade(ctx,x,j,tone);dot(ctx,x,yy,ctx->ink);}}
-
 /* Acts of this scene: a[k] is the age of one of this kind, or -1. */
 static const struct flan_act *act(const struct flan_panorama *ctx,unsigned kind,int *age){
  const struct flan_act *a=flan_act_find(ctx->acts,kind,ctx->wall);

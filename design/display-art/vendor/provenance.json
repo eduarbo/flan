@@ -1,0 +1,132 @@
+[
+  {
+    "id": "pixel-frog",
+    "repository": "https://github.com/marpor/PixelAdventure",
+    "commit": "fb168c3a1efc859312ce4c16d2a30c91ef796098",
+    "license": "CC0-1.0",
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 520,
+        "sha256": "e72bc4695bdf91330f7fca0f0063109aecad04dc94aece437008834336bba9b5"
+      },
+      {
+        "path": "PixelAdventure/Enemies/Bunny/Idle (34x44).png",
+        "bytes": 2158,
+        "sha256": "71306dfb9206ee5a71ae71587b8bf8ea9be7f351ba5286dfb8ac404aafcc0ed4"
+      },
+      {
+        "path": "PixelAdventure/Enemies/Bunny/Run (34x44).png",
+        "bytes": 3015,
+        "sha256": "7a942ee1d3fb9a294a6937a953d409a5a67652ccdb8b123931816d24422e00bf"
+      },
+      {
+        "path": "PixelAdventure/Enemies/Bunny/Jump.png",
+        "bytes": 876,
+        "sha256": "5040e19e59d8a3ac2d11e35db5994c0299f357d05e06a1defcc7348ecd3cbaf2"
+      },
+      {
+        "path": "PixelAdventure/Main Characters/Ninja Frog/Idle (32x32).png",
+        "bytes": 1351,
+        "sha256": "282defd7762fd4a775b60a262d1fccb49037a85fd3b5babc832a632e26619f95"
+      },
+      {
+        "path": "PixelAdventure/Main Characters/Ninja Frog/Run (32x32).png",
+        "bytes": 2190,
+        "sha256": "4fca7321ae84f234e232ff0da132e028f69363cdee55999961525561bbf57a7c"
+      },
+      {
+        "path": "PixelAdventure/Main Characters/Ninja Frog/Double Jump (32x32).png",
+        "bytes": 1898,
+        "sha256": "6b7401b52565962aed9dce0338d6ca96c1bdd12001c86c557d2153ae9c63f2c5"
+      }
+    ]
+  },
+  {
+    "id": "luna",
+    "repository": "https://github.com/mctechnology17/qmk-config",
+    "commit": "e8060cae951fba045539e50b7aaa362cf9df23fe",
+    "license": "GPL-2.0-or-later",
+    "files": [
+      {
+        "path": "LICENSE",
+        "bytes": 35149,
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+      },
+      {
+        "path": "luna.c",
+        "bytes": 11202,
+        "sha256": "92f43ca15ee66b94549a7dc9f3979fed96ad3124f9b248995d2c612b97bc28a5"
+      }
+    ]
+  },
+  {
+    "id": "vostoklabs",
+    "repository": "https://github.com/vostoklabs/bongo_cat_monitor",
+    "commit": "104701e111b203fcbfa904f8b6d2f52db8864ff6",
+    "license": "MIT",
+    "files": [
+      {
+        "path": "LICENSE.txt",
+        "sha256": "39dff42b96c4962c3f969b7e38983a11e83a912a48b7149b5985d8aaaadedd1f",
+        "bytes": 1074
+      },
+      {
+        "path": "Sprites/body/standardbody1.png",
+        "sha256": "004875a5016576b2e5fbe7eff0f173a53bffea69006a83ab7e763cfdcc5be60a",
+        "bytes": 260
+      },
+      {
+        "path": "Sprites/face/sleepy_face.png",
+        "sha256": "484172525ad598ee0135ad87c03ba66ecaaa0bb81faa8e206ca82954a7cf0ef1",
+        "bytes": 167
+      },
+      {
+        "path": "Sprites/face/stock_face.png",
+        "sha256": "7338be958b1bad87d09e52de0d2a421847578671048fc159472100a734a117f8",
+        "bytes": 167
+      },
+      {
+        "path": "Sprites/paws/leftpawdown.png",
+        "sha256": "d25c8c2184a74843d82140e0de3a8cd5ebac6169cf9b554484a95651bd5911cb",
+        "bytes": 221
+      },
+      {
+        "path": "Sprites/paws/rightpawdown.png",
+        "sha256": "e090ebc1bd47338623d9a79d4c145dd5c99139a00a05aa606110104f66085139",
+        "bytes": 228
+      },
+      {
+        "path": "Sprites/paws/twopawsup.png",
+        "sha256": "2b0d635a56ea9ae3605cb598fc653ded73dfde1feb5cf7f26d6fdf27691cb661",
+        "bytes": 208
+      },
+      {
+        "path": "Sprites/table/table1.png",
+        "sha256": "e8dd649ea1ae6cfd8045463ba044f673b6e97d59f1db605944cf70570ec0796c",
+        "bytes": 291
+      },
+      {
+        "path": "Sprites/effects/sleepy1.png",
+        "sha256": "475856175e66a3824c9dbb3934a1bb7528a15264a1b77631ed8b5dfec6c09ca7",
+        "bytes": 184
+      }
+    ]
+  },
+  {
+    "id": "../marine",
+    "source": "built-in image_gen",
+    "files": [
+      {
+        "path": "marine-sheet.png",
+        "bytes": 933518,
+        "sha256": "ae08811743102952e04206134f0fb9e266d512e8b05ce8b427cb91b90bcef00a"
+      },
+      {
+        "path": "aquarium-fish-sheet.png",
+        "bytes": 1378145,
+        "sha256": "896eaa00981bda648b2addc2640f127c98e353b2cec82906e18a076c7e796724"
+      }
+    ]
+  }
+]

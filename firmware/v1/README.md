@@ -56,7 +56,7 @@ El temporizador de actividad ahora usa la hora del último evento de ZMK para sa
 
 En el configurador, el perfil Eduardo lleva **Eco / Normal** en Ajustes + Z para Flan36. El nombre de la capa puede cambiar. Un toque alterna el modo para las dos mitades. El mapa usa doble reset físico para actualizar cada lado. Las asignaciones explícitas del usuario prevalecen al importar una configuración.
 
-**Eco** es el valor inicial. Con las mitades enlazadas, la pausa se decide en conjunto para los 30 diseños activos. Puedes elegir un diseño distinto en cada lado. Los indicadores de alimentación y carga corresponden a cada placa.
+**Eco** es el valor inicial. Con las mitades enlazadas, la pausa se decide en conjunto para los 31 diseños. Puedes elegir un diseño distinto en cada lado. Los indicadores de alimentación y carga corresponden a cada placa.
 
 | Alimentación al entrar en reposo | Eco | Normal |
 |---|---|---|
@@ -129,16 +129,15 @@ python3 -B tools/display_preview/build.py --profile companions --workspace "$FLA
 ```sh
 # JSON_PREVIO_A_MODO apunta al JSON verificado con Boot.
 # ID_ECO_ANTERIOR identifica el par instalado antes de ampliar el catálogo.
-# En esta migración, las dos listas de favoritos incluían todos los diseños disponibles.
+# FLAN36_EXTEND_CATALOG=1 añade a las dos listas los diseños que el catálogo ganó desde ese par.
 export FLAN36_DISPLAY_PROFILE=configured
 export FLAN36_CONFIGURATION=$(PYTHONPATH=tools python3 -B - "$ID_ECO_ANTERIOR" <<'PY'
 from pathlib import Path
 import sys
-from firmware_configuration import read, prepare
+from firmware_configuration import AVAILABLE, read, prepare
 config = read(Path('build/firmware-configurations') / sys.argv[1] / 'configuration.json')
 for side in ('left', 'right'):
-    assert config[side]['favorites'] == [i for i in range(31) if i not in (9,17,18)]
-    config[side]['favorites'].extend([31,32])
+    config[side]['favorites'] = list(AVAILABLE)
 print(prepare(config) / 'configuration.json')
 PY
 )
@@ -157,7 +156,7 @@ python3 -B tools/display_preview/prepare_install.py "${job##*/}"
 node tools/display_preview/check_power_mode.cjs --download
 ```
 
-La prueba de navegador usa el sitio local activo en el puerto 8770 con Playwright. El verificador rechaza diferencias de pines, capas o asignaciones ajenas al cambio de Boot al selector. Compara el par con la descarga verificada y deja `build/flan-v1.2/configured/<id>/Flan36-Eduardo-V1.2-todos-los-disenos.zip`. Verifica los archivos extraídos con `shasum -a 256 -c SHA256SUMS`. La prueba ARM ejecuta los dos ELF con radio, almacenamiento y dibujo simulados. Comprueba los plazos de las 1 089 parejas ordenadas con cuatro alimentaciones y dos modos. LVGL prueba los 33 diseños, incluidos los tres archivados, en cada lado y conserva el reloj de las partidas tras una pausa de 60 s. La prueba del navegador usa los dos lienzos de cada configuración. La aceptación física sigue pendiente.
+La prueba de navegador usa el sitio local activo en el puerto 8770 con Playwright. El verificador rechaza diferencias de pines, capas o asignaciones ajenas al cambio de Boot al selector. Compara el par con la descarga verificada y deja `build/flan-v1.2/configured/<id>/Flan36-Eduardo-V1.2-todos-los-disenos.zip`. Verifica los archivos extraídos con `shasum -a 256 -c SHA256SUMS`. La prueba ARM ejecuta los dos ELF con radio, almacenamiento y dibujo simulados. Comprueba los plazos de las 961 parejas ordenadas con cuatro alimentaciones y dos modos. LVGL prueba los 31 diseños en cada lado y conserva el reloj de las partidas tras una pausa de 60 s. La prueba del navegador usa los dos lienzos de cada configuración. La aceptación física sigue pendiente.
 
 Si se omite `FLAN36_ROLLBACK_ID`, el respaldo será el par original con Boot que se usó para comprobar la migración. El ZIP local de esta revisión incluye el par anterior de Eco y Normal, con los mismos pines y las mismas asignaciones, sin los diseños nuevos ni el bloqueo de capa. La nueva compilación y su respaldo entran al bootloader con doble reset.
 
@@ -170,7 +169,9 @@ por el configurador local, ejecuta en el entorno ARM de esta guía, con
 
 ```sh
 (
-  unset FLAN36_EXTEND_CATALOG FLAN36_ROLLBACK_ID
+  unset FLAN36_ROLLBACK_ID
+  # Solo si el par nuevo añade los diseños que el catálogo ganó desde el anterior.
+  export FLAN36_EXTEND_CATALOG=1
   export FLAN36_DISPLAY_PROFILE=configured
   export FLAN36_CONFIGURATION="$PWD/build/firmware-configurations/$ID_ECO_ANTERIOR/configuration.json"
   python3 -B firmware/v1/configured.py check-update
@@ -178,7 +179,8 @@ por el configurador local, ejecuta en el entorno ARM de esta guía, con
 ```
 
 Esta comprobación exige las mismas asignaciones, pines, árbol de dispositivos,
-configuración compilada y tiempos de matriz. El ZIP usa como respaldo los dos UF2
+configuración compilada y tiempos de matriz. Con `FLAN36_EXTEND_CATALOG=1`
+admite además las listas de favoritos ampliadas a todo el catálogo. El ZIP usa como respaldo los dos UF2
 verificados de la exportación de partida. Para una migración desde Boot sigue
 vigente la prueba `check` anterior.
 

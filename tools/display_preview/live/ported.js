@@ -92,7 +92,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
         const idle=!(joined?payload.left.active:s.active);
         const pause=mode&&!payload.boot&&group.some(k=>!payload[k].usb&&
           (payload[k].battery<10||(idle&&(reserve[k]||mode==='eco'))));
-        // Browser choices include historical study IDs. Read the compiled design ID.
+        // The page names designs by address; the firmware's rules go by its own index.
         const id=nativeId(s.design),game=id>=26&&id<=28;
         if(id===12)s.lastKey=(joined?gaze.shared:gaze[side])??255;
         const last=frozen[side];
@@ -103,7 +103,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
         if(!game)gamePause[side]=0;
         else s.clock=(-gamePause[side])>>>0;
         if(!pause)continue;
-        const habitat=(id>=19&&id<=25)||id===29||id===30||id===31;
+        const habitat=id===9||(id>=19&&id<=25)||id===29||id===30||id===31;
         const hold=frozen[side]??={at:now,design:s.design,paired,
           clock:paired&&!game&&!habitat?(told.message.ms-now)>>>0:s.clock};
         s.now=hold.at;s.clock=hold.clock;

@@ -53,41 +53,29 @@ def main():
         assert page.count(f'"./{name}"') == 1, name
         page = page.replace(f'"./{name}"', f'"./{name}?v={hashlib.sha256((configure / name).read_bytes()).hexdigest()[:12]}"')
     (configure / 'index.html').write_text(page)
-    for name in ('app.js','style.css'):
-        (configure / name).unlink(missing_ok=True)
+    for name in ('app.js', 'style.css'): (configure / name).unlink(missing_ok=True)
+    shutil.rmtree(configure / 'studies', ignore_errors=True)
     # Stock stays available to the parity checker; the active UI/cache uses companions.
     for profile in ('companions', 'stock'):
         for side in ('left', 'right'):
             for ext in ('mjs', 'wasm'): shutil.copyfile(wasm / f'{profile}-{side}.{ext}', configure / 'wasm' / f'{profile}-{side}.{ext}')
     for ext in ('mjs', 'wasm'): shutil.copyfile(wasm / f'keymap-eduarbo.{ext}', configure / 'wasm' / f'keymap-eduarbo.{ext}')
     (out / 'previews').mkdir(exist_ok=True)
+    from firmware_configuration import AVAILABLE
     for old in (out / 'previews').glob('*.png'):
-        if old.name.split('-')[0] in ('9','17','18'):old.unlink()
-    for design in [i for i in range(33) if i not in (9,17,18)]:
+        if int(old.name.split('-')[0]) not in AVAILABLE: old.unlink()
+    for design in AVAILABLE:
         for side in ('left', 'right'):
             for theme in ('light', 'dark'):
                 name = f'{design}-{side}-{theme}.png'
                 shutil.copyfile(ROOT / 'build/display-preview' / ('ported-' + name), out / 'previews' / name)
-    studies = configure / 'studies'; studies.mkdir(exist_ok=True)
-    source = out / 'proposals'
-    for old in studies.glob('*.png'):
-        if not (source / old.name).exists(): old.unlink()
-    for name in ['studies.js', 'studies.wasm', 'manifest.json'] + [p.name for p in source.glob('*.png')]:
-        shutil.copyfile(source / name, studies / name)
-    # Old JS-only character sheets are not used by the shared-C configurator.
-    for url in json.loads((live / 'companion-assets.json').read_text()):
-        target = configure / url.lstrip('/')
-        assert target.resolve().is_relative_to(configure.resolve())
-        target.unlink(missing_ok=True)
     # Only simulator assets are retained offline; no firmware downloads or API responses.
     assets = ['/configure/', '/configure/demo.html', '/configure/configure.js', '/configure/wasm-worker.js',
               '/configure/site.css', '/configure/configure.css']
-    # Historical study modules stay available to local parity checks. Every active
-    # design now uses companions, so do not cache or release those duplicate assets.
     assets += ['/configure/wasm/' + p.name for p in sorted((configure / 'wasm').iterdir()) if not p.name.startswith('stock-')]
     assets += ['/previews/' + p.name for p in sorted((out / 'previews').iterdir())]
-    # Only what /configure/ loads: the home page's model packs belong to the Demo, which this site redirects, and a
-    # precached file that a later home build removes would make the worker's install fail for every visitor.
+    # Only what /configure/ loads: a precached file that a later home build removes would make the worker's
+    # install fail for every visitor.
     assets += ['/assets/fonts/' + name for name in ('Fraunces-latin.woff2', 'Inter-latin.woff2', 'JetBrainsMono-latin.woff2')] + ['/favicon.ico']
     hashes = {url: hashlib.sha256((out / url.lstrip('/') / 'index.html' if url.endswith('/') else out / url.lstrip('/')).read_bytes()).hexdigest() for url in assets}
     version = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode() + (HERE / 'live/offline-worker.js').read_bytes()).hexdigest()[:20]
