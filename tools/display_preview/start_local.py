@@ -31,7 +31,7 @@ def start(site=SITE_PORT,native=NATIVE_PORT):
         raise SystemExit('Falta el entorno o el paquete local. Sigue tools/display_preview/README.md; no se instalará nada global.')
     OUT.mkdir(parents=True,exist_ok=True)
     # A server keeps the code it started with: one from before an update is replaced, not reused.
-    code=[ROOT/'tools'/name for name in ('display_preview/serve.py','display_preview/serve_site.py','display_preview/firmware_jobs.py','display_preview/flash_device.py',
+    code=[ROOT/'tools'/name for name in ('display_preview/serve.py','display_preview/serve_site.py','display_preview/firmware_jobs.py','display_preview/flash_device.py','display_preview/uf2.py',
         'display_preview/ported.py','display_preview/export_keymap.py','firmware_configuration.py','firmware_customization.py','firmware_inputs.py','keymap_profiles.py','keyboard_sizes.py')]
     # The ports are part of it: a site that forwards to another native port is replaced too.
     stamp=hashlib.sha256(b''.join(p.read_bytes() for p in code)+f'{site}:{native}'.encode()).hexdigest()

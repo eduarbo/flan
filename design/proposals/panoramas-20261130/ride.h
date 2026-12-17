@@ -108,6 +108,7 @@ static void ride_mushrooms(struct ride *r){
    int tall=(20+(int)(n>>10)%22)*grow/256,cap=(7+(int)(n>>15)%6)*grow/256,foot=ride_road(r,x)-5;
    if(cap<2)continue;
    int lean=wave((int)r->wall/7+cell*60,3+r->q/60),top=foot-tall,dome=cap*3/4+wave((int)r->wall/5+cell*44,1),stem=1+cap/4;
+   if(dome<1)dome=1; /* Barely out of the ground: the cap is still a division by its own height. */
    for(int j=0;j<=tall;++j){int bend=lean*j*j/(tall*tall+1),w=stem+(j<3);
     rect(ctx,x+bend-w-1,foot-j,2*w+3,1,ctx->ink);rect(ctx,x+bend-w,foot-j,2*w+1,1,!ctx->ink);}
    for(int pass=0;pass<2;++pass)for(int j=-dome-1+pass;j<=2;++j){

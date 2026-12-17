@@ -14,7 +14,8 @@ from serve import integer
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
-from firmware_inputs import verify_attestation
+from firmware_inputs import verify_attestation, build_directory
+from uf2 import FLASH_END, image_end
 
 
 # What the display module may add to the stock firmware's flash, measured on the right half, which
@@ -205,7 +206,13 @@ from firmware_inputs import verify_attestation
 # only they used are gone.
 # Flash 576,344 / 528,752 (+3,520 / +3,552), RAM 65,880 / 49,012 (-8).
 # Right delta 266,212 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 266_488
+# 2026-12-17. The bootloader writes 552,960 bytes and the left half of a full
+# configuration needed 593,664. The same frames without LVGL's renderer, its
+# complex drawing and Bluetooth's assertion texts, with poses and train rows
+# stored once, and with three compiler options (firmware/display/CMakeLists.txt).
+# Flash 529,004 / 483,376 (-47,340 / -45,376).
+# Right delta 220,836 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 221_112
 
 
 def resources(path, nm):
@@ -247,6 +254,7 @@ def main():
         stats[side]['delta'] = {key: stats[side]['companions'][key] - stats[side]['stock'][key] for key in ('flash', 'ram')}
         assert stats[side]['delta']['ram'] <= 0, 'RAM regression'
         assert stats[side]['delta']['flash'] <= DISPLAY_ALLOWANCE, 'Flash regression'
+        assert image_end((build_directory(side, 'companions') / 'zephyr/zmk.uf2').read_bytes()) <= FLASH_END, 'Larger than the bootloader writes'
     w = Workers()
     perf = {side: [] for side in ('left', 'right')}
     snapshots = []

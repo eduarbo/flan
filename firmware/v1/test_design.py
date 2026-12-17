@@ -118,7 +118,7 @@ def check(folder):
             left.stubs[fn] = "flan_keys_local"
             print("Eyes: 54 positions, burst coalescing, retry and receiver OK")
     print("Full forward cycle aligned", len(favorites))
-    for _ in range(favorites.index(25) - start):
+    for _ in range((favorites.index(25) - start) % len(favorites)):
         press(2)
     assert pair() == (25, 25, 25)
     press(1)

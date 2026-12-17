@@ -129,7 +129,10 @@ def main():
         def compile_one(pair):
             i, src = pair
             obj = build / f'{i:03d}-{src.stem}.o'
-            run(['clang', *flags, '-MMD', '-c', src, '-o', obj])
+            # The firmware's linker gives LVGL the empty renderer of view.c (firmware/display/CMakeLists.txt);
+            # the same here, while the browser build keeps the real one: check_wasm.cjs compares their frames.
+            bare = args.profile != 'stock' and src.name == 'lv_hal_disp.c'
+            run(['clang', *flags, *(['-Dlv_draw_sw_init_ctx=__wrap_lv_draw_sw_init_ctx'] if bare else []), '-MMD', '-c', src, '-o', obj])
             return obj
 
         with ThreadPoolExecutor(max_workers=6) as pool:

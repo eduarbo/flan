@@ -8,9 +8,10 @@ struct flan_input;
 struct flan_panorama_clock { uint64_t phase; uint32_t at; uint16_t from,target; bool started; };
 struct flan_alley_light { int16_t x, h, z, r, sx, y0, y1; };
 struct flan_panorama {
-    struct flan_panorama_clock clocks[9];
+    /* Read by nearly every stroke: first, so that each read is a short instruction. */
     uint8_t *pixels;
     int ox, ink, origin, art_bottom;
+    struct flan_panorama_clock clocks[9];
     union {
         struct { int hunt_x, hunt_y; };
         struct { int street_x, street_y; };

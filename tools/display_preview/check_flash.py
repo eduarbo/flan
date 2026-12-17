@@ -4,10 +4,17 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
 from flash_device import Flasher
+from uf2 import FLASH_END, image_end
+
+
+def uf2(blocks,start=0x26000):
+    """A file of that many blocks, as the build writes them."""
+    return b''.join(struct.pack('<8I',0x0A324655,0x9E5D5157,0x2000,start+i*256,256,i,blocks,0xADA52840)+bytes([i%251])*476+struct.pack('<I',0x0AB16F30) for i in range(blocks))
 
 
 class Delivery(unittest.TestCase):
@@ -19,7 +26,7 @@ class Delivery(unittest.TestCase):
         (self.target/'INFO_UF2.TXT').write_text('UF2 Bootloader 0.5.0 lib/nrfx (v2.0.0) lib/tinyusb (0.9.0-22-g7cdeed54) lib/uf2 (heads/master)\n'
             'Model: nice!nano\nBoard-ID: nRF52840-nicenano-v2\nSoftDevice: S140 version 6.1.1\nDate: Apr  7 2021\n')
         self.build=self.root/'build';(self.build/'export').mkdir(parents=True)
-        self.payload=b'bounded test payload'*1000
+        self.payload=uf2(39)
         for side in ('left','right'):(self.build/'export'/f'flan36-{side}.uf2').write_bytes(self.payload)
         self.manifest={'files':{f'flan36-{s}.uf2':hashlib.sha256(self.payload).hexdigest() for s in ('left','right')}}
         # What macOS lists on USB: the bootloader before the copy, whatever a test puts there after.
@@ -30,6 +37,23 @@ class Delivery(unittest.TestCase):
     def restart(self,name=None):
         """The controller leaves its bootloader: the drive goes away and, for a name, the keyboard appears."""
         self.target.rename(self.root/'gone');self.usb={name+'@00120000'} if name else set()
+    def deliver(self,blocks,current=None):
+        """Prepares a right half of that size for a drive whose CURRENT.UF2 is that long."""
+        self.payload=uf2(blocks);(self.build/'export/flan36-right.uf2').write_bytes(self.payload)
+        self.manifest['files']['flan36-right.uf2']=hashlib.sha256(self.payload).hexdigest()
+        if current:
+            with (self.target/'CURRENT.UF2').open('wb') as f:f.truncate(current)
+        return self.prepare()
+    def test_firmware_larger_than_the_bootloader_writes_never_starts(self):
+        # 2026-12-17: 2,319 blocks on a real controller. It wrote the 2,160 below 0xAD000 and waited.
+        for current in (None,1409024):
+            with self.assertRaisesRegex(ValueError,'ocupa más'):self.deliver(2319,current)
+            with self.assertRaisesRegex(ValueError,'ocupa más'):self.deliver(2161,current)
+            self.assertTrue(self.deliver(2160,current)['ticket'])
+        self.assertEqual(image_end(uf2(2160)),FLASH_END)
+        self.assertFalse(list(self.target.glob('FLAN-*.UF2')));self.assertFalse((self.build/'installation').exists())
+        # A newer bootloader that writes further says so with a longer CURRENT.UF2.
+        self.assertTrue(self.deliver(2319,(0xED000-0x1000)//256*512)['ticket'])
     def test_copy_one_use_and_truthful_receipt(self):
         # The file arrives whole but the drive stays: the bootloader did not take it, and nothing claims otherwise.
         self.f.authorize(self.f.token);p=self.prepare();r=self.f.write({'ticket':p['ticket']})
@@ -83,7 +107,7 @@ class Delivery(unittest.TestCase):
         with self.assertRaises(ValueError):self.f.prepare({'build':'a'*64,'side':'right','device':'x','path':'/tmp'})
         self.assertFalse(list(self.target.glob('*.UF2')))
     def test_changed_firmware_and_expired_intent(self):
-        p=self.prepare();(self.build/'export/flan36-right.uf2').write_bytes(b'changed')
+        p=self.prepare();(self.build/'export/flan36-right.uf2').write_bytes(uf2(3))
         with self.assertRaises(ValueError):self.f.write({'ticket':p['ticket']})
         p=self.prepare();self.f.pending[p['ticket']]['expires']=0
         with self.assertRaises(ValueError):self.f.write({'ticket':p['ticket']})

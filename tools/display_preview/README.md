@@ -352,8 +352,8 @@ Dark themes keep body/eye fills and add an exterior keyline. Geometry uses integ
 scene renders. The peripheral gets the central's WPM and route through the split message. MAGI can therefore report the speed peak and mean even on the right.
 
 `check_ported.py` measures flash and RAM against the stock firmware and holds the
-pair to a documented allowance (`DISPLAY_ALLOWANCE`) and to stock's RAM; the
-application partition is 811,008 bytes. Motion allocates nothing. These are
+pair to a documented allowance (`DISPLAY_ALLOWANCE`), to stock's RAM and to what
+the bootloader writes (below). Motion allocates nothing. These are
 compiled sizes, not measured power or MCU time. Additions must be measured again.
 
 ### The cell watch
@@ -942,9 +942,15 @@ designs fit: the message between the halves carries five bits for each.
 
 Budget: images stay within the stock firmware's RAM, and within its flash plus
 fixed amounts for what stock does not have (`verify_configuration.py`). Stock
-is a yardstick, not a limit: the right half has 1,172 bytes to spare against it
-(34,068 of 35,240 over its 262,540), while the application partition of the
-nice!nano v2 is 811,008 bytes. Measured on the right half:
+is a yardstick: the right half has 1,172 bytes to spare against it (34,068 of
+35,240 over its 262,540). The limit is the bootloader's. The nice!nano v2's
+application partition is 811,008 bytes, but the bootloader the boards ship with
+(0.5.0) writes nothing from 0xAD000 on: **552,960 bytes for the whole image**, a
+UF2 of 1,105,920. A larger file leaves the half with a cut firmware, waiting in
+its bootloader for blocks it already refused (2026-12-17). `uf2.py` holds that
+address. The build stops there, `check_ported.py` and `verify_configuration.py`
+fail past it, and the installer also compares the file with the length of the
+connected drive's `CURRENT.UF2` before it copies anything. Measured on the right half:
 
 | Addition | Bytes | Allowed |
 |---|---:|---:|

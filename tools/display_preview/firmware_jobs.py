@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from firmware_configuration import validate, identifier, prepare
 from firmware_inputs import source_records, sha
+from uf2 import FLASH_END, image_end
 
 OUTPUT = ROOT / 'build/firmware-configurations'
 
@@ -34,6 +35,10 @@ KEEP = 16
 
 
 class BusyError(ValueError):
+    pass
+
+
+class TooLarge(RuntimeError):
     pass
 
 
@@ -186,6 +191,8 @@ class BuildJobs:
                         raise RuntimeError('Build timeout')
                     if code:
                         raise RuntimeError('Build failed')
+                    if stage in ('left', 'right') and image_end((root / 'firmware' / stage / 'zephyr/zmk.uf2').read_bytes()) > FLASH_END:
+                        raise TooLarge('El firmware ocupa más de lo que admite el controlador.')
                     with self.lock:
                         self.process = None
                 verified_files(job_id)
@@ -196,7 +203,7 @@ class BuildJobs:
                 log.write('\nValidation: ' + str(error) + '\n')
             with self.lock:
                 stage = 'interrupted' if self.closed else 'failed'
-                self.save(root, dict(data, stage=stage, message=STAGES[stage] + '. Puedes volver a generar.'))
+                self.save(root, dict(data, stage=stage, message=str(error) if isinstance(error, TooLarge) else STAGES[stage] + '. Puedes volver a generar.'))
         finally:
             with self.lock:
                 self.process = None

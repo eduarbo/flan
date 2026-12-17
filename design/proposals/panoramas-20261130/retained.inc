@@ -435,7 +435,7 @@ static void train_selected(struct flan_panorama *ctx,uint32_t t,uint32_t wall_ti
  for(int x=ctx->ox;x<ctx->ox+68;++x){
   struct train_column after=train_column(x+far+1);
   for(int y=c.ridge<28?28:c.ridge;y<116;++y){int row=y-c.ridge+c.first;if(row>=100)break;
-   int paper=fd_bit(train_art[c.tile],row*128+c.u);
+   int paper=fd_bit(train_rows[train_art[c.tile][row]],c.u);
    dot(ctx,x,y,ctx->ink?paper||y==c.ridge:paper);
   }
   int top=c.ridge<before?c.ridge:before;

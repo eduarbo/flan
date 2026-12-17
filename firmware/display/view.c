@@ -29,6 +29,17 @@ static void paint(lv_event_t *event) {
             white ? lv_color_black() : lv_color_white(), LV_OPA_COVER);
     }
 }
+/* Nothing on this screen is drawn by LVGL: paint() copies a finished frame over the whole clip.
+ * Its software renderer would only fill a background that is then covered, so the display gets a
+ * context that draws nothing, and the linker leaves the renderer out of the image. */
+static void draw_nothing(lv_draw_ctx_t *draw, const lv_draw_rect_dsc_t *style, const lv_area_t *area) {
+    LV_UNUSED(draw); LV_UNUSED(style); LV_UNUSED(area);
+}
+void __wrap_lv_draw_sw_init_ctx(lv_disp_drv_t *driver, lv_draw_ctx_t *draw) {
+    lv_memset_00(draw, driver->draw_ctx_size);
+    draw->draw_rect = draw_nothing;
+    draw->draw_bg = draw_nothing;
+}
 lv_obj_t *flan_view_create(void) {
     lv_obj_t *screen = lv_obj_create(NULL);
     lv_obj_remove_style_all(screen);

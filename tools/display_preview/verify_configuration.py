@@ -17,11 +17,12 @@ from firmware_customization import layers_of, uses
 from firmware_customization import theme_toggle, power_off, design_key, game_keys, layer_names_words, boot_treatment
 from firmware_inputs import verify_attestation, build_directory, sha
 from check_ported import resources, modifier_order, DISPLAY_ALLOWANCE
+from uf2 import FLASH_END, image_end
 
 
 # Images stay within the stock firmware's RAM, and within its flash plus fixed amounts for what stock
-# does not have. Stock is a yardstick, not a limit: the right half had 8 bytes to spare against it,
-# while the application partition is 811,008 bytes. Measured on the right half, in bytes:
+# does not have. Stock is a yardstick; the limit is where the bootloader stops writing (uf2.py), 552,960
+# bytes after the application starts. Measured on the right half, in bytes:
 #   the display's supply mark and voltage and its periodic full refresh, in every build   372
 #   the runtime theme shortcut, when bound                                                 376
 #   the design key, when bound                                                             376
@@ -160,6 +161,8 @@ def verify(config_path, nm):
     export.mkdir(exist_ok=True)
     for side in ('left', 'right'):
         data = (build_directory(side, 'configured') / 'zephyr/zmk.uf2').read_bytes()
+        assert image_end(data) <= FLASH_END, f'{side}: {image_end(data) - FLASH_END} bytes past what the bootloader writes'
+        report['halves'][side]['bootloader_bytes_free'] = FLASH_END - image_end(data)
         name = f'{keyboard}-{side}.uf2'
         (export / name).write_bytes(data)
         report['files'][name] = hashlib.sha256(data).hexdigest()

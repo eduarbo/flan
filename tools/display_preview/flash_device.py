@@ -19,6 +19,7 @@ import threading
 import time
 
 from firmware_jobs import verified_files, root_for
+from uf2 import FLASH_END, drive_end, image_end
 
 # The Board-ID in INFO_UF2.TXT of the nice!nano v2's own bootloader, read from a real controller
 # (UF2 Bootloader 0.5.0). The firmware is built for nice_nano_v2: no other board is accepted.
@@ -74,7 +75,9 @@ class Flasher:
             st = os.fstat(directory)
             fingerprint = json.dumps([path.name,disk,st.st_dev,st.st_ino,hashlib.sha256(raw).hexdigest()])
             identity = hmac.new(self.token.encode(),fingerprint.encode(),'sha256').hexdigest()
-            return {'id':identity,'name':path.name,'board':BOARD,'path':path,'dev':st.st_dev,'ino':st.st_ino}
+            try: end = drive_end(os.stat('CURRENT.UF2',dir_fd=directory,follow_symlinks=False).st_size)
+            except FileNotFoundError: end = FLASH_END
+            return {'id':identity,'name':path.name,'board':BOARD,'path':path,'dev':st.st_dev,'ino':st.st_ino,'end':end}
         finally: os.close(directory)
 
     def _scan(self):
@@ -132,8 +135,12 @@ class Flasher:
         devices=self.devices()
         if len(devices)!=1 or devices[0]['id']!=data['device']:
             raise ValueError('Conecta solo un nice!nano en modo de arranque y vuelve a detectar.')
+        name=self.uf2_name(manifest,data['side']); digest=manifest['files'][name]
+        # The bootloader writes what fits and waits for the rest for ever: the half would lose the
+        # firmware it has and not get this one.
+        if image_end((self.build_root(data['build'])/'export'/name).read_bytes())>devices[0]['end']:
+            raise ValueError('El firmware ocupa más de lo que admite el controlador.')
         ticket=secrets.token_urlsafe(24)
-        digest=manifest['files'][self.uf2_name(manifest,data['side'])]
         with self.lock:
             self.pending={ticket:{**data,'expires':time.monotonic()+90,'sha256':digest}}
         return {'ticket':ticket,'side':data['side'],'sha256':digest}

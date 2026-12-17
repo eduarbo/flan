@@ -14,9 +14,28 @@ respuesta al comando, la variedad y el juicio visual sobre la escena.
 | Revisión visual de principio a fin | Once pasadas completas con correcciones, duodécima en pausa | Eduardo revisa antes en el teclado. Al retomar, recorrer las 66 secuencias completas y repetir si aparece otro defecto. |
 | Análisis de movimiento y selección visual | Segunda pasada sin otro defecto reproducible en la muestra | El análisis automático cubrió todos los cuadros. La inspección visual anterior cubrió fragmentos de cada diseño y zonas señaladas. |
 | Sorpresas propias de cada vista | Rehechas el 16 de diciembre, por probar en el teclado | Sección «Sorpresas propias de cada vista». Película de todas en `build/display-preview/sorpresas.mp4`. |
+| Firmware que cabe en el controlador | Corregido el 17 de diciembre, por instalar | Sección «Tamaño que admite el controlador». El par anterior no podía instalarse en la izquierda. |
 | Solo los diseños vigentes | Hecho el 16 de diciembre | Sección «Entre mareas y limpieza». 31 diseños, sin nutrias descartadas ni estudios. |
 | Palo en cada diseño | Verificado en el mismo motor | 496 de 496 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
 | Detección de omisiones | Verificada | Los siete casos de `test_motion_review.py` cubren omisiones, duplicados, orden, duración por pista y estado después de un fallo. Cambiar entre sí los tiempos de Rebote antes pasaba inadvertido pese a recortar la partida. |
+
+### Tamaño que admite el controlador · 17 de diciembre de 2026
+
+La mitad izquierda se quedaba en modo de arranque con los pares
+`d982efe2…` y `c8a78c2f…`. El bootloader 0.5.0 del nice!nano v2 no
+escribe nada desde 0xAD000: admite 552 960 bytes y la izquierda medía
+593 664. Rechazaba los últimos 159 de 2319 bloques y esperaba el resto.
+Las comprobaciones solo miraban la partición de Zephyr, de 811 008 bytes.
+
+- La izquierda baja a 546 304 bytes y la derecha a 488 448, con los 31
+  diseños. Quedan 6656 y 64 512 bytes libres.
+- No se dibuja nada distinto: 218 492 cuadros iguales antes y después, con
+  sorpresas, Vacío, mitad sola y los dos temas.
+- «En bici» dividía entre cero al brotar un hongo, lo que reiniciaba la
+  mitad. Corregido. Otros 5,1 millones de cuadros no encontraron más casos.
+- La compilación se detiene si una mitad no cabe. El instalador compara el
+  archivo con lo que admite el controlador conectado antes de copiar.
+- Todo arte nuevo se mide en la izquierda, que es la mitad justa.
 
 ### Movimiento · revisión visual completa desde `1e7eefa`
 

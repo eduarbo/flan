@@ -27,6 +27,7 @@ const serviceMessages={
   'La preparación caducó. Detecta el controlador de nuevo.':'The preparation expired. Detect the controller again.',
   'El firmware cambió. Genera de nuevo.':'The firmware changed. Build again.',
   'El archivo cambió.':'The file changed.',
+  'El firmware ocupa más de lo que admite el controlador.':'The firmware is larger than the controller accepts.',
   'El controlador cambió o se desconectó.':'The controller changed or was disconnected.',
   'La unidad cambió.':'The drive changed.',
   'El controlador recibió el firmware y se reinició.':'The controller received the firmware and restarted.',

@@ -17,6 +17,7 @@ from firmware_configuration import AVAILABLE, SIDES, devicetree, design_of, dire
 from firmware_customization import keymap_source
 sys.path.insert(0, str(ROOT / 'tools/display_preview'))
 from firmware_jobs import verified_files
+from uf2 import FLASH_END, image_end
 from firmware_inputs import verify_attestation
 
 
@@ -37,6 +38,11 @@ def cycle_mask(config, side):
 
 
 def updated_masks(text, side, config):
+    # 2026-12-17: what never runs left the image, so that it fits (firmware/display/companions.conf).
+    for had, has in (("CONFIG_LV_DRAW_COMPLEX=y\nCONFIG_LV_SHADOW_CACHE_SIZE=0\nCONFIG_LV_CIRCLE_CACHE_SIZE=4\n", "# CONFIG_LV_DRAW_COMPLEX is not set\n"),
+                     ("CONFIG_BT_ASSERT_VERBOSE=y\n", "# CONFIG_BT_ASSERT_VERBOSE is not set\n")):
+        assert text.count(had) + text.count(has) == 1
+        text = text.replace(had, has)
     if "CONFIG_ZMK_SPLIT_ROLE_CENTRAL=y\n" in text and "CONFIG_FLAN_LAYER_LOCK_MS=" not in text:
         assert text.count("CONFIG_FLAN_DISPLAY=y\n") == 1
         text = text.replace("CONFIG_FLAN_DISPLAY=y\n", "CONFIG_FLAN_DISPLAY=y\nCONFIG_FLAN_LAYER_LOCK_MS=3000\n")
@@ -167,6 +173,9 @@ def check(folder, config, previous, *, update=False):
         assert rollback_id in (None, previous.name)
         rollback_id = previous.name
     rollback = rollback_pair(folder, config, rollback_id) if rollback_id else {}
+    # A pair larger than the bootloader writes cannot bring a keyboard back.
+    fits = all(image_end(rollback.get(side) or (previous / "export" / f"{keyboard}-{side}.uf2").read_bytes()) <= FLASH_END
+               for side in SIDES)
     recovery = ("El respaldo conserva Eco y Normal con el mismo mapa y sin tecla Boot."
                 if rollback else "El respaldo conserva el atajo Boot original anterior a la migración.")
     for side in SIDES:
@@ -197,10 +206,13 @@ def check(folder, config, previous, *, update=False):
         else:
             compare_matrix(Matrix(before / "zmk.elf"), Matrix(after / "zmk.elf"), optimized=False)
         files[f"Instalar/{keyboard}-{side}.uf2"] = uf2
-        files[f"Respaldo/{keyboard}-{side}-anterior.uf2"] = rollback.get(side, original)
+        if fits:
+            files[f"Respaldo/{keyboard}-{side}-anterior.uf2"] = rollback.get(side, original)
     exercise(previous / "firmware/left/zephyr/zmk.elf",
              folder / "firmware/left/zephyr/zmk.elf",
              folder / "firmware/right/zephyr/zmk.elf", int(size), len(config["layers"]), update=update)
+    restore = (f"La carpeta `Respaldo` contiene el par de una exportación local anterior. {recovery} Para volver a esa versión instala ambos archivos en sus lados respectivos. No se leyó el contenido de las placas."
+               if fits else "El par anterior no cabe en el controlador, así que no se incluye como respaldo.")
     text = f"""# Flan{size} · V1.2 · perfil Eduardo · dos nice!view
 
 ## Pantallas
@@ -246,7 +258,7 @@ Este par ya no tiene tecla Boot. Se conserva el bootloader para entrar por doble
 
 ## Recuperación
 
-La carpeta `Respaldo` contiene el par de una exportación local anterior. {recovery} Para volver a esa versión instala ambos archivos en sus lados respectivos. No se leyó el contenido de las placas.
+{restore}
 
 Los UF2 se verificaron en software. La corriente, la latencia y el funcionamiento físico siguen pendientes.
 

@@ -18,19 +18,22 @@ static int motion(int phase,int amount){int q=fd_sin(phase)*amount;return (q+(q<
  * Frames 26..28 stand in the water: the same head, looking or with its eyes
  * shut, and a visitor's swimming head, each on a short neck and nothing below. */
 enum { STANDS=26, STANDS_BLINK, STANDS_VISITOR };
+/* An atlas keeps each different row once; a pose lists the rows of its ink, then those of its coverage. */
+static int adult_bit(const uint8_t *pose,int x,int row){return fd_bit(feeding_rows[pose[row]],x);}
+static int swim_bit(const uint8_t *pose,int x,int row){return fd_bit(behavior_rows[pose[row]],x);}
 static int texel(unsigned f,int x,int y,int coverage){
  if(f>=STANDS){
   if(y>=PEEK_TOP+PEEK_ROWS)return 0;
   if(y>=PEEK_TOP)return fd_bit(peek_necks[f==STANDS_VISITOR]+(coverage?PEEK_N:0),(y-PEEK_TOP)*FEEDING_W+x);
-  if(f==STANDS_VISITOR)return fd_bit(behavior_poses[0]+(coverage?BEHAVIOR_N:0),y*BEHAVIOR_W+x);
-  return fd_bit(feeding_poses[f==STANDS_BLINK?6:0]+(coverage?FEEDING_N:0),y*FEEDING_W+x);
+  if(f==STANDS_VISITOR)return swim_bit(behavior_poses[0],x,y+(coverage?BEHAVIOR_H:0));
+  return adult_bit(feeding_poses[f==STANDS_BLINK?6:0],x,y+(coverage?FEEDING_H:0));
  }
  if(f>=20){
-  if(y>=CARE_TOP&&y<CARE_TOP+CARE_ROWS)return fd_bit(care_poses[f-20]+(coverage?CARE_N:0),(y-CARE_TOP)*FEEDING_W+x);
-  return fd_bit(feeding_poses[y<CARE_TOP?care_head[f-20]:0]+(coverage?FEEDING_N:0),y*FEEDING_W+x);
+  if(y>=CARE_TOP&&y<CARE_TOP+CARE_ROWS)return adult_bit(care_poses[f-20],x,y-CARE_TOP+(coverage?CARE_ROWS:0));
+  return adult_bit(feeding_poses[y<CARE_TOP?care_head[f-20]:0],x,y+(coverage?FEEDING_H:0));
  }
- if(f>=16)return fd_bit(behavior_poses[f-16]+(coverage?BEHAVIOR_N:0),y*BEHAVIOR_W+x);
- return fd_bit(feeding_poses[f-8]+(coverage?FEEDING_N:0),y*FEEDING_W+x);
+ if(f>=16)return swim_bit(behavior_poses[f-16],x,y+(coverage?BEHAVIOR_H:0));
+ return adult_bit(feeding_poses[f-8],x,y+(coverage?FEEDING_H:0));
 }
 /* Rigid inverse mapping keeps the ink and coverage registered while the body
  * rolls. A waterline crops surface art below the ripples and submerged

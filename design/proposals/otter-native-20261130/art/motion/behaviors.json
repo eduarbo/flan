@@ -12,7 +12,7 @@
     62
   ],
   "frames": 4,
-  "bytes": 2976,
+  "bytes": 1822,
   "method": "common crop and box coverage; alpha>=64 fauna or110 feeding; covered luminance>=128; fixed registration",
   "generator": "OpenAI built-in image_gen; prompt alongside source",
   "native_retouch": "none",

@@ -8,5 +8,5 @@
   ],
   "conversion": "area resampling, luminance >=145, no dithering; ridge read from the source resolution and inked",
   "motifs": 3,
-  "packed_bytes": 5190
+  "packed_bytes": 4050
 }
