@@ -15,6 +15,7 @@ respuesta al comando, la variedad y el juicio visual sobre la escena.
 | Análisis de movimiento y selección visual | Segunda pasada sin otro defecto reproducible en la muestra | El análisis automático cubrió todos los cuadros. La inspección visual anterior cubrió fragmentos de cada diseño y zonas señaladas. |
 | Sorpresas propias de cada vista | Rehechas el 16 de diciembre, por probar en el teclado | Sección «Sorpresas propias de cada vista». Película de todas en `build/display-preview/sorpresas.mp4`. |
 | Firmware que cabe en el controlador | Corregido e instalado el 17 de diciembre | Sección «Tamaño que admite el controlador». El par anterior no podía instalarse en la izquierda. |
+| Escenas compartidas con mitades encendidas a destiempo | Corregido el 17 de diciembre, por instalar | Sección «Mitades que se encuentran a destiempo». Par `b480bfe4…`. |
 | Solo los diseños vigentes | Hecho el 16 de diciembre | Sección «Entre mareas y limpieza». 31 diseños, sin nutrias descartadas ni estudios. |
 | Palo en cada diseño | Verificado en el mismo motor | 496 de 496 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
 | Detección de omisiones | Verificada | Los siete casos de `test_motion_review.py` cubren omisiones, duplicados, orden, duración por pista y estado después de un fallo. Cambiar entre sí los tiempos de Rebote antes pasaba inadvertido pese a recortar la partida. |
@@ -41,6 +42,26 @@ Las comprobaciones solo miraban la partición de Zephyr, de 811 008 bytes.
   distinto tamaño tampoco termina. El instalador ya lo exige.
 - El par `1ba6a62b…` quedó instalado en las dos mitades a las 13:28. Falta
   que Eduardo revise Entre mareas y las sorpresas en el teclado.
+
+### Mitades que se encuentran a destiempo · 17 de diciembre de 2026
+
+Con el Callejón, la derecha se quedaba en el logo si se encendía después
+de la izquierda, hasta reiniciar las dos a la vez. ZMK da la derecha por
+conectada antes de encontrar dónde escribirle y tira sin aviso lo que se
+manda mientras tanto: el principio de la escena se perdía y la izquierda
+no lo repetía. En reposo no volvía a intentarlo nunca.
+
+- La izquierda espera a que salga su primera escritura a la derecha (o
+  5 s), y cada enlace nuevo vuelve a empezar la escena desde cero.
+- La escena se manda dos veces, la segunda 3 s después, también en reposo.
+- Ya no hay logo de espera: cada mitad sigue con su propia escena hasta
+  recibir una copia entera, y un corte o una reconexión no la reinicia.
+- Una batería sin leer cuenta como llena, no como vacía.
+- `tools/display_preview/check_split_link.py` reproduce los arranques:
+  antes, hasta 33 s en el logo y 12 casos sin unirse nunca en reposo;
+  ahora, 0 tardíos en 11 diseños × 12 historias × 12 variantes, el peor
+  en 8,0 s, contando el tiempo que tarda el enlace.
+- Flash: izquierda 546 048 bytes de 552 960, derecha 487 936.
 
 ### Movimiento · revisión visual completa desde `1e7eefa`
 

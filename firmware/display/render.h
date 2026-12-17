@@ -200,6 +200,9 @@ struct flan_habitat_session {
     uint32_t last_input_wall, last_copy_wall, last_part_wall, activity_world, latest_world;
     uint32_t desired_command_serial, command_serial, offered_command_serial;
     uint8_t design, epoch, tx_step, head, count, desired_command, failures;
+    uint8_t copies;     /* whole copies still to send to a right half that joined */
+    /* `ready`: this half draws its part of the pair. The left always does; the right, from its
+     * first whole copy. `failed`: something was missed and the next copy will put it right. */
     bool configured, combo, authority, ready, dirty, need_snapshot, offered, failed;
     bool powered, sleeping, was_active;
 };

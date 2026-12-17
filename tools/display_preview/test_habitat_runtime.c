@@ -70,10 +70,11 @@ static void scenario(unsigned design,unsigned lc,unsigned rc){
     flan_display_step(&left,&l,120000);flan_display_step(&right,&r,120000);
     for(unsigned now=120000;now<=121000;now+=50){pump(now,false,false);flan_display_step(&left,&l,now);flan_display_step(&right,&r,now);}
     equal(design,121000);assert(left.phase_ms==world+1000);
-    // Lose one admitted input. A subsequent seq gap freezes replica; fullcopy recovers.
+    // Lose one admitted input. The replica notes the gap and goes on as it was; a full copy recovers.
     l.keys+=1;l.wpm=90;flan_display_step(&left,&l,122000);pump(122000,false,true);
     l.keys+=1;l.wpm=91;flan_display_step(&left,&l,122500);pump(122500,false,false);
-    flan_display_step(&right,&r,122500);assert(right.habitat.failed&&!right.habitat.ready);
+    flan_display_step(&right,&r,122500);assert(right.habitat.failed&&right.habitat.ready&&right.running);
+    world=right.phase_ms;flan_display_step(&right,&r,122700);assert(right.phase_ms==world+200);
     left.habitat.need_snapshot=true;
     for(unsigned now=123000;now<=124000;now+=50){pump(now,false,false);flan_display_step(&left,&l,now);flan_display_step(&right,&r,now);}
     equal(design,124000);
@@ -99,7 +100,7 @@ static void first_and_failures(unsigned design){
     // Overflow is explicit, bounded, and cannot silently apply an arbitrary tail.
     for(unsigned i=0;i<16;++i)assert(flan_display_habitat_receive(&right,(struct flan_wire){0,0,FLAN_HABITAT_INPUT},2600));
     assert(!flan_display_habitat_receive(&right,(struct flan_wire){0,0,FLAN_HABITAT_INPUT},2600));
-    assert(right.habitat.failed&&!right.habitat.ready&&right.habitat.count==0);
+    assert(right.habitat.failed&&right.habitat.ready&&right.habitat.count==0);
     left.habitat.need_snapshot=true;
     for(unsigned now=2700;now<=3300;now+=50){pump(now,false,false);flan_display_step(&right,&r,now);flan_display_step(&left,&l,now);}
     equal(design,3300);
@@ -122,25 +123,44 @@ static void critical_inputs(void) {
         assert(!d.next_ms&&!memcmp(frame,d.image+8,sizeof frame));
     }
 }
-/* No empty body or missing layer/key band while a joined scene is in flight. */
+/* Until a whole copy of the left's scene arrives, the right half shows its own, for one panel: what it
+ * was already showing, if it was on. The left half's goes on as the pair's. */
 static void joining(void){
-    for(unsigned i=0;i<sizeof designs/sizeof *designs;i++)for(unsigned dark=0;dark<2;dark++)for(unsigned side=0;side<2;side++){
-        struct flan_display d={0};
-        struct flan_input s={.design=designs[i],.battery=76,.shared=2,.side=side,.active=1,.dark=dark,.modifiers=3};
-        flan_display_step(&d,&s,0);
-        assert(!d.habitat.ready);
-        memset(image_a,dark?0:255,sizeof image_a);
-        if(side){struct flan_keys k=flan_keys_of(&s);flan_keys_draw(image_a,&k,dark);}
-        else{struct flan_layer l=flan_layer_of(&s);flan_layer_draw(image_a,&l,dark);}
-        unsigned sign=0,band=0;
-        for(int x=0;x<68;x++)for(int y=28;y<160;y++){
-            int bit=x*160+159-y,a=fd_bit(d.image+8,bit);
-            if(y>=FLAN_BAND_Y){assert(a==fd_bit(image_a,bit));band+=a==dark;}
-            else sign+=a==dark;
+    static struct flan_display half,solo;
+    for(unsigned i=0;i<sizeof designs/sizeof *designs;i++)for(unsigned dark=0;dark<2;dark++)for(unsigned before=0;before<2;before++){
+        memset(&half,0,sizeof half);memset(&solo,0,sizeof solo);
+        struct flan_input s={.design=designs[i],.battery=76,.side=1,.active=1,.dark=dark,.modifiers=3,.wpm=40,.shared=before?1:2},o=s;
+        o.shared=1;
+        for(unsigned now=0;now<30000;now+=50){
+            if(now>=20000)s.shared=2;
+            s.keys=o.keys=now/400;
+            half.drawn_ms=solo.drawn_ms=now-1000;  /* both due, whatever each drew last */
+            flan_display_step(&half,&s,now);flan_display_step(&solo,&o,now);
+            assert(half.running&&half.habitat.ready==(now<20000&&before));
+            assert(half.phase_ms==solo.phase_ms&&!memcmp(half.image,solo.image,sizeof half.image));
         }
-        assert(sign>100&&band>0);
-        unsigned changes=d.changes;
-        flan_display_step(&d,&s,25);assert(d.changes==changes);
+    }
+    for(unsigned i=0;i<sizeof designs/sizeof *designs;i++){
+        memset(&left,0,sizeof left);memset(&right,0,sizeof right);
+        struct flan_input l={.design=designs[i],.battery=76,.active=1,.shared=1,.wpm=40},r=l;r.side=1;r.shared=0;
+        /* Started at different moments, on clocks of their own. */
+        for(unsigned now=0;now<20000;now+=50){if(now==15000)l.active=r.active=0;flan_display_step(&left,&l,now);if(now>=8000)flan_display_step(&right,&r,now-8000);}
+        uint32_t world=left.phase_ms;
+        l.shared=r.shared=2;r.clock=8000;
+        /* The first copy loses a part on its way. The second comes without a key or a return channel. */
+        unsigned sent=0;
+        for(unsigned now=20000;now<25000;now+=50){
+            struct flan_wire w;flan_display_step(&left,&l,now);
+            assert(left.habitat.ready&&left.phase_ms==world+now-19950);
+            while(flan_display_habitat_peek(&left,now,&w)){if(++sent!=3)assert(flan_display_habitat_receive(&right,w,now-8000));flan_display_habitat_commit(&left,now,true);}
+            flan_display_step(&right,&r,now-8000);
+            assert(right.running&&(now<23400?!right.habitat.ready:now<24200||right.habitat.ready));
+        }
+        equal(designs[i],25000);
+        for(unsigned now=25000;now<60000;now+=50){struct flan_wire w;flan_display_step(&left,&l,now);assert(!flan_display_habitat_peek(&left,now,&w));}
+        /* The link goes: each half keeps on from the moment both had. */
+        flan_display_step(&right,&r,52000);world=right.phase_ms;
+        r.shared=0;r.clock=0;flan_display_step(&right,&r,52050);assert(right.phase_ms==world+50&&right.habitat.ready&&right.running);
     }
 }
 int main(void){joining();critical_inputs();

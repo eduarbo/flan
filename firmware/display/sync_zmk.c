@@ -33,6 +33,11 @@ static struct {
 static void scene_wake(struct k_work *work) { (void)work; flan_display_changed(); }
 static K_WORK_DELAYABLE_DEFINE(scene_wake_work, scene_wake);
 static uint32_t game_controls_heard;
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+/* Whether the right half can be told anything, and how many times its link has gone. */
+static volatile bool hears;
+static volatile uint8_t cuts;
+#endif
 #if !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 static bool scene_position(unsigned p) {
     return p==GR_POSITION || p==FLAN_GAME_HELD_POSITION || (p>=FLAN_HABITAT_DATA&&p<FLAN_HABITAT_DATA+8)||
@@ -56,8 +61,14 @@ void flan_sync_scene_ack(uint32_t now) {
         else flan_view_habitat_commit(now,ack==2);
     }
 }
-void flan_sync_scene_poll(uint32_t now) {
+bool flan_sync_scene_poll(uint32_t now) {
+    bool came=false;
     flan_sync_scene_ack(now);
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    /* Another link, even one this thread never saw go: the right half starts from nothing. */
+    static uint8_t seen;
+    if(seen!=cuts){seen=cuts;flan_view_habitat_abort(now);}
+#endif
     unsigned lock=irq_lock();bool overflow=scene_in.overflow;scene_in.overflow=false;irq_unlock(lock);
     if(overflow){flan_view_habitat_abort(now);flan_view_game_pause(now);}
     for(;;){
@@ -65,6 +76,7 @@ void flan_sync_scene_poll(uint32_t now) {
         if(any){wire=scene_in.wire[scene_in.head];
             scene_in.head=(scene_in.head+1u)&15u;--scene_in.count;}
         irq_unlock(lock);if(!any)break;
+        came=true;
         if(wire.position==FLAN_GAME_HELD_POSITION) {
             const struct flan_display *d=flan_view_metrics();
             if((wire.param2>>16)==1 && flan_design_is_game(d->previous.design) &&
@@ -102,12 +114,14 @@ void flan_sync_scene_poll(uint32_t now) {
             k_work_reschedule(&scene_wake_work,K_MSEC(50));
     }
 #endif
+    return came;
 }
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #include <zmk/keymap.h>
+#include <zephyr/bluetooth/conn.h>
+#include <zephyr/bluetooth/gatt.h>
 #include <zmk/split/central.h>
-#include <zmk/split/transport/central.h>
 
 /* The automaton's world goes whole to the right half when that half begins to show it or joins,
  * when the keyboard comes to rest, and every ten minutes of use. Keys sow nothing meanwhile. A part
@@ -139,12 +153,44 @@ static uint8_t copy_seen;
 static unsigned copy_stage;
 static uint32_t copy_ms, hold_ms, part_ms;
 
-static bool connected(void) {
-    STRUCT_SECTION_FOREACH(zmk_split_transport_central, transport)
-        if (transport->api && transport->api->get_status &&
-            transport->api->get_status().connections == ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED) return true;
-    return false;
+/* ZMK counts the right half as connected before it has found where to write to it, and drops what
+ * is sent until then without saying so. Its own first write, the layout's, comes when it has. */
+static void heard_by_right(uint8_t link) {
+    unsigned key = irq_lock();
+    bool first = !hears && link == cuts;
+    if (first) hears = true;
+    irq_unlock(key);
+    if (first) flan_sync_touch();
 }
+int __real_bt_gatt_write_without_response_cb(struct bt_conn *, uint16_t, const void *, uint16_t, bool, bt_gatt_complete_func_t, void *);
+int __wrap_bt_gatt_write_without_response_cb(struct bt_conn *conn, uint16_t handle, const void *data, uint16_t length,
+                                             bool sign, bt_gatt_complete_func_t done, void *user) {
+    uint8_t link = cuts;
+    int error = __real_bt_gatt_write_without_response_cb(conn, handle, data, length, sign, done, user);
+    if (!error) heard_by_right(link);
+    return error;
+}
+/* Should that write never go out, what follows still tries. */
+#define HEARS_AT_LAST_MS 5000
+static void assume(struct k_work *work) { (void)work; heard_by_right(cuts); }
+static K_WORK_DELAYABLE_DEFINE(assume_work, assume);
+static bool to_right(struct bt_conn *conn) {
+    struct bt_conn_info info;
+    return !bt_conn_get_info(conn, &info) && info.role == BT_CONN_ROLE_CENTRAL;
+}
+static void link_up(struct bt_conn *conn, uint8_t error) {
+    if (!error && to_right(conn)) k_work_reschedule(&assume_work, K_MSEC(HEARS_AT_LAST_MS));
+}
+static void link_down(struct bt_conn *conn, uint8_t reason) {
+    (void)reason;
+    if (!to_right(conn)) return;
+    k_work_cancel_delayable(&assume_work);
+    unsigned key = irq_lock();
+    hears = false; ++cuts;
+    irq_unlock(key);
+    flan_sync_touch();
+}
+BT_CONN_CB_DEFINE(flan_sync_link) = {.connected = link_up, .disconnected = link_down};
 static bool transmit(struct flan_wire wire, bool pressed) {
     struct zmk_behavior_binding binding = {.behavior_dev = DEVICE_DT_NAME(DT_DRV_INST(0)), .param1 = wire.param1, .param2 = wire.param2};
     struct zmk_behavior_binding_event event = {.position = wire.position, .timestamp = k_uptime_get()};
@@ -163,7 +209,14 @@ void flan_sync_publish_feed(struct flan_feed food) {
 static void send(struct k_work *work) {
     (void)work;
     uint32_t now = k_uptime_get_32();
-    bool link = connected(), active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;
+    static uint8_t cut;
+    unsigned lock = irq_lock();
+    bool link = hears, again = cut != cuts;
+    cut = cuts;
+    irq_unlock(lock);
+    /* A right half that comes back knows nothing, however soon it does. */
+    if (again) { linked = status_told = heat_told = food_told = game_held_told = false; copying = COPY_NONE; }
+    bool active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;
     bool resting = !active || (zmk_battery_state_of_charge() < 10 && !zmk_usb_is_powered());
     struct flan_link tell = {.design = flan_design_current(), .right = flan_design_peer(), .built = CONFIG_FLAN_DISPLAY_PEER_DESIGN};
     const struct flan_world *world = flan_view_world();
@@ -174,7 +227,7 @@ static void send(struct k_work *work) {
         copying = COPY_HOLDING; copy_seen = world->copies; hold_ms = now;
     }
     current.life = flan_life_flags(&tell, copying != COPY_NONE, resting);
-    bool selection = !begun || link != linked || memcmp(&tell, &told, sizeof(tell)) != 0;
+    bool selection = !begun || again || link != linked || memcmp(&tell, &told, sizeof(tell)) != 0;
     /* A lost change must not leave a sleeping panel behind. Repeat once,
      * coalescing with ordinary snapshots and superseding any older selection. */
     bool news = selection || (repeat_design && now - sent.ms >= DESIGN_REPEAT_MS);
@@ -220,7 +273,7 @@ static void send(struct k_work *work) {
     }
     /* A food event is authoritative on the left. Repeat its tiny snapshot only while
      * it remains visible, so a lost event can recover without retransmitting frames. */
-    unsigned lock = irq_lock();
+    lock = irq_lock();
     struct flan_feed food = food_current;
     bool feeding = link && tell.design == FLAN_AQUARIUM && tell.right == FLAN_AQUARIUM &&
                    flan_feed_alive(food,now);

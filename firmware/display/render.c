@@ -219,35 +219,6 @@ static void display_status(uint8_t *p,const struct flan_input *s) {
 #endif
 }
 
-/* The second half cannot draw a panorama until the initial snapshot is complete.
- * Show a static sign on both panels without moving the clock or requesting a refresh. */
-static void habitat_sign(uint8_t *p,const struct flan_input *s) {
-    static const struct { char title[12]; uint16_t glyph[12]; } signs[]={
-        {"ORBITA",{0x2000,0x73c0,0x27e0,0x0df3,0x1bf5,0x17ce,0x1f38,0x3cf8,0x73f0,0x8ff0,0xf7e0,0x03c0}},
-        {"BOSQUE",{0x0100,0x0380,0x07c0,0x0388,0x07dc,0x2ffe,0x77dc,0xfffe,0x7fff,0xf7dc,0x2108,0x2108}},
-        {"EXPRESO",{0x07e0,0x1818,0x37ec,0x2004,0x2004,0x3ffc,0x381c,0x2ff4,0x3ffc,0x0810,0x1ff8,0x2004}},
-        {"ABISMO",{0x03c0,0x0ff0,0x1c38,0x33fc,0x27fc,0x3ffc,0x1550,0x4aab,0x1494,0x2952,0x0540,0x0890}},
-        {"NUTRIA",{0x0000,0x0ff0,0x781e,0x9009,0x6006,0x2664,0x2004,0xdbdb,0x2584,0x9a59,0x43c2,0x3ffc}},
-        {"CANALES",{0x1000,0x3920,0x7ab8,0x3bda,0x2f7f,0x394b,0x0000,0x0ff0,0x381c,0xc003,0x1980,0x033c}},
-        {"PARAISO",{0x0cc0,0x13f0,0x1f08,0x2244,0x0444,0x0840,0x0870,0x1060,0x10ff,0x3fc0,0x01bc,0x1e00}},
-        {"CALLEJON",{0x0180,0x07e0,0x0810,0x15a8,0x15a8,0x15a8,0x15a8,0x0810,0x07e0,0x0180,0x03c0,0x0240}},
-        {"EN BICI",{0x0038,0x0020,0x1c20,0x0820,0x0fe0,0x1450,0x3a9c,0x4d2a,0x9f25,0x8421,0x4812,0x300c}},
-        {"CALLEJON MX",{0x3ffc,0x5556,0xaaaa,0x2004,0x2104,0x2384,0xfffe,0x8002,0xfffe,0x2828,0x2828,0x1010}},
-        {"MAREAS",{0x000c,0x301e,0x7b3f,0x7fff,0x3ffe,0xc1c3,0x3e3c,0x0000,0x0820,0x1c50,0x0820,0x0000}}
-    };
-    unsigned i=s->design==FLAN_TIDES?10:s->design<=FLAN_PARADISE?s->design-FLAN_ORBIT:7+s->design-FLAN_ALLEY;
-    int ink=s->dark;
-    memset(p,ink?0:255,FLAN_FRAME_BYTES);
-    for(int y=0;y<12;++y)for(int x=0;x<16;++x)
-        if(signs[i].glyph[y]&(0x8000u>>x))fd_rect(p,18+2*x,60+2*y,2,2,ink);
-    fd_center(p,signs[i].title,93,1,ink);
-    for(int k=0;k<2;++k){
-        fd_box(p,25+12*k,109,6,10,ink);
-        if(k==s->side)fd_rect(p,27+12*k,111,2,6,ink);
-    }
-    fd_rect(p,32,113,4,1,ink);
-    display_status(p,s);
-}
 void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase, uint32_t age, uint32_t feed, const struct flan_world *world, uint8_t marine_mask,
                          const struct flan_duo *duo, uint32_t now, struct flan_scene_state *scene) {
     /* A low cell keeps its scene and nothing else. The lengths are in the ring itself. */
@@ -268,6 +239,8 @@ static int approach(int value, int target, int limit) {
 #define HABITAT_INPUT_MS 200u
 #define HABITAT_COPY_MS 30000u
 #define HABITAT_PART_MS 50u
+/* Nothing comes back from the right half: what it missed as it joined, a second copy gives it. */
+#define HABITAT_AGAIN_MS 3000u
 static bool habitat_wire(unsigned p) {
     return (p >= FLAN_HABITAT_DATA && p < FLAN_HABITAT_DATA + 8) ||
            p == FLAN_HABITAT_BEGIN || p == FLAN_HABITAT_END || p == FLAN_HABITAT_INPUT;
@@ -286,7 +259,7 @@ static bool habitat_apply(void *opaque, struct flan_habitat_event e) {
         return true;
     }
     bool ok = flan_design_is_otter(h->design) ? flan_otter_input(&d->scene.art.nutria,e.world_ms,
-        flan_habitat_stimulus(e.word),flan_habitat_stage(e.word),h->combo) :
+        flan_habitat_stimulus(e.word),flan_habitat_stage(e.word),h->combo&&h->ready) :
         flan_panorama_input(&d->scene.art.panorama,flan_habitat_study(h->design),e.world_ms,
         flan_habitat_wpm(e.word),flan_habitat_active(e.word));
     if (!ok) return false;
@@ -318,20 +291,16 @@ static bool habitat_import(void *opaque, const struct flan_habitat_snapshot *s) 
     }
     if (!ok) return false;
     d->habitat_clock = (struct flan_scene_clock){.wall=s->wall_ms,.world=s->world_ms,
-        .ready=true,.running=(s->flags & FLAN_HABITAT_RUNNING) && h->powered && !h->sleeping};
+        .ready=true,.running=(s->flags & FLAN_HABITAT_RUNNING) && !h->sleeping};
     h->latest_world=s->world_ms; h->ready=true; h->failed=false; h->dirty=true;
     return true;
 }
 void flan_display_habitat_abort(struct flan_display *d, uint32_t now) {
     struct flan_habitat_session *h=&d->habitat;
-    h->head=h->count=0; h->offered=false; h->tx.kind=0; h->failed=true;
+    (void)now;
+    h->head=h->count=0; h->offered=false; h->tx.kind=0; h->failures=0; h->failed=true;
     flan_habitat_rx_abort(&h->rx);
-    if (h->authority) h->need_snapshot=true;
-    else {
-        h->ready=false;
-        if (d->habitat_clock.ready) flan_scene_clock_step(&d->habitat_clock,now+d->previous.clock,false);
-    }
-    h->dirty=true;
+    if (h->authority) { h->need_snapshot=true; h->copies=2; }
 }
 bool flan_display_habitat_receive(struct flan_display *d, struct flan_wire w, uint32_t now) {
     if (!habitat_wire(w.position)) return false;
@@ -416,6 +385,7 @@ void flan_display_habitat_commit(struct flan_display *d, uint32_t now, bool acce
             flan_display_habitat_abort(d,now); return;
         }
         h->need_snapshot=false; h->last_copy_wall=wall;
+        if (h->copies) --h->copies;
     }
     h->tx.kind=0; h->dirty=true;
 }
@@ -426,28 +396,37 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
         return;
     }
     bool pair=s->shared==2, authority=!s->side||!pair;
-    bool reset=switched||!h->configured||h->combo!=pair||h->authority!=authority;
-    if (reset) {
-        uint32_t street=0;
-        if(s->design==FLAN_ALLEY_MX&&authority){
-            street=switched?flan_barrio_start(wall):flan_panorama_time(&d->scene.art.panorama,44,d->phase_ms);
-        }
+    bool begin=switched||!h->configured;
+    if (begin||h->combo!=pair||h->authority!=authority) {
+        /* The link coming or going never restarts a scene. The left half's becomes the pair's. The
+         * right lives on in its own, drawn for one panel, until a copy of the left's is whole. A
+         * design both change to at once begins the same on both: its street, by the second. */
         /* Preserve already queued wires: a browser or split can send before the first frame. */
+        if (!begin&&!pair) h->head=h->count=0;
         h->configured=true; h->design=s->design; h->combo=pair; h->authority=authority;
         h->epoch=(h->epoch+1u)&127u; h->seq=0; h->tx.kind=0; h->offered=false;
-        h->ready=!pair; h->failed=false; h->failures=0; h->dirty=true; h->need_snapshot=pair&&authority;
-        h->keys=s->keys; h->command_serial=s->pet_command_serial;
+        h->ready=authority||(switched&&d->initialized&&d->previous.shared==2);
+        h->failed=false; h->failures=0; h->dirty=true;
+        h->need_snapshot=pair&&authority; h->copies=h->need_snapshot?2:0;
+        if (begin||!pair) h->keys=s->keys;
+        h->command_serial=s->pet_command_serial;
         h->last_input_wall=wall-HABITAT_INPUT_MS; h->last_copy_wall=wall;
-        h->activity_world=2800; h->latest_world=6000;
         h->sleeping=false; h->powered=powered; h->was_active=s->active;
         flan_habitat_rx_reset(&h->rx);
-        memset(&d->scene.art,0,sizeof(d->scene.art));
-        d->habitat_clock=(struct flan_scene_clock){.wall=wall,.world=6000,.ready=true,.running=powered&&authority};
         struct flan_habitat_event first;
-        flan_habitat_event_make(&first,6000,s->design,s->wpm,s->pet_stage&3u,s->active&&powered,0);
-        h->accepted_word=first.word;
-        if (authority) habitat_apply(d,first);
-        if (authority&&s->design==FLAN_ALLEY_MX) flan_barrio_enter(&d->scene.art.panorama,street);
+        if (begin) {
+            h->activity_world=2800; h->latest_world=6000;
+            memset(&d->scene.art,0,sizeof(d->scene.art));
+            d->habitat_clock=(struct flan_scene_clock){.wall=wall,.world=6000,.ready=true,.running=powered};
+            flan_habitat_event_make(&first,6000,s->design,s->wpm,s->pet_stage&3u,s->active&&powered,0);
+            h->accepted_word=first.word;
+        } else {
+            /* The same moment of it, on the clock the halves now go by. */
+            first=(struct flan_habitat_event){flan_scene_clock_step(&d->habitat_clock,wall-s->clock+d->previous.clock,powered),h->accepted_word};
+            d->habitat_clock.wall=wall;
+        }
+        habitat_apply(d,first);
+        if (begin&&s->design==FLAN_ALLEY_MX) flan_barrio_enter(&d->scene.art.panorama,flan_barrio_start(wall>>12));
     }
     if (authority && (s->keys!=h->desired_keys || (s->active&&!h->was_active))) {
         if (h->failures>=3) { h->need_snapshot=pair; h->failed=false; }
@@ -462,14 +441,10 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
             if (transition && h->tx.kind) { h->tx.kind=0; h->offered=false; h->epoch=(h->epoch+1u)&127u; }
             h->need_snapshot=true;
         }
-    } else if (!powered) {
-        if (h->powered) {
-            flan_scene_clock_step(&d->habitat_clock,wall,false);
-            h->ready=false; h->failed=true; flan_habitat_rx_abort(&h->rx);
-        }
-    } else if (!h->powered||resumed) {
-        /* A local suspension cannot reconstruct how long the central ran: request a fresh epoch. */
-        h->ready=false; h->failed=true; flan_habitat_rx_abort(&h->rx);
+    } else if (!h->ready||resumed) {
+        /* Its own scene, or the one it was paused in, goes on. With a copy the left's clock rules,
+         * whatever this half's cell allows to draw. */
+        d->phase_ms=flan_scene_clock_step(&d->habitat_clock,wall,powered);
     }
     h->powered=powered; h->was_active=s->active;
     if(!powered)h->keys=s->keys;
@@ -479,17 +454,15 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
     h->desired_word=flan_habitat_tag(s->design)|(uint32_t)s->wpm<<5|(uint32_t)(s->pet_stage&3u)<<13|
         (uint32_t)(s->active&&powered)<<15|(h->accepted_word&(1u<<16));
     if (pair&&authority) {
-        if (s->active&&wall-h->last_copy_wall>=HABITAT_COPY_MS) h->need_snapshot=true;
+        if (wall-h->last_copy_wall>=(h->copies?HABITAT_AGAIN_MS:HABITAT_COPY_MS)&&(h->copies||s->active)) h->need_snapshot=true;
     }
     if (pair&&!authority) while (h->count) {
         struct flan_wire wire=h->inbox[h->head];h->head=(h->head+1u)&15u;--h->count;
         enum flan_habitat_result result=flan_habitat_rx_take(&h->rx,wire,habitat_import,habitat_apply,d);
-        if (result==FLAN_HABITAT_RESYNC) {
-            h->ready=false;h->failed=true;
-            flan_scene_clock_step(&d->habitat_clock,wall,false);h->dirty=true;
-        }
+        /* Something was missed: the scene goes on as it was until the next copy puts it right. */
+        if (result==FLAN_HABITAT_RESYNC) h->failed=true;
     }
-    if (!pair) {
+    if (!pair||!h->ready) {
         struct flan_habitat_event e={d->phase_ms,h->desired_word};
         if (powered && s->keys!=h->keys) e.word^=1u<<16;
         if (e.word!=h->accepted_word&&!habitat_apply(d,e)) h->failed=true;
@@ -501,7 +474,7 @@ static void habitat_prepare(struct flan_display *d, const struct flan_input *s, 
         }
     }
     d->phase_ms=flan_scene_now(&d->habitat_clock,wall);
-    if (h->ready&&flan_habitat_after(h->latest_world,d->phase_ms)) d->phase_ms=h->latest_world;
+    if (flan_habitat_after(h->latest_world,d->phase_ms)) d->phase_ms=h->latest_world;
 }
 void flan_display_suspend(struct flan_display *d, uint32_t now) {
     ++d->generation;
@@ -517,7 +490,7 @@ void flan_display_suspend(struct flan_display *d, uint32_t now) {
             if(h->tx.kind){h->tx.kind=0;h->offered=false;h->epoch=(h->epoch+1u)&127u;}
             h->need_snapshot=true;
         }
-        else if(h->combo){h->ready=false;flan_habitat_rx_abort(&h->rx);}
+        else if(h->combo){h->failed=true;flan_habitat_rx_abort(&h->rx);}
     }
     d->running=false;d->next_ms=0;
 }
@@ -723,7 +696,7 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         d->running=powered&&(falling||mass[0]||mass[1]);
         if(mode!=FLAN_ACTIVE)period=falling||m->tilt!=share?125:250;
     }
-    if (flan_design_is_habitat(s->design)) d->running = powered && d->habitat_clock.running && (!d->habitat.combo || (d->habitat.ready && !d->habitat.failed));
+    if (flan_design_is_habitat(s->design)) d->running = powered && d->habitat_clock.running;
     if (flan_design_is_game(s->design)) {
         /* A waiting game shows itself at the panel cadence, like any ambient scene. */
         bool waiting = gr_waiting(&d->scene.art.game);
@@ -763,10 +736,12 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         /* In the shared tank the feeding round is the one the messages agree on, on its half only. */
         uint32_t feed = span && s->design == FLAN_AQUARIUM ? flan_since(shared, duo->fed_ms) : s->design == FLAN_AQUARIUM ? d->phase_ms - d->feed_ms : now - d->feed_ms;
         if (flan_design_is_habitat(s->design)) age = phase-d->habitat.activity_world;
-        if (flan_design_is_habitat(s->design) && d->habitat.combo && !d->habitat.ready) {
-            habitat_sign(d->scratch,view);
-        } else flan_display_render(d->scratch, view, phase, flan_design_is_habitat(s->design) ? phase-d->habitat.activity_world : allowed ? (s->design == FLAN_HEAT ? now - d->local_press_ms : age) : duration, feed, d->world.begun ? &d->world : NULL, d->marine_mask,
+        /* Not yet part of the pair: a scene for one panel, whole. */
+        bool alone = flan_design_is_habitat(s->design) && d->habitat.combo && !d->habitat.ready;
+        if (alone) view->shared = 1;
+        flan_display_render(d->scratch, view, phase, flan_design_is_habitat(s->design) ? phase-d->habitat.activity_world : allowed ? (s->design == FLAN_HEAT ? now - d->local_press_ms : age) : duration, feed, d->world.begun ? &d->world : NULL, d->marine_mask,
                             duo, shared, &d->scene);
+        if (alone) view->shared = 2;
         ++d->renders; d->drawn_ms = now;
         d->first_row = 68; d->last_row = 0;
         for (int row = 0; row < 68; ++row) if (fresh || memcmp(d->image + 8 + row * 20, d->scratch + row * 20, 20)) {
@@ -783,8 +758,6 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
     if (!d->running && was_running && !due && !status) d->next_ms = period - (now - d->drawn_ms);
     /* A world this display does not show still has to be lived, and a copy of it taken or adopted. */
     if (powered && duo && flan_life_runs(d->world.flags | (s->sync.life & (FLAN_LIFE_LEFT | FLAN_LIFE_RIGHT))) && (!d->next_ms || d->next_ms > 1000)) d->next_ms = 1000;
-    if (flan_design_is_habitat(s->design) && d->habitat.combo &&
-        (!d->habitat.ready || d->habitat.failed)) d->running = false;
     if (d->habitat.combo && d->habitat.authority && (d->habitat.need_snapshot || d->habitat.tx.kind) && d->habitat.failures<3)
         if (!d->next_ms || d->next_ms > 50) d->next_ms = 50;
     d->last_ms = now; d->initialized = true;

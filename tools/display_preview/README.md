@@ -1249,6 +1249,16 @@ leaves the scene exactly as it would have been.
 `test_game_display.c` checks that the new brick rows assemble behind the
 descending ball in the Rebote demo at both widths.
 
+`check_split_link.py` starts, stops and separates two halves at different
+moments, for the eleven scenes that span both displays. It compiles the
+firmware's own adapter, messages and scenes once per half (`split_half.c`) and
+puts between them a link that does what ZMK's does: it counts as connected
+before the left has found where to write, and loses without a word what is sent
+until then. Both halves must show the same scene within 10 s in every story, at
+rest too. Until the left's scene is whole on it, the right half goes on with
+its own, drawn for one panel. `test_habitat_runtime.c` checks that handover
+frame by frame.
+
 The court test follows the two posts and crossbar at three distances along
 the sidewalk. The final open lot places the net behind the goal line. The
 pavement stays outside the playing surface on both sides of the street.

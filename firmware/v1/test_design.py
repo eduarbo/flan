@@ -68,6 +68,17 @@ def check(folder):
     def pair():
         return left.call("flan_design_current"), left.call("flan_design_peer"), right.call("flan_design_current")
 
+    def link(up):
+        """The right half's link, through the firmware's own callbacks where it has them: it is told
+        nothing until its first write goes out, and a link that comes back starts from nothing."""
+        if "heard_by_right" in left.symbols:
+            if up:
+                left.call("link_up", 0, 0)
+                left.call("heard_by_right", left.cpu.mem_read(left.symbols["cuts"], 1)[0])
+            else:
+                left.call("link_down", 0, 0)
+        left.connected = up
+
     def flush():
         left.ticks += 4096
         left.call("send", 0)
@@ -84,6 +95,7 @@ def check(folder):
                              0, i // size, i % size, pressed=down) == 0
         return flush()
 
+    link(True)
     flush()
     favorites = sorted(cfg["left"]["favorites"])
     start = favorites.index(cfg["left"]["design"])
@@ -142,9 +154,9 @@ def check(folder):
     right.deliver(replay)
     assert pair() == (26, 26, 26)
     assert not any(flush() for _ in range(10))
-    left.connected = False
+    link(False)
     assert not press(2) and pair() == (27, 27, 26)
-    left.connected = True
+    link(True)
     flush()
     assert pair() == (27, 27, 27)
     print("Both directions, lost enqueue, one retry, duplicate and reconnect OK")

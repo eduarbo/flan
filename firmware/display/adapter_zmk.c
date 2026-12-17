@@ -70,7 +70,8 @@ static void refresh(lv_timer_t *timer) {
         }
     }
     if(game_changed)next=flan_view_update(&state,now);
-    flan_sync_scene_poll(now);
+    /* What the other half sent is drawn now: at rest nothing else would bring the display back. */
+    if (flan_sync_scene_poll(now)) next = flan_view_update(&state, now);
     flan_sync_publish_feed(state.design == FLAN_AQUARIUM && state.shared == 2 ?
         flan_feed_of(&flan_view_metrics()->duo) : (struct flan_feed){0});
     bool low_now = state.battery < 10 && !state.usb;
@@ -231,7 +232,8 @@ static struct flan_input get_state(const zmk_event_t *eh) {
         .show_percent = IS_ENABLED(CONFIG_FLAN_DISPLAY_BATTERY_PERCENT)};
     if(input.design==FLAN_EYES)input.last_key=gaze;
     input.game_pair = flan_sync_pair() ? 2 : 1;
-    input.battery = flan_cell_percent(input.millivolts);
+    /* Not read yet, as after a start or when the cable moves, is not low. */
+    input.battery = input.millivolts ? flan_cell_percent(input.millivolts) : 100;
     input.battery_known = input.millivolts && !input.usb;
     flan_input_usb_cell(&input);
     for (int i = 0; i < 18; ++i) input.heat[i] = flan_heat_level(pressed[0][i], most[0]);

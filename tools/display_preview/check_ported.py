@@ -212,7 +212,11 @@ from uf2 import FLASH_END, image_end
 # stored once, and with three compiler options (firmware/display/CMakeLists.txt).
 # Flash 529,004 / 483,376 (-47,340 / -45,376).
 # Right delta 220,836 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 221_112
+# 2026-12-17. The halves find each other whenever they start, and the waiting
+# sign and its eleven drawings are gone.
+# Flash 528,656 / 482,660 (-348 / -716).
+# Right delta 220,120 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 220_396
 
 
 def resources(path, nm):
