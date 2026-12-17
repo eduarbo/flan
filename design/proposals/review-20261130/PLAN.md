@@ -14,7 +14,7 @@ respuesta al comando, la variedad y el juicio visual sobre la escena.
 | Revisión visual de principio a fin | Once pasadas completas con correcciones, duodécima en pausa | Eduardo revisa antes en el teclado. Al retomar, recorrer las 66 secuencias completas y repetir si aparece otro defecto. |
 | Análisis de movimiento y selección visual | Segunda pasada sin otro defecto reproducible en la muestra | El análisis automático cubrió todos los cuadros. La inspección visual anterior cubrió fragmentos de cada diseño y zonas señaladas. |
 | Sorpresas propias de cada vista | Rehechas el 16 de diciembre, por probar en el teclado | Sección «Sorpresas propias de cada vista». Película de todas en `build/display-preview/sorpresas.mp4`. |
-| Firmware que cabe en el controlador | Corregido el 17 de diciembre, por instalar | Sección «Tamaño que admite el controlador». El par anterior no podía instalarse en la izquierda. |
+| Firmware que cabe en el controlador | Corregido e instalado el 17 de diciembre | Sección «Tamaño que admite el controlador». El par anterior no podía instalarse en la izquierda. |
 | Solo los diseños vigentes | Hecho el 16 de diciembre | Sección «Entre mareas y limpieza». 31 diseños, sin nutrias descartadas ni estudios. |
 | Palo en cada diseño | Verificado en el mismo motor | 496 de 496 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
 | Detección de omisiones | Verificada | Los siete casos de `test_motion_review.py` cubren omisiones, duplicados, orden, duración por pista y estado después de un fallo. Cambiar entre sí los tiempos de Rebote antes pasaba inadvertido pese a recortar la partida. |
@@ -36,6 +36,11 @@ Las comprobaciones solo miraban la partición de Zephyr, de 811 008 bytes.
 - La compilación se detiene si una mitad no cabe. El instalador compara el
   archivo con lo que admite el controlador conectado antes de copiar.
 - Todo arte nuevo se mide en la izquierda, que es la mitad justa.
+- Después de una copia que no terminó hay que pulsar dos veces el reset. El
+  bootloader sigue contando los bloques del archivo anterior y otro de
+  distinto tamaño tampoco termina. El instalador ya lo exige.
+- El par `1ba6a62b…` quedó instalado en las dos mitades a las 13:28. Falta
+  que Eduardo revise Entre mareas y las sorpresas en el teclado.
 
 ### Movimiento · revisión visual completa desde `1e7eefa`
 
