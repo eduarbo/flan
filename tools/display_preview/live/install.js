@@ -30,6 +30,7 @@ const serviceMessages={
   'El firmware ocupa más de lo que admite el controlador.':'The firmware is larger than the controller accepts.',
   'El controlador cambió o se desconectó.':'The controller changed or was disconnected.',
   'La unidad cambió.':'The drive changed.',
+  'Pulsa dos veces seguidas el reset de esta mitad antes de volver a copiar.':'Press this half’s reset twice in a row before copying again.',
   'El controlador recibió el firmware y se reinició.':'The controller received the firmware and restarted.',
   'La copia terminó, pero el controlador sigue en modo de arranque.':'The copy finished, but the controller is still in its bootloader.',
   'La copia se interrumpió antes de terminar.':'The copy was interrupted before it finished.'
@@ -108,11 +109,11 @@ export function createInstaller({getJob,getConfig,assignBoot=()=>{}}){
       heading=tr(`No se instaló la ${name}`,`The ${name} half was not installed`);detail=failure[side];
     }else if(receipt.stage==='unconfirmed'){
       heading=tr(`La ${name} sigue en modo de arranque`,`The ${name} half is still in its bootloader`);
-      detail=tr('La copia terminó, pero el controlador no se reinició: no aplicó el firmware. Déjala conectada e instala de nuevo. Si se repite, copia tú su UF2 a NICENANO (Descargas y verificación).','The copy finished, but the controller did not restart: it did not apply the firmware. Leave it connected and install again. If it happens again, copy its UF2 to NICENANO yourself (Downloads and verification).');
+      detail=tr('La copia terminó, pero el controlador no se reinició: no aplicó el firmware. Deja el cable puesto y pulsa dos veces seguidas su reset. NICENANO desaparece y vuelve a aparecer; entonces instala de nuevo.','The copy finished, but the controller did not restart: it did not apply the firmware. Leave the cable in and press its reset twice in a row. NICENANO goes away and comes back; then install again.');
     }else{
       heading=tr(`La copia a la ${name} se interrumpió`,`The copy to the ${name} half was interrupted`);
       detail=tr(`Llegaron ${kb(receipt.bytes_sent)} de ${kb(receipt.bytes_expected)} KB: no recibió el firmware completo y puede no arrancar. `,`${kb(receipt.bytes_sent)} of ${kb(receipt.bytes_expected)} KB arrived: it did not receive the whole firmware and may not start. `)
-        +(receipt.drive_gone?tr('Ponla otra vez en modo de arranque e instala de nuevo.','Put it in its bootloader again and install again.'):tr('Sigue en modo de arranque: instala de nuevo.','It is still in its bootloader: install again.'));
+        +(receipt.drive_gone?tr('Ponla otra vez en modo de arranque e instala de nuevo.','Put it in its bootloader again and install again.'):tr('Deja el cable puesto, pulsa dos veces seguidas su reset y, cuando vuelva NICENANO, instala de nuevo.','Leave the cable in, press its reset twice in a row and, when NICENANO is back, install again.'));
     }
     $('install-outcome-title').textContent=heading;$('install-result').textContent=detail;
     const next=pendingStep();
@@ -160,8 +161,11 @@ export function createInstaller({getJob,getConfig,assignBoot=()=>{}}){
     try{
       const found=await request('');if(run!==runs)return;
       token=found.token;device=found.available&&found.devices.length===1?found.devices[0]:null;
+      // A bootloader that did not finish a copy finishes no other until it restarts.
+      const reset=!!device?.reset;if(reset)device=null;
       const other=found.unsupported?.[0];
-      message=device?tr(`${device.name} detectado · nice!nano v2. Listo para recibir la mitad ${halfName[side]}.`,`${device.name} found · nice!nano v2. Ready to receive the ${halfName[side]} half.`)
+      message=reset?tr('NICENANO espera el final de la copia anterior. Con el cable puesto, pulsa dos veces seguidas su reset: la unidad desaparece y vuelve a aparecer.','NICENANO is waiting for the rest of the previous copy. With the cable in, press its reset twice in a row: the drive goes away and comes back.')
+        :device?tr(`${device.name} detectado · nice!nano v2. Listo para recibir la mitad ${halfName[side]}.`,`${device.name} found · nice!nano v2. Ready to receive the ${halfName[side]} half.`)
         :found.devices.length>1?tr('Hay varios controladores en modo de arranque. Deja conectado solo el de esta mitad.','Several controllers are in their bootloader. Leave only this half’s connected.')
         :other?tr(`Veo la unidad ${other.name}, pero se identifica como «${other.board||'desconocido'}», no como un nice!nano v2. No se instalará ahí.`,`I see the ${other.name} drive, but it identifies as “${other.board||'unknown'}”, not as a nice!nano v2. Nothing will be installed there.`)
         :bootKeys(getConfig())[side].length?tr('No veo un nice!nano en modo de arranque. Usa su tecla Boot o pulsa reset dos veces, y comprueba que el cable transmite datos.','I do not see a nice!nano in its bootloader. Use its Boot key or press reset twice, and check that the cable carries data.')

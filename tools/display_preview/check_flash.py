@@ -30,8 +30,9 @@ class Delivery(unittest.TestCase):
         for side in ('left','right'):(self.build/'export'/f'flan36-{side}.uf2').write_bytes(self.payload)
         self.manifest={'files':{f'flan36-{s}.uf2':hashlib.sha256(self.payload).hexdigest() for s in ('left','right')}}
         # What macOS lists on USB: the bootloader before the copy, whatever a test puts there after.
-        self.usb={'nice!nano@00120000'}
-        self.f=Flasher(self.volumes,lambda p:'disk-test',lambda ident:self.manifest,lambda ident:self.build,usb=lambda:set(self.usb),settle_s=0)
+        self.usb={'nice!nano@00120000'};self.session=46742665830201
+        self.f=Flasher(self.volumes,lambda p:'disk-test',lambda ident:self.manifest,lambda ident:self.build,usb=lambda:set(self.usb),settle_s=0,
+            session=lambda disk:self.session,spent=self.root/'boot-session.json')
     def prepare(self,side='right'):
         return self.f.prepare({'build':'a'*64,'side':side,'device':self.f.status()['devices'][0]['id']})
     def restart(self,name=None):
@@ -89,6 +90,25 @@ class Delivery(unittest.TestCase):
         self.setUp();p=self.prepare('left')
         with patch('flash_device.os.fsync',side_effect=lambda fd:self.restart('piantor')):r=self.f.write({'ticket':p['ticket']})
         self.assertEqual((r['stage'],r['started']),('installed',False))
+    def test_a_bootloader_that_did_not_finish_takes_no_other_copy_until_it_restarts(self):
+        # 2026-12-17: 2,134 blocks after a file of 2,319 in the same boot session; the count could not end.
+        p=self.prepare();self.assertEqual(self.f.write({'ticket':p['ticket']})['stage'],'unconfirmed')
+        self.assertTrue(self.f.status()['devices'][0]['reset'])
+        with self.assertRaisesRegex(ValueError,'dos veces seguidas el reset'):self.prepare()
+        # The service can restart in between; the controller still remembers.
+        self.f=Flasher(self.volumes,lambda p:'disk-test',lambda ident:self.manifest,lambda ident:self.build,usb=lambda:set(self.usb),settle_s=0,
+            session=lambda disk:self.session,spent=self.root/'boot-session.json')
+        with self.assertRaisesRegex(ValueError,'dos veces seguidas el reset'):self.prepare()
+        self.assertEqual(len(list(self.target.glob('FLAN-*.UF2'))),1)
+        # Its reset starts another session: a new device, ready to be written.
+        before=self.f.status()['devices'][0]['id'];self.session+=1;now=self.f.status()['devices'][0]
+        self.assertNotEqual(now['id'],before);self.assertFalse(now['reset'])
+        p=self.prepare()
+        with patch('flash_device.os.fsync',side_effect=lambda fd:self.restart()):self.assertEqual(self.f.write({'ticket':p['ticket']})['stage'],'installed')
+    def test_an_installed_half_leaves_nothing_pending(self):
+        p=self.prepare()
+        with patch('flash_device.os.fsync',side_effect=lambda fd:self.restart()):self.f.write({'ticket':p['ticket']})
+        self.assertFalse((self.root/'boot-session.json').exists())
     def test_wrong_token_board_and_ambiguous_target(self):
         with self.assertRaises(PermissionError):self.f.authorize('foreign')
         other=self.volumes/'SECOND';other.mkdir();(other/'INFO_UF2.TXT').write_bytes((self.target/'INFO_UF2.TXT').read_bytes())

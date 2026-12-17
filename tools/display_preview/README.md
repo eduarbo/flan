@@ -903,8 +903,13 @@ drive still mounted) or `interrupted` (an earlier error). The middle case of
 `installed` is how a real nice!nano v2 ended a copy on macOS: 524,288 of
 525,824 bytes acknowledged and the drive gone, because the controller restarts
 on the last block before the call returns. The page states each ending, whether
-the half can be unplugged, and offers the next step; receipts from before this
-(`copied`, `uncertain`) read the same way. The wizard's owner-reported
+the half can be unplugged, and offers the next step. The bootloader counts the
+blocks of every file until it restarts: after a copy that did not end, a file of
+another size can never end either (`write_block`, `ghostfat.c` 0.5.0). So the
+helper keeps that boot session (`boot-session.json`, the `sessionID` macOS gives
+the device each time it appears) and takes no other copy until the half's reset
+is pressed twice. Receipts that say `copied` or `uncertain` are older and read
+the same way. The wizard's owner-reported
 checks and progress stay in browser storage, separate from the build receipt.
 
 The normal eduarbo pair uses 311,676/262,532 flash bytes and 61,488/44,676 RAM
