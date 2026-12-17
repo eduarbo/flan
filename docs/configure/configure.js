@@ -5594,6 +5594,7 @@
     "La preparaci\xF3n caduc\xF3. Detecta el controlador de nuevo.": "The preparation expired. Detect the controller again.",
     "El firmware cambi\xF3. Genera de nuevo.": "The firmware changed. Build again.",
     "El archivo cambi\xF3.": "The file changed.",
+    "El firmware ocupa m\xE1s de lo que admite el controlador.": "The firmware is larger than the controller accepts.",
     "El controlador cambi\xF3 o se desconect\xF3.": "The controller changed or was disconnected.",
     "La unidad cambi\xF3.": "The drive changed.",
     "El controlador recibi\xF3 el firmware y se reinici\xF3.": "The controller received the firmware and restarted.",
