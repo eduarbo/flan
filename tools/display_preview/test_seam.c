@@ -280,6 +280,8 @@ int main(void){
   struct flan_duo duo={.started=true,.walk_from=centre,.walk_to=centre,.home=direction};
   struct flan_input s={.design=designs[a],.dark=dark,.battery=80,.active=1,.shared=2};
   const struct flan_pet *art=&flan_pets[a];unsigned bytes=(art->w*art->h+7)/8;
+  /* Each pet's frames are in RAM only while its group is (tools/display_preview/pack_art.py). */
+  flan_art_need((enum flan_art_group)(FLAN_ART_LUNA+a));
   fd_decode(art->data,art->offsets,art->starts[0],sprite,bytes*2);
   for(int side=0;side<2;++side){s.side=side;s.active=rest!=1;s.battery=rest==2?6:80;flan_display_render(frames[side],&s,0,3000,40000,NULL,0,&duo,0,&scene);}
   int width=art->w*art->scale,sole=a==0?21:a==1?42:29,top=119-(sole+1)*art->scale;

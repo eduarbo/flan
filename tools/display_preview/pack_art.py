@@ -6,10 +6,11 @@ The headers listed in GROUPS stay the art's source: their pack scripts write the
 reads every integer array of at least MIN_BYTES in them and gives each group a struct of its arrays,
 deflated on its own. The groups share one buffer in RAM, `union flan_art`, as large as the largest
 group: the drawing of a design calls flan_art_need() for its group, which inflates it there unless it
-is already there. Art that many designs draw (the pets, the acts) stays plain in flash.
+is already there. Each pet and the cat are groups of their own: only their own design draws each.
+Art that many designs draw (the acts) stays plain in flash.
 
   firmware/display/packed/art.h      the union of the groups
-  firmware/display/packed/store.inc  the deflated groups and flan_art_need(), included by render.c
+  firmware/display/packed/store.inc  the deflated groups and flan_art_need(), included by assets.c
   firmware/display/packed/<stem>.h   one per source: each array's name stands for its copy in RAM
 
 A file that draws includes the source header, then its packed/<stem>.h. The arrays in the source are
@@ -25,16 +26,23 @@ ROOT = Path(__file__).resolve().parents[2]
 DISPLAY = ROOT / 'firmware/display'
 OUT = DISPLAY / 'packed'
 GROUPS = {
+    # Nutria and Entre mareas are two designs: each view draws only its own poses.
     'otter': ['design/proposals/otter-native-20261130/feeding-poses.h',
               'design/proposals/otter-native-20261130/behavior-poses.h',
-              'design/proposals/otter-native-20261130/pup-poses.h',
-              'design/proposals/otter-native-20261130/side-poses.h'],
+              'design/proposals/otter-native-20261130/pup-poses.h'],
+    'otter_side': ['design/proposals/otter-native-20261130/side-poses.h'],
     'forest': ['design/proposals/panoramas-20261130/forest.h',
                'design/proposals/panoramas-20261130/deer-poses.h',
                'design/proposals/panoramas-20261130/fox-poses.h',
                'design/proposals/panoramas-20261130/forest-turns.h'],
     'train': ['design/proposals/panoramas-20261130/train.h'],
     'paradise': ['design/proposals/panoramas-20261130/paradise.h'],
+    # Written by tools/display_preview/export_firmware_assets.mjs. One per design, so the buffer is
+    # the size of the largest, not of all of them. Luna, the bunny and the frog keep flan_pets' order.
+    'luna': ['firmware/display/luna-art.h'],
+    'bunny': ['firmware/display/bunny-art.h'],
+    'frog': ['firmware/display/frog-art.h'],
+    'bongo': ['firmware/display/bongo-art.h'],
 }
 SOURCES = [source for sources in GROUPS.values() for source in sources]
 MIN_BYTES = 32

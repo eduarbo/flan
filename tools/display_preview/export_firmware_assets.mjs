@@ -30,7 +30,16 @@ function rle(bytes){const out=[];let i=0;while(i<bytes.length){let n=1;while(n<1
  if(n>=3){out.push(128|n-1,bytes[i]);i+=n;}else{const start=i;i+=n;while(i<bytes.length&&i-start<128){let run=1;while(run<3&&i+run<bytes.length&&bytes[i+run]===bytes[i])run++;if(run===3)break;i++;}out.push(i-start-1,...bytes.slice(start,i));}}
  return Uint8Array.from(out);}
 const proof=[];
-let c=header+'#include "assets.h"\n';
+// The cat's frames and each pet's go to a header of their own (bongo-art.h, luna-art.h…): tools/display_preview/pack_art.py
+// keeps each compressed in flash, and their designs read them from RAM (packed/*.h).
+let c=header+'#include "bongo-art.h"\n'+data.pets.map(p=>`#include "${p.id}-art.h"\n`).join('')+'#include "assets.h"\n'
+ +data.pets.map(p=>`#include "packed/${p.id}-art.h"\n`).join('');
+const source=what=>header+`/* ${what}, run-length coded: the source of tools/display_preview/pack_art.py. The firmware reads
+ * its copy in RAM, so these arrays are never referenced and stay out of the image. */
+#pragma once
+#include <stdint.h>
+`;
+let bongoArt=source("The cat's frames");const petArt={};
 function addFrame(bytes,offsets,raw,previous){
  proof.push(Buffer.from(raw));
  const direct=rle(raw),delta=previous?rle(raw.map((v,i)=>v^previous[i])):null;
@@ -38,7 +47,7 @@ function addFrame(bytes,offsets,raw,previous){
 }
 const bongoData=[],bongoOffsets=[];let priorBongo=null;
 for(const rgba of data.bongo)priorBongo=addFrame(bongoData,bongoOffsets,pack(rgba),priorBongo);
-c+='const uint8_t flan_bongo_data[] = {'+list(bongoData)+'};\nconst uint16_t flan_bongo_offsets[8] = {'+bongoOffsets.join(',')+'};\n';
+bongoArt+='static const uint8_t flan_bongo_data[] = {'+list(bongoData)+'};\n';c+='const uint16_t flan_bongo_offsets[8] = {'+bongoOffsets.join(',')+'};\n';
 let petBytes=0;
 for(const pet of data.pets){
  const bytes=[],offsets=[],starts=[],counts=[];let previous=null;
@@ -47,7 +56,7 @@ for(const pet of data.pets){
   previous=addFrame(bytes,offsets,Uint8Array.from([...pack(rgba),...pack(rgba,true)]),previous);
  }}
  if(starts.length===3){starts.push(starts[2]);counts.push(counts[2]);}
- c+=`static const uint8_t ${pet.id}_data[] = {${list(bytes)}};\nstatic const uint16_t ${pet.id}_offsets[] = {${offsets.join(',')}};\n`;
+ petArt[pet.id]=source(`The frames of ${pet.id}`)+`static const uint8_t ${pet.id}_data[] = {${list(bytes)}};\n`;c+=`static const uint16_t ${pet.id}_offsets[] = {${offsets.join(',')}};\n`;
  pet.starts=starts;pet.counts=counts;petBytes+=bytes.length+offsets.length*2;
 }
 c+='const struct flan_pet flan_pets[3] = {\n'+data.pets.map(p=>`{${p.w},${p.h},${p.scale},{${p.starts.join(',')}},{${p.counts.join(',')}},${p.id}_data,${p.id}_offsets}`).join(',\n')+'\n};\n';
@@ -56,12 +65,16 @@ for(const s of data.marine){c+=`static const uint8_t ${s.id}_bits[] = {${list(pa
 c+='const struct flan_sprite flan_marine[6] = {\n'+data.marine.map(s=>`{${s.w},${s.h},${s.id}_bits,${s.id}_mask}`).join(',\n')+'\n};\n';
 const chars=Object.keys(data.glyphs).sort().join('');c+='const char flan_font_chars[] = '+JSON.stringify(chars)+';\nconst uint8_t flan_font[][7] = {\n'+[...chars].map(ch=>'{'+data.glyphs[ch].split('/').map(row=>parseInt(row,2)).join(',')+'}').join(',\n')+'\n};\n';
 c+='const int16_t flan_sin[256] = {'+Array.from({length:256},(_,i)=>Math.round(Math.sin(i*Math.PI*2/256)*256)).join(',')+'};\n';
+// The store with every compressed group, so anything that links the art links its inflater too.
+c+='#include "packed/store.inc"\n';
 const dest=path.join(root,'firmware/display');fs.mkdirSync(dest,{recursive:true});fs.writeFileSync(path.join(dest,'assets.c'),c);
+fs.writeFileSync(path.join(dest,'bongo-art.h'),bongoArt);for(const [id,text] of Object.entries(petArt))fs.writeFileSync(path.join(dest,id+'-art.h'),text);
 fs.writeFileSync(path.join(dest,'assets.h'),header+`#pragma once
 #include <stdint.h>
 struct flan_sprite { uint8_t w,h; const uint8_t *bits,*mask; };
 struct flan_pet { uint8_t w,h,scale,starts[4],counts[4]; const uint8_t *data; const uint16_t *offsets; };
-extern const uint8_t flan_bongo_data[];
+/* The cat's frames: compressed in flash, read from RAM after flan_art_need(FLAN_ART_BONGO). */
+#include "packed/bongo-art.h"
 extern const uint16_t flan_bongo_offsets[8];
 extern const struct flan_pet flan_pets[3];
 extern const uint8_t flan_life_seeds[5][110];
@@ -73,6 +86,8 @@ extern const int16_t flan_sin[256];
 fs.writeFileSync(path.join(dest,'assets.json'),JSON.stringify({generator:'node tools/display_preview/export_firmware_assets.mjs',format:'1-bit pixels; separate 1-bit coverage mask for marine sprites',bongo:{poses:4,themes:2,width:64,height:64,bytes:bongoData.length+bongoOffsets.length*2,encoding:"RLE with optional XOR deltas"},pets:{bytes:petBytes,encoding:"RLE/XOR of native 1-bit art and coverage",items:data.pets.map(p=>({id:p.id,width:p.w,height:p.h,scale:p.scale,frames:p.counts}))},lifeSeedBytes:550,marine:data.marine.map(s=>({id:s.id,width:s.w,height:s.h,bytes:2*Math.ceil(s.w*s.h/8)})),sourceSha256:crypto.createHash('sha256').update(c).digest('hex')},null,2)+'\n');
 console.log('Packed native artwork:',fs.statSync(path.join(dest,'assets.c')).size,'source bytes; pixels/masks',bongoData.length+petBytes+550+data.marine.reduce((n,s)=>n+2*Math.ceil(s.w*s.h/8),0),'ROM bytes');
 
+// The new frames go into the compressed store before the C decoder reads them back.
+execFileSync('python3',[path.join(root,'tools/display_preview/pack_art.py')],{stdio:'inherit'});
 const check=path.join(root,'build/display-preview/check-assets');
 execFileSync('clang',['-std=c11','-fsanitize=address,undefined','-I',dest,path.join(root,'tools/display_preview/check_assets.c'),path.join(dest,'assets.c'),path.join(dest,'drawing.c'),'-o',check]);
 const actual=execFileSync(check),expected=Buffer.concat(proof);

@@ -564,6 +564,6 @@ bool flan_otter_scene(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t
 }
 bool flan_otter_side(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t,const struct flan_duo *duo,uint32_t wall){
  if(!staged(ctx,t))return false;
- flan_art_need(FLAN_ART_OTTER);side_motion(ctx,p,dark,t,duo,wall);return true;
+ flan_art_need(FLAN_ART_OTTER_SIDE);side_motion(ctx,p,dark,t,duo,wall);return true;
 }
 bool flan_otter_draw(struct flan_otter *ctx,uint8_t *p,unsigned dark,uint32_t t){return flan_otter_scene(ctx,p,dark,t,NULL,0);}

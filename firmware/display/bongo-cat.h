@@ -118,6 +118,7 @@ static void cat_scene(uint8_t *p,const struct flan_input *s,struct flan_bongo *b
     /* The pair lands with a nod, and the chin comes up while it glints. */
     int desk=36+bongo_bob(duo,now)+(worn&&since>=0&&since<120)-(worn&&since>=200&&since<650);
     uint8_t *sprite=b->pixels;
+    flan_art_need(FLAN_ART_BONGO);
     fd_decode(flan_bongo_data,flan_bongo_offsets,(low?3:0)*2+!!s->dark,sprite,512);
     for(int y=0;y<64;++y)for(int x=0;x<64;++x)fd_pixel(p,x+2,y+desk,fd_bit(sprite,y*64+x));
     if(low)return;

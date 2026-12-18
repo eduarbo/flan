@@ -4,7 +4,8 @@
 #include <stdint.h>
 struct flan_sprite { uint8_t w,h; const uint8_t *bits,*mask; };
 struct flan_pet { uint8_t w,h,scale,starts[4],counts[4]; const uint8_t *data; const uint16_t *offsets; };
-extern const uint8_t flan_bongo_data[];
+/* The cat's frames: compressed in flash, read from RAM after flan_art_need(FLAN_ART_BONGO). */
+#include "packed/bongo-art.h"
 extern const uint16_t flan_bongo_offsets[8];
 extern const struct flan_pet flan_pets[3];
 extern const uint8_t flan_life_seeds[5][110];

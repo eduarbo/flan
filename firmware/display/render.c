@@ -737,5 +737,3 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
     d->last_ms = now; d->initialized = true;
     return d->next_ms;
 }
-/* The art of the scenes that only one design draws, and flan_art_need() (tools/display_preview/pack_art.py). */
-#include "packed/store.inc"

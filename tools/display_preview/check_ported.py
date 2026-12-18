@@ -229,7 +229,14 @@ from uf2 import FLASH_END, image_end
 # Flash 538,940 / 492,752 (+10,284 / +10,092), RAM 74,120 / 57,204 (+8,704 each:
 # the buffer and the inflater's tables), still under the stock 77,024 / 60,188.
 # Right delta 230,212 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 230_488
+# 2026-12-17. A configured left half (his keymap and settings) still needed
+# 554,628 B of the bootloader's 552,960, and configured RAM was over stock on both
+# halves. The pets' frames and the cat's join the store, a group for each design
+# (Luna, bunny, frog, cat), and the otter's front and waterline views become two
+# groups: the buffer is the forest's 6,236 B. The store moves into assets.c.
+# Flash 533,156 / 486,968 (-5,784 / -5,784), RAM 73,208 / 56,292 (-912 each).
+# Right delta 224,428 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 224_704
 
 
 def resources(path, nm):

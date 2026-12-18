@@ -185,6 +185,8 @@ static void pet_sprite(uint8_t *p,const struct flan_pet *art,const uint8_t *plan
 static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t key_age,uint32_t action_age,const struct flan_duo *duo,uint32_t now,uint8_t *plane,uint32_t travel){
     unsigned id=s->design==FLAN_LUNA?0:s->design==FLAN_BUNNY?1:2;
     const struct flan_pet *art=&flan_pets[id];
+    _Static_assert(FLAN_ART_BUNNY==FLAN_ART_LUNA+1&&FLAN_ART_FROG==FLAN_ART_LUNA+2,"the pets' art groups follow flan_pets");
+    flan_art_need((enum flan_art_group)(FLAN_ART_LUNA+id));
     bool awake=s->usb||s->battery>=10,span=duo&&s->shared==2;
     struct flan_pet_place place={.x=34,.left=id==1};
     struct pet_part part;
