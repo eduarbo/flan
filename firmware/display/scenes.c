@@ -208,9 +208,11 @@ static __attribute__((noinline)) void pet(uint8_t *p,const struct flan_input *s,
     unsigned index=trick?part.index:jumping?action_age*art->counts[pose]/jump_ms:
         moving?((id?5u:0u)+stride*art->counts[pose]/(id==0?18u:32u))%art->counts[pose]:
         (clock/(id?125:200))%art->counts[pose];
+    if(playing){if(part.look&&!pose)index=0;part.index=(uint8_t)index;}
     unsigned frame=art->starts[pose]+(awake?index:0);
     size_t bytes=(art->w*art->h+7)/8;
     fd_decode(art->data,art->offsets,frame,plane,bytes*2);
+    if(playing&&part.look)pet_face(plane,art,id,frame,part.look);
     int width=art->w*art->scale;
     int jump=jumping?fd_sin((int)(action_age*128/jump_ms))*(id==0?11:id==1?10:17)/256:playing?part.lift:0;
     /* The running sheets include up to 12 px of air. Keep a small spring

@@ -14,7 +14,9 @@ struct flan_panorama {
     struct flan_panorama_clock clocks[9];
     union {
         struct { int hunt_x, hunt_y; };
-        struct { int street_x, street_y; };
+        /* The street's vanishing point this frame and how fast we walk it, for the acts. */
+        /* The sky's body too: the sun or the moon, where it stands this frame (radius 0: not drawn). */
+        struct { int street_x, street_y, street_pace; int16_t sky_x, sky_y, sky_r; };
     };
     int16_t hunt_a;
     bool hunt_small;

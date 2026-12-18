@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The toss key (duo.h): both halves choose the same act, every design answers with one of its own,
- * it grows out of the scene and leaves it as it was, and a pet plays its part without a jump. */
+/* The surprises (duo.h), keyed or thrown by the left half itself: both halves choose the same act,
+ * every design answers with one of its own, it grows out of the scene and leaves it as it was, a pet
+ * plays its part without a jump, and the left throws them at the pace flan_toss_gap sets. */
 #include "theme.h"
 #include "render.h"
 #include "scenes.h"
 #include "drawing.h"
 #include "assets.h"
 #include "pet-acts.h"
-#include "void-act.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,43 +18,35 @@ static int at(const uint8_t *p,int x,int y){return fd_bit(p,x*160+159-y);}
 static unsigned kinds_of(unsigned design){unsigned n=0;while(n<FLAN_ACTS&&flan_act_length(design,n))++n;return n;}
 static bool game(unsigned design){return design>=FLAN_SNAKE&&design<=FLAN_PONG;}
 static bool same(const struct flan_act *a,const struct flan_act *b){
-    return a->ms==b->ms&&a->kind==b->kind&&a->length==b->length&&a->seed==b->seed&&a->hollow==b->hollow&&a->from==b->from;
+    return a->ms==b->ms&&a->kind==b->kind&&a->length==b->length&&a->seed==b->seed&&a->from==b->from;
 }
 
 /* Presses at every rhythm, through the radio packet and the clock wrap. */
 static void choice(void){
-    unsigned voids=0,presses=0;
     for(unsigned design=0;design<FLAN_DESIGN_COUNT;++design)if(flan_design_exists(design)){
         struct flan_duo left={0},right={0};
         struct flan_sync m={.ms=UINT32_MAX-400000u,.peer_design=design};
         struct flan_link link={design,design,design};
-        unsigned kinds=kinds_of(design),seen=0;int last=-1;bool hollow=false;
+        unsigned kinds=kinds_of(design),seen=0;int last=-1;
         flan_duo_apply(&left,&m,design);flan_duo_apply(&right,&m,design);
         for(unsigned i=1;i<400;++i){
             m.ms+=12000+i*37%9000;m.toss=i&7;m.hand[i&1]=(m.hand[i&1]+i)&1023;
             struct flan_sync packet;struct flan_link back;
             flan_sync_unpack(flan_sync_pack(&m,&link),&packet,&back);
-            assert(back.design==design&&flan_toss_voids(&packet)==flan_toss_voids(&m));
+            assert(back.design==design&&packet.toss==m.toss);
             flan_duo_apply(&left,&m,design);
             flan_duo_apply(&right,&packet,design);
             for(int k=0;k<FLAN_ACTS;++k)assert(same(&left.acts[k],&right.acts[k]));
-            const struct flan_act *act=flan_act_next(&left,m.ms),*empty=flan_void_find(&left,m.ms);
-            assert(act||empty);                          /* every press answers */
-            assert(!empty||!game(design));               /* never over a game */
-            assert(!(empty&&hollow)||!kinds);            /* never twice running, if there is anything else */
-            if(act){
-                seen|=1u<<act->kind;
-                if(kinds>1&&last>=0&&!empty&&!hollow&&(i&7))assert(act->kind!=last);
-                last=act->kind;
-                assert(act->length==flan_act_length(design,act->kind));
-            }
-            voids+=empty!=NULL&&kinds;presses+=kinds&&!game(design);
-            hollow=empty!=NULL;
+            const struct flan_act *act=flan_act_next(&left,m.ms);
+            assert(act);                                 /* every press answers */
+            seen|=1u<<act->kind;
+            if(kinds>1&&last>=0&&(i&7))assert(act->kind!=last);
+            last=act->kind;
+            assert(act->length==flan_act_length(design,act->kind));
         }
         assert(seen==(1u<<kinds)-1);
     }
-    assert(voids*100/presses>=10&&voids*100/presses<=25);
-    printf("PASS: 400 presses in each of %u designs agree on both halves; %u%% of them the Void\n",(unsigned)__builtin_popcountll(FLAN_ACTIVE_DESIGNS),voids*100/presses);
+    printf("PASS: 400 presses in each of %u designs agree on both halves, one of its own acts each\n",(unsigned)__builtin_popcountll(FLAN_ACTIVE_DESIGNS));
 }
 /* A burst of presses fills the four places at most, and a missed message never splits the halves. */
 static void bursts(void){
@@ -64,7 +56,7 @@ static void bursts(void){
         for(unsigned i=1;i<40;++i){
             m.ms+=gap;m.toss=i&7;flan_duo_apply(&left,&m,design);
             unsigned live=0,light[4]={0};
-            for(int k=0;k<FLAN_ACTS;++k)if(left.acts[k].length){++live;if(!left.acts[k].hollow)++light[left.acts[k].kind];}
+            for(int k=0;k<FLAN_ACTS;++k)if(left.acts[k].length){++live;++light[left.acts[k].kind];}
             assert(live&&live<=FLAN_ACTS);
             if(!flan_acts_queue(design))for(int k=1;k<4;++k)assert(light[k]<=1);
             if(i%5)flan_duo_apply(&right,&m,design);     /* one in five is lost */
@@ -113,8 +105,6 @@ static void answers(void){
         unsigned peer=mode?design==FLAN_HEAT?FLAN_TOPO:FLAN_HEAT:design,kinds=kinds_of(design);
         int panels=mode?1:2;
         unsigned serial=kind?kind:kinds,press=8000;
-        /* Find the moment at which this serial is not the Void's. */
-        for(struct flan_sync m={.toss=serial&7};;press+=125){m.ms=press;if(!flan_toss_voids(&m))break;}
         for(int k=0;k<panels;++k){int side=mode?mode-1:k;
             start(&runs[k],design,peer,side,dark);start(&runs[2+k],design,peer,side,dark);}
         unsigned length=flan_act_length(design,kind),first=0,peak=0,left=0;
@@ -139,36 +129,18 @@ static void answers(void){
     assert(!residue&&!silent);
     printf("PASS: %u acts answer on pairs and single panels in both themes and leave no trace (%u later than 0.9 s)\n",acts,slow);
 }
-/* The Void grows from nothing in one piece, takes a good part of the picture and gives it back. */
-static void voids(void){
-    for(unsigned design=0;design<FLAN_DESIGN_COUNT;++design)if(flan_design_exists(design)&&!game(design))for(int dark=0;dark<2;++dark){
-        struct flan_input s={.design=design,.battery=76,.active=1,.dark=dark,.link=1,.shared=2,.sync={.peer_design=design}};
-        unsigned most=0;
-        for(unsigned seed=0;seed<128;seed+=9){
-            struct flan_duo d={.started=true,.design=design};
-            d.acts[0]=(struct flan_act){.ms=1000,.length=FLAN_VOID_MS,.seed=seed,.hollow=1};
-            for(unsigned t=0;t<FLAN_VOID_MS;t+=250){
-                unsigned eaten=0;uint8_t both[2][FLAN_FRAME_BYTES];
-                for(int side=0;side<2;++side){
-                    uint8_t white[FLAN_FRAME_BYTES],black[FLAN_FRAME_BYTES];
-                    memset(white,255,sizeof white);memset(black,0,sizeof black);
-                    s.side=side;void_act(white,&s,&d,1000+t);void_act(black,&s,&d,1000+t);
-                    for(int x=0;x<W;++x)for(int y=0;y<160;++y){
-                        bool drawn=at(white,x,y)==at(black,x,y);
-                        if(y<TOP)assert(!drawn);
-                        eaten+=drawn;
-                    }
-                    memcpy(both[side],white,sizeof white);
-                }
-                if(!t)assert(eaten<120);
-                if(t==FLAN_VOID_MS-250)assert(eaten<600);
-                if(eaten>most)most=eaten;
-            }
-        }
-        assert(most>5000&&most<2*W*132);
-        if(design)break;                                  /* it is the same over every scene */
+/* The left half throws one by itself: never before 40 s of use, never twice within 70 s, and
+ * often enough to be seen, about every two minutes on average. */
+static void pace(void){
+    unsigned long long total=0;unsigned shortest=UINT32_MAX,longest=0;
+    for(uint32_t seed=0;seed<200000;seed+=7){
+        unsigned first=flan_toss_gap(seed,true),next=flan_toss_gap(seed,false);
+        assert(first>=40000&&first<100000&&next>=70000&&next<170000);
+        if(next<shortest)shortest=next;if(next>longest)longest=next;total+=next;
     }
-    puts("PASS: the Void starts small, takes the picture and hands it back, under the header");
+    unsigned mean=(unsigned)(total/(200000/7+1));
+    assert(shortest<75000&&longest>165000&&mean>110000&&mean<130000);
+    printf("PASS: the left throws one 40-100 s after waking, then every %u s on average (%u-%u s)\n",mean/1000,shortest/1000,longest/1000);
 }
 /* The part a pet plays, from any place it may be in when the key goes down. */
 static void parts(void){
@@ -214,7 +186,7 @@ static void parts(void){
         flan_duo_apply(&d,&m,pets[id]);
         d.home=home;d.walk_from=flan_world_center(!home);d.walk_to=flan_world_center(home);d.walk_ms=m.ms;d.pace=24;
         m.ms+=walked;
-        do{++m.ms;m.toss=(m.toss+1)&7;}while(flan_toss_voids(&m));
+        ++m.ms;m.toss=(m.toss+1)&7;
         d.last.toss=(m.toss+7)&7;
         struct flan_input s={.design=pets[id],.shared=2,.side=home};
         int before=flan_duo_pet(&d,m.ms).x;
@@ -223,7 +195,7 @@ static void parts(void){
         assert(abs((q.dir>0?q.u:FLAN_WORLD-q.u)-before)<=1);
         /* Called twice more while busy: the first waits, and shows the pet heard it. */
         uint32_t first=d.acts[0].ms,length=d.acts[0].length;
-        do{m.ms+=640;m.toss=(m.toss+1)&7;}while(flan_toss_voids(&m));
+        m.ms+=640;m.toss=(m.toss+1)&7;
         d.last.toss=(m.toss+7)&7;
         flan_duo_apply(&d,&m,pets[id]);
         assert(d.acts[1].ms==first+length&&d.acts[1].seed==1&&d.acts[1].from==(m.ms-first)/FLAN_CALL_UNIT);
@@ -262,5 +234,5 @@ static void seams(void){
 }
 int main(void){
     setbuf(stdout,NULL);
-    choice();bursts();parts();seams();voids();answers();
+    choice();bursts();pace();parts();seams();answers();
 }

@@ -29,14 +29,13 @@ struct flan_sync {
 /* What the toss key sets off. A design owns up to four acts that belong to its own world, each with
  * its own length. Both halves derive the same ones from the same messages: the serial picks the
  * act, the message's clock places it. Kind 0 is the light one, and the only one that can run twice.
- * Now and then, never twice in a row, the Void comes instead, on both displays at once. */
+ * The serial moves by itself as well: the left half throws one now and then while the keyboard is in
+ * use (flan_toss_gap), so the key only brings the next one sooner. */
 #define FLAN_ACTS 4
-#define FLAN_VOID_MS 9000
 struct flan_act {
     uint32_t ms;
     uint16_t kind:2, length:14;
-    uint8_t seed:7;                   /* what varies between two of a kind; the solid's and the fractal's next form; 1 for a pet's queued act */
-    uint8_t hollow:1;                 /* the Void (void-act.h), which belongs to every scene and to none */
+    uint8_t seed;                     /* 0-127: what varies between two of a kind; the solid's and the fractal's next form; 1 for a pet's queued act */
     uint8_t from;                     /* where the pet stood, in world pixels, or for a queued act when it was called;
                                        * the solid's and the fractal's form before */
 };
@@ -87,11 +86,8 @@ static inline int flan_act_age(const struct flan_act *a, uint32_t now) {
 }
 /* The newest live act of this kind, or NULL. */
 const struct flan_act *flan_act_find(const struct flan_duo *, unsigned kind, uint32_t now);
-/* The Void while it is out, or NULL; and whether a message's toss calls it. */
-const struct flan_act *flan_void_find(const struct flan_duo *, uint32_t now);
-bool flan_toss_voids(const struct flan_sync *);
 bool flan_acts_live(const struct flan_duo *, uint32_t now);
-/* The oldest act not over, begun or not, leaving the Void aside. */
+/* The oldest act not over, begun or not. */
 const struct flan_act *flan_act_next(const struct flan_duo *, uint32_t now);
 void flan_acts_clear(struct flan_duo *);
 struct flan_pet_place {
@@ -149,6 +145,13 @@ static inline void flan_sync_unpack(struct flan_wire w, struct flan_sync *m, str
     }
     *m = (struct flan_sync){.ms = w.param1, .hand = {(uint16_t)(w.param2 & 1023), (uint16_t)(w.param2 >> 10 & 1023)},
         .toss = (uint8_t)(w.param2 >> 26 & 7), .life = flan_life_flags(l, hold, w.param2 >> 29 & 1)};
+}
+/* How long the left half waits before it throws the next surprise by itself, while the keyboard is in
+ * use: 40 to 100 s after it wakes, then 70 to 170 s after the last one, thrown or keyed. The browser
+ * preview keeps the same rule (live/ported.js). */
+static inline uint32_t flan_toss_gap(uint32_t seed, bool first) {
+    seed ^= seed >> 16; seed *= 0x7feb352du; seed ^= seed >> 15; seed *= 0x846ca68bu; seed ^= seed >> 16;
+    return first ? 40000u + seed % 60000u : 70000u + seed % 100000u;
 }
 /* When the next message is due: at once for a toss, a few times a second while the
  * hands type, and every few seconds otherwise so the right half keeps the clock. */

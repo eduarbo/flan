@@ -33,7 +33,29 @@ static const uint8_t side_lion[184]={0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,96,0,0,0,0,8,
 static const uint8_t side_crab[24]={0,0,0,0,0,0,1,252,0,0,0,0,192,29,41,89,76,127,195,254,31,241,85,64};
 static const uint8_t side_star[18]={0,0,2,0,3,224,224,80,0,8,6,7,31,247,241,240,248,198};
 static const uint8_t side_urchin[16]={0,0,0,0,2,32,0,0,146,42,79,191,247,255,252,248};
-enum { SIDE_TAIL, SIDE_FOOT1, SIDE_FOOT2, SIDE_BODY, SIDE_HEAD, SIDE_SLEEP, SIDE_HAPPY, SIDE_CHEW1, SIDE_CHEW2, SIDE_STONE, SIDE_SHELL, SIDE_HOLD, SIDE_REST, SIDE_EAT, SIDE_LAP, SIDE_CUDDLE, SIDE_MEAL1, SIDE_MEAL2, SIDE_MEAL3, SIDE_CHEEK1, SIDE_CHEEK2, SIDE_PUPNAP, SIDE_PUPWAKE, SIDE_PUPSWIM1, SIDE_PUPSWIM2, SIDE_SWIM1, SIDE_SWIM2, SIDE_GULL, SIDE_GULLUP, SIDE_GULLDOWN, SIDE_LION, SIDE_CRAB, SIDE_STAR, SIDE_URCHIN };
+static const uint8_t side_cover[76]={0,0,0,10,130,160,31,7,192,62,15,128,56,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,65,80,31,199,240,63,143,224,127,31,192,124,31,0,192,6,1,128,12,3,0,24,6,0,48,12,0,96,24,0,192,48,1,128,224,3,128};
+static const uint8_t side_rub[44]={0,0,0,0,0,0,0,0,0,0,0,10,128,0,0,0,0,0,0,7,192,0,0,0,60,0,7,224,0,127,3,255,224,63,254,1,255,128,3,248,0,7,192,0};
+static const uint8_t side_spiny[30]={0,0,0,0,0,21,1,84,5,64,0,0,0,0,0,73,33,85,39,242,255,239,255,191,250,127,37,84,73,32};
+static const uint8_t side_claw[30]={0,2,0,128,0,0,0,0,15,224,0,0,0,0,0,192,31,1,216,12,85,67,254,63,250,255,165,84,80,80};
+static const uint8_t side_spinymeal1[26]={0,0,0,15,224,170,131,248,0,0,0,0,0,85,69,253,31,241,255,199,252,31,193,85,0,0};
+static const uint8_t side_spinymeal2[24]={0,0,0,31,240,85,0,0,0,0,0,0,170,163,254,63,248,255,131,248,42,128,0,0};
+static const uint8_t side_spinymeal3[20]={0,0,0,0,0,127,0,0,0,0,0,1,84,31,240,255,131,248,0,0};
+static const uint8_t side_clawmeal1[26]={0,2,0,128,0,0,1,252,0,0,0,0,0,96,55,1,213,84,127,199,255,95,244,162,128,0};
+static const uint8_t side_clawmeal2[24]={0,0,0,0,0,63,128,0,0,0,0,0,0,2,160,15,248,255,227,254,40,0,0,0};
+static const uint8_t side_clawmeal3[20]={0,0,0,7,192,0,0,0,0,0,0,1,252,31,240,127,0,0,0,0};
+static const uint8_t side_seal[28]={0,0,0,0,2,0,0,0,0,36,68,0,0,0,56,0,31,0,15,228,11,255,255,127,255,143,255,128};
+static const uint8_t side_sealup[32]={0,0,0,0,4,0,0,0,0,0,0,2,34,0,0,0,96,0,124,0,63,128,29,224,14,63,255,15,255,193,255,192};
+static const uint8_t side_shag[14]={0,128,0,0,0,0,0,103,136,99,156,231,17,128};
+static const uint8_t side_shagwing[36]={0,0,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,112,32,131,134,62,123,187,216,255,128,96,3,0,16,1,128};
+static const uint8_t side_pelsit[56]={0,0,0,0,0,0,0,0,0,0,0,0,128,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,6,0,3,0,3,128,1,192,1,224,0,248,0,48,0,24,7,248,15,255,143,255,239,255,128};
+static const uint8_t side_rock[46]={0,0,0,0,0,0,1,0,0,0,0,64,64,16,0,0,0,0,16,0,0,0,0,1,255,0,31,255,128,127,255,193,255,255,231,255,255,207,255,255,191,255,255,255,255,255};
+static const uint8_t side_ledge[20]={0,0,0,0,0,64,0,0,0,0,7,248,7,255,225,255,254,127,255,240};
+static const uint8_t side_husk[8]={0,136,224,0,131,141,241,192};
+static const uint8_t side_test[8]={0,80,1,64,56,251,251,224};
+static const uint8_t side_carapace[8]={0,0,0,0,130,251,253,80};
+static const uint8_t side_frond[74]={0,7,189,0,0,7,128,7,64,1,128,0,1,192,48,15,254,0,204,15,128,15,129,131,128,0,3,128,224,0,0,3,152,0,0,0,3,0,7,255,0,0,7,255,255,192,1,255,255,255,192,127,255,255,255,207,255,128,15,255,255,128,0,3,255,224,0,0,3,248,0,0,0,3};
+enum { SIDE_TAIL, SIDE_FOOT1, SIDE_FOOT2, SIDE_BODY, SIDE_HEAD, SIDE_SLEEP, SIDE_HAPPY, SIDE_CHEW1, SIDE_CHEW2, SIDE_STONE, SIDE_SHELL, SIDE_HOLD, SIDE_REST, SIDE_EAT, SIDE_LAP, SIDE_CUDDLE, SIDE_MEAL1, SIDE_MEAL2, SIDE_MEAL3, SIDE_CHEEK1, SIDE_CHEEK2, SIDE_PUPNAP, SIDE_PUPWAKE, SIDE_PUPSWIM1, SIDE_PUPSWIM2, SIDE_SWIM1, SIDE_SWIM2, SIDE_GULL, SIDE_GULLUP, SIDE_GULLDOWN, SIDE_LION, SIDE_CRAB, SIDE_STAR, SIDE_URCHIN, SIDE_COVER, SIDE_RUB, SIDE_SPINY, SIDE_CLAW, SIDE_SPINYMEAL1, SIDE_SPINYMEAL2, SIDE_SPINYMEAL3, SIDE_CLAWMEAL1, SIDE_CLAWMEAL2, SIDE_CLAWMEAL3, SIDE_SEAL, SIDE_SEALUP, SIDE_SHAG, SIDE_SHAGWING, SIDE_PELSIT, SIDE_ROCK, SIDE_LEDGE, SIDE_HUSK, SIDE_TEST, SIDE_CARAPACE, SIDE_FROND };
+#include "packed/side-poses.h"
 static const struct side_part { uint8_t w,h,x,y; const uint8_t *a; } side_parts[]={
 {14,6,2,22,side_tail},
 {17,17,2,8,side_foot1},
@@ -69,4 +91,25 @@ static const struct side_part { uint8_t w,h,x,y; const uint8_t *a; } side_parts[
 {13,7,0,0,side_crab},
 {9,8,0,0,side_star},
 {9,7,0,0,side_urchin},
+{23,13,38,6,side_cover},
+{22,8,24,15,side_rub},
+{13,9,27,4,side_spiny},
+{13,9,27,4,side_claw},
+{13,8,27,14,side_spinymeal1},
+{13,7,27,15,side_spinymeal2},
+{13,6,27,16,side_spinymeal3},
+{13,8,27,14,side_clawmeal1},
+{13,7,27,15,side_clawmeal2},
+{13,6,27,16,side_clawmeal3},
+{18,6,0,0,side_seal},
+{18,7,0,0,side_sealup},
+{5,10,0,0,side_shag},
+{13,11,0,0,side_shagwing},
+{17,13,0,0,side_pelsit},
+{23,8,0,0,side_rock},
+{19,4,0,0,side_ledge},
+{7,4,0,0,side_husk},
+{7,4,0,0,side_test},
+{7,4,0,0,side_carapace},
+{37,8,11,18,side_frond},
 };

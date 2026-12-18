@@ -146,7 +146,7 @@ void flan_world_hear(struct flan_world *w, const struct flan_sync *m, const uint
     else if (!(m->life & FLAN_LIFE_HOLD) && w->toss != m->toss + 1) {
         w->toss = (uint8_t)(m->toss + 1);
         uint32_t hash = m->ms * 2654435761u;
-        if (!flan_toss_voids(m)) turn.pattern = (uint8_t)(0x80u | (hash >> 27) << 2 | (m->toss & 3u));
+        turn.pattern = (uint8_t)(0x80u | (hash >> 27) << 2 | (m->toss & 3u));
     }
     /* One that arrived after its tick takes effect at the next: the halves differ until a copy. */
     if (w->timed && !w->alone && (int32_t)(turn.tick - w->tick) <= 0) turn.tick = w->tick + 1;

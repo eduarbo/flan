@@ -340,12 +340,13 @@ static void camera(void){
     struct flan_input s={.battery=75,.design=FLAN_ALLEY_MX,.wpm=55,.active=1};
     flan_display_step(&d,&s,0);
     unsigned first=flan_panorama_time(&d.scene.art.panorama,44,d.phase_ms);
+    /* Both halves choose the street by the 4 s they enter in: a later visit finds another one. */
     s.design=FLAN_ALLEY;flan_display_step(&d,&s,325);
-    s.design=FLAN_ALLEY_MX;flan_display_step(&d,&s,800);
+    s.design=FLAN_ALLEY_MX;flan_display_step(&d,&s,4900);
     assert(first!=flan_panorama_time(&d.scene.art.panorama,44,d.phase_ms));
-    flan_display_step(&d,&s,1600);
+    flan_display_step(&d,&s,5700);
     unsigned at=flan_panorama_time(&d.scene.art.panorama,44,d.phase_ms);
-    s.shared=2;flan_display_step(&d,&s,1600);
+    s.shared=2;flan_display_step(&d,&s,5700);
     assert(at==flan_panorama_time(&d.scene.art.panorama,44,d.phase_ms));
     struct flan_panorama p={0};
     assert(flan_panorama_input(&p,44,0,88,true));
@@ -636,6 +637,8 @@ static void turns(void){
  unsigned checked=0;
  uint8_t p[1360];
  struct flan_panorama ctx={.pixels=p,.art_bottom=160};
+ /* The fauna is drawn here without its scene, which puts the forest's art in RAM. */
+ flan_art_need(FLAN_ART_FOREST);
  for(unsigned cycle=0;cycle<4;cycle++){
   unsigned kind=forest_kind(cycle);
   if(kind>1)continue;

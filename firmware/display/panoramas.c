@@ -32,7 +32,7 @@ static const struct flan_act *act(const struct flan_panorama *ctx,unsigned kind,
  const struct flan_act *a=flan_act_find(ctx->acts,kind,ctx->wall);
  *age=a?flan_act_age(a,ctx->wall):-1;return a;
 }
-#define EACH_ACT(ctx,k,a,t) for(int i_=0,t;i_<FLAN_ACTS;++i_)for(const struct flan_act *a=(ctx)->acts?&(ctx)->acts->acts[i_]:NULL;a;a=NULL)if(!a->hollow&&a->kind==(k)&&(t=flan_act_age(a,(ctx)->wall))>=0)
+#define EACH_ACT(ctx,k,a,t) for(int i_=0,t;i_<FLAN_ACTS;++i_)for(const struct flan_act *a=(ctx)->acts?&(ctx)->acts->acts[i_]:NULL;a;a=NULL)if(a->kind==(k)&&(t=flan_act_age(a,(ctx)->wall))>=0)
 /* 0..256 eased across [from, from+span) of an act. */
 static int eased(int t,int from,int span){return fd_smooth(fd_clamp((t-from)*256/span,0,256));}
 static int linear(int t,int from,int span){return fd_clamp((t-from)*256/span,0,256);}

@@ -250,8 +250,189 @@ static void cat(uint8_t *p, int x, int base, uint32_t t, uint32_t now, int ink) 
 static const uint8_t stars[][2] = {{4, 62}, {12, 58}, {31, 59}, {44, 64}, {57, 60}, {63, 72}, {40, 80}, {52, 84}, {8, 80},
     {71, 33}, {76, 38}, {82, 35}, {90, 52}, {95, 70}, {129, 72}, {133, 34}, {124, 41}, {73, 64}, {85, 84}, {132, 86}};
 
+/* The giants stand behind the far skyline with their feet on the horizon, so its blocks hide them
+ * below their roofs and the train passes in front of their shins. A figure is drawn facing right with
+ * its hips at column HIP; dir -1 mirrors it about the hips, so a giant turns where it stands. `tone` is
+ * the body's (act_tone: 0 black, 16 white); its rim and painted cells take the opposite. The reptile's
+ * paper cells left of GLOW_X are the plates on its back, body coloured until they light from row `lit`
+ * down; its double is plated in bands. The others are drawn about their centre, and the moth and the
+ * dragon, seen from the front, are one half drawn twice. */
+#define HIP 40
+#define GLOW_X 47
+#define FEET 55         /* the box's top row when the feet stand on the horizon, row 120 */
+struct fig { uint8_t *p; int x, y, dir, pass, tone, lit, mech, wide; };
+static const struct part { const uint32_t *art; uint8_t w, h, x, y; } parts[] = {
+    {act_rex_back[0], 31, 40, 0, 16}, {act_rex_front[0], 32, 41, 31, 1}, {act_rex_jaw[0], 17, 11, 42, 3},
+    {act_rex_leg[0], 25, 32, 29, 34}, {act_rex_leg[1], 25, 32, 29, 34},
+    {act_jet[0], 11, 5, HIP - 5, 0},
+    {act_tank[0], 7, 5, HIP - 3, 0}, {act_maser[0], 7, 5, HIP - 3, 0},
+    {act_moth[0], 29, 26, HIP, 0}, {act_hydra[0], 32, 46, HIP, 0},
+    {act_ape[0], 14, 16, HIP - 7, 0}, {act_ape[1], 14, 16, HIP - 7, 0},
+    {act_ape[2], 14, 16, HIP - 7, 0}, {act_biplane[0], 11, 5, HIP - 5, 0},
+};
+enum { BACK, FRONT, JAW, LEG, LIFTED, JET, TANK, MASER, MOTH, HYDRA, APE, CLIMB = APE + 2, BIPLANE };
+static void piece(const struct fig *f, const struct part *k, int dx, int sway) {
+    int rim = f->tone < 8, w = k->w, h = k->h;
+    for (int j = 0; j < h; ++j) for (int i = 0; i < w; ++i) {
+        if (!(k->art[h + j] >> (31 - i) & 1)) continue;
+        int col = k->x + dx + i, X = f->x + f->dir * (col - HIP), Y = f->y + k->y + j + sway * (31 - col) * (31 - col) / 961;
+        if (!f->pass) { int e = 1 + f->wide; fd_rect(f->p, X - e, Y, 2 * e + 1, 1, rim); fd_rect(f->p, X, Y - e, 1, 2 * e + 1, rim); continue; }
+        int body = k->art[j] >> (31 - i) & 1 ? !(f->mech && (k->y + j) % 6 == 4) : col < GLOW_X && Y < f->lit;
+        fd_pixel(f->p, X, Y, body ? act_tone(X, Y, f->tone) : rim);
+    }
+}
+/* A figure about its centre: `twin` draws its other half, mirrored, its outer columns bent down by
+ * `twin` - 10 to beat its wings. The moth and the dragon keep a wider rim, so they stay whole over the sun. */
+static void craft(uint8_t *p, int k, int x, int y, int dir, int tone, int twin) {
+    struct fig c = {p, x, y, dir, 0, tone, -1, 0, k == MOTH || k == HYDRA};
+    for (; c.pass < 2; ++c.pass) for (int h = 0; h <= !!twin; ++h) { c.dir = h ? -dir : dir; piece(&c, &parts[k], 0, twin ? twin - 10 : 0); }
+}
+/* The reptile (or its double), `walked` px since it set out: a stride is 24, and a foot stays where
+ * it landed while the body passes over it. The near leg's rim parts it from the far leg and the tail. */
+static void giant(struct fig *f, int walked, int mouth) {
+    int c = walked % 24, near = c < 12 ? 6 - c : c - 18, far = c < 12 ? c - 6 : 18 - c;
+    int ln = c > 14 && c < 22, lf = c > 2 && c < 10, sway = fd_sin(walked * 32 / 3) / 128;
+    f->y -= ln | lf;
+    for (f->pass = 0; f->pass < 2; ++f->pass) {
+        piece(f, &parts[BACK], 0, sway);
+        piece(f, &parts[LEG + lf], far, 0);
+        if (f->pass) { f->pass = 0; piece(f, &parts[LEG + ln], near, 0); f->pass = 1; }
+        piece(f, &parts[LEG + ln], near, 0);
+        piece(f, &parts[FRONT], 0, 0);
+        if (mouth) piece(f, &parts[JAW], 0, 0);
+    }
+}
+/* A flash where something lands: light with a dark ring, thinning as it fades. */
+static void burst(uint8_t *p, int x, int y, int age) {
+    if (age < 0 || age > 700) return;
+    int r = 2 + age / 140;
+    for (int j = -r - 1; j <= r + 1; ++j) for (int i = -r - 1; i <= r + 1; ++i) {
+        int d = i * i + j * j;
+        if (d <= r * r) { if (act_tone(x + i, y + j, 16 - age / 44)) fd_pixel(p, x + i, y + j, 1); }
+        else if (d <= (r + 1) * (r + 1) && age < 400) fd_pixel(p, x + i, y + j, 0);
+    }
+}
+/* Something thrown from (x0, y0) to (x1, y1), `u` of 256 of the way: a light point with a dark edge.
+ * A beam is the same, held the whole way, pulses running out along it; `zig` makes it lightning. */
+static void shot(uint8_t *p, int x0, int y0, int x1, int y1, int u, int beam, int zig) {
+    int n = act_distance(x1 - x0, y1 - y0) + 1;
+    /* the dark edge first all along, so a steep beam keeps its light */
+    for (int light = 0; light < 2; ++light) for (int k = beam ? 0 : n * u / 256; k <= n * u / 256; ++k) {
+        int z = zig ? (int)(hash((unsigned)(k / 4 * 7 + beam / 70 + zig)) % 5) - 2 : 0, x = x0 + (x1 - x0) * k / n + z, y = y0 + (y1 - y0) * k / n + z;
+        int r = (beam && !zig ? 1 + (((k - beam / 16) & 15) < 3) : 0) + !light;
+        fd_rect(p, x, y - r, 1, 2 * r + 1, light);
+    }
+}
+/* A searchlight behind the roofs at bx: a thin cone of dithered light through (tx, ty), ending
+ * there when `stop`. */
+static void ray(uint8_t *p, int bx, int tx, int ty, int level, int stop) {
+    for (int y = FLAN_HEADER_ROWS; y < 116; ++y) {
+        int u = (116 - y) * 256 / (116 - ty), cx = bx + (tx - bx) * u / 256, half = u / 120;
+        if (u <= stop) for (int x = cx - half; x <= cx + half; ++x) if (act_tone(x, y, level)) fd_pixel(p, x, y, 1);
+    }
+}
+/* Something shot down, `age` ms ago at (x, y): it flares, drifts on along `dir` and falls behind the
+ * roofs trailing smoke. */
+static void wreck(uint8_t *p, int x, int y, int age, int dir, int night) {
+    int fx = x + age / 45 * dir, fy = y + age * age / 28000;
+    burst(p, fx, fy, age);
+    for (int k = 1; k < 8; ++k) if (act_tone(k, age / 60, 12 - k)) fd_rect(p, fx - k * 2 * dir, fy - k * (fy - y) / 8 - 1, 2, 2, !night);
+}
+/* The giants' acts: the reptile walks in behind the skyline and is answered. In its visit (kind 2)
+ * the city answers: by day two tanks drive up the avenue and fire and a jet strikes; by night
+ * searchlights find it and a beam truck fires. In the duel (kind 3) a rival meets it from the other
+ * side: its double built by the city, the moth or the three-headed dragon. Hit, it flinches; its
+ * plates light from the tail up and its breath answers; it roars, turns and goes back the way it came. When the tower is in view a visit can be the ape's instead: it climbs
+ * the tower behind it, biplanes come round and it swats one before climbing down. Everything is placed
+ * for a giant entering from the left and mirrored when it comes from the right. `ground` draws the
+ * avenue's part after the skyline (`off` places the world, `sky` the stage). */
+static void clash(uint8_t *p, const struct flan_act *a, int t, int off, int sky, int width, int night, int ground) {
+    int dir = a->seed & 1 ? -1 : 1, base = dir > 0 ? -sky : width - sky, len = a->length, leave = len - 3600, pair = width > 68;
+    int rival = a->kind == 3 ? (a->seed >> 1) % 3 : -1;
+    #define SX(v) (base + dir * (v))
+    if (rival < 0 && !(a->seed & 6) && (pair || !off)) {
+        /* the ape: up the far side of the tower to the spire, and back down */
+        if (ground) return;
+        int top = 54 + 46 * (256 - act_eased(t, 0, 4200) + act_eased(t, 8800, 3200)) / 256, up = t > 4200 && t < 8800;
+        int far = (width + 30) * (256 - act_eased(t, 1000, 2600) + act_eased(t, 9000, 2600)) / 256;
+        for (int k = 0; k < 3; ++k) {
+            /* biplanes come round the spire from far off; the first is swatted down */
+            int dive = !k && t > 6000, ang = dive ? 64 : t / 10 + k * 85, r = dive ? 8 + (6800 - t) / 40 : (pair ? 26 : 18) + 8 * k + far;
+            if (!k && t > 6800) { if (t < 8800) wreck(p, 37 - sky, 46, t - 6800, 1, night); }
+            else if (far < width + 30) craft(p, BIPLANE, 29 - sky + fd_sin(ang) * r / 256, 46 + 5 * k, (ang + 64) & 128 ? -1 : 1, 0, 0);
+        }
+        int swat = t > 6500 && t < 7100, beat = (t > 4200 && t < 5200) || (t > 7500 && t < 8600);
+        craft(p, up && beat ? APE + (t / 110 & 1) : CLIMB, 31 - sky, top, up ? 1 - 2 * swat : (t / 300 & 1) * 2 - 1, 0, 0);
+        return;
+    }
+    int stand = rival >= 0 ? (pair ? 36 : 12) : pair ? 62 : off ? 34 : 51, away = -44;
+    int x = t < 4000 ? -24 + (stand + 24) * t / 4000 : t < leave ? stand : stand + (away - stand) * (t - leave) / (len - leave);
+    /* the hits: the tanks' shells or the truck's beam, then the jet's two missiles; a rival strikes four times */
+    static const int16_t hits[] = {4800, 5100, 5400, 5700, 6100, 6250};
+    int last = rival < 0 ? 6 : 4, hurt = 9999;
+    for (int k = 0; k < last; ++k) if (t >= hits[k] && t - hits[k] < hurt) hurt = t - hits[k];
+    int hx = x - (hurt < 200), cx = hx + 10, mx = hx + 18, home = pair ? 100 : 58;
+    /* where the breath goes: a jet coming in, or the rival */
+    int out = act_eased(t, 8000, 2200), come = act_eased(t, 1000, 3000);
+    int rx = home + (width + 40 - home) * (256 - come + out) / 256, ry = 34 - 44 * out / 256 + fd_sin(t / 6) / 100;
+    int jx = rival < 0 ? width + 12 + (mx + 36 - width - 12) * (t - 7300) / 500 : rx, jy = rival < 0 ? 50 : ry + 12;
+    if (ground) {
+        if (rival >= 0) return;
+        /* two tanks by day, the beam truck by night, up the avenue from behind us and back */
+        int in = act_eased(t, 2200, 2000) - act_eased(t, len - 2400, 2000);
+        for (int k = 0; k < 2 - night; ++k) {
+            int y = 163 - 29 * in / 256 + 3 * k, vx = (night ? 84 : 61 + 22 * k) - off;
+            craft(p, TANK + night, vx, y, 1, 0, 0);
+            for (int s = k; s < 4; s += 2 - night) {
+                int u = t - hits[s] + 300;
+                if (u >= 0 && u <= 300) { burst(p, vx, y - 2, u * 2); shot(p, vx, y - 1, SX(cx), 74, night ? 256 : u * 256 / 300, night * t, night); }
+            }
+        }
+        return;
+    }
+    if (night && rival < 0) {
+        /* searchlights sweep, find it and stay on it; its body hides where they end */
+        static const int8_t from[] = {-46, 52, 78};
+        int level = 8 * act_held(t, 800, len, 900) / 256, lock = act_eased(t, 3000, 1200);
+        for (int k = 0; k < 3; ++k) {
+            int b = stand + from[k], tx = b + fd_sin(t / 9 + k * 85) * 24 / 256;
+            ray(p, SX(b), SX(tx + (hx + 11 + k * 2 - tx) * lock / 256), 44 + (28 + k * 2) * lock / 256, level, 800 - lock * 2);
+        }
+    }
+    struct fig f = {p, SX(hx), FEET, t < leave ? dir : -dir, 0, 0,
+                    t < 6400 ? 999 : t < 7500 ? 122 - (t - 6400) * 72 / 1100 : t < 8000 ? 50 : 50 + (t - 8000) / 8, 0};
+    giant(&f, t < leave ? x + 24 : 2 * stand + 24 - x, (t > 4000 && t < 4600) || hurt < 300 || (t > 7500 && t < 9000));
+    if (night && rival < 0) for (int j = -3; j <= 3; ++j) for (int i = -3; i <= 3; ++i) if (i * i + j * j < 10 && act_tone(i, j, 7)) fd_pixel(p, SX(hx + 12 + i), 74 + j, 1);
+    for (int k = 0; k < last; ++k) burst(p, SX(cx + (k & 1) * 3), 68 + k % 3 * 5, t - hits[k]);
+    if (rival >= 0) {
+        /* the rival comes in, strikes, takes the breath and leaves */
+        int rd = -dir, at = SX(rx), tone = night * 16;
+        if (rival == 0) {
+            /* the double walks in from the far side, plated in bands, fires from its eyes and walks off beaten */
+            struct fig m = {p, at, FEET, t < 8000 ? rd : dir, 0, 16, -1, 1};
+            giant(&m, rx, t > 4200 && t < 4800);
+            for (int k = 0; k < 4; ++k) if (t > hits[k] - 300 && t < hits[k] + 150) shot(p, at - rd * 14, FEET + 6, SX(cx), 74, 256, t, 0);
+            jx = rx - 10; jy = 74;
+        } else {
+            /* the moth beats its wings and its scales drift onto the reptile; the dragon's three heads spit lightning */
+            craft(p, MOTH + rival - 1, at, ry, 1, tone, rival == 1 ? 12 + fd_sin(t / 2) * 4 / 256 : 10 + fd_sin(t / 3) * 3 / 256);
+            for (int k = 0; k < 4; ++k) for (int h = -1; h <= 1; ++h) {
+                int u = t - hits[k] + 400;
+                if (u >= 0 && u < 520) shot(p, at + h * 13, ry + (rival == 1 ? 12 + h * h * 4 : 3 + h * h * 4), SX(cx) + h, 74 + h, rival == 1 ? u * 256 / 400 : 256, rival == 1 ? 0 : t, rival == 2 ? 2 + h : 0);
+            }
+        }
+    } else {
+        /* a jet strikes with two missiles and climbs away over it, comes round and meets the breath */
+        int u = t - 5400, x1 = u < 1400 ? width + 12 - (width + 24) * u / 1400 : jx, y1 = u < 1400 ? 48 + fd_sin(u * 128 / 1400) / 32 : 48;
+        if (u > 0 && t < 7800 && (u < 1400 || t > 7300)) craft(p, JET, SX(x1), y1, -dir, 0, 0);
+        for (int m = 0; m < 2; ++m) { int v = u - 250 - m * 150; if (v > 0 && v < 450) shot(p, SX(x1 - 6), y1 + 3, SX(cx), 68 + m * 5, v * 4 / 7, 0, 0); }
+        if (t > 7800) { jx = mx + 36; if (t < 9400) wreck(p, SX(jx), 50, t - 7800, dir, night); }
+    }
+    if (t > 7550 && t < 8150) { shot(p, SX(mx), FEET + 9, SX(jx), jy, 256, t, 0); burst(p, SX(jx), jy, t % 280); }
+    #undef SX
+}
 /* What the toss key sets off over the roofs; the skyline is drawn in front of all of it. */
-static __attribute__((noinline)) void city_sky_acts(uint8_t *p, const struct flan_input *s, const struct flan_duo *duo, uint32_t now, int off, int width) {
+static __attribute__((noinline)) void city_sky_acts(uint8_t *p, const struct flan_input *s, const struct flan_duo *duo, uint32_t now, int off, int width, int world) {
     const struct flan_act *a;
     int ink = s->dark, night = s->dark, sky = FLAN_HEADER_ROWS, t = act_age(duo, 0, now, &a);
     if (t >= 0 && night) {
@@ -299,8 +480,8 @@ static __attribute__((noinline)) void city_sky_acts(uint8_t *p, const struct fla
                 if ((int)h < chance * q / 256 && ((now / 300 + h) % 13)) fd_pixel(p, x, y, ink);
             }
         } else {
-            /* A summer shower, and the bow it leaves. */
-            int rain = act_held(t, 700, 4300, 900), bow = act_held(t - 3300, 1100, a->length - 3300, 1100);
+            /* A summer shower (it falls over the whole scene, drawn last) and the bow it leaves. */
+            int bow = act_held(t - 3300, 1100, a->length - 3300, 1100);
             if (bow > 0) for (int y = sky; y < 112; ++y) for (int x = 0; x < 68; ++x) {
                 static const uint8_t bands[] = {12, 3, 8, 3, 12};
                 int dx = (x + off - width / 2) * (width > 68 ? 1 : 2), dy = 114 - y, d = dx * dx + dy * dy, band = 0, r = width > 68 ? 54 : 58;
@@ -308,41 +489,9 @@ static __attribute__((noinline)) void city_sky_acts(uint8_t *p, const struct fla
                 while (band < 5 && d >= (r + 3 * band + 3) * (r + 3 * band + 3)) ++band;
                 if (band < 5) fd_pixel(p, x, y, act_tone(x, y, bands[band]) ? ink : !ink);
             }
-            for (int k = 0; k < 64; ++k) {
-                if ((k * 103 & 255) >= rain) continue;
-                int fall = (t / 4 + k * 47) % 96, x = (int)((unsigned)(k * 61 + 7) % (unsigned)(width + 12)) - fall / 6 - off, y = sky + fall;
-                fd_stroke(p, x, y, x - 1, y + 4, ink);
-            }
         }
     }
-    if ((t = act_age(duo, 2, now, &a)) >= 0) {
-        /* Something as tall as the towers strolls behind them, stops and clears its throat. */
-        int dir = a->seed & 1 ? -1 : 1, stop = width > 68 ? 34 : 22, third = 3000;
-        int u = t < third ? t : t < third + 2500 ? third : t - 2500;
-        int step = 520, n = u / step, into = act_eased(u % step, 0, 330);
-        int strides = third / step + 1, x = -36 + (stop + 36) * (n * 256 + into) / (strides * 256);
-        if (u > third) x = stop + (width + 40 - stop) * (u - third) / (a->length - 2500 - third);
-        int sink = u % step < 330 || t < 0 ? 0 : 2, roar = t - third - 500;
-        bool open = roar > -200 && roar < 1500;
-        int top = 46 + sink, px = (dir > 0 ? x : width - x) - off;
-        act_sprite(p, KAIJU(open ? 0 : 1), px, top, dir, 2, 2, ink);
-        fd_rect(p, px - 30, top + 50, 50, 24, ink);
-        if (roar > -200 && roar < 0) for (int k = 0; k < 6; ++k) {
-            /* gathering */
-            int ang = k * 43 + roar;
-            fd_pixel(p, px + dir * (24 + fd_sin(ang + 64) * 9 / 256), top + 10 + fd_sin(ang) * 9 / 256, ink);
-        }
-        if (roar >= 0 && roar < 1400) {
-            int reach = width * act_linear(roar, 0, 260) / 256, thick = roar > 1150 ? (1400 - roar) / 84 : 3 + (roar / 60 & 1);
-            for (int d = 20; d < reach + 20; ++d) {
-                int X = px + dir * d, Y = top + 10 - d * (roar - 300) / 5200;
-                if (X < 0 || X >= 68) continue;
-                fd_rect(p, X, Y - thick - 2, 1, 2 * thick + 5, !ink);
-                fd_rect(p, X, Y - thick, 1, 2 * thick + 1, ink);
-                if (thick > 2 && (d + roar / 8) % 9 < 5) fd_pixel(p, X, Y, !ink);
-            }
-        }
-    }
+    for (int k = 2; k < 4; ++k) if ((t = act_age(duo, k, now, &a)) >= 0) clash(p, a, t, world, off, width, night, 0);
 }
 
 void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32_t age, const struct flan_duo *duo, const struct flan_motion *motion, int bottom, uint32_t shared) {
@@ -423,7 +572,7 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
         }
     }
     if(!flan_acts_live(duo,shared))visitor(p,t,sky_off,width,ink,FLAN_HEADER_ROWS);
-    city_sky_acts(p,s,duo,shared,sky_off,width);
+    city_sky_acts(p,s,duo,shared,sky_off,width,off);
     /* the far skyline, and its windows: at night the more lit the more the hands type */
     skyline(p, far_blocks, sizeof(far_blocks) / sizeof(far_blocks[0]), off, bottom, ink, tops);
     windows(p, tops, off, bottom, 7, 6, 0x36, 0x0c, 3, night, 40 + e / 2, now, ink, fault, fault_ms);
@@ -462,6 +611,11 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
         int y=124+j*j, x=72-(y-120)/8;
         fd_rect(p,x-off,y,1+j/4,1+j/3,ink);
     }
+    {
+        const struct flan_act *a;
+        int age = act_age(duo, 2, shared, &a);
+        if (age >= 0) clash(p, a, age, off, sky_off, width, night, 1);
+    }
     skyline(p, near_blocks, sizeof(near_blocks)/sizeof(*near_blocks), off,bottom,ink,tops);
     windows(p,tops,off,bottom,6,7,0x36,0x0c,3,night,100+e/2,now,ink,fault,fault_ms);
     /* Foreground cornices and railings frame the panorama without covering the central view. */
@@ -469,5 +623,14 @@ void flan_city_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32
     for(int x=118;x<136;x+=4)fd_stroke(p,x-off,91,x-off,96,ink);
     fd_rect(p,121-off,83,10,9,!ink);fd_box(p,121-off,83,10,9,ink);fd_stroke(p,122-off,82,130-off,82,ink);fd_stroke(p,123-off,92,123-off,96,ink);fd_stroke(p,129-off,92,129-off,96,ink);
     cat(p,CAT_X-off,126,t,now,ink);
+    if (!night && fault_ms >= 0) {
+        /* The shower falls in front of the blocks as well as behind them, down to the street. */
+        int rain = act_held(fault_ms, 700, 4300, 900);
+        for (int k = 0; k < 64; ++k) {
+            if ((k * 103 & 255) >= rain) continue;
+            int fall = (fault_ms / 4 + k * 47) % 132, x = (int)((unsigned)(k * 61 + 7) % (unsigned)(width + 12)) - fall / 6 - sky_off, y = sky + fall;
+            fd_stroke(p, x, y, x - 1, y + 4, ink);
+        }
+    }
 
 }

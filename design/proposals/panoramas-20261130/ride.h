@@ -140,6 +140,44 @@ static void ride_melt(struct flan_panorama *ctx){
   }
  }
 }
+/* The field fills with still water from the road up to the town, and the sky and the town hang in
+ * it upside down, rippling; then it drains back into the furrows. Rows only read their own column,
+ * so the two halves agree at the seam. */
+static int ride_flood(const struct flan_panorama *ctx,int *age){
+ int t;act(ctx,3,&t);*age=t;if(t<0)return 0;
+ return eased(t,0,1800)-eased(t,6200,1800);
+}
+static void ride_mirror(struct ride *r,int ground,int flood,int age){
+ struct flan_panorama *ctx=r->ctx;
+ /* Halfway the water shows the other side of the day: a front of negative sweeps across it. */
+ int other=(eased(age,2200,1600)-eased(age,4800,1400))*(ctx->stage+40)/256;
+ for(int x=ctx->ox;x<ctx->ox+68;++x){
+  int shore=ride_road(r,x)-6,level=shore-(shore-ground)*flood/256;
+  for(int y=level;y<shore;++y){int d=y-ground;
+   /* Ripples grow towards us and travel; every few rows a bright crest breaks the image. */
+   int ripple=wave(d*14-(int)(r->wall/5u)+x*2,1+d/7),src=ground-1-d+wave(x*5+(int)(r->wall/9u)+d*9,d/6)+ripple;
+   int crest=mod(d*3+wave(x*3-(int)(r->wall/7u),4),11)==0&&((x+d)&1);
+   int flip=x+wave(d*11+(int)(r->wall/13u),6)<other-20;
+   dot(ctx,x,y,crest?!ctx->ink:panel_get(ctx,x,fd_clamp(src,28,ground-1))^flip);
+  }
+  if(level<shore)dot(ctx,x,level,ctx->ink);
+ }
+}
+/* Past a certain speed the sun, or the full moon, has a face: it watches the rider, blinks, smiles
+ * wider the faster he goes and gapes when he takes off. */
+static void ride_face(struct ride *r,int sun,int at,int lift){
+ /* Black on the bright disc in either theme. */
+ struct flan_panorama *ctx=r->ctx;int tone=ctx->ink?0:16;
+ int look=fd_clamp((at+11-r->sun_x)/12,-1,1),e=sun/3+1,ey=r->sun_y-sun/4;
+ bool blink=(r->wall/90u+7)%46<2;
+ for(int s=-1;s<=1;s+=2){int ex=r->sun_x+s*e+look;
+  if(blink)line(ctx,ex-1,ey,ex+1,ey,0);
+  else rect(ctx,ex,ey-1,1+(sun>12),2+(sun>12),0);
+ }
+ int my=r->sun_y+sun/3,mw=sun/3+r->q/90;
+ if(lift>40)oval(ctx,r->sun_x+look,my,1+lift/120,1+lift/90,tone);
+ else for(int i=-mw;i<=mw;++i)dot(ctx,r->sun_x+look+i,my-(i*i*2)/(mw*mw+1),0);
+}
 static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int speed,bool pair){
  if(!pair)ctx->ox=0;
  struct ride r={.ctx=ctx,.scroll=(int)(t/48u),.sun_x=pair?104:50,.sun_y=42,.wall=wall,
@@ -161,22 +199,31 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
   line(ctx,r.sun_x+wave(a+64,near),r.sun_y+wave(a,near),r.sun_x+wave(a+64,tip),r.sun_y+wave(a,tip),ink);
  }
  /* By night the crescent fills as it swells. */
- if(ink){oval(ctx,r.sun_x,r.sun_y,sun,sun,16);if(glow<230)oval(ctx,r.sun_x+3+glow/6,r.sun_y-2-glow/9,6+glow/13,6+glow/13,0);}
+ /* Fast enough, the moon fills by itself; that is when it has a face. */
+ int full=glow>q*2-180?glow:q*2-180;
+ if(ink){oval(ctx,r.sun_x,r.sun_y,sun,sun,16);if(full<230)oval(ctx,r.sun_x+3+full/6,r.sun_y-2-full/9,6+full/13,6+full/13,0);}
  else{oval(ctx,r.sun_x,r.sun_y,sun,sun,0);ring(ctx,r.sun_x,r.sun_y,sun,sun,ink);if(sun>9)ring(ctx,r.sun_x,r.sun_y,sun-2,sun-2,ink);}
+ int faced=q>90&&(!ink||full>=230);
  /* The town is solid and far away. It sways from its footing like weed in a
   * current, a wave of it passing from house to house. The tallest spire
   * reaches h=29+2, leaving y=56 clear below the rotating rays. */
  for(int h=0;h<32;++h)for(int x=x0;x<x1;++x){
   int lean=wave((int)(wall/9u)+h*5+x*2,q*h/1800),bob=wave((int)(wall/13u)+x*4,q/90);
-  int kind=ride_town(x+r.scroll/3+lean+17*4096,h+bob);
+  int wx=x+r.scroll/3+lean+17*4096,kind=ride_town(wx,h+bob);
   /* By day the town is ink with paper windows; at night it is dusk-grey with lit ones. */
-  if(kind)dot(ctx,x,ground-h,kind==2||(ink&&bayer[(ground-h)&3][x&3]<6));
+  int lit=kind==2;
+  /* Faster still, the windows are eyes: a pupil turned to the rider, and now and then a blink. */
+  if(lit&&q>150+(int)(noise((unsigned)(wx/17)+33u)%60)){int u=wx%17-8,hh=h+bob;
+   bool left=x>(pair?49:25),pupil=(left?u==-3||u==2:u==-2||u==3)&&ride_town(wx,hh-1)==2&&ride_town(wx,hh+1)==2;
+   if(pupil||(int)((wall/40u+(unsigned)(wx/17)*37u)%120u)<4)lit=0;}
+  if(kind)dot(ctx,x,ground-h,lit||(ink&&bayer[(ground-h)&3][x&3]<6));
  }
  rect(ctx,x0,ground,68,ctx->art_bottom-ground,!ink);
  /* Furrows of the field between town and road. */
  for(int k=0;k<6;++k)for(int x=x0;x<x1;++x){int wx=x+r.scroll/2;
   if(mod(wx+k*5,9)>1)dot(ctx,x,ground+3+k*5+wave(wx*4+(int)(wall/10u)+k*37,q*(k+1)/220),ink);
  }
+ int deluge,flood=ride_flood(ctx,&deluge);if(flood)ride_mirror(&r,ground,flood,deluge);
  ride_mushrooms(&r);
  for(int x=x0;x<x1;++x){int y=ride_road(&r,x),wx=x+r.scroll;
   for(int yy=y-5;yy<y+8;++yy)dot(ctx,x,yy,!ink);
@@ -188,6 +235,7 @@ static void ride_home(struct flan_panorama *ctx,uint32_t t,uint32_t wall,int spe
  }
  /* Afterimages trail the rider once things are strange enough. */
  int at=pair?38:14,home=at;
+ if(faced)ride_face(&r,sun,at,lift);
  at+=(r.sun_x-11-home)*lift/256;
  if(q>150&&!lift){
   struct ride_bike ghost=ride_bike(&r,at-19);

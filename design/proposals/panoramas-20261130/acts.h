@@ -151,51 +151,29 @@ static void forest_gust(struct flan_panorama *ctx){
  }
 }
 /* One corner of a silhouette doubled in size, with its staircase smoothed. */
-static bool act_double(const uint8_t *mask,int w,int h,int i,int j){
- #define AT(X,Y) ((X)>=0&&(X)<w&&(Y)>=0&&(Y)<h&&fd_bit(mask,(Y)*w+(X)))
- int x=i/2,y=j/2,dx=i&1?1:-1,dy=j&1?1:-1;bool side=AT(x+dx,y),end=AT(x,y+dy);
- return side==end&&AT(x-dx,y)!=side&&AT(x,y-dy)!=side?side:AT(x,y);
- #undef AT
-}
-/* How much of the stag is there at a height over its feet: it gathers from the ground up and leaves
- * the same way. */
-static int stag_there(int t,int high){
- return fd_clamp((linear(t,100,1500)*2-high)/8,0,16)-fd_clamp((linear(t,5800,1700)*2-(128-high))/8,0,16);
-}
-static void stag_horn(struct flan_panorama *ctx,int t,int feet,int x,int y,int X,int Y,int wide,int tone){
- int dx=X-x,dy=Y-y,n=abs(dx)>abs(dy)?abs(dx):abs(dy);
- for(int i=0;i<=n;++i)for(int d=-wide;d<=1+wide;++d){
-  int px=x+(2*dx*i+n)/(2*n)+d,py=y-(2*-dy*i+n)/(2*n);
-  if(bayer[py&3][px&3]<stag_there(t,fd_clamp((feet-py)*2,0,128)))dot(ctx,px,py,tone);
+/* A red squirrel comes up out of the bank onto the stone bridge in short bounds, stopping to look,
+ * sits on the crown with an acorn, nibbles, turns to look at us, flicks its tail and bounds away
+ * over the far side. It keeps to the deck; the near bank hides it until it climbs out. */
+static void squirrel_stamp(struct flan_panorama *ctx,const uint32_t *art,int w,int h,int x,int feet,int dir){
+ for(int pass=0;pass<2;++pass)for(int j=0;j<h;++j)for(int i=0;i<w;++i){
+  if(!(art[h+j]>>(31-i)&1))continue;
+  int X=x+dir*(i-w/2),Y=feet-h+1+j;
+  if(!pass){for(int d=-2;d<=2;++d)for(int e=-1;e<=1;++e){if(abs(d)+abs(e)>2)continue;
+   if(X+d>=62+(112-Y-e)/5)dot(ctx,X+d,Y+e,!ctx->ink);if(X+e>=62+(112-Y-d)/5)dot(ctx,X+e,Y+d,!ctx->ink);}continue;}
+  if(X>=62+(112-Y)/5)dot(ctx,X,Y,art[j]>>(31-i)&1?ctx->ink:!ctx->ink);
  }
 }
-/* The old stag of the wood stands in the clearing for a moment, twice the size of the deer by the
- * water and dark against the light behind the trees. The great trunk stays in front of it. */
-static void forest_stag(struct flan_panorama *ctx){
+static int bridge_deck(int x);
+static void forest_squirrel(struct flan_panorama *ctx){
  int t;act(ctx,1,&t);if(t<0)return;
- /* Alone, the left panel sees it come out from behind the trunk, head and all. */
- int x=ctx->stage==136?66:ctx->ox<40?ctx->ox+37:92,feet=109;
- /* It grazes, lifts its head to look at us, and goes back to the grass. The horns go with the head. */
- int pose=t<2000||t>=5650?6+(t/450&1):t<2300||t>=5350?5:4;bool up=pose==4;
- static const int8_t horns[3][5][4]={
-  {{1,-1,-3,-5},{-3,-5,-1,-12},{-1,-12,-2,-18},{-3,-5,-9,-8},{-1,-12,5,-16}},
-  {{0,0,3,-6},{3,-6,10,-11},{10,-11,17,-11},{9,-11,9,-17},{3,-6,1,-12}},
-  {{0,0,6,-5},{6,-5,14,-6},{14,-6,20,-2},{6,-5,6,-11},{14,-6,16,-12}}};
- static const uint8_t brow[3][2]={{49,1},{53,27},{54,40}};
- const int8_t (*horn)[4]=horns[pose<6?pose-4:2];int hx=x-32+brow[pose<6?pose-4:2][0],hy=feet-64+brow[pose<6?pose-4:2][1];
- for(int pass=0;pass<2;++pass){
-  for(int j=0;j<DEER_H*2-2;++j)for(int i=0;i<DEER_W*2;++i){
-   if(!act_double(deer_poses[pose]+DEER_N,DEER_W,DEER_H,i,j))continue;
-   int level=stag_there(t,(DEER_H*2-j)*2),X=x-32+i,Y=feet-64+j;if(X<27+abs(Y-80)/5||bayer[Y&3][X&3]>=level)continue;
-   if(!pass){for(int d=-2;d<=2;++d){dot(ctx,X+d,Y,!ctx->ink);dot(ctx,X,Y+d,!ctx->ink);}continue;}
-   dot(ctx,X,Y,ctx->ink);
-  }
-  for(int d=0;d<2;++d)for(unsigned k=0;k<5;++k){
-   int ox=hx+d*(up?7:-5),oy=hy-(up?0:d),s=up&&d?-1:1;
-   stag_horn(ctx,t,feet,ox+s*horn[k][0],oy+horn[k][1],ox+s*horn[k][2],oy+horn[k][3],pass?0:2,pass?ctx->ink:!ctx->ink);
-  }
- }
- if(up&&!(t>3700&&t<3900))rect(ctx,hx+6,feet-57,2,2,!ctx->ink);
+ /* Where it is along the deck: two bounds with a stop between, the crown, then off to the right. */
+ int x=t<900?58+eased(t,0,900)*20/256:t<1300?78:t<2200?78+eased(t,1300,900)*22/256:t<5400?100:100+linear(t,5400,1900)*70/256;
+ int moving=(t<900)||(t>=1300&&t<2200)||t>=5400,feet=bridge_deck(x)-1,dir=1;
+ if(moving){int beat=(x/4)&1;squirrel_stamp(ctx,SQUIRREL_RUN(beat),x,feet-(beat?0:2),dir);return;}
+ /* Sitting: alert, the acorn and the chewing, a look at us, the tail flicked once. */
+ int frame=t<1300||t<2500||(t>=4600&&t<5000)?1:t<4600?0:(t/90)&1;
+ if(t>=4600&&t<5000)dir=-1;
+ squirrel_stamp(ctx,SQUIRREL_SIT(frame),x,feet-(frame==0&&(t/150&1)),dir);
 }
 /* A tawny owl glides in, sits on a real branch, looks about and leaves. */
 static void forest_owl(struct flan_panorama *ctx){

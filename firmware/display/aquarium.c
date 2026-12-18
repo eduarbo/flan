@@ -448,6 +448,49 @@ static int wildlife_avoid(unsigned actor,int x,int y,uint32_t clock,bool span,ui
     return fd_clamp(steer,-21,21);
 }
 
+/* How near the closest large visitor (or the hunt) comes to screen column x near the floor:
+ * 0 nobody, 256 right over it. Small residents read it and duck. */
+static int floor_threat(int x,int window,uint32_t clock,uint32_t hunt,bool span,uint8_t visible){
+    int near=hunt<3250?fd_smooth((int)hunt*256/900):hunt<5000?256-fd_smooth(((int)hunt-3250)*256/1750):0;
+    for(unsigned i=FLAN_TURTLE;i<=FLAN_OCTOPUS;++i){
+        if(!(visible&(1u<<i))||i==FLAN_JELLY)continue;
+        uint32_t e=elapsed(i,clock,span);if(e>=crossing(i,span))continue;
+        int bx=rnd(i==FLAN_TURTLE?across(i,e,span):strides(i,e,span,i==FLAN_PUFFER?9:10,i==FLAN_PUFFER?2400:2600,1600,i==FLAN_OCTOPUS))+widths[i]/2-window;
+        int c=abs(bx-x)<30?fd_smooth((30-abs(bx-x))*256/30):0;if(c>near)near=c;
+    }
+    return near;
+}
+/* A pair of clownfish lives in each anemone: they hang over it, wheel round each other and nose
+ * into the tentacles, and when something big comes near they sink into them until it is gone. */
+/* Facing right: a forked tail, a white band behind the head and an eye. */
+static const uint16_t clown_rows[] = {0x3c, 0x16e, 0xed, 0x16f, 0x3c};
+static const struct art clown = {9, 5, clown_rows};
+static void clowns(const struct view *v,int x,int base,uint32_t t,int threat){
+    for(int k=0;k<2;++k){
+        uint32_t u=t+(uint32_t)k*2900;
+        int dx=rnd(swing(u,5300,3)),dy=rnd(swing(u+1300,2900,3));
+        /* Facing the way it is going: the sign of the swing's slope. */
+        bool left=fd_sin((int)(((u+5300/4)%5300)*256/5300))<0;
+        int hide=threat;
+        /* They keep to their anemone, clear of the star beside it. */
+        int y=base-14-k*5+dy+(9+k*5-dy)*hide/256,cx=x+dx*(256-hide)/256-2;
+        foreground(v,&clown,cx-v->ox,y,clown.w,left);
+    }
+}
+/* A moray lives in the coral's foot: it leans out and back, breathing through an opening mouth,
+ * and pulls in when something big comes over. Facing right, its body stays inside the coral. */
+static const uint16_t moray_rows[2][6]={{0,0x1ff,0x37f,0x7ff,0x47f,0x3ff},{0x1ff,0x37f,0x4ff,0x7f,0x47f,0x3ff}};
+static void moray(const struct view *v,int hole,int y,uint32_t t,int threat){
+    int out=rnd((6*FX+swing(t,9000,3))*(256-threat)/256);
+    if(out<1)return;
+    const uint16_t *rows=moray_rows[t%2600<1100];
+    for(int pass=0;pass<2;++pass)for(int r=0;r<6;++r)for(int c=0;c<11;++c){
+        if(!(rows[r]>>(10-c)&1))continue;
+        int x=hole+out-1-c;
+        if(pass)put(v,x-v->ox,y+r,v->ink);
+        else for(int dy=-1;dy<=1;++dy)for(int dx=-1;dx<=1;++dx)if(x+dx>=hole)put(v,x+dx-v->ox,y+r+dy,!v->ink);
+    }
+}
 /* A portion has four persistent grains. Two nearby fish may intercept one each;
  * uneaten grains reach the sand, rest there, then become part of it. All paths
  * are derived from the portion's birth, so missed frames cannot erase a meal. */
@@ -649,7 +692,14 @@ void flan_aquarium_tank(uint8_t *p, const struct flan_input *s, uint32_t phase, 
     sand(&v, bottom);
     plants(&v, home, phase, bottom);
     if (span) plants(&v, &homes[!s->side], phase, bottom);
+    /* The anemone's pair, before its tentacles cover them. */
+    {
+        int threat=floor_threat(home->anemone-ground,window,clock,hunt,span,visible);
+        clowns(&v,home->anemone,sand_top(bottom,home->anemone),phase+(uint32_t)s->side*3100,threat);
+    }
     residents(&v, home, phase, bottom);
+    /* Over the coral's fan, so that it comes out of the branches. */
+    if(home->coral<64)moray(&v,home->coral+10,sand_top(bottom,home->coral+10)-12,phase,floor_threat(home->coral+16-ground,window,clock,hunt,span,visible));
     seahorse(&v, home->horse, top+58+s->side*6, phase+s->side*1300);
     /* The swimmers, in the window of the tank this half shows. */
     v.ox = window;
@@ -779,7 +829,7 @@ void flan_aquarium_shark(uint8_t *p,const struct flan_input *s,uint32_t phase,bo
     shark(&v,(phase-HUNT_AT)%HUNT_PERIOD,span);
 }
 
-/* ---- What the toss key brings to the tank: air, a shoal and a ray. ---- */
+/* ---- What a surprise brings to the tank: air, a shoal, a ray and the diver. ---- */
 /* The pump lets go: a curtain of air climbs from the sand, outwards from the middle. */
 static void air_curtain(const struct view *v, int width, int t) {
     for (int k = 0; k < width / 4; ++k) for (int n = 0; n < 3; ++n) {
@@ -853,10 +903,73 @@ static void manta(const struct view *v, const struct flan_act *a, int width, int
         for (int e = -1; e <= 1; ++e) put(v, (dir > 0 ? X : width - X) - v->ox, Y + e, e ? !v->ink : v->ink);
     }
 }
+/* The keeper dives in to clean the glass: a diver comes down from the surface facing us, kicking,
+ * breathes out in bursts that climb back up, scrubs a round patch of the glass in front of our
+ * eyes, which is left glinting, and goes back up. */
+static void disc(const struct view *v,int x,int y,int r,int c){
+    for(int dy=-r;dy<=r;++dy)for(int dx=-r;dx<=r;++dx)if(dx*dx+dy*dy<=r*r+r/2)put(v,x+dx,y+dy,c);
+}
+static void limb(const struct view *v,int x0,int y0,int x1,int y1,int r,int c){
+    int n=abs(x1-x0)>abs(y1-y0)?abs(x1-x0):abs(y1-y0);
+    for(int i=0;i<=n;++i)disc(v,x0+(n?(x1-x0)*i/n:0),y0+(n?(y1-y0)*i/n:0),r,c);
+}
+/* The head's height in the water at time t: down from above the surface, held, back up. */
+static int diver_y(const struct view *v,int t,int len){
+    /* Its fins show at once; it leaves until nothing of it is left under the surface. */
+    return v->top-30+fd_smooth(t*256/3000)*78/256-fd_smooth((t-(len-2800))*256/2800)*94/256;
+}
+static void diver(const struct view *v,const struct flan_act *a,int width,int t){
+    int len=a->length,side=a->seed&1?-1:1,cx=width/2+side*(width>68?36:6)-v->ox,hy=diver_y(v,t,len)+rnd(swing((uint32_t)t,2600,1));
+    bool held=t>3000&&t<len-2800;
+    int kick=fd_sin(t*256/(held?1600:700))*(held?1:3)/256;
+    /* The sponge goes round in front of the face, the way a hand does on glass. */
+    int ang=t*256/1100,sx=cx-side*13+(held?fd_sin(ang+64)*4/256:0),sy=hy+(held?fd_sin(ang)*4/256:6);
+    /* The glass it has scrubbed: glints that come one by one round the patch and stay after it goes. */
+    for(int g=0;g<6&&t>3300;++g){
+        int born=3300+g*650;if(t<born||t>len-900+g*100)continue;
+        int q=g*43,gx=cx-side*13+fd_sin(q+64)*7/256,gy=diver_y(v,born,len)+fd_sin(q)*6/256;
+        int tw=((t-born)/160+g)%7,arm=tw<2?2:tw<4?1:0;
+        put(v,gx,gy,v->ink);for(int k=1;k<=arm;++k){put(v,gx+k,gy,v->ink);put(v,gx-k,gy,v->ink);put(v,gx,gy+k,v->ink);put(v,gx,gy-k,v->ink);}
+    }
+    for(int pass=0;pass<2;++pass){
+        int c=pass?v->ink:!v->ink,e=!pass;
+        /* legs, fins, body, arms, head */
+        for(int l=-1;l<=1;l+=2){
+            int k=l*kick,ax=cx+l*4+k,ay=hy+30+(k>0?k:-k)/2;
+            limb(v,cx+l*3,hy+20,ax,ay,1+e,c);
+            /* a fin seen from the front: a paddle that shortens as it swings back */
+            int fl=7-(k>0?k:-k)*2;
+            for(int f=0;f<=fl;++f)limb(v,ax-1-f/3,ay+f,ax+1+f/3,ay+f,e,c);
+        }
+        limb(v,cx,hy+11,cx,hy+17,5+e,c);
+        limb(v,cx-side*6,hy+10,sx,sy+2,1+e,c);
+        limb(v,cx+side*6,hy+10,cx+side*11,hy+17,1+e,c);
+        disc(v,cx,hy,6+e,c);
+        for(int y=-1;y<=1;++y)limb(v,sx-2,sy+y,sx+2,sy+y,e,c);
+    }
+    /* The mask's glass with two eyes looking out at us, the regulator, and the sponge's holes. */
+    for(int y=-3;y<=0;++y)for(int x=-4;x<=4;++x)if(!((y==-3||y==0)&&(x==-4||x==4))&&x)put(v,cx+x,hy+y,!v->ink);
+    for(int l=-1;l<=1;l+=2){put(v,cx+l*2,hy-2,v->ink);put(v,cx+l*2,hy-1,v->ink);
+        if((t/900)%5==4){put(v,cx+l*2,hy-2,!v->ink);}}
+    /* the regulator: a round mouthpiece below the mask */
+    for(int y=2;y<=4;++y)for(int x=-1;x<=1;++x)put(v,cx+x,hy+y,(x||y!=3)?!v->ink:v->ink);
+    put(v,sx-1,sy,!v->ink);put(v,sx+1,sy+1,!v->ink);
+    /* A burst every 2.2 s from both sides of the regulator, each bubble faster as it grows. */
+    for(int b=0;b<12;++b){
+        int born=(t/2200-3+b/4)*2200+(b%4)*120;
+        if(born<0||born>t||born>len-2000)continue;
+        int age=t-born,rise=age*24/1000+age*age/80000,l=b&1?1:-1;
+        int x=cx+l*(5+(b%4)/2)+rnd(swing((uint32_t)age+(uint32_t)b*300,800,1)),y=diver_y(v,born,len)+3-rise;
+        if(y<v->top+2||y>v->bottom)continue;
+        if(age<400)put(v,x,y,v->ink);
+        else{put(v,x,y-1,v->ink);put(v,x-1,y,v->ink);put(v,x+1,y,v->ink);put(v,x,y+1,v->ink);put(v,x,y,!v->ink);}
+    }
+}
 void flan_aquarium_acts(uint8_t *p, const struct flan_input *s, const struct flan_duo *duo, uint32_t now, int bottom) {
     struct view v = {.p = p, .ox = act_left(s), .top = FLAN_HEADER_ROWS, .bottom = bottom, .ink = s->dark, .dark = s->dark};
     const struct flan_act *a; int width = act_width(s), t;
     if ((t = act_age(duo, 1, now, &a)) >= 0) bait_ball(&v, a, width, t);
     if ((t = act_age(duo, 2, now, &a)) >= 0) manta(&v, a, width, t);
     if ((t = act_age(duo, 0, now, &a)) >= 0) air_curtain(&v, width, t);
+    if ((t = act_age(duo, 3, now, &a)) >= 0) diver(&v, a, width, t);
 }

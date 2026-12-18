@@ -32,16 +32,16 @@ static const uint16_t act_ms[33][FLAN_ACTS] = {
     [6] = {4400, 5700, 6000},           /* the frog: a fly, a log in its place, bamboo */
     [7] = {2600, 7400, 7400},           /* sonar: an answered ping, an animal, a submarine */
     [8] = {2400, 7200, 8200},           /* map: a tremor, the country standing up, the tide */
-    [9] = {5200, 6400, 7000},           /* the otter from the waterline: a shoal, a sea lion, a gull on her feet */
-    [10] = {3600, 8200, 8400},          /* aquarium: air, a shoal, a ray */
+    [9] = {8400, 8000, 7000},           /* the otter from the waterline: a shoal and pelicans, a sea lion, a gull */
+    [10] = {3600, 8200, 8400, 12000},   /* aquarium: air, a shoal, a ray, the diver */
     [11] = {3400, 6000, 6200},          /* drops: a whirl, a burst, a heart */
     [12] = {2400, 6400, 6400},          /* eyes: a start, a fly, a spell */
     [13] = {4200, 7900, 8400},          /* balance: a finch, two frogs, a rope walker */
     [14] = {2500, 6400, 5200},          /* keys: a ripple, a snake of light, the bars */
-    [15] = {5200, 8400, 9000},          /* city: a signal in the sky, lights out, a visitor that size */
+    [15] = {5200, 8400, 12000, 12000},  /* city: a signal in the sky, lights out, a giant and the city answering, a duel */
     [16] = {2400},                      /* solids: the next sculpture */
     [19] = {2900, 5800, 5200},          /* orbit: shooting stars, a launch, a call answered */
-    [20] = {3000, 7600, 7000},          /* forest: gust, the old stag, an owl */
+    [20] = {3000, 7600, 7000},          /* forest: gust, a squirrel on the bridge, an owl */
     [21] = {2300, 4600, 7000},          /* express: the other train, a tunnel, a shower */
     [22] = {3800, 6600, 9000},          /* abyss: plankton alight, an eye, a submarine */
     [23] = {3800, 8400, 8800},          /* otter: a shower, a turtle below, a duck and her young */
@@ -51,7 +51,7 @@ static const uint16_t act_ms[33][FLAN_ACTS] = {
     [27] = {2400, 7000, 4200},
     [28] = {2400, 5600, 4200},
     [29] = {3600, 8000, 11000},         /* alley: shells, a visitor, an eclipse */
-    [30] = {6000, 7500, 6500},          /* the ride: mushrooms, a flight, everything melts */
+    [30] = {6000, 7500, 6500, 8000},    /* the ride: mushrooms, a flight, everything melts, a mirror */
     [31] = {3600, 8000, 11000, 2700},   /* Mexican alley: the same sky, and the neighbours */
     [32] = {1500},                      /* fractals: another spiral */
 };
@@ -61,7 +61,7 @@ unsigned flan_act_length(unsigned design, unsigned kind) {
 static bool shifts(unsigned design) { return design == 16 || design == 32; }
 bool flan_acts_queue(unsigned design) { return design == 2 || design == 4 || design == 6 || shifts(design); }
 const struct flan_act *flan_act_find(const struct flan_duo *d, unsigned kind, uint32_t now) {
-    for (int i = FLAN_ACTS; d && i--;) if (!d->acts[i].hollow && d->acts[i].kind == kind && flan_act_age(&d->acts[i], now) >= 0) return &d->acts[i];
+    for (int i = FLAN_ACTS; d && i--;) if (d->acts[i].kind == kind && flan_act_age(&d->acts[i], now) >= 0) return &d->acts[i];
     return NULL;
 }
 /* One still to begin counts too. */
@@ -73,7 +73,7 @@ bool flan_acts_live(const struct flan_duo *d, uint32_t now) {
     return false;
 }
 const struct flan_act *flan_act_next(const struct flan_duo *d, uint32_t now) {
-    for (int i = 0; d && i < FLAN_ACTS; ++i) if (!d->acts[i].hollow && pending(&d->acts[i], now)) return &d->acts[i];
+    for (int i = 0; d && i < FLAN_ACTS; ++i) if (pending(&d->acts[i], now)) return &d->acts[i];
     return NULL;
 }
 void flan_acts_clear(struct flan_duo *d) { memset(d->acts, 0, sizeof d->acts); }
@@ -88,27 +88,14 @@ static uint32_t toss_hash(const struct flan_sync *m) {
     x^=x>>16; x*=0x7feb352du; x^=x>>15; x*=0x846ca68bu; x^=x>>16;
     return x;
 }
-bool flan_toss_voids(const struct flan_sync *m) { return m->toss % 3 == 1 && toss_hash(m) >> 8 & 1; }
-const struct flan_act *flan_void_find(const struct flan_duo *d, uint32_t now) {
-    for (int i = 0; d && i < FLAN_ACTS; ++i) if (d->acts[i].hollow && flan_act_age(&d->acts[i], now) >= 0) return &d->acts[i];
-    return NULL;
-}
 static void toss(struct flan_duo *d, const struct flan_sync *m, int n) {
     uint32_t x = toss_hash(m);
     unsigned kinds = 0;
     while (kinds < FLAN_ACTS && act_ms[d->design][kinds]) ++kinds;
-    /* A game keeps its whole field in sight. */
-    bool game = d->design >= 26 && d->design <= 28;
-    if ((flan_toss_voids(m) || !kinds) && !game && n < FLAN_ACTS && !flan_void_find(d, m->ms)) {
-        d->acts[n++] = (struct flan_act){.ms = m->ms, .length = FLAN_VOID_MS, .seed = (x >> 16) & 127, .hollow = 1};
-        /* The solid and the fractal change under it: their form follows the serial. */
-        if (!shifts(d->design)) return;
-    }
     if (!kinds) return;
     /* Consecutive serials never repeat an act, and a half that missed one still agrees. */
-    struct flan_act a = {.ms = m->ms, .kind = m->toss % kinds, .seed = x & 127}, *last = NULL;
-    int waiting = 0;
-    for (int i = 0; i < n; ++i) if (!d->acts[i].hollow) { last = &d->acts[i]; ++waiting; }
+    struct flan_act a = {.ms = m->ms, .kind = m->toss % kinds, .seed = x & 127}, *last = n ? &d->acts[n - 1] : NULL;
+    int waiting = n;
     if (flan_acts_queue(d->design)) {
         if (shifts(d->design)) {
             a.seed = m->toss & 3; a.from = last ? last->seed : (a.seed + 3) & 3;
@@ -125,7 +112,7 @@ static void toss(struct flan_duo *d, const struct flan_sync *m, int n) {
             d->walk_from = d->walk_to = (uint8_t)flan_world_center(d->home);
             d->walk_ms = m->ms; d->excursion = 0;
         }
-    } else if (a.kind) for (int i = 0; i < n; ++i) if (!d->acts[i].hollow && d->acts[i].kind == a.kind) a.kind = 0;
+    } else if (a.kind) for (int i = 0; i < n; ++i) if (d->acts[i].kind == a.kind) a.kind = 0;
     /* With four under way the scene is already answering. */
     if (n == FLAN_ACTS) return;
     a.length = act_ms[d->design][a.kind];

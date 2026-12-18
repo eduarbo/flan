@@ -72,6 +72,8 @@ def main():
         os.environ['FLAN36_CONFIGURATION'] = str(args.configuration.resolve())
     if not args.workspace:
         parser.error('Set --workspace or FLAN36_ZMK_WORKSPACE')
+    # The art the firmware unpacks must be the art its sources hold now.
+    subprocess.run([sys.executable, str(HERE / 'pack_art.py'), '--check'], check=True)
     ws = args.workspace.resolve()
     lv = ws / 'modules/lib/gui/lvgl'
     zephyr = ws / 'zephyr'

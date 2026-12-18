@@ -186,9 +186,20 @@ struct flan_mesh {
     int8_t vertices[80][3], depth[66];
     uint8_t order[66], blend[FLAN_FRAME_BYTES];
 };
+/* The cat's sprite and what its typing has set going (bongo-cat.h). Times are shared milliseconds. */
+struct flan_bongo {
+    uint8_t pixels[512];
+    uint32_t hit_ms[2];          /* each paw's last key */
+    uint16_t hand[2];            /* the keys each hand had typed, as the messages count them */
+    uint32_t on_ms, off_ms;      /* the shades came down; they began to leave */
+    uint32_t word_ms[2];         /* the last letter of the sound written on each side */
+    uint16_t heat, run;          /* keys, decaying over about a second (of 256); keys since the last pause */
+    uint8_t worn, bursts, last;  /* shades: 0 off, 1 on, 2 leaving, 3 leaving after the last key; their count; the last paw */
+    uint8_t side, word[2], fast[2];  /* the side being written; letters and loudness of each side's sound */
+};
 struct flan_scene_state {
     struct flan_motion motion;
-    union { uint8_t sprite[512]; struct { uint8_t pixels[512]; uint32_t hit_ms[2]; uint16_t hand[2]; } bongo; struct flan_mesh mesh; struct flan_sand sand; struct flan_pinball pinball; struct flan_panorama panorama; struct flan_otter nutria; struct gr_runtime game; } art;
+    union { uint8_t sprite[512]; struct flan_bongo bongo; struct flan_mesh mesh; struct flan_sand sand; struct flan_pinball pinball; struct flan_panorama panorama; struct flan_otter nutria; struct gr_runtime game; } art;
 };
 /* Habitat models stay in scene.art; this bounded session owns their wire history.
  * All fields are display-thread owned, including the ingress FIFO. */

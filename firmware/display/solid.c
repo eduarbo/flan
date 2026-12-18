@@ -12,7 +12,7 @@
 static const uint8_t bayer[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
 static int lit(int x, int y, int level) { return level > bayer[(y & 3) * 4 + (x & 3)]; }
 
-enum { FLAN_SHAPE, TESSERACT, TORUS, MOBIUS, GALLERY_SIZE, OCTA=GALLERY_SIZE, SHAPES };
+enum { FLAN_SHAPE, TESSERACT, TORUS, MOBIUS, KNOT, STAR, HELIX, GALLERY_SIZE, OCTA=GALLERY_SIZE, SHAPES };
 /* How much light each surface gives back, of 256. */
 enum { CUSTARD = 256, CARAMEL = 70, PLATE = 236, PALE = 244, CRYSTAL = 230 };
 
@@ -38,9 +38,38 @@ static const int8_t flan_y[5] = {27, 23, 14, 4, -25}, flan_r[5] = {38, 41, 43, 4
 #define DRIPS 0x4a44u
 #define LONG_DRIPS 0x0804u
 
-static int corners(int shape) { static const uint8_t n[SHAPES] = {80, 16, 60, 64, 6}; return n[shape]; }
-static int faces(int shape) { static const uint8_t n[SHAPES] = {65, 0, 60, 0, 8}; return n[shape]; }
+/* Kepler's small stellated dodecahedron: the dodecahedron's twenty corners, then the twelve points of
+ * its spikes, one over each face; each face's corners in order round it. */
+static const int8_t star[32][3] = {
+    {-20,-20,-20}, {-20,-20,20}, {-20,20,-20}, {-20,20,20},
+    {20,-20,-20}, {20,-20,20}, {20,20,-20}, {20,20,20},
+    {0,-12,-33}, {-12,-33,0}, {-33,0,-12}, {0,-12,33},
+    {-12,33,0}, {-33,0,12}, {0,12,-33}, {12,-33,0},
+    {33,0,-12}, {0,12,33}, {12,33,0}, {33,0,12},
+    {0,-53,-33}, {-53,-33,0}, {-33,0,-53}, {0,-53,33},
+    {-53,33,0}, {-33,0,53}, {0,53,-33}, {53,-33,0},
+    {33,0,-53}, {0,53,33}, {53,33,0}, {33,0,53}
+};
+static const uint8_t star_faces[12][5] = {
+    {15,9,0,8,4}, {13,10,0,9,1}, {14,8,0,10,2},
+    {5,11,1,9,15}, {3,12,2,10,13}, {3,13,1,11,17},
+    {6,14,2,12,18}, {5,15,4,16,19}, {6,16,4,8,14},
+    {18,12,3,17,7}, {19,16,6,18,7}, {17,11,5,19,7}
+};
+static int corners(int shape) { static const uint8_t n[SHAPES] = {80, 16, 60, 64, 24, 32, 24, 6}; return n[shape]; }
+static int faces(int shape) { static const uint8_t n[SHAPES] = {65, 0, 60, 0, 0, 60, 0, 8}; return n[shape]; }
 
+/* A trefoil knot lying flat, its axis up: the point `a` of 256 round it, in model units. */
+static void knot_point(int a, int m[3]) {
+    m[0] = (SIN(a) + 2 * SIN(2 * a)) * 17 >> 8; m[2] = (COS(a) - 2 * COS(2 * a)) * 17 >> 8; m[1] = -SIN(3 * a) * 20 >> 8;
+}
+/* A double helix, its axis up, a turn and a quarter: the point `j` of 26 down strand `other`, a groove
+ * apart from the first. */
+#define HELIX_STEPS 26
+static void helix_point(int j, int other, int m[3]) {
+    int a = j * 320 / HELIX_STEPS + (other ? 120 : 0);
+    m[0] = 32 * COS(a) >> 8; m[2] = 32 * SIN(a) >> 8; m[1] = 50 - j * 100 / (HELIX_STEPS - 1);
+}
 static void corner(int shape, int i, int spin, int m[3]) {
     switch (shape) {
     case FLAN_SHAPE: { int r = flan_r[i / 16] - ((i&1) ? 5 : 0), a = (i % 16) * 16; m[0] = r * COS(a) >> 8; m[1] = flan_y[i / 16]; m[2] = r * SIN(a) >> 8; break; }
@@ -57,10 +86,26 @@ static void corner(int shape, int i, int spin, int m[3]) {
         break;
     }
     case OCTA: m[0] = m[1] = m[2] = 0; m[i >> 1] = i & 1 ? -62 : 62; break;
+    case KNOT: knot_point(i * 32 / 3, m); break;
+    case HELIX: helix_point(i * HELIX_STEPS / 12 % HELIX_STEPS, i >= 12, m); break;
+    case STAR: m[0] = star[i][0]; m[1] = star[i][1]; m[2] = star[i][2]; break;
     case TORUS: { int a = i / 6 * 128 / 5, b = i % 6 * 128 / 3, d = 44 + (19 * COS(b) >> 8);
         m[0] = d * COS(a) >> 8; m[1] = 19 * SIN(b) >> 8; m[2] = d * SIN(a) >> 8; break; }
     default: m[0]=m[1]=m[2]=0;
     }
+}
+/* The way a face of a table solid faces, of 64: across its corners, turned outwards from the centre. */
+static void facing(int shape, const uint8_t *idx, int cnt, int n[3]) {
+    int a[3], b[3], c[3], d[3], u[3], v[3], centre[3] = {0, 0, 0};
+    corner(shape, idx[0], 0, a); corner(shape, idx[1], 0, b); corner(shape, idx[2], 0, c);
+    if (cnt == 4) corner(shape, idx[3], 0, d); else memcpy(d, b, sizeof d);
+    for (int k = 0; k < 3; ++k) { u[k] = c[k] - a[k]; v[k] = d[k] - b[k]; centre[k] = a[k] + b[k] + c[k] + (cnt == 4 ? d[k] : 0); }
+    if (cnt == 3) for (int k = 0; k < 3; ++k) v[k] = b[k] - a[k];
+    n[0] = u[1] * v[2] - u[2] * v[1]; n[1] = u[2] * v[0] - u[0] * v[2]; n[2] = u[0] * v[1] - u[1] * v[0];
+    if (n[0] * centre[0] + n[1] * centre[1] + n[2] * centre[2] < 0) for (int k = 0; k < 3; ++k) n[k] = -n[k];
+    int largest = 0; for (int k = 0; k < 3; ++k) { int m = n[k] < 0 ? -n[k] : n[k]; if (m > largest) largest = m; }
+    while (largest > 8191) { for (int k = 0; k < 3; ++k) n[k] /= 2; largest /= 2; }
+    normalize(n, 64);
 }
 /* A face: its corners in order round it, the way it faces (model, of 64) and how much light it gives
  * back. Returns how many corners. */
@@ -93,6 +138,11 @@ static int face(int shape, int f, uint8_t idx[16], int n[3], int *albedo) {
         n[0] = COS(b) * COS(a) >> 10; n[1] = SIN(b) >> 2; n[2] = COS(b) * SIN(a) >> 10;
         return 4;
     }
+    case STAR:
+        idx[0] = star_faces[f / 5][f % 5]; idx[1] = star_faces[f / 5][(f + 1) % 5]; idx[2] = (uint8_t)(20 + f / 5);
+        facing(shape, idx, 3, n);
+        *albedo = PALE;
+        return 3;
     default: return 0;
     }
 }
@@ -266,6 +316,7 @@ static __attribute__((noinline)) void faces_of(uint8_t *p, const struct flan_sta
         camera(c, centre[0] / cnt, centre[1] / cnt, centre[2] / cnt, k);
         int kn[3]; camera(c, nw[0], nw[1], nw[2], kn); kn[2] -= c->dist;
         if (kn[0] * k[0] + kn[1] * k[1] + kn[2] * k[2] >= 0) continue;   /* faces away */
+        if (shown == (int)sizeof c->mesh->order) break;
         key[shown] = (int8_t)fd_clamp(k[2] - c->dist, -128, 127); order[shown++] = (uint8_t)f;
     }
     /* Far to near. */
@@ -332,6 +383,68 @@ static void lattice(uint8_t *p,const struct flan_stage *c,int shape,int ink) {
         }
     }
 }
+/* The knot as a rope: beads along it from the farthest to the nearest, each a dark rim, a grey body,
+ * a lighter flank and a shine towards the light, so the tube reads round and every crossing shows
+ * which strand goes over. */
+#define BEADS 66
+static void staged(const struct flan_stage *c, int m[3], int k[3]) {
+    int w[3]; for (int j = 0; j < 3; ++j) m[j] = m[j] * c->scale >> 8;
+    turn(c, m, w); camera(c, w[0], w[1] + c->bob, w[2], k);
+}
+/* The helix spends its 66 on 52 beads, two strands of 26, and 13 base pairs drawn as bars between
+ * them, each at the depth of its middle. */
+static void bead_at(const struct flan_stage *c, int shape, int i, int k[3]) {
+    int m[3];
+    if (shape != HELIX) knot_point((i * 256 + BEADS / 2) / BEADS, m);
+    else if (i < 2 * HELIX_STEPS) helix_point(i >> 1, i & 1, m);
+    else { int b[3]; helix_point((i - 2 * HELIX_STEPS) * 2, 0, m); helix_point((i - 2 * HELIX_STEPS) * 2, 1, b);
+        for (int j = 0; j < 3; ++j) m[j] = (m[j] + b[j]) / 2; }
+    staged(c, m, k);
+}
+static __attribute__((noinline)) void rung(uint8_t *p, const struct flan_stage *c, int j, int near) {
+    int a[3], b[3], ka[3], kb[3], x0, y0, x1, y1;
+    helix_point(j, 0, a); helix_point(j, 1, b); staged(c, a, ka); staged(c, b, kb);
+    project(c, ka, &x0, &y0); project(c, kb, &x1, &y1);
+    x0 = (x0 + 8) >> 4; y0 = (y0 + 8) >> 4; x1 = (x1 + 8) >> 4; y1 = (y1 + 8) >> 4;
+    int dx = x1 - x0, dy = y1 - y0, ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy, steps = ax > ay ? ax : ay;
+    bool flat = ax >= ay;
+    for (int k = 0; k <= steps; ++k) {
+        int x = x0 + dx * k / (steps ? steps : 1), y = y0 + dy * k / (steps ? steps : 1);
+        for (int o = -1; o <= 1; o += 2) {
+            int px = flat ? x : x + o, py = flat ? y + o : y;
+            if (py >= c->top && py < c->bottom && (unsigned)px < 68) fd_pixel(p, px, py, 0);
+        }
+        if (y >= c->top && y < c->bottom && (unsigned)x < 68) fd_pixel(p, x, y, lit(x, y, near + 2));
+    }
+}
+static void disc16(uint8_t *p, const struct flan_stage *c, int x, int y, int r, int level) {
+    for (int dy = -r; dy <= r; ++dy) for (int dx = -r; dx <= r; ++dx) {
+        if (dx * dx + dy * dy > r * r + r) continue;
+        int px = x + dx, py = y + dy;
+        if (py >= c->top && py < c->bottom && (unsigned)px < 68) fd_pixel(p, px, py, level < 0 ? 0 : lit(px, py, level));
+    }
+}
+static __attribute__((noinline)) void rope(uint8_t *p, struct flan_stage *c, int shape) {
+    int8_t *key = c->mesh->depth; uint8_t *order = c->mesh->order;
+    for (int i = 0; i < BEADS; ++i) { int k[3]; bead_at(c, shape, i, k); key[i] = (int8_t)fd_clamp(k[2] - c->dist, -128, 127); order[i] = (uint8_t)i; }
+    for (int i = 1; i < BEADS; ++i) for (int j = i; j > 0 && key[j] > key[j - 1]; --j) {
+        int8_t tk = key[j]; key[j] = key[j - 1]; key[j - 1] = tk;
+        uint8_t to = order[j]; order[j] = order[j - 1]; order[j - 1] = to;
+    }
+    for (int s = 0; s < BEADS; ++s) {
+        int k[3], x, y; bead_at(c, shape, order[s], k); project(c, k, &x, &y);
+        int d = k[2] < 32 ? 32 : k[2], r = ((shape == HELIX ? 6 : 8) * c->scale >> 8) * c->focal / d;
+        if (r < 1) r = 1;
+        /* Nearer is brighter; the far strands sink into the stage's dusk. */
+        int near = fd_clamp(8 - key[s] / 6, 3, 12);
+        if (shape == HELIX && order[s] >= 2 * HELIX_STEPS) { rung(p, c, (order[s] - 2 * HELIX_STEPS) * 2, near); continue; }
+        x = (x + 8) >> 4; y = (y + 8) >> 4;
+        disc16(p, c, x, y, r + 1, -1);
+        disc16(p, c, x, y, r, near - 2);
+        disc16(p, c, x - 1, y - 1, r - 1, near + 2);
+        if (r > 2) disc16(p, c, x - r / 3 - 1, y - r / 3 - 1, r / 3, 16);
+    }
+}
 /* A change of sculpture: the old one winds up and shrinks into its spin, the next one grows out of
  * the same turn, a little past its size, and settles where the gallery would have it. */
 #define SWAP_AT 950
@@ -351,8 +464,8 @@ static __attribute__((noinline)) void gallery_view(uint8_t *p,const struct flan_
      * during the turn. The two lenses share a rim at rows 109 to 131. */
     c->azimuth=s->side?(flan||cube?-64:-32):0;
     int rock=SIN(t%7000*256/7000);
-    c->tilt=flan?0:shape==TORUS?-24+(19*rock>>8):shape==MOBIUS?-23+(17*rock>>8):-16+(10*rock>>8);
-    c->bob=flan?0:4*SIN(t%3200*256/3200)>>8;c->scale=flan?320:256;
+    c->tilt=flan?0:shape==TORUS?-24+(19*rock>>8):shape==MOBIUS?-23+(17*rock>>8):shape==KNOT?-38+(12*rock>>8):shape==HELIX?-5+(6*rock>>8):-16+(10*rock>>8);
+    c->bob=flan?0:4*SIN(t%3200*256/3200)>>8;c->scale=flan?320:shape==HELIX?262:256;
     int size=256;
     if(swap>=0){size=swap_scale(swap);c->scale=c->scale*size/256;c->bob=c->bob*size/256;
         c->yaw+=act_eased(swap,0,2300)*3;}
@@ -363,6 +476,9 @@ static __attribute__((noinline)) void gallery_view(uint8_t *p,const struct flan_
     if(base>6)pedestal(p,c,shape,base,flan?(s->dark?4:14):s->dark?3:12,s->dark);
     if(size<10)return;
     if(flan||shape==TORUS){solid(p,c,shape,s->dark,false);if(flan)shine(p,c);}
+    /* Concave outlines: the knot and the helix are ropes; the star's faces keep their own edges, not one hull. */
+    else if(shape==KNOT||shape==HELIX)rope(p,c,shape);
+    else if(shape==STAR)faces_of(p,c,shape,true);
     else lattice(p,c,shape,s->dark);
 }
 void flan_solid_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t drive,int bottom,struct flan_mesh *mesh,const struct flan_duo *duo,uint32_t now) {
@@ -384,7 +500,7 @@ void flan_solid_render(uint8_t *p,const struct flan_input *s,uint32_t t,uint32_t
         }
     }
     /* Switch captions once at mid-wipe so the lettering never tears. */
-    static const char *const names[GALLERY_SIZE]={"FLAN","TESSERACT","TOROIDE","MOBIUS"};
+    static const char *const names[GALLERY_SIZE]={"FLAN","TESSERACT","TOROIDE","MOBIUS","NUDO","KEPLER","ADN"};
     int label=(id+(elapsed>=15000))%GALLERY_SIZE;
     fd_center(p,names[label],32,1,s->dark);
     if(label==MOBIUS){fd_pixel(p,23,30,s->dark);fd_pixel(p,25,30,s->dark);}

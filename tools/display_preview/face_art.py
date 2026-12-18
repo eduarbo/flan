@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Write firmware/display/face-art.h: the cat's manga lettering and the pets' expressions.
+
+Lettering: '#' is ink, '.' is nothing; each row a 16-bit word, leftmost column in bit 15.
+Expressions: patches laid over a pet's frame in its own cells (the art's, before any flip),
+before the frame is drawn, so the pet keeps one outline. Each is (look, pet, frames, x, y,
+rows): a look may need a patch for each frame it is worn on. '.' keeps the frame, ' ' (or '_')
+clears the cell, 'o' is paper inside the pet, '#' is ink. Each row is one 32-bit word, two bits
+a cell, the leftmost cell in bits 0-1: 0 keep, 1 clear, 2 paper, 3 ink.
+
+  face_art.py            write the header
+  face_art.py --check    fail unless the header holds exactly these drawings
+  face_art.py --preview OUT.png   draw every glyph and patch, large (needs Pillow)
+"""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TARGET = ROOT / 'firmware/display/face-art.h'
+
+# Bold katakana, ten rows tall, as manga letters its sound effects.
+GLYPHS = {
+    'KA': """
+...##.....
+...##.....
+#########.
+#########.
+...##..##.
+...##..##.
+..##...##.
+..##..##..
+.##..###..
+##...##...""",
+    'TA': """
+...##.....
+..#######.
+.##....##.
+##.#..##..
+...####...
+....##....
+...##.....
+..##......
+###.......
+##........""",
+    'DA': """
+...##...#.#
+..######.#.
+.##....##..
+##.#..##...
+...####....
+....##.....
+...##......
+..##.......
+###........
+##.........""",
+    'TSU': """
+..........
+..........
+..........
+#..#...##.
+##.##..##.
+.#..#..##.
+......##..
+.....##...
+..####....
+.##.......""",
+    'CHO': """
+..........
+..........
+..........
+..........
+#########.
+#########.
+..........
+..........
+..........
+..........""",
+    'N': """
+##........
+.##.......
+..#....##.
+.......##.
+......##..
+.....##...
+....##....
+..###.....
+####......
+##........""",
+    'BANG': """
+...##.....
+...##.....
+...##.....
+...##.....
+...##.....
+...##.....
+..........
+...##.....
+...##.....
+..........""",
+    'SU': """
+########..
+########..
+......##..
+.....##...
+....##....
+...####...
+..##..##..
+.##....##.
+##......#.
+#.........""",
+    'CHI': """
+......##..
+..#####...
+.....##...
+#########.
+#########.
+....##....
+....##....
+...##.....
+.###......
+##........""",
+    'YA': """
+..........
+..........
+..........
+..##......
+..##...##.
+########..
+##.##.##..
+....##....
+....##....
+....##....""",
+    'KI': """
+...##.....
+########..
+########..
+....##....
+#########.
+#########.
+....##....
+.....##...
+.....##...
+.....##...""",
+    'RA': """
+.#######..
+.#######..
+..........
+#########.
+#########.
+.......##.
+......##..
+....###...
+.####.....
+##........""",
+    'GO': """
+........#.#
+#######..#.
+#######....
+......##...
+......##...
+......##...
+......##...
+#######....
+#######....
+...........""",
+}
+
+# name: (pet, x, y, drawing). x and y are the patch's top-left cell in the pet's frame.
+PATCHES = [
+    # Luna sits on frames 0 and 1, whose heads are the same.
+    ('UP', 0, (0, 1), 18, 4, """
+.#...#
+.o...o"""),
+    ('CROSS', 0, (0, 1), 19, 5, """
+o#.#o"""),
+    ('SHUT', 0, (0, 1), 18, 5, """
+##..##"""),
+    ('SHUT', 0, (2,), 20, 7, """
+##..##"""),
+    ('SHUT', 0, (3,), 20, 8, """
+##..##"""),
+    ('JAW', 0, (4,), 24, 11, """
+.....
+####.
+#####
+..##."""),
+    ('JAW', 0, (5,), 24, 12, """
+.....
+####.
+#####
+..##."""),
+    ('JAW', 0, (6,), 21, 11, """
+.....
+####.
+#####
+..##."""),
+    # The rabbit, frame 0 of its rest, facing left as drawn.
+    ('OPEN', 1, (0,), 7, 27, """
+#######
+#######"""),
+    ('CHEW', 1, (0,), 8, 26, """
+#####
+..ooo"""),
+    ('SNIFF', 1, (0,), 10, 21, """
+o#o
+.o."""),
+    ('BLOW', 1, (0,), 4, 21, """
+..#o
+..#o
+.#ooooooooooo
+#o#oooooooooo
+.#ooooooooooo
+...#ooooooooo
+......ooo"""),
+    ('UP', 1, (0,), 16, 16, """
+#"""),
+    ('SHUT', 1, (0,), 14, 15, """
+.ooo.
+o###o
+.....
+ooooo"""),
+    # The frog, frame 0 of its rest.
+    ('LEFT', 2, (0,), 8, 7, """
+.#........#"""),
+    ('RIGHT', 2, (0,), 8, 7, """
+....#......#"""),
+    ('GAPE', 2, (0,), 9, 17, """
+.##########
+...#######"""),
+    ('GULP', 2, (0,), 2, 16, """
+#o
+#o
+#o"""),
+    ('GULP', 2, (0,), 23, 16, """
+o#
+o#
+o#"""),
+    ('GULP', 2, (0,), 12, 18, """
+#ooooo#
+#ooooo#
+.#####"""),
+    ('SHUT', 2, (0,), 8, 7, """
+##oo##...#oo#"""),
+]
+
+
+def rows(text):
+    return [r for r in text.strip('\n').split('\n')]
+
+
+def glyph_words(text):
+    out = []
+    for r in rows(text):
+        assert len(r) <= 16, r
+        out.append(sum(1 << (15 - i) for i, c in enumerate(r) if c == '#'))
+    assert len(out) == 10, len(out)
+    return out
+
+
+CODE = {'.': 0, ' ': 1, '_': 1, 'o': 2, '#': 3}
+
+
+def patch_words(text):
+    lines = rows(text)
+    w = max(len(r) for r in lines)
+    assert w <= 16, 'a patch is at most 16 cells wide'
+    return w, len(lines), [sum(CODE[c] << (2 * i) for i, c in enumerate(r.ljust(w, '.'))) for r in lines]
+
+
+def build():
+    out = ['/* SPDX-License-Identifier: GPL-3.0-or-later */',
+           '/* Generated by tools/display_preview/face_art.py. Do not edit. */',
+           '/* The cat\'s lettering and the pets\' expressions. */',
+           '#pragma once', '#include <stdint.h>', '']
+    names = list(GLYPHS)
+    out.append('enum cat_glyph { ' + ', '.join(f'G_{n}' for n in names) + ' };')
+    out.append('/* Ten rows of each, the leftmost column in bit 15, in the order of enum cat_glyph. */')
+    out.append(f'static const uint16_t cat_glyphs[{len(names)}][10] = {{')
+    for n in names:
+        out.append('    {' + ','.join(f'0x{v:04x}' for v in glyph_words(GLYPHS[n])) + '},')
+    out.append('};')
+    if PATCHES:
+        looks, words, table = [], [], []
+        for look, pet, frames, x, y, text in PATCHES:
+            if look not in looks:
+                looks.append(look)
+            w, h, rws = patch_words(text)
+            assert len(words) < 256
+            for f in frames:
+                table.append((pet, f, looks.index(look) + 1, x, y, w, h, len(words)))
+            words += rws
+        out.append('enum pet_look { LOOK_NONE, ' + ', '.join(f'LOOK_{n}' for n in looks) + ' };')
+        out.append('/* Per patch: pet, frame, look, x, y, width, height and its first row in pet_face_rows. */')
+        out.append(f'static const uint8_t pet_faces[{len(table)}][8] = {{')
+        for row in table:
+            out.append('    {' + ','.join(str(v) for v in row) + '},')
+        out.append('};')
+        out.append(f'static const uint32_t pet_face_rows[{len(words)}] = {{')
+        for i in range(0, len(words), 8):
+            out.append('    ' + ','.join(f'0x{v:08x}' for v in words[i:i + 8]) + ',')
+        out.append('};')
+    return '\n'.join(out) + '\n'
+
+
+def preview(path):
+    from PIL import Image, ImageDraw
+    z = 8
+    items = [(n, [[c == '#' and 3 or 0 for c in r.ljust(12, '.')] for r in rows(t)]) for n, t in GLYPHS.items()]
+    items += [(n, [[CODE[c] for c in r] for r in rows(t)]) for n, _, _, _, _, t in PATCHES]
+    cols = 8
+    cw = max(max(len(r) for r in g) for _, g in items) + 2
+    ch = max(len(g) for _, g in items) + 3
+    im = Image.new('RGB', (cols * cw * z, ((len(items) + cols - 1) // cols) * ch * z), (90, 90, 90))
+    d = ImageDraw.Draw(im)
+    for k, (n, g) in enumerate(items):
+        ox, oy = (k % cols) * cw * z, (k // cols) * ch * z
+        d.text((ox + 2, oy), n, fill=(255, 255, 0))
+        for y, r in enumerate(g):
+            for x, v in enumerate(r):
+                col = [(170, 190, 210), (255, 120, 120), (255, 255, 255), (0, 0, 0)][v]
+                d.rectangle([ox + x * z, oy + (y + 2) * z, ox + x * z + z - 2, oy + (y + 2) * z + z - 2], fill=col)
+    im.save(path)
+
+
+if __name__ == '__main__':
+    if '--preview' in sys.argv:
+        preview(sys.argv[sys.argv.index('--preview') + 1])
+        sys.exit(0)
+    text = build()
+    if '--check' in sys.argv:
+        sys.exit(0 if TARGET.exists() and TARGET.read_text() == text else 'face-art.h is out of date')
+    TARGET.write_text(text)
+    print(TARGET)

@@ -7,6 +7,8 @@ struct flan_otter_pet {
  uint32_t last,next,start,seed,seen,ripple,last_feed;
  uint32_t crossings,meals,visits;
  uint8_t event,previous,stage,catch,pair,ready;
+ /* How briskly the keys came, as of `ripple`: about 64 per stimulus a second, fading in eight. */
+ uint8_t energy;
 };
 struct flan_otter {
  /* pet is committed only by input/import. projected is a disposable drawing cache. */

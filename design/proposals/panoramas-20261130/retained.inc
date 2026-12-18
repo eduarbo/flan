@@ -111,6 +111,10 @@ static void orbital_selected(struct flan_panorama *ctx,uint32_t t,bool pair){
 #include "deer-poses.h"
 #include "fox-poses.h"
 #include "forest-turns.h"
+#include "packed/forest.h"
+#include "packed/deer-poses.h"
+#include "packed/fox-poses.h"
+#include "packed/forest-turns.h"
 #include "acts.h"
 static int bridge_deck(int x){
  return x<96?96+(96-x)*8/17:x<113?96-(x-96)*2/17:94+(x-113)*4/19;
@@ -234,6 +238,8 @@ static void forest_fern(struct flan_panorama *ctx,uint32_t t){
 }
 #include "forest-weather.h"
 static void forest_selected(struct flan_panorama *ctx,uint32_t t){
+ /* Its art waits compressed in flash until the scene is drawn. */
+ flan_art_need(FLAN_ART_FOREST);
  unsigned season=t/60000u%4;
  for(int y=0;y<116;++y)for(int x=ctx->ox;x<ctx->ox+68;++x)dot(ctx,x,y+28,fd_bit(forest_texture,y*136+x)?ctx->ink:!ctx->ink);
  /* Four isolated authored leaf clusters bend from their fixed lower row in one passing gust. */
@@ -249,7 +255,7 @@ static void forest_selected(struct flan_panorama *ctx,uint32_t t){
   }
  }
  forest_canopy(ctx,t);
- forest_stag(ctx);
+ forest_squirrel(ctx);
  /* Only the open water is cleared; the authored rocks, arch and banks stay still. */
  static const int path[][2]={{113,84},{113,89},{102,94},{89,99},{73,104},{66,111},{77,115}};
  for(int y=84;y<116;++y){int seg=0;while(seg<5&&y>path[seg+1][1])++seg;
@@ -318,6 +324,7 @@ static void train_tree(struct flan_panorama *ctx,int x,int ground,int h,unsigned
  }
 }
 #include "train.h"
+#include "packed/train.h"
 /* Which motif a 128-column cell shows, and how far its group sits up or down. */
 static void train_motif(int cell,int *tile,int *dy){
  unsigned n=noise((unsigned)(cell/4)+401);*tile=mod(cell+(int)(n%3),3);*dy=(int)((n>>8)%5)-2;
@@ -411,6 +418,8 @@ static void train_coffee(struct flan_panorama *ctx,uint32_t wall){
  }
 }
 static void train_selected(struct flan_panorama *ctx,uint32_t t,uint32_t wall_time,bool pair){
+ /* Its art waits compressed in flash until the scene is drawn. */
+ flan_art_need(FLAN_ART_TRAIN);
  int far=(int)(t/590),middle=(int)(t/190),near=(int)(t/49);
  /* A lone left window keeps its own sun or moon; a pair shares the one on the right. */
  int sky=pair||ctx->ox?107:47;

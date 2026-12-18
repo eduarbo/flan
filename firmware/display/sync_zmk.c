@@ -134,6 +134,9 @@ static struct flan_sync current, sent;
 static struct flan_link told;
 static bool begun, linked;
 static bool repeat_design;
+/* The next surprise the left throws by itself, while the keyboard is in use (flan_toss_gap). */
+static uint32_t toss_due;
+static bool toss_waiting;
 #define DESIGN_REPEAT_MS 250u
 /* The way to the computer, the modifiers held, the GUI icon and the rest of the keys in effect go on
  * their own message when they change and when the link comes back. */
@@ -218,6 +221,14 @@ static void send(struct k_work *work) {
     if (again) { linked = status_told = heat_told = food_told = game_held_told = false; copying = COPY_NONE; }
     bool active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;
     bool resting = !active || (zmk_battery_state_of_charge() < 10 && !zmk_usb_is_powered());
+    if (resting) toss_waiting = false;
+    else if (!toss_waiting) {
+        toss_due = now + flan_toss_gap(now ^ (uint32_t)current.hand[0] << 10 ^ current.hand[1], true);
+        toss_waiting = true;
+    } else if ((int32_t)(now - toss_due) >= 0) {
+        current.toss = (current.toss + 1) & 7;
+        toss_due = now + flan_toss_gap(now ^ current.toss, false);
+    }
     struct flan_link tell = {.design = flan_design_current(), .right = flan_design_peer(), .built = CONFIG_FLAN_DISPLAY_PEER_DESIGN};
     const struct flan_world *world = flan_view_world();
     bool shown = link && tell.right == FLAN_LIFE_DESIGN;
@@ -340,6 +351,9 @@ uint8_t flan_sync_state(struct flan_sync *message, uint32_t *clock, bool *awake)
 static int toss(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
     (void)binding; (void)event;
     current.toss = (current.toss + 1) & 7;
+    /* The one it would have thrown by itself waits its full turn after this. */
+    toss_due = k_uptime_get_32() + flan_toss_gap((uint32_t)event.timestamp ^ current.toss, false);
+    toss_waiting = true;
     flan_sync_touch();
     return ZMK_BEHAVIOR_OPAQUE;
 }

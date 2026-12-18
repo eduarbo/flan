@@ -8,8 +8,8 @@
 #pragma once
 #include "render.h"
 
-/* The 3D design: a flan on its plate, then a rotating 4D hypercube, a torus and a Möbius strip, a turn
- * each. Each display shows a complete sculpture; the right is two shapes ahead. In combo the shared
+/* The 3D design: a flan on its plate, then a rotating 4D hypercube, a torus, a Möbius strip, a trefoil
+ * knot, Kepler's star and a double helix, a turn each. Each display shows a complete sculpture; the right is two shapes ahead. In combo the shared
  * clock and typing drive synchronize rotation and transitions without splitting any object. */
 void flan_solid_render(uint8_t *p, const struct flan_input *s, uint32_t t, uint32_t drive, int bottom, struct flan_mesh *mesh, const struct flan_duo *duo, uint32_t now);
 /* Ramiel, the octahedral angel, floating and turning above the city. The left adds the WPM, in the style of a NERV readout. */

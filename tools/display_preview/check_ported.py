@@ -216,7 +216,20 @@ from uf2 import FLASH_END, image_end
 # sign and its eleven drawings are gone.
 # Flash 528,656 / 482,660 (-348 / -716).
 # Right delta 220,120 B plus the same 276 B headroom.
-DISPLAY_ALLOWANCE = 220_396
+# 2026-12-17. Surprises come by themselves as well as by the key, and the Void is
+# gone. The eclipse takes each street's own sun or full moon. A new giant, its
+# defenders and rivals in Ciudad; otters that sleep, hunt what is in view and meet
+# seals, pelicans and gulls; more fish in Acuario; three sculptures in 3D; pets
+# that act with their faces. The art only one design draws (otter, forest, train,
+# paradise: 19,400 B) is deflated into 10,418 B and inflated for that design into
+# one 7,148 B buffer; the pets' and the acts' art stays plain in flash.
+# Objects: render +12,461 (store, inflater, cat), city +5,243, aquarium +2,432,
+# solid +1,904, scenes +1,324, duo -270, life -24, otter_native -1,890 and
+# panoramas -10,936 (their art moved to the store).
+# Flash 538,940 / 492,752 (+10,284 / +10,092), RAM 74,120 / 57,204 (+8,704 each:
+# the buffer and the inflater's tables), still under the stock 77,024 / 60,188.
+# Right delta 230,212 B plus the same 276 B headroom.
+DISPLAY_ALLOWANCE = 230_488
 
 
 def resources(path, nm):

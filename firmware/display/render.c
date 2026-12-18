@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "render.h"
 #include "assets.h"
-#include "void-act.h"
 #include "bongo-acts.h"
+#include "bongo-cat.h"
 #include "arcade-acts.h"
 #include "drawing.h"
 #include "scenes.h"
@@ -92,35 +92,7 @@ static void render_scene(uint8_t *p, const struct flan_input *s, uint32_t phase,
         return;
     }
     if (s->design == FLAN_AQUARIUM) flan_aquarium_tank(p, s, phase, low ? FLAN_FEED_MS : feed, marine_mask, span, FLAN_CONTENT_END, (span ? duo->fed | (unsigned)duo->feed_mask << 8 : s->side | (unsigned)motion->feed_mask << 8));
-    else {
-        uint8_t *sprite = scene->art.bongo.pixels;
-        fd_decode(flan_bongo_data,flan_bongo_offsets,(low?3:0)*2+!!s->dark,sprite,512);
-        int desk=36+bongo_bob(duo,now);
-        for(int y=0;y<64;++y)for(int x=0;x<64;++x)
-            fd_pixel(p,x+2,y+desk,fd_bit(sprite,y*64+x));
-        /* The artwork's pose 2 is the left paw; pose 1 is the right paw. */
-        for(unsigned h=0;h<2&&!low;++h){
-            unsigned elapsed=now-scene->art.bongo.hit_ms[h];
-            int struck=bongo_strike(s,duo,now,h);
-            if(struck>=0&&(unsigned)struck<elapsed)elapsed=(unsigned)struck;
-            if(elapsed<190){
-                fd_decode(flan_bongo_data,flan_bongo_offsets,(h?1:2)*2+!!s->dark,sprite,512);
-                int x0=h?36:4,x1=h?48:16,y0=h?29:22,y1=h?49:41;
-                for(int y=y0;y<=y1;++y)for(int x=x0;x<=x1;++x)
-                    fd_pixel(p,x+2,y+desk,fd_bit(sprite,y*64+x));
-            }
-            if(elapsed<420){
-                int x=h?52:12,y=h?83:77,dir=h?1:-1,r=elapsed<125?0:elapsed<260?1:2;
-                /* Three ink strokes fan out from the actual contact, outside the paws. */
-                static const int8_t rays[3][4]={{0,-4,0,-9},{2,-3,5,-6},{3,0,8,0}};
-                for(int k=0;k<3;++k){int X=x+dir*(rays[k][0]+r),Y=y+rays[k][1]-r;
-                    int xx=x+dir*(rays[k][2]+r),yy=y+rays[k][3]-r;
-                    for(int d=-1;d<=1;++d)fd_stroke(p,X,Y+d,xx,yy+d,!s->dark);
-                    fd_stroke(p,X,Y,xx,yy,s->dark);
-                }
-            }
-        }
-    }
+    else cat_scene(p,s,&scene->art.bongo,duo,now,low);
     /* A quiet visitor passes above the cat; keys ruffle its flight, never erase the art. */
     if(s->design==FLAN_BONGO&&!low&&flan_acts_live(duo,now))bongo_cat_acts(p,s,duo,now);
     else if(s->design==FLAN_BONGO&&!low){unsigned cycle=now/37000,a=now%37000;
@@ -229,7 +201,6 @@ void flan_display_render(uint8_t *p, const struct flan_input *s, uint32_t phase,
     uint32_t strip_phase = s->design == FLAN_SONAR && s->shared == 2 ? now : phase;
     foreground(p,s,strip_phase,scene,duo,now);
     flan_instrument_draw(p,s,duo,now);
-    void_act(p,s,duo,now);
     scene_readout(p,s);
     display_status(p,s);
 }
@@ -601,17 +572,20 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
         d->game_dirty |= was_playing != gr_game(g)->running;
     }
     if(s->design==FLAN_BONGO&&!s->side){
-        if(switched)for(unsigned h=0;h<2;++h){
-            d->scene.art.bongo.hand[h]=s->sync.hand[h];
-            d->scene.art.bongo.hit_ms[h]=shared-1000;
-        }
+        struct flan_bongo *cat=&d->scene.art.bongo;
+        unsigned typed=0,paw=cat->last;bool hit[2]={false,false};
+        if(switched)for(unsigned h=0;h<2;++h){cat->hand[h]=s->sync.hand[h];cat->hit_ms[h]=shared-1000;}
         if(allowed&&!switched){
             if(duo)for(unsigned h=0;h<2;++h){
-                if(s->sync.hand[h]!=d->scene.art.bongo.hand[h])d->scene.art.bongo.hit_ms[h]=shared;
-                d->scene.art.bongo.hand[h]=s->sync.hand[h];
+                uint16_t n=(uint16_t)(s->sync.hand[h]-cat->hand[h]);
+                if(n){typed+=n;paw=h;hit[h]=true;}
+                cat->hand[h]=s->sync.hand[h];
             }
-            else if(key)d->scene.art.bongo.hit_ms[!!s->paw]=shared;
+            else if(key){typed=s->keys-view->keys;paw=!!s->paw;hit[paw]=true;}
         }
+        /* The cat hears the keys before its paws move: a pause is measured from the key before. */
+        cat_hear(cat,shared,typed>8?8:typed,paw,switched?0:elapsed);
+        for(unsigned h=0;h<2;++h)if(hit[h])cat->hit_ms[h]=shared;
     }
     if(s->design==FLAN_BONGO&&s->side){
         struct flan_pinball *pin=&d->scene.art.pinball;
@@ -763,3 +737,5 @@ uint16_t flan_display_step(struct flan_display *d, const struct flan_input *s, u
     d->last_ms = now; d->initialized = true;
     return d->next_ms;
 }
+/* The art of the scenes that only one design draws, and flan_art_need() (tools/display_preview/pack_art.py). */
+#include "packed/store.inc"

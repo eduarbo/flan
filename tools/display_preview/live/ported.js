@@ -24,7 +24,13 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
   // Sample typing leans on one hand for half a minute, then on the other: three keys in four. So the
   // balance tips, the eyes turn and the pet the displays share crosses over, as they would in use.
   const sample={left:0,right:0,last:'left'};
-  let tosses=0,sent=null,pulsed=0;
+  let tosses=0,sent=null,pulsed=0,tossDue=null;
+  // The left half throws a surprise by itself now and then while the keyboard is in use, as
+  // flan_toss_gap (firmware/display/duo.h) says: 40–100 s after it wakes, then 70–170 s after the last.
+  const tossGap=(seed,first)=>{
+    seed>>>=0;seed^=seed>>>16;seed=Math.imul(seed,0x7feb352d)>>>0;seed^=seed>>>15;seed=Math.imul(seed,0x846ca68b)>>>0;seed^=seed>>>16;seed>>>=0;
+    return first?40000+seed%60000:70000+seed%100000;
+  };
   // Same physical grid as flan_gaze_slot. Keep the local heat maps independent.
   const gaze={left:255,right:255};
   function look(side,pos,count=36){
@@ -67,7 +73,11 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
       }
       const active={};
       for(const side of ['left','right'])active[side]=autoKeys()||keepAwake()||time-lastActivity[side]<getIdleMs();
-      const told=message(now,state.left.layer||0,!(state.left.active??active.left));
+      const resting=!(state.left.active??active.left);
+      if(resting)tossDue=null;
+      else if(tossDue===null)tossDue=now+tossGap(now^hands[0]<<10^hands[1],true);
+      else if(now>=tossDue){tosses++;tossDue=now+tossGap(now^(tosses&7),false);}
+      const told=message(now,state.left.layer||0,resting);
       for(const side of ['left','right'])payload[side]={...state[side],wpm:state[side].wpm.at(-1),
         dark:Number(getPolarity(side)==='dark'),
         // Bits 16–23 carry the left's WPM to the connected right display, as in flan_keys_word.
@@ -116,7 +126,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
         const delays=pairs.flatMap(([,pair])=>sides.map(side=>frozen[side]===null?pair[side].metrics.next_ms:0)).filter(Boolean);
         // Deliver activity transitions even when both scenes are already static.
         const boundaries=autoKeys()?[]:Object.values(lastActivity).flatMap(t=>[t+8000,t+getIdleMs()]).filter(t=>t>now);
-        due=Math.min(Infinity,...delays.map(t=>now+t),...boundaries,told.next);
+        due=Math.min(Infinity,...delays.map(t=>now+t),...boundaries,told.next,tossDue??Infinity);
         const modes=pairs.flatMap(([,pair])=>Object.values(pair).map(x=>x.metrics.activity));
         const activity=modes.includes(0)?'Activo':modes.includes(1)?'Eco':modes.every(x=>x===3)?'Batería baja':'Reposo';
         status(designs?(canAdvance()?tr('En movimiento','Moving'):tr('En pausa','Paused')):tr(`${activity} · simulación C`,`${activityText[activity]} · C simulation`),false,activity);
@@ -141,7 +151,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
     activity(){lastActivity.left=time;},
     enable(on){gamePause.left=gamePause.right=0;frozen.left=frozen.right=null;reserve.left=reserve.right=false;release(session);enabled=on;session=crypto.randomUUID();frames=null;time=lastActivity.left=lastActivity.right=0;due=Infinity;keys.left=keys.right=0;
       gaze.shared=gaze.left=gaze.right=255;
-      hands[0]=hands[1]=tosses=pulsed=sample.left=sample.right=0;sample.last='left';sent=null;for(const side of ['left','right']){heat[side].fill(0);lastKey[side]=255;}last=performance.now();draw();},
+      hands[0]=hands[1]=tosses=pulsed=sample.left=sample.right=0;sample.last='left';sent=null;tossDue=null;for(const side of ['left','right']){heat[side].fill(0);lastKey[side]=255;}last=performance.now();draw();},
     press(pressed){
       if(!enabled)return;
       const state=getState(),received=pressed.find(k=>k.side==='left'||state.left.link);
@@ -156,7 +166,7 @@ export function createPorted({getState,present,getMode=()=>null,canAdvance,getPo
       draw();
     },
     // A surprise for both displays: the left half tells the right.
-    toss(){if(enabled){tosses++;draw();}},
+    toss(){if(enabled){tosses++;tossDue=Math.floor(time)+tossGap(Math.floor(time)^(tosses&7),false);draw();}},
     inspect(){return {parked:{left:frozen.left!==null,right:frozen.right!==null},enabled,generation,time,frames:inspectFrames(frames),rendered,engine,keys:{...keys},scheduled:Number.isFinite(due),
       sync:sent&&{...sent,hand:[...sent.hand]},heat:{left:[...heat.left],right:[...heat.right]}};}
   };

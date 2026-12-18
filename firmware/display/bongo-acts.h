@@ -62,14 +62,7 @@ static void bongo_cat_acts(uint8_t *p,const struct flan_input *s,const struct fl
             int side=n&1,x=(side?59:8)+fd_sin(u/6+n*40)*4/256,y=80-u*54/1900;
             if(y>32)bongo_note(p,x,y,(unsigned)(n*7/3),ink);
         }
-        /* The shades come down on the second bar. They are black, and so is the glare's surround. */
-        int drop=act_held(t-900,900,a->length-900,600),y=56-(256-drop)*44/256;
-        if(drop>0)for(int k=0;k<2;++k){
-            int x=k?35:21,yy=y+k*8;
-            for(int i=0;i<10;++i){int top=yy+i/2,h=i==0||i==9?3:5;if(top<FLAN_HEADER_ROWS)continue;fd_rect(p,x+i,top,1,h,0);}
-            fd_pixel(p,x+2,yy+2,1);fd_pixel(p,x+3,yy+3,1);
-            if(!k)fd_stroke(p,x+10,yy+5,x+14,yy+8,0);
-        }
+        /* The shades it puts on for the second bar are the cat's own (bongo-cat.h). */
     }
 }
 static int bongo_bob(const struct flan_duo *duo,uint32_t now){

@@ -438,10 +438,10 @@ message took to arrive: the quickest message sets it (`flan_clock_offset`).
   With the same design on both halves an act is one 136-pixel scene. With
   different ones each half plays its own on 68 pixels. Games answer only in
   the strip below the playing area.
-- **The Void.** About one press in five (`flan_toss_voids`) brings the Void
-  instead, after the one in r/place: a black growth that starts at a point,
-  spreads by roots, coils or a lattice, eats the picture and gives it back in
-  9 s (`void-act.h`). It never comes twice in a row or over a game.
+- **By themselves.** While the keyboard is in use the left half throws one
+  surprise on its own 40–100 s after it wakes, then every 70–170 s
+  (`flan_toss_gap`, the same in `live/ported.js`). The key brings the next one
+  sooner and puts the following one a full wait away.
 - **Pets, 3D and Fractals** finish what they are doing. One more press waits
   its turn, and the pet shows a heart to say it heard. A pet starts each act
   from where it stands and ends it at home, along one eased path.
@@ -1241,8 +1241,8 @@ Use the reported peak frames for visual inspection.
 
 `test_barrio.c` checks ten zones per shuffle, three separated encounters per
 block of 6–10 lots, both themes and widths, reentry and rest.
-`test_surprise.c` covers the toss key in the 31 designs: how often each act and
-the Void come, that no two neighbors repeat, bursts of presses, queues and
+`test_surprise.c` covers the surprises in the 31 designs: that each act comes,
+the pace the left throws them at by itself, that no two neighbors repeat, bursts of presses, queues and
 hearts, the two halves of a pair at the join, that each act answers on every
 half within 0.9 s, stays out of the header and of the games' field, and
 leaves the scene exactly as it would have been.

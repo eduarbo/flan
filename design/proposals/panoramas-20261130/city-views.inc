@@ -149,6 +149,7 @@ static void canal_city(struct flan_panorama *ctx,uint32_t t,uint32_t age){
 }
 /* A sheltered tropical bay. Every wave follows the same shoreline, not a moving floor. */
 #include "paradise.h"
+#include "packed/paradise.h"
 static int paradise_shore(int x){
  static const int points[][2]={{0,94},{27,101},{36,109},{51,116},{77,121},{107,126},{136,128}};
  int k=0;while(k<5&&x>points[k+1][0])++k;
@@ -209,6 +210,8 @@ static void sandpiper(struct flan_panorama *ctx,int q){
  line(ctx,x-dir/256,body+1,x-dir*4/256,body-1,0);
 }
 static void paradise(struct flan_panorama *ctx,uint32_t t){
+ /* Its art waits compressed in flash until the scene is drawn. */
+ flan_art_need(FLAN_ART_PARADISE);
  /* Preserve the coast and its occluding foliage; no rectangular replacement. */
  for(int y=28;y<144;++y)for(int x=ctx->ox;x<ctx->ox+68;++x){
   int c=fd_bit(paradise_texture,(y-28)*136+x);

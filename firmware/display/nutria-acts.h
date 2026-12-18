@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* What the toss key sets off on the otter's water, all of it under the animal, which floats on: a
- * shower, a sea turtle passing below and a duck with her young. Seen from above, like the rest. */
+/* What the toss key sets off on the otter's water, seen from above like the rest: a shower on the water,
+ * a sea turtle passing below and a duck with her young, which keeps clear of her. */
 #pragma once
 #include "acts.h"
 
@@ -54,22 +54,31 @@ static void afloat(struct flan_otter *ctx,uint8_t *p,unsigned dark,const uint32_
  for(int k=0;k<3;++k){int back=w/2+1+k*4+t/90%4;
   world_stroke(ctx,p,x-dir*back,y-2-k,x-dir*(back+3),y-3-k,(int)dark);world_stroke(ctx,p,x-dir*back,y+k,x-dir*(back+3),y+1+k,(int)dark);}
 }
-static void nutria_acts(struct flan_otter *ctx,uint8_t *p,unsigned dark,const struct flan_duo *duo,uint32_t now){
+/* Below the surface, under the kelp and under her: the sea turtle. */
+static void nutria_below(struct flan_otter *ctx,uint8_t *p,unsigned dark,const struct flan_duo *duo,uint32_t now){
  const struct flan_act *a;int t,width=ctx->view_width;
- /* A second shower in a burst rains over the first. */
- for(int i=0;duo&&i<FLAN_ACTS;++i)if((a=&duo->acts[i])->length&&!a->kind&&!a->hollow&&(t=flan_act_age(a,now))>=0)shower(ctx,p,dark,a->length,t);
  if((t=act_age(duo,1,now,&a))>=0){
   int dir=a->seed&1?-1:1,run=width+64,x=-20+run*t/a->length,wave=x*256/90+a->seed;
   /* One panel alone sends it wide of the sleeper. */
   int deep=width>68?25:9,y=(width>68?88:a->seed&2?124:50)+fd_sin(wave)*deep/256,slope=act_bearing(90*256,fd_sin(wave+64)*deep*6);
   turtle(ctx,p,dark,dir>0?x:width-x,y,dir>0?slope:128-slope,t);
  }
- if((t=act_age(duo,2,now,&a))>=0){
-  int dir=a->seed&1?-1:1,run=width+86,x=-6+run*t/a->length;
-  for(int k=5;k>=0;--k){
-   int X=x-(k?11+k*12:0)+(k?fd_sin(t/14+k*70)*2/256:0),Y=126+fd_sin(X*2+20)*8/256;
-   if(dir<0)X=width-X;
-   if(k)afloat(ctx,p,dark,DUCKLING(0),X,Y,dir,t+k*331);else afloat(ctx,p,dark,DUCK(0),X,Y,dir,t);
-  }
+}
+/* On the water, under her: rain. */
+static void nutria_acts(struct flan_otter *ctx,uint8_t *p,unsigned dark,const struct flan_duo *duo,uint32_t now){
+ const struct flan_act *a;int t;
+ /* A second shower in a burst rains over the first. */
+ for(int i=0;duo&&i<FLAN_ACTS;++i)if((a=&duo->acts[i])->length&&!a->kind&&(t=flan_act_age(a,now))>=0)shower(ctx,p,dark,a->length,t);
+}
+/* On the water beside her: a duck with her young keeps well clear of the otter, paddling across below her
+ * flippers in a line. */
+static void nutria_above(struct flan_otter *ctx,uint8_t *p,unsigned dark,const struct flan_duo *duo,uint32_t now){
+ const struct flan_act *a;int t,width=ctx->view_width;
+ if((t=act_age(duo,2,now,&a))<0)return;
+ int dir=a->seed&1?-1:1,x=-6+(width+86)*t/a->length;
+ for(int k=5;k>=0;--k){
+  int X=x-(k?11+k*12:0)+(k?fd_sin(t/14+k*70)*2/256:0),Y=143+fd_sin(X*2+20)*2/256;
+  if(dir<0)X=width-X;
+  if(k)afloat(ctx,p,dark,DUCKLING(0),X,Y,dir,t+k*331);else afloat(ctx,p,dark,DUCK(0),X,Y,dir,t);
  }
 }

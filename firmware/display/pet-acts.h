@@ -5,6 +5,7 @@
  * middle of the other. One panel alone follows the pet instead, like the rest of its trail. */
 #pragma once
 #include "acts.h"
+#include "face-art.h"
 
 struct pet_part {
     int u, lift, nudge;              /* place, height over the trail, lean the way it faces */
@@ -13,6 +14,7 @@ struct pet_part {
     bool gone;
     const struct flan_act *act; int t;
     int dir, camera;                 /* the way "towards" points on the panel; its left edge, in the world */
+    uint8_t look;                    /* the face it makes (face-art.h); at rest, its first frame wears it */
 };
 enum { HOME_U=34, GROUND=119, LOG_WAIT=300 };
 static int pet_x(const struct pet_part *q,int u){return (q->dir>0?u:FLAN_WORLD-u)-q->camera;}
@@ -38,6 +40,7 @@ static void luna_part(struct pet_part *q,unsigned kind,int start){
         if(t>=4500&&t<4900)q->pose=3;
         if(t>=4900)q->face=1;
         if((t>=5200&&t<5500)||(t>=5750&&t<6050)){q->pose=3;q->index=t%300<160;q->lift=t%300<160?3:0;}
+        if(t>=2300&&t<4650)q->look=LOOK_JAW;   /* the ball in her open mouth */
     }else if(kind==1){               /* a butterfly on her nose */
         pet_back(q,t,start);
         if(t>=3700&&t<4200)q->nudge=-pet_between(t,3700,4100,0,5);
@@ -47,10 +50,13 @@ static void luna_part(struct pet_part *q,unsigned kind,int start){
         if(t>=5700&&t<6100)q->pose=3;
         pet_legs(q,t,6100,7100,54,HOME_U,1);
         if(t>=7100)q->face=1;
+        /* Up at it as it comes, cross-eyed at it on her nose, and screwed up before the sneeze. */
+        q->look=t>=600&&t<1900?LOOK_UP:t>=2000&&t<3700?LOOK_CROSS:t>=3700&&t<4200?LOOK_SHUT:0;
     }else{                           /* snow, until she shakes it off */
         pet_back(q,t,start);
         if(t>=4900&&t<6000){q->pose=1;q->index=0;if(t>=5100&&t<5900)q->nudge=t/125&1?3:-3;}
         if(t>=6000&&t<6600){q->pose=3;q->index=t%300<160;q->lift=t%300<160?3:0;}
+        q->look=(t>=900&&t<2400)||(t>=3000&&t<3800)?LOOK_UP:t>=4900&&t<6000?LOOK_SHUT:0;
     }
 }
 static void bunny_part(struct pet_part *q,unsigned kind,int start){
@@ -61,10 +67,17 @@ static void bunny_part(struct pet_part *q,unsigned kind,int start){
         if(t>=2700&&t<3150){q->pose=3;q->nudge=-pet_hop(t,2700,3150,9);q->lift=pet_hop(t,2700,3100,10);}
         if(t>=3500&&t<7000)q->lift=(t-3500)%380<140;
         if(t>=7200)q->lift=pet_hop(t,7200,7650,11)+pet_hop(t,7650,8100,11);
+        /* It sniffs the leaves, screws its eyes up to pull, opens wide for the carrot and then
+         * bites, nine times, chewing between bites. */
+        int bite=(t-3500)%380;
+        q->look=t>=500&&t<1150?(t/90&1?LOOK_SNIFF:0):t>=1200&&t<2700?LOOK_SHUT:t>=3250&&t<3500?LOOK_OPEN:
+            t>=3500&&t<6920?(bite<110?LOOK_OPEN:bite/90&1?LOOK_CHEW:0):t>=7100?LOOK_SHUT:0;
     }else if(kind==1){               /* a dandelion */
         pet_back(q,t,start);
-        if(t>=1400)q->nudge=t<2000?-pet_between(t,1400,1900,0,4):t<3000?pet_between(t,2000,2150,-4,4):pet_between(t,3000,3400,4,0);
+        if(t>=1400)q->nudge=t<2000?-pet_between(t,1400,1900,0,4):t<3000?pet_between(t,2000,2150,-4,1):pet_between(t,3000,3400,1,0);
         q->lift=pet_hop(t,4300,4750,9);
+        /* Sniffs it, fills its cheeks and blows, follows the seeds up and is glad. */
+        q->look=t>=500&&t<1400?(t/100&1?LOOK_SNIFF:0):t>=1550&&t<2950?LOOK_BLOW:t>=3000&&t<4250?LOOK_UP:t>=4250&&t<4900?LOOK_SHUT:0;
     }else{                           /* a cloud after it */
         pet_back(q,t,start);
         q->lift=pet_hop(t,1700,2050,8);
@@ -72,7 +85,15 @@ static void bunny_part(struct pet_part *q,unsigned kind,int start){
         if(t>=4100&&t<5000)q->face=t>=4700?-1:1;
         if(t>=5000)pet_legs(q,t,5000,7000,102,HOME_U,1);
         if(t>=7100)q->face=1;
+        /* Up at the cloud, eyes shut in the rain, up again when it catches up, glad of the flowers. */
+        q->look=t>=900&&t<1700?LOOK_UP:t>=1700&&t<2150?LOOK_SHUT:t>=4100&&t<4700?LOOK_UP:t>=7100&&t<7800?LOOK_SHUT:0;
     }
+}
+/* The fly: in from the far side, once around the frog's head and to a stop, out of reach. */
+static void fly_at(int t,int far,int *u,int *y){
+    if(t<1000){*u=pet_between(t,-400,1000,far+20,HOME_U+26);*y=52+fd_sin(t/5)*7/256;}
+    else if(t<1900){int a=(t-1000)*256/900;*u=HOME_U+fd_sin(a+64)*(26+(t-1000)/225)/256;*y=52-fd_sin(a)*16/256;}
+    else{*u=HOME_U+30+fd_sin(t/9)*3/256;*y=52+act_eased(t,1900,300)*10/256+fd_sin(t/6)*3/256;}
 }
 static void frog_part(struct pet_part *q,unsigned kind,int start,bool pair){
     if(kind==1)q->t-=LOG_WAIT;
@@ -81,6 +102,9 @@ static void frog_part(struct pet_part *q,unsigned kind,int start,bool pair){
         pet_back(q,t,start);
         if(t>=2500&&t<2650)q->nudge=2;
         if(t>=3000)q->lift=pet_hop(t,3050,3350,6);
+        /* Its eyes follow the fly; it gapes for the tongue, gulps it down and is content. */
+        int u,y;fly_at(t,pair?146:80,&u,&y);
+        q->look=t<2450?(u>HOME_U+6?LOOK_RIGHT:u<HOME_U-6?LOOK_LEFT:0):t<3020?LOOK_GAPE:t<3350?LOOK_GULP:t<3950?LOOK_SHUT:0;
     }else if(kind==1){               /* a log in its place */
         int back=pair?1700:2000;
         pet_back(q,t+LOG_WAIT,start);
@@ -89,6 +113,8 @@ static void frog_part(struct pet_part *q,unsigned kind,int start,bool pair){
         if(t>=back&&t<back+500){q->pose=3;q->index=(uint8_t)fd_clamp((t-back)*6/500,0,5);q->lift=(500-t+back)*(t-back+500)/2500;}
         if(pair){pet_legs(q,t,3100,5000,102,HOME_U,1);if(t>=5000)q->face=1;}
         else if(t>=3400&&t<4060){q->pose=3;q->index=(uint8_t)((t-3400)/110);q->lift=pet_hop(t,3400,4060,20);}
+        /* It watches the star come, and is smug once back. */
+        q->look=t>=200&&t<900?LOOK_RIGHT:(pair?t>=5000&&t<5600:t>=4100&&t<4700)?LOOK_SHUT:0;
     }else{                           /* bamboo, twice through */
         pet_back(q,t,start);
         if(t>=1150&&t<1600)q->nudge=-pet_between(t,1150,1500,0,4);
@@ -99,6 +125,19 @@ static void frog_part(struct pet_part *q,unsigned kind,int start,bool pair){
         }
         if(t>=2800&&t<3200)q->face=-1;
         if(t>=4300)q->face=1;
+        q->look=t>=200&&t<1150?LOOK_RIGHT:(t>=1150&&t<1600)||(t>=4400&&t<5000)?LOOK_SHUT:0;
+    }
+}
+/* Lays the look's patches for this frame over the decoded frame and its mask, so the outline the
+ * sprite draws goes round the new face too. */
+static void pet_face(uint8_t *plane,const struct flan_pet *art,unsigned id,unsigned frame,unsigned look){
+    size_t bytes=(art->w*art->h+7)/8;
+    for(unsigned n=0;n<sizeof pet_faces/sizeof pet_faces[0];++n){
+        const uint8_t *f=pet_faces[n];
+        if(f[0]!=id||f[1]!=frame||f[2]!=look)continue;
+        for(int j=0;j<f[6];++j){uint32_t row=pet_face_rows[f[7]+j];
+            for(int i=0;i<f[5];++i){unsigned c=row>>(2*i)&3;int bit=(f[4]+j)*art->w+f[3]+i;
+                if(c){fd_set(plane+bytes,bit,c>1);fd_set(plane,bit,c==2);}}}
     }
 }
 /* True while an act is on: where the pet is in it and how it is drawn. */
@@ -160,7 +199,7 @@ static void luna_props(uint8_t *p,const struct flan_input *s,const struct pet_pa
     if(q->act->kind==0){
         bool held=t>=2300&&t<4650;
         if(front!=held||t>=5600)return;
-        if(held){u=q->u+q->face*26;y=GROUND-17-q->lift;}
+        if(held){u=q->u+q->face*(q->pose==3?20:26);y=GROUND-15-q->lift+(q->pose==2&&q->index?2:0);}
         else if(t<2300)ball_at(t,&u,&y);
         else{                        /* she lets it go, and it runs on the way she came */
             int d=t-4650;u=8-d*24/950;y=d<220?GROUND-17+17*d*d/48400:GROUND-pet_hop(d,220,500,6);
@@ -209,14 +248,12 @@ static void carrot(uint8_t *p,int x,int y,int dir,int eaten){
 static void bunny_props(uint8_t *p,const struct flan_input *s,const struct pet_part *q,bool front){
     int t=q->t,ink=s->dark;
     if(q->act->kind==0){
-        int bed=HOME_U+25,mouth=HOME_U+12+q->nudge;
-        if(!front){
-            if(t>=2700)for(int k=0;k<10;++k){int d=t-2700;if(d>520)break;
-                int a=140+k*11,r=d/9;fd_rect(p,pet_x(q,bed+fd_sin(a+64)*r/256),GROUND-2+fd_sin(a)*r/256+d*d/9000,2,2,ink);}
-            return;
-        }
-        if(t<2700){                  /* the leaves break through; each tug draws it out a little */
-            int up=t<1500?pet_between(t,200,1000,0,12):12+(t-1500)/400*2+((t-1500)%400<250);
+        int bed=HOME_U+21,mouth=HOME_U+15+q->nudge;
+        if(front!=(t>=2700))return;
+        if(t>=2700&&t<3220)for(int k=0;k<10;++k){int d=t-2700;
+            int a=140+k*11,r=d/9;fd_rect(p,pet_x(q,bed+fd_sin(a+64)*r/256),GROUND-2+fd_sin(a)*r/256+d*d/9000,2,2,ink);}
+        if(t<2700){                  /* behind its paw, which grips the leaves */                  /* the leaves break through; each tug draws it out a little */
+            int up=t<1500?pet_between(t,200,1000,0,16):16+(t-1500)/400*2+((t-1500)%400<250);
             int x=pet_x(q,bed+(q->nudge<0?q->nudge/2:0)),top=GROUND-up;
             for(int rim=1;rim>=0;--rim)for(int j=0;j<up;++j)for(int i=0;i<14;++i){
                 int cx=i/2,cy=j/2;bool root=cy>=6;
@@ -227,29 +264,29 @@ static void bunny_props(uint8_t *p,const struct flan_input *s,const struct pet_p
             }
             if(t>250)for(int k=-1;k<=1;k+=2)fd_stroke(p,x+k*4,GROUND-2,x+k*9,GROUND,ink);
         }else{
-            int in=act_eased(t,2700,450),eaten=t<3500?0:(t-3500)/380;
-            int u=bed+(mouth-bed)*in/256,y=GROUND-10+(80-GROUND+10)*in/256-pet_hop(t,2700,3150,22);
+            /* Each bite closes 110 ms after the mouth opens, and the carrot is that much shorter. */
+            int in=act_eased(t,2700,450),eaten=t<3610?0:(t-3230)/380,bite=(t-3610)%380;
+            int u=bed+(mouth-bed)*in/256,y=GROUND-10+(88-GROUND+10)*in/256-pet_hop(t,2700,3150,22);
             if(eaten<9)carrot(p,pet_x(q,u),y-q->lift,q->dir,eaten);
-            int bite=(t-3500)%380;
-            if(t>=3500&&eaten<9&&bite<260)for(int k=0;k<3;++k)fd_rect(p,pet_x(q,mouth-2+k*4),86+k%2*3+bite*bite/2600,2,2,ink);
+            if(t>=3610&&t<6800&&bite<200)for(int k=0;k<3;++k)fd_rect(p,pet_x(q,mouth-1+k*3),89+k%2*3+bite*bite/1600-q->lift,2,2,ink);
         }
     }else if(q->act->kind==1){
-        int root=HOME_U+28,tall=act_held(t-100,1000,7300,1500)*36/256,x=pet_x(q,root),top=GROUND-tall,width=s->shared==2?136:68;
-        if(!front){
-            if(tall<2)return;
+        int root=HOME_U+31,tall=act_held(t-100,1000,7300,1500)*36/256,x=pet_x(q,root),top=GROUND-tall,width=s->shared==2?136:68;
+        /* The flower stands just past its nose, so its face is in front of the seed head. */
+        if(!front&&tall>=2){
             for(int j=0;j<tall;++j){int sway=fd_sin(t/13)*j/(36*128);fd_rect(p,x-2+sway,GROUND-j,4,1,!ink);fd_rect(p,x-1+sway,GROUND-j,2,1,ink);}
             if(tall>10)for(int k=-1;k<=1;k+=2){fd_stroke(p,x,GROUND-1,x+k*6,GROUND-5,ink);fd_stroke(p,x+k*6,GROUND-5,x+k*10,GROUND-3,ink);}
-            return;
         }
         for(int k=0;k<26;++k){
-            int ring=k<8?0:1,a=k*256/(ring?18:8),r=(ring?9:5)*tall/36,d=t-2050-(k*53%26)*55;
+            int ring=k<8?0:1,a=k*256/(ring?18:8),r=(ring?8:4)*tall/36,d=t-2050-(k*53%26)*55;
             int sx=x+q->dir*fd_sin(a+64)*r/256,sy=top-r/3+fd_sin(a)*r/256;
-            if(d<0){if(tall>8){fd_stroke(p,x,top,sx,sy,ink);fd_rect(p,sx-1,sy-1,ring?2:1,2,ink);}continue;}
+            if(d<0){if(tall>8&&!front){fd_stroke(p,x,top,sx,sy,ink);fd_rect(p,sx-1,sy-1,ring?2:1,2,ink);}continue;}
+            if(!front)continue;
             int pace=(18+k*7%13)*width/136+6;
             int X=sx+q->dir*(d*pace/1000+act_eased(d,0,500)*8/256),Y=sy-act_eased(d,0,2600)*(4+k*11%30)/256+d/260+fd_sin(d/10+k*40)*3/256;
             if(Y>FLAN_HEADER_ROWS&&Y<GROUND-5)seed_at(p,X,Y,ink);
         }
-        if(t>=2000&&t<2900)for(int k=0;k<3;++k){int d=(t/4+k*9)%26;fd_rect(p,pet_x(q,HOME_U+15+d),77+k*3,5,1,ink);}
+        if(front&&t>=2000&&t<2900)for(int k=0;k<3;++k){int d=(t/4+k*9)%22;fd_rect(p,pet_x(q,HOME_U+24+d),78+k*3-q->lift,4,1,ink);}
     }else{
         /* It drifts in, catches up late, and rains itself out on the way back. */
         int at=t<2500?pet_between(t,0,1600,s->shared==2?156:92,HOME_U+4):t<5500?pet_between(t,2700,4600,HOME_U+4,100):pet_between(t,5500,7300,100,62);
@@ -286,10 +323,8 @@ static void frog_props(uint8_t *p,const struct flan_input *s,const struct pet_pa
     int t=q->t,ink=s->dark;
     if(q->act->kind==0){
         /* In from the far side, once around the frog's head and to a stop, as it thinks, out of reach. */
-        int far=s->shared==2?146:80,u,y,hover=HOME_U+30;
-        if(t<1000){u=pet_between(t,-400,1000,far+20,HOME_U+26);y=52+fd_sin(t/5)*7/256;}
-        else if(t<1900){int a=(t-1000)*256/900;u=HOME_U+fd_sin(a+64)*(26+(t-1000)/225)/256;y=52-fd_sin(a)*16/256;}
-        else{u=hover+fd_sin(t/9)*3/256;y=52+act_eased(t,1900,300)*10/256+fd_sin(t/6)*3/256;}
+        int u,y,hover=HOME_U+30;
+        fly_at(t,s->shared==2?146:80,&u,&y);
         bool behind=t>=1250&&t<1650;
         int mx=pet_x(q,HOME_U+4+q->nudge),my=93-q->lift;
         int out=t<2500?0:t<2800?act_eased(t,2500,100):256-act_eased(t,2800,220);
@@ -355,7 +390,7 @@ static void pet_heard(uint8_t *p,const struct pet_part *q,unsigned id,const stru
     static const int8_t head[3][2]={{16,72},{22,56},{2,56}};
     for(int i=0;i<FLAN_ACTS;++i){const struct flan_act *b=&duo->acts[i];
         int d=q->t+(id==2&&q->act->kind==1?LOG_WAIT:0)-(int)(b->from*FLAN_CALL_UNIT);
-        if(b==q->act||b->hollow||!b->length||!b->seed||d<0||d>=900)continue;
+        if(b==q->act||!b->length||!b->seed||d<0||d>=900)continue;
         prop(p,HEART(d<160),pet_x(q,q->u+q->face*head[id][0]),head[id][1]-q->lift-d/110,1);
     }
 }

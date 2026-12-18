@@ -311,6 +311,7 @@ static void alley_wires(struct alley *a,bool mexico,bool mask){
   }
  }
 }
+static void sky_body(struct flan_panorama *ctx,int x,int y,int r,bool banded);
 #include "barrio.h"
 #include "street-acts.h"
 static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexico,uint32_t wall,unsigned speed){
@@ -322,6 +323,7 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
  int x0=ctx->ox,x1=ctx->ox+68;uint32_t c0=a.dist/ACELL;
  if(mexico){a.cx=width/2;a.cy=99;}
  else if(speed>950){a.cx=width/2;a.cy=99+wave((int)(wall/2),1);}
+ ctx->street_x=a.cx;ctx->street_y=a.cy;ctx->street_pace=(int)speed;ctx->sky_r=0;
  if(mexico){
   mx_camera(&a,mx_lot(c0));if(a.night)mx_lights(&a,c0);
   ctx->street_x=a.cx;ctx->street_y=a.cy;
@@ -336,6 +338,8 @@ static void alley_walk(struct flan_panorama *ctx,uint32_t t,bool pair,bool mexic
   if(up<18)alley_px(&a,x,y,up<5?8:4);
   else if(noise((unsigned)(x-a.cx+300)*131u+(unsigned)y*7919u)%331==0)dot(ctx,x,y,1);
  }
+ /* A plain sun over the left roofs, a full moon by night: what the eclipse happens to. */
+ if(!mexico)sky_body(ctx,act_left(ctx)+(pair?52:22),40,7,false);
  alley_sky_acts(ctx);
  /* Towers of the city beyond the far end of the street. */
  if(mexico)mx_distance(&a,mx_lot(c0),wall);

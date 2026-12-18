@@ -69,7 +69,7 @@ static void solo_turn(void){
    uint8_t p[1360],ref[1360];
    memset(p,dark?0:255,sizeof p);memcpy(ref,p,sizeof p);
    assert(flan_otter_draw(&ctx,p,dark,t));
-   water(&ctx,ref,dark,t,33+surface_x(t),89+surface_y(t));
+   water(&ctx,ref,dark,t,33+surface_x(t),89+surface_y(t),NULL,0);
    for(int x=0;x<8;x++)for(int y=95;y<144;y++)
     assert(fd_bit(p,x*160+159-y)==fd_bit(ref,x*160+159-y));
   }
@@ -77,13 +77,14 @@ static void solo_turn(void){
 }
 /* Both views, every event both ways (a visitor or a pup that shows only its head, or one that swims on
  * the surface), on one display and on a pair, before and after a crossing, and on past its end while a
- * dive's last rings are on the water. */
+ * dive's last rings are on the water. The last pass is a mother with nothing to eat, who leaves her pup
+ * afloat for a dive. */
 static void events(void){
  uint8_t p[1360];
  for(unsigned v=0;v<2;++v)for(unsigned way=0;way<16;++way){unsigned dark=way&1,start=way&2?1100:1000,pair=way>>2&1,crossed=way>>3;
-  for(unsigned event=1;event<=5;++event){
+  for(unsigned e=1;e<=EVENTS;++e){unsigned event=e<EVENTS?e:CARE;
    otter=(struct flan_otter){0};flan_otter_viewport(&otter,0,pair);assert(flan_otter_input(&otter,0,0,3,pair));
-   otter.pet.crossings=crossed;begin(&otter.pet,event,start);
+   otter.pet.crossings=crossed;begin(&otter.pet,event,start);otter.pet.catch=e<EVENTS;
    for(unsigned t=start;t<start+duration(event)+3000;t+=50)for(unsigned side=0;side<=pair;++side){
     flan_otter_viewport(&otter,side,pair);memset(p,dark?0:255,sizeof p);assert(views[v](&otter,p,dark,t,NULL,0));
     for(int x=0;x<68;++x)for(int y=0;y<28;++y)assert(fd_bit(p,x*160+159-y)==!dark);
@@ -115,10 +116,10 @@ static void waterline(void){
   assert(blows==1);
  }
  /* A window moved half a panel along shows the same picture the two halves do. */
- for(unsigned event=0;event<=5;++event)for(unsigned crossed=0;crossed<2;++crossed)for(unsigned t=1000;t<15000;t+=375){
+ for(unsigned e=0;e<=EVENTS;++e)for(unsigned crossed=0;crossed<2;++crossed)for(unsigned t=1000;t<1000+NURSE_LEN;t+=375){
   uint8_t half[2][1360],moved[1360];
   otter=(struct flan_otter){0};flan_otter_viewport(&otter,0,1);assert(flan_otter_input(&otter,0,0,3,true));
-  otter.pet.crossings=crossed;if(event)begin(&otter.pet,event,1000);
+  unsigned event=e<EVENTS?e:CARE;otter.pet.crossings=crossed;if(event)begin(&otter.pet,event,1000);otter.pet.catch=e<EVENTS;
   for(unsigned side=0;side<2;++side){flan_otter_viewport(&otter,side,1);memset(half[side],255,1360);assert(flan_otter_side(&otter,half[side],0,t,NULL,0));}
   otter.view_offset=34;memset(moved,255,sizeof moved);assert(flan_otter_side(&otter,moved,0,t,NULL,0));
   for(int x=0;x<68;++x)for(int y=28;y<160;++y)assert(fd_bit(moved,x*160+159-y)==fd_bit(half[(x+34)/68],(x+34)%68*160+159-y));

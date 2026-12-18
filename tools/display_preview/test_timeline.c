@@ -121,7 +121,7 @@ int main(void){
  CHECK(flan_panorama_checkpoint(&b,2,pc));struct flan_panorama saved=b;
  CHECK(!flan_panorama_import(&b,1,pc,sizeof pc));CHECK(!memcmp(&b,&saved,sizeof b));
  pc[19]=255;CHECK(!flan_panorama_import(&b,2,pc,sizeof pc));CHECK(!memcmp(&b,&saved,sizeof b));
- struct flan_otter kept=y;oc[2]=6;CHECK(!flan_otter_import(&y,oc,sizeof oc));CHECK(!memcmp(&y,&kept,sizeof y));
+ struct flan_otter kept=y;oc[2]=255;CHECK(!flan_otter_import(&y,oc,sizeof oc));CHECK(!memcmp(&y,&kept,sizeof y));
  CHECK(!flan_otter_import(&y,other,sizeof other-1));CHECK(!memcmp(&y,&kept,sizeof y));
  CHECK(!flan_otter_input(&y,26000,99,3,true));CHECK(!memcmp(&y,&kept,sizeof y));
  CHECK(!flan_panorama_input(&b,2,26000,1,true));CHECK(!memcmp(&b,&saved,sizeof b));
@@ -138,9 +138,10 @@ int main(void){
  /* Counter wrap and an unchanged heartbeat each have one unambiguous effect. */
  CHECK(flan_otter_input(&x,3600300,65535,2,true));CHECK(flan_otter_input(&x,3600400,0,2,true));CHECK(x.pet.ripple==3600400);
  kept=x;CHECK(flan_otter_input(&x,3600500,0,2,true));CHECK(!memcmp(&x,&kept,sizeof x));
- /* Solo does not invent crossings; importing the same world retains that mode. */
+ /* Solo does not invent crossings; importing the same world retains that mode. A key a second keeps
+  * her foraging: idle, she would sleep. */
  x=(struct flan_otter){0};y=x;CHECK(flan_otter_input(&x,0,0,2,false));CHECK(flan_otter_input(&y,0,0,2,false));
- for(unsigned t=0;t<90000;t+=50){CHECK(flan_otter_checkpoint(&x,t,oc));if(t%250==0)CHECK(flan_otter_checkpoint(&y,t,other));}
+ for(unsigned t=0;t<90000;t+=50){if(t%1000==0){CHECK(flan_otter_input(&x,t,t/1000,2,false));CHECK(flan_otter_input(&y,t,t/1000,2,false));}CHECK(flan_otter_checkpoint(&x,t,oc));if(t%250==0)CHECK(flan_otter_checkpoint(&y,t,other));}
  CHECK(flan_otter_checkpoint(&y,89950,other));CHECK(!memcmp(oc,other,48));CHECK(x.projected.crossings==0&&x.projected.meals>1);
  CHECK(flan_otter_import(&y,oc,48));CHECK(!y.pet.pair);
  /* Millisecond wrap is a forward interval; never infer a giant negative seek. */
