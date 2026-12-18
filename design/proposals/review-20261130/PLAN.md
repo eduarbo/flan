@@ -1,6 +1,6 @@
 # Flan36 — plan de revisión y desarrollo local
 
-## Control actual de las pantallas · 16 de diciembre de 2026
+## Control actual de las pantallas · 17 de diciembre de 2026
 
 El resto del documento conserva el historial. Para retomar la revisión,
 usar este bloque y la evidencia de la versión correspondiente. Registrar
@@ -15,10 +15,41 @@ respuesta al comando, la variedad y el juicio visual sobre la escena.
 | Análisis de movimiento y selección visual | Segunda pasada sin otro defecto reproducible en la muestra | El análisis automático cubrió todos los cuadros. La inspección visual anterior cubrió fragmentos de cada diseño y zonas señaladas. |
 | Sorpresas propias de cada vista | Rehechas el 16 de diciembre, por probar en el teclado | Sección «Sorpresas propias de cada vista». Película de todas en `build/display-preview/sorpresas.mp4`. |
 | Firmware que cabe en el controlador | Corregido e instalado el 17 de diciembre | Sección «Tamaño que admite el controlador». El par anterior no podía instalarse en la izquierda. |
-| Escenas compartidas con mitades encendidas a destiempo | Corregido el 17 de diciembre, por instalar | Sección «Mitades que se encuentran a destiempo». Par `b480bfe4…`. |
+| Sorpresas solas, eclipse, nutrias, ciudad y el resto del encargo del 17 | Hecho el 17 de diciembre, por instalar | Sección «Sorpresas solas y escenas vivas». Par `eaa99e32…`. Eduardo revisa en el teclado. |
+| Escenas compartidas con mitades encendidas a destiempo | Corregido el 17 de diciembre, por instalar (también va en `eaa99e32…`) | Sección «Mitades que se encuentran a destiempo». Par `b480bfe4…`. |
 | Solo los diseños vigentes | Hecho el 16 de diciembre | Sección «Entre mareas y limpieza». 31 diseños, sin nutrias descartadas ni estudios. |
 | Palo en cada diseño | Verificado en el mismo motor | 496 de 496 respuestas. El registro por ID está en `palo.json` y las grabaciones sincronizadas en `palo.html`. |
 | Detección de omisiones | Verificada | Los siete casos de `test_motion_review.py` cubren omisiones, duplicados, orden, duración por pista y estado después de un fallo. Cambiar entre sí los tiempos de Rebote antes pasaba inadvertido pese a recortar la partida. |
+
+### Sorpresas solas y escenas vivas · 17 de diciembre de 2026
+
+Commits `c565990` y `1700830`. Eduardo pidió que las sorpresas también
+llegaran solas, quitar el Vacío y corregir lo que no se movía con la
+escena o no reaccionaba a la acción.
+
+- Las sorpresas llegan solas: la primera entre 40 y 100 s después de
+  despertar y luego cada 70 a 170 s. La tecla las pide al momento.
+- El Vacío se quitó del firmware. La sección «Sorpresas propias de cada
+  vista» lo describe como estaba el 16.
+- Callejón: el gato y el perro corren de perfil a nuestra velocidad hasta
+  que el ovni se los lleva. El eclipse cubre el sol o la luna llena de cada
+  calle; la luz baja y vuelve poco a poco. El callejón japonés tiene sol y luna.
+- Bosque: una ardilla en el puente reemplaza al venado blanco.
+- Bongo cat: lentes que caen derechos, onomatopeyas manga y destellos nuevos.
+  Las mascotas abren la boca y reaccionan con la cara.
+- Entre mareas y Nutria: duermen, cazan la presa que está a la vista y
+  conviven con foca, cormorán, pelícanos, lobo marino y gaviota. Los patos
+  ya no pasan por debajo de la nutria.
+- Ciudad: reptil gigante redibujado, sus defensores y el acto DUELO contra
+  tres rivales. Acuario: peces payaso, morena y un buzo. 3D: nudo de
+  trébol, estrella de Kepler y doble hélice. En bici: espejo y caras.
+- Memoria: el arte que solo dibuja un diseño (nutria de frente, nutria de
+  lado, bosque, tren, paraíso, cada mascota y el gato) vive comprimido en
+  flash y se infla para ese diseño en un búfer de 6 236 bytes
+  (`tools/display_preview/pack_art.py`). Los actos siguen sin comprimir.
+- El par configurado mide 550 360 bytes en la izquierda, 2 560 bajo el
+  límite del bootloader, y la RAM queda bajo la de stock en ambas mitades.
+  El margen se mide siempre en un par configurado: el keymap suma ~15,7 KB.
 
 ### Tamaño que admite el controlador · 17 de diciembre de 2026
 
