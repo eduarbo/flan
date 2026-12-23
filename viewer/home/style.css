@@ -31,6 +31,13 @@ svg { flex: none; }
 .lab, .eyebrow { font: 400 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 h1, h2, h3, .lockup .word, .lockup .kbd { font-family: var(--serif); font-variation-settings: "SOFT" 100, "opsz" 144; font-weight: 300; }
 
+.build-notice { margin: 0; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+  background: var(--bg1); border-bottom: 1px solid var(--line); text-align: center; text-wrap: balance; font-size: 14px; }
+.build-notice strong { font-weight: 600; }
+.build-notice strong::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 8px 2px 0; background: var(--accent); border-radius: 50%; }
+.build-notice a { display: inline-block; margin-inline: 6px; color: var(--accent); font-weight: 500; line-height: 24px; text-underline-offset: 3px; }
+.build-notice a:hover { color: var(--ink); }
+
 /* hero: copy and stage on the left, the layers slider, then the rail */
 .hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 64px 332px; grid-template-rows: auto auto minmax(0, 1fr);
   column-gap: 20px; min-height: clamp(700px, 100svh, 960px); max-width: 1600px; margin: 0 auto;
@@ -39,7 +46,7 @@ h1, h2, h3, .lockup .word, .lockup .kbd { font-family: var(--serif); font-variat
   background: linear-gradient(transparent 80%, var(--bg1)), radial-gradient(980px 700px at 36% 60%, var(--bg0) 0, var(--bg1) 58%, var(--bg2) 100%); }
 /* soft light behind the model: a gradient, not a blur filter, so theme changes repaint cheaply */
 .glow { position: absolute; left: 0; top: 24%; width: 72%; height: 76%; background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 40%, transparent), transparent); z-index: -1; pointer-events: none; }
-.top { position: relative; z-index: 3; grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: max(20px, env(safe-area-inset-top)); }
+.top { position: relative; z-index: 3; grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 20px; }
 .lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
 .lockup .mark { width: 38px; height: 31px; }
 .lockup .mark .o { transition: fill .6s ease-out; } :root[data-scheme=dark] .lockup .mark .o { fill: #E9B871; }
@@ -47,7 +54,10 @@ h1, h2, h3, .lockup .word, .lockup .kbd { font-family: var(--serif); font-variat
 .lockup .kbd { font-size: 28px; line-height: 1; transform: translateY(1px); }
 nav { display: flex; align-items: center; gap: 28px; font-size: 14px; }
 nav a { color: var(--muted); text-decoration: none; white-space: nowrap; } nav a:hover { color: var(--ink); }
-@media (max-width: 900px) { nav { gap: 18px; } }
+@media (max-width: 900px) {
+  .top { flex-wrap: wrap; row-gap: 12px; }
+  nav { gap: 18px; flex-wrap: wrap; }
+}
 .lang { display: inline-flex; gap: 2px; font: 500 11px var(--mono); }
 .lang button { padding: 5px 8px; border-radius: 999px; color: var(--muted); }
 .lang button[aria-pressed=true] { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
@@ -169,7 +179,10 @@ h1 { margin: 8px 0 0; font-size: clamp(48px, 5.2vw, 78px); line-height: 1; lette
 /* Beside the model, the stage and its slider keep to the first screen however long the rail grows: a fourth row
    below them takes the rest, so the model opens framed where it is seen. */
 @media (min-width: 1181px) {
-  .hero { grid-template-rows: auto auto max(420px, calc(min(100svh, 960px) - 280px)) auto; }
+  /* Keep the Spanish headline on one line above the model when the rail is beside it. */
+  .copy { container-type: inline-size; }
+  h1 { font-size: min(8.4cqi, 5.2vw, 78px); }
+  .hero { grid-template-rows: auto auto max(400px, calc(min(100svh - 41px, 960px) - 280px)) auto; }
   .rail, .browser { grid-row: 2 / 5; }
 }
 
@@ -220,7 +233,8 @@ footer .support-pill:hover { background: color-mix(in srgb, var(--accent) 20%, t
   .hero { grid-template-columns: minmax(0, 1fr); padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); padding-bottom: 8px; }
   .hide-sm { display: none; }
   .lockup .mark { width: 30px; height: 25px; } .lockup .word { font-size: 25px; } .lockup .kbd { font-size: 22px; }
-  .top { padding-top: max(18px, env(safe-area-inset-top)); }
+  .build-notice { font-size: 13px; }
+  .top { padding-top: 18px; }
   .copy { padding-top: 26px; } h1 { font-size: 50px; } .sub { font-size: 15px; max-width: 30ch; margin-top: 10px; }
   .stage { height: 330px; min-height: 0; margin: 4px -16px 0; }
 
@@ -296,6 +310,14 @@ footer .support-pill:hover { background: color-mix(in srgb, var(--accent) 20%, t
   footer a:not(.support-pill)::after { content: ""; position: absolute; inset: 0 -6px; }
   footer .support-pill { position: relative; }
   footer .support-pill::after { content: ""; position: absolute; inset: -4px 0; }
+}
+@media (max-width: 365px) {
+  .top { column-gap: 8px; }
+  .lockup { gap: 5px; }
+  .lockup .mark { width: 24px; height: 20px; }
+  .lockup .word { font-size: 21px; } .lockup .kbd { font-size: 18px; }
+  nav { gap: 16px; font-size: 13px; }
+  h1 { font-size: 12.5vw; }
 }
 /* touch tablets (phones use their own strips): bigger swatches, 44 px with their tap area; the Browse links too */
 @media (pointer: coarse) and (min-width: 721px) {

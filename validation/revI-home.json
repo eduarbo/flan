@@ -2,8 +2,8 @@
   "revision": "I",
   "page": {
     "path": "docs/index.html",
-    "sha256": "e2a638702b7f1b0376394349f0d67c78a6cff20dcebefb5631ce86e098435c21",
-    "bytes": 214855
+    "sha256": "220e0e8487e01c0ef96ddf71a9a50d5102043126e74e674fdb730322a3e6cfed",
+    "bytes": 216491
   },
   "engine": {
     "path": "docs/assets/home-engine-128fbfe9820b366e.js",
@@ -2069,11 +2069,11 @@
     },
     {
       "path": "viewer/home/style.css",
-      "sha256": "b8d23cfcda9281ad61ec373bc4f7bced6f552551c3ae20c1fdde9e0de4287c01"
+      "sha256": "f5e6ed042371a31fb72dff6bf1f9391a1bf689923421c843c416396944d66090"
     },
     {
       "path": "viewer/home/template.html",
-      "sha256": "7a2902f61890905cf985e3b606b7f217fc8e97e2a7ee5956adb9a59e6676b445"
+      "sha256": "88881bc88886ecd249f67bbb6c3997d8505e8e2da57e20dbb3262b6b958c8da6"
     },
     {
       "path": "design/themes.json",
