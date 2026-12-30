@@ -236,6 +236,8 @@ from uf2 import FLASH_END, image_end
 # groups: the buffer is the forest's 6,236 B. The store moves into assets.c.
 # Flash 533,156 / 486,968 (-5,784 / -5,784), RAM 73,208 / 56,292 (-912 each).
 # Right delta 224,428 B plus the same 276 B headroom.
+# 2026-12-30. ZMK's low-priority stack grows to 1,024 B: a battery event needed 812 of its 768
+# (firmware/v1/test_stack.py). Flash unchanged, RAM 73,464 / 56,548 (+256 each), under stock.
 DISPLAY_ALLOWANCE = 224_704
 
 

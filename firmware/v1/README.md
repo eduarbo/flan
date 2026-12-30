@@ -103,6 +103,7 @@ sh "$a/test_host.sh"
 sh "$v/test_screen.sh"
 python3 -B "$v/test_paint.py" build/flan-v1.2/fw/*-companions/zephyr/zmk.elf
 python3 -B "$v/test_input.py"
+python3 -B "$v/test_stack.py" build/flan-v1.2/fw/*-companions/zephyr/zmk.elf
 python3 -B "$v/verify.py"
 ```
 

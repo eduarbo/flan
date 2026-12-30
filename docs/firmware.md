@@ -177,8 +177,8 @@ has proximity-based avoidance, fast pursuit/escape and contact-based feeding.
 Ramiel coordinates ten geometric forms with incoming hits, defense and varied counterattacks; 3D keeps a whole coordinated object on each
 half. Pines use the same ground profile as their terrain. Earthly night scenes
 change to daytime in light mode; space and deep water retain their environment. Fixed buffers
-and integer math keep linked RAM below the stock widgets: 65,880/49,012 bytes
-left/right. Current flash is 576,344/528,752 bytes, within the 811,008-byte
+and integer math keep linked RAM below the stock widgets: 73,464/56,548 bytes
+left/right. Current flash is 533,156/486,968 bytes, within the 811,008-byte
 application partition. The static renderer stack estimate is 1,660 bytes per half; it excludes ZMK
 callers, interrupts and library internals and is not a hardware high-water mark.
 The downloads above use the original widgets.

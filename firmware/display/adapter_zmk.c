@@ -275,6 +275,10 @@ static struct flan_input get_state(const zmk_event_t *eh) {
     return input;
 }
 ZMK_DISPLAY_WIDGET_LISTENER(flan_display_events, struct flan_input, update, get_state)
+/* A battery event runs that on ZMK's low-priority stack: two copies of the state and, as measured by
+   firmware/v1/test_stack.py, 444 bytes more with an interrupt on top. */
+BUILD_ASSERT(CONFIG_ZMK_LOW_PRIORITY_THREAD_STACK_SIZE >= 2 * sizeof(struct flan_input) + 448,
+             "The battery event does not fit in the low-priority stack");
 /* Called from the keymap, the split service or the cell watch; the redraw runs on the display queue. */
 void flan_display_changed(void) { flan_display_events_cb(NULL); }
 ZMK_SUBSCRIPTION(flan_display_events, zmk_position_state_changed);

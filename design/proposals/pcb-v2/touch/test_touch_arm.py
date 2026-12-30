@@ -75,8 +75,8 @@ class Cortex:
         assert self.low >= self.lower, (self.name, hex(self.low))
         self.steps += 1
         if addr in self.handlers:
-            self.handlers[addr](*(m.reg_read(r) for r in ARGS))
-            m.reg_write(UC_ARM_REG_R0, 0)
+            result = self.handlers[addr](*(m.reg_read(r) for r in ARGS))
+            m.reg_write(UC_ARM_REG_R0, (result or 0) & 0xffffffff)
             m.reg_write(UC_ARM_REG_PC, m.reg_read(UC_ARM_REG_LR))
 
     def hook(self, fn, cb):

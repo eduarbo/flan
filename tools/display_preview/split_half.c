@@ -20,6 +20,8 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 #define ARG_UNUSED(x) (void)(x)
+#define BUILD_ASSERT(test, text) _Static_assert(test, text)
+#define CONFIG_ZMK_LOW_PRIORITY_THREAD_STACK_SIZE 1024 /* companions.conf */
 static uint32_t clock_ms;
 static uint32_t k_uptime_get_32(void) { return clock_ms; }
 static int64_t k_uptime_get(void) { return clock_ms; }

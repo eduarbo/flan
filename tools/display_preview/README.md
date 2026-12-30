@@ -1656,11 +1656,11 @@ active browser pair uses two independent 256 KiB firmware instances. There is no
 per-frame allocation. `thumbnails.json` binds previews to that same native build.
 Native raster dimensions are exactly 68 × 160 per panel, with two colors.
 
-The 2026-12-16 reference ARM build links 31 designs at 576,344/528,752 bytes
-flash and 65,880/49,012 bytes RAM, left/right. Both host checks and the local
-compiler use the 266,488-byte display allowance in `check_ported.py`, based on
-the measured right delta of 266,212 bytes over stock plus 276 bytes.
-Linked RAM stays 11,144/11,176 bytes below stock. Configured game bindings add
+The 2026-12-30 reference ARM build links 31 designs at 533,156/486,968 bytes
+flash and 73,464/56,548 bytes RAM, left/right. Both host checks and the local
+compiler use the 224,704-byte display allowance in `check_ported.py`, based on
+the measured right delta of 224,428 bytes over stock plus 276 bytes.
+Linked RAM stays 3,560/3,640 bytes below stock. Configured game bindings add
 a bounded optional driver/queue, checked in their own build. The largest
 estimated renderer call chain uses 1,660 bytes on both halves through the Abyss hunt.
 The street light list uses the existing scene union on each display. The

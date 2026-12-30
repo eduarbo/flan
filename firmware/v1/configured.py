@@ -43,6 +43,10 @@ def updated_masks(text, side, config):
                      ("CONFIG_BT_ASSERT_VERBOSE=y\n", "# CONFIG_BT_ASSERT_VERBOSE is not set\n")):
         assert text.count(had) + text.count(has) == 1
         text = text.replace(had, has)
+    # 2026-12-30: the battery event got the stack it needs.
+    text, stacks = re.subn(r"^CONFIG_ZMK_LOW_PRIORITY_THREAD_STACK_SIZE=(768|1024)$",
+                           "CONFIG_ZMK_LOW_PRIORITY_THREAD_STACK_SIZE=1024", text, flags=re.M)
+    assert stacks == 1
     if "CONFIG_ZMK_SPLIT_ROLE_CENTRAL=y\n" in text and "CONFIG_FLAN_LAYER_LOCK_MS=" not in text:
         assert text.count("CONFIG_FLAN_DISPLAY=y\n") == 1
         text = text.replace("CONFIG_FLAN_DISPLAY=y\n", "CONFIG_FLAN_DISPLAY=y\nCONFIG_FLAN_LAYER_LOCK_MS=3000\n")
