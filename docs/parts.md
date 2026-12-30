@@ -43,6 +43,7 @@ Every key has its own diode. The added fasteners (H6 on Flan42, H7 on Flan46, H6
 | [Kailh hot-swap sockets](https://typeractive.xyz/products/hotswap-sockets) | **4 packs of 10; select Choc** | Do not select MX |
 | [1N4148W SMD diodes](https://typeractive.xyz/products/smd-diodes) | **4 packs of 10** | Semtech 1N4148W, SOD-123. Align the cathode band with the PCB marking. |
 | [Battery jack](https://typeractive.xyz/products/battery-jack) | **1 pack of 2; white** | JST S2B-PH-K-S side-entry reference; 2 mm nominal footprint |
+| [Power switch](https://typeractive.xyz/products/power-switch) | **1 pack of 2** | SW1, Alps SSSS811101, rated 0.3 A. [Rating and fit](#power-and-reset-switches) |
 
 No additional display connector pack is needed. See the switch options below and the DigiKey list for the controller connectors and battery.
 
@@ -52,12 +53,14 @@ As an alternative to the Typeractive diode packs, DigiKey sells [SMC Diode Solut
 
 Each Flan size uses **one SW1 and one SW2 per half**. Choose one offer per row. If you already have switches or find an assortment, use the checks below to match the board and case. Compare the delivered price for the parts you need.
 
-| Control | Amazon US pack | DigiKey alternative by the piece |
+| Control | Pack | DigiKey alternative by the piece |
 |---|---|---|
-| SW1 · battery power | [Gikfun AE1073](https://www.amazon.com/dp/B01GFFGA4I) or [Ovenot MSK-12C02](https://www.amazon.com/dp/B07SJWWYZP) · either pack contains 20 slide switches, use 2 | [C&K PCM12SMTR](https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112) · order 2 |
-| SW2 · reset | [uxcell 5 × 5 × 1.5 mm, 30 tactile buttons](https://www.amazon.com/dp/B07HCF49KC) · use 2, terminal spacing unverified | [E-Switch TL3342F160QG/TR](https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003) · order 2 |
+| SW1 · battery power | [Alps SSSS811101](https://typeractive.xyz/products/power-switch) · Typeractive pack of 2 | [The same Alps SSSS811101](https://www.digikey.com/en/products/detail/alps-alpine/SSSS811101/19529062) · order 2 |
+| SW2 · reset | [uxcell 5 × 5 × 1.5 mm, 30 tactile buttons](https://www.amazon.com/dp/B07HCF49KC) · Amazon US, use 2, terminal spacing unverified | [E-Switch TL3342F160QG/TR](https://www.digikey.com/en/products/detail/e-switch/TL3342F160QG-TR/379003) · order 2 |
 
-**SW1 fit.** Both Amazon models have the Flan contact spacing of 3.0 mm and 1.5 mm. The Gikfun drawing specifies a 1.5 mm lever travel and Ø0.7 mm guide pins spaced 2.9 mm apart. The Flan holes are Ø0.9 mm with 3.0 mm between centers. Fit in the case still needs a physical check for either model. Before soldering, seat both pins without force, align the three contacts and four mounting tabs, and slide the lever to both stops through the case opening. [Gikfun AE1073 drawing](https://cdn.shopify.com/s/files/1/0498/0146/1927/products/AE1073.jpg?v=1656402057) · [MSK-12C02 drawing](https://files.keeb.supply/products/MSK12C02/datasheet.pdf) · [C&K reference drawing](https://www.ckswitches.com/media/1424/pcm.pdf).
+**SW1 rating.** The battery charges and discharges through SW1, and the nice!nano v2 charges at up to 100 mA with BOOST open. Use a switch whose maker rates it at **0.3 A DC or more**. Alps rates the SSSS811101 at 0.3 A, 5 V DC, for 10,000 cycles at that load. Do not use an MSK-12C02 or an unbranded lookalike: [Shou Han rates its MSK-12C02 at 50 mA](https://files.keeb.supply/products/MSK12C02/datasheet.pdf). The Gikfun AE1073 and Ovenot MSK-12C02 packs listed here until December 2026 were removed because no maker rating was found for them. If you have one of those packs, fit the Alps switch instead, and replace a switch from them that is already soldered.
+
+**SW1 fit.** On its drawing, the Alps contacts, guide pins and mounting tabs match the Flan pads and holes: contacts 3.0 mm and 1.5 mm apart, Ø0.8 mm pins 3.0 mm apart in Ø0.9 mm holes. Its lever has the length and travel of the C&K PCM12SMTR used for the PCB and case, 1.5 mm each. This compares drawings; the fit in the case still needs a physical check. DigiKey lists that C&K as obsolete; its gold-contact version, [PCM12SMTBR](https://www.mouser.com/ProductDetail/611-PCM12SMTBR), is also rated 0.3 A. Before soldering, seat both pins without force, align the three contacts and four mounting tabs, and slide the lever to both stops through the case opening. Solder with the lever fully at one end; for hand soldering, Alps gives 330 °C and at most 3 s. [Alps drawing and rating](https://tech.alpsalpine.com/e/products/detail/SSSS811101/) · [C&K reference drawing](https://www.ckswitches.com/media/1424/pcm.pdf).
 
 **SW2 fit.** The uxcell listing gives the body size, 1.5 mm height and four surface-mount leads. It omits the terminal spacing. The Flan pad centers form a **6.3 × 3.8 mm** rectangle. With USB and battery disconnected, dry-fit the leads on the underside, then check that RESET and GND connect only while the button is pressed. It must release freely and remain reachable through the case floor. For a part specified to fit these pads, use the E-Switch reference. [uxcell specifications](https://www.harfington.com/products/p-1089272) · [E-Switch drawing](https://configured-product-images.s3.amazonaws.com/2D/specs/TL3342F160QG.pdf) · [manufacturer specifications](https://www.e-switch.com/product/tl3342-series-low-profile-smt-tactile-switch/).
 
@@ -70,7 +73,7 @@ Each Flan size uses **one SW1 and one SW2 per half**. Choose one offer per row. 
 | [Samtec BBL-112-G-E](https://www.digikey.com/en/products/detail/samtec-inc/BBL-112-G-E/1099342) | **4** | **Hold purchase.** Male strips for the nice!nanos. Each holds 12 round pins in a permanent carrier. |
 | [Essentra RBS-5BK](https://www.digikey.com/en/products/detail/essentra-components/RBS-5BK/1878940) | **8** | Adhesive feet, Ø12.7 × 1.6 mm; DigiKey RPC1381-ND |
 
-Leave U1 off the order until it passes the physical checks. After qualification, group it with the feet and other DigiKey items. Compare delivered totals before adding a supplier. Four pairs cover both halves, with a fifth as an optional spare. For inexpensive parts, the [per-key packs](#quantities-by-size) and [switch packs](#power-and-reset-switches) already include spares. The exact PCM12SMTR alternative is obsolete; check stock if you choose it. Prices and availability can change at checkout. Lithium batteries require an eligible US ground service; do not select an air or prohibited postal service. Custom PCBs and printed parts are separate.
+Leave U1 off the order until it passes the physical checks. After qualification, group it with the feet and other DigiKey items. Compare delivered totals before adding a supplier. Four pairs cover both halves, with a fifth as an optional spare. For inexpensive parts, the [per-key packs](#quantities-by-size) and the [reset-button pack](#power-and-reset-switches) already include spares. Prices and availability can change at checkout. Lithium batteries require an eligible US ground service; do not select an air or prohibited postal service. Custom PCBs and printed parts are separate.
 
 ## Supply check 2026-10-20
 
@@ -82,6 +85,7 @@ Recheck the exact selection, availability and final shipping/tax total at checko
 |---|---|
 | Typeractive: nice!nano v2, nice!view, Pro Red, Choc sockets, diodes, white battery jack | All selected variants marked available in the supplier's product data. Two controllers, two displays, four packs each of switches/sockets/diodes and one jack pack: **US$128** before shipping/tax. Product links are above. |
 | DigiKey: Adafruit 1570, PCM12SMTR, TL3342F160QG/TR, 315-43-164-41-003000, 3320-0-00-15-00-00-03-0 | All five lines were listed in stock on this date. The Mill-Max pair has since been retired from the buying list. PCM12SMTR is obsolete. |
+| SW1 Alps SSSS811101, checked 2026-12-30 | Typeractive: pack of 2 available, US$1.50. DigiKey: 4,575 in stock, US$1.33 each. |
 | [NBK SLH-M2-6](https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SLH/SLH-M2/SLH-M2-6/?SelectedLanguage=en-US) | Exact low-head reference: Ø3.8 × 1.3 mm head, M2 × 6. Catalog pack of **50**, US$27.54; six used. |
 | [NBK SSH-M2-4](https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/ornament/SSH/SSH-M2/SSH-M2-4/?SelectedLanguage=en-US) | Exact ultra-low-head reference: Ø4 × 1.1 mm head, M2 × 4. Catalog pack of **10**, US$15.91; four used. |
 
@@ -181,7 +185,7 @@ Put the male header's **short solder tails into the display PCB** and its long m
 **2 × battery jacks.** [Typeractive JST PH 2.0 mm](https://typeractive.xyz/products/battery-jack) · [JST S2B-PH-K drawing](https://cdn.shopify.com/s/files/1/0618/5674/3655/files/JST-S2B-PH-K.pdf?v=1670451309). The PCB uses a 2 mm side-entry footprint and the CAD uses a nominal mated header/PHR-2 envelope. Check the purchased pack's polarity and terminal dimensions before assembly.
 
 
-See [power and reset switches](#power-and-reset-switches) for buying options and fit checks. The Typeractive Alps SSSS811101 uses a different power-switch footprint; its Panasonic EVQPUC02K reset is also a different part. On Color rim the SW1 lever is accessible through the side window with a toothpick or fingernail. The SW2 button sits below the PCB at the tool opening in the case floor.
+See [power and reset switches](#power-and-reset-switches) for buying options and fit checks. Typeractive's power switch is the selected SW1; its Panasonic EVQPUC02K reset button does not replace SW2. On Color rim the SW1 lever is accessible through the side window with a toothpick or fingernail. The SW2 button sits below the PCB at the tool opening in the case floor.
 
 ## Printed parts
 

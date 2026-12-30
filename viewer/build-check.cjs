@@ -17,22 +17,27 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   console.log('Loading build workflow');await page.goto(server.base+'explore/?diagnostics');await ready();await open();
   assert.equal(await count('switch'),36);assert.equal(await count('m6'),6);assert.equal(await count('adafruit-1570'),2);
   assert.equal(await page.locator('[data-part="switch"]').getAttribute('data-buy'),'40');
-  for(const [id,pack,asin] of [['power',20,'B01GFFGA4I'],['reset',30,'B07HCF49KC']]){
+  const switchOffer='https://typeractive.xyz/products/power-switch';
+  for(const [id,pack,href] of [['power',2,switchOffer],['reset',30,'https://www.amazon.com/dp/B07HCF49KC']]){
    const row=page.locator('[data-part="'+id+'"]');
    assert.equal(await count(id),2);assert.equal(await row.getAttribute('data-buy'),String(pack));
-   assert.equal(await row.locator('.shopping-footer a').getAttribute('href'),'https://www.amazon.com/dp/'+asin);
+   assert.equal(await row.locator('.shopping-footer a').getAttribute('href'),href);
    assert.match(await row.locator('.shopping-alternative a[href*="digikey.com"]').textContent(),/Order 2 pieces at DigiKey/);
   }
-  const power=page.locator('[data-part="power"]'),gikfun='https://www.amazon.com/dp/B01GFFGA4I';
+  // SW1 carries the charge current: only offers with a maker-published 0.3 A rating (docs/parts.md).
+  const power=page.locator('[data-part="power"]');
   await power.locator('summary').click();
-  assert.match(await power.locator('.shopping-footer a').innerText(),/Gikfun AE1073.*1 × 20/);
-  assert.match(await power.locator('a[href$="B07SJWWYZP"]').innerText(),/Ovenot MSK-12C02.*1 × 20/);
-  assert.equal(await power.locator('a').count(),3);assert.equal(await power.locator('input').count(),1);
+  assert.match(await power.locator('.shopping-footer a').innerText(),/Alps SSSS811101.*1 × 2/);
+  assert.match(await power.locator('.shopping-alternative').innerText(),/Alps SSSS811101/);
+  assert.equal(await power.locator('a').count(),2);assert.equal(await power.locator('input').count(),1);
   assert.match(await page.locator('[data-part="reset"] summary').innerText(),/Terminal spacing unverified/);
   await page.locator('[data-part="switch"] input').check();
   await page.locator('[data-part="nano"] input').check();
+  // A mark saved for the earlier SW1 packs must not count for the current switch.
+  await page.evaluate(()=>{const key='flan.build-parts.v1',marks=JSON.parse(localStorage.getItem(key));marks.power='power:2:2';localStorage.setItem(key,JSON.stringify(marks));});
   await page.reload();await ready();await open();
   assert(await page.locator('[data-part="switch"] input').isChecked());
+  assert.equal(await page.locator('[data-part="power"] input').isChecked(),false,'a different SW1 needs checking again');
   assert.match(await page.locator('#build-shopping-progress').textContent(),/^2 of/);
   const config=await page.evaluate(()=>window.flan36.snapshot().configuration);
   config.cases.left.style='rim';config.batteries.right='301230';config.cases.right.cover=false;config.cases.right.style='solid';
@@ -71,7 +76,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   await page.click('#print-half [data-value=both]');await page.click('#print-scope [data-value=complete]');
   const csv=fs.readFileSync(await download('#build-csv'),'utf8');assert.match(csv,/"54","60","6"/);assert.match(csv,/301230/);assert.match(csv,/"DigiKey","54","Cut Tape · SMC Diode Solutions · 1655-1N4148WCT-ND"/);assert.match(csv,/https:\/\/typeractive.xyz/);
   const plan=fs.readFileSync(await download('#build-plan'),'utf8');assert.match(plan,/Flan54/);assert.match(plan,/HASL/);assert.match(plan,/3\.89 mm/);assert.match(plan,/54 keys/);assert.match(plan,/one data cable in turn/);assert.match(plan,/Q–P positions in the alphabetic block/);assert.match(plan,/left-flan|flan54-left/);
-  for(const [asin,reference] of [['B07SJWWYZP','PCM12SMTR'],['B07HCF49KC','TL3342F160QG']]){
+  for(const [asin,reference] of [['typeractive.xyz/products/power-switch','digikey.com/en/products/detail/alps-alpine/SSSS811101'],['B07HCF49KC','TL3342F160QG']]){
    const line=csv.split('\r\n').find(x=>x.includes(asin));
    assert.ok(line?.includes('"DigiKey","2"') && line.includes(reference));
    assert.ok(plan.includes(asin) && plan.includes(reference));
@@ -87,8 +92,8 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
    assert(plan.includes(ref));
   }
   assert(!csv.includes('3320-0-') && !plan.includes('Push the 24 round pins'));
-  const powerLine=text=>text.split('\r\n').find(line=>line.includes('B07SJWWYZP'));
-  assert.ok(powerLine(csv).includes(gikfun) && powerLine(csv).includes('1 × 20'));assert.ok(plan.includes(gikfun));
+  const unrated=/AE1073|B01GFFGA4I|B07SJWWYZP|Ovenot/;
+  for(const text of [csv,plan])assert(!unrated.test(text),'no SW1 offer without a published 0.3 A rating');
   const planPage=await context.newPage();await planPage.goto('file://'+path.join(out,'Flan54-build-plan.html'));
   assert.equal(await planPage.locator('[data-part="switch"]').getAttribute('data-required'),'54');assert.equal(await planPage.locator('details:not([open]):not(#workbench-tools)').count(),0);
   const designLink=await planPage.locator('#build-design-link').getAttribute('href');assert.match(designLink,/design=/);const reopened=await browser.newContext(),reopenedPage=await reopened.newPage();await reopenedPage.goto(designLink+'&diagnostics');await reopenedPage.waitForFunction(()=>window.flan36,null,{timeout:120000});assert.deepEqual(await reopenedPage.evaluate(()=>window.flan36.snapshot().configuration.pcb_masks),{left:'white',right:'purple'});assert.equal(await reopenedPage.evaluate(()=>window.flan36.snapshot().configuration.variant),'flan54');await reopened.close();await planPage.close();
@@ -113,8 +118,8 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'build/build-workflow
   const esCsv=fs.readFileSync(await download('#build-csv'),'utf8');assert.match(esCsv,/Necesarias/);assert.match(esCsv,/"DigiKey","54","Cinta cortada/);assert.match(esCsv,/Derecha/);
   assert.match(esCsv,/Separación de terminales sin confirmar/);
   assert.match(esGuide,/Separación de terminales sin confirmar/);
-  assert.ok(powerLine(esCsv).includes(gikfun));assert.ok(esGuide.includes(gikfun));
-  assert.match(await power.locator('summary').innerText(),/3 opciones/);
+  for(const text of [esCsv,esGuide])assert(text.includes(switchOffer)&&!unrated.test(text));
+  assert.match(await power.locator('summary').innerText(),/2 tiendas/);
   // A real generated print kit still matches the inventory shown before download.
   console.log('Generating selected print kit');const kit=await download('#print-kit');
   const manifest=JSON.parse(require('node:child_process').execFileSync('unzip',['-p',kit,'manifest.json'],{encoding:'utf8',maxBuffer:2e6}));

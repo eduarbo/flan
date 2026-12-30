@@ -128,35 +128,30 @@
     },
     {
       "id": "power",
-      "supplier": "Amazon US",
+      "supplier": "Typeractive",
       "name": {
         "en": "SW1 · Battery power switch",
         "es": "SW1 · Interruptor de la batería"
       },
       "quantity": 2,
-      "url": "https://www.amazon.com/dp/B01GFFGA4I",
-      "reference": "Gikfun AE1073",
-      "packAlternative": {
-        "reference": "Ovenot MSK-12C02",
-        "pack": 20,
-        "url": "https://www.amazon.com/dp/B07SJWWYZP"
-      },
+      "url": "https://typeractive.xyz/products/power-switch",
+      "reference": "Alps SSSS811101",
       "note": {
-        "en": "Choose one pack of either model, or order two switches from DigiKey. Before soldering, seat both guide pins, align the three contacts and four mounting tabs, and check that the lever reaches both positions through the case opening.",
-        "es": "Elige un paquete de cualquiera de los dos modelos o pide dos interruptores en DigiKey. Antes de soldar, asienta los dos tetones, alinea los tres contactos y las cuatro pestañas, y comprueba que la palanca llegue a ambas posiciones desde la abertura de la caja."
+        "en": "Rated 0.3 A: the battery charges through SW1 at up to 100 mA. Do not replace it with an MSK-12C02; some makers rate that one at only 50 mA. Before soldering, seat both guide pins, align the three contacts and four mounting tabs, and check that the lever reaches both positions through the case opening.",
+        "es": "Admite 0.3 A: la batería se carga a través de SW1 con hasta 100 mA. No lo cambies por un MSK-12C02; algunos fabricantes lo limitan a 50 mA. Antes de soldar, asienta los dos tetones, alinea los tres contactos y las cuatro pestañas, y comprueba que la palanca llegue a ambas posiciones desde la abertura de la caja."
       },
-      "pack": 20,
+      "pack": 2,
       "fit": {
         "en": "Footprint compared; case fit untested",
         "es": "Huella comparada; falta probar la caja"
       },
       "alternative": {
         "supplier": "DigiKey",
-        "reference": "C&K PCM12SMTR",
-        "url": "https://www.digikey.com/en/products/detail/c-k/PCM12SMTR/1640112",
+        "reference": "Alps SSSS811101",
+        "url": "https://www.digikey.com/en/products/detail/alps-alpine/SSSS811101/19529062",
         "packaging": {
-          "en": "PCB reference · cut tape",
-          "es": "Referencia de la PCB · cinta cortada"
+          "en": "Same switch · cut tape",
+          "es": "El mismo interruptor · cinta cortada"
         }
       }
     },

@@ -11,7 +11,7 @@ Keep Flan36’s key arrangement, a thin key area and serviceable electronics.
 | Screwed PCB, no internal battery parts | Neither the battery pouch nor display glass carries the stack |
 | Interchangeable opaque display frames | Hide the stack and customize its appearance without moving keys |
 
-Choose footprints that can accept readily available substitutes. Document the pad arrangement, contact behavior and case clearance so builders can source an equivalent locally. The [SW1 and SW2 fit checks](parts.md#power-and-reset-switches) show how to evaluate an alternative before soldering.
+Choose footprints that can accept readily available substitutes. Document the pad arrangement, contact behavior and case clearance so builders can source an equivalent locally. The [SW1 rating and the SW1 and SW2 fit checks](parts.md#power-and-reset-switches) show how to evaluate an alternative before soldering.
 
 ## The stack
 
