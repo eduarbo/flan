@@ -8,7 +8,7 @@
     },
     {
       "path": "configure/configure.js",
-      "sha256": "37746f4d1a1aa618598ef518ab885291a059bcc076e06d61c498b2cbcb2c498e"
+      "sha256": "3b3c3a079ffafa9d2f43901f4d29ff40f2c496e4b4e3b381b8685a0e7c35d769"
     },
     {
       "path": "configure/demo.html",
@@ -16,11 +16,11 @@
     },
     {
       "path": "configure/index.html",
-      "sha256": "44a56b17fc29ce546e9f0da6a3e6ee0cf88c054e639cfc7c9f61740ce3f67661"
+      "sha256": "da7613d2ea378df6eade0770490fccc9ee150e256ef4b11c33a531bbc8fe6b2b"
     },
     {
       "path": "configure/offline-worker.js",
-      "sha256": "b92c89a6de685d8f37d35eec1ae36f066abee63cfbdd5c731b8348d59e1f6689"
+      "sha256": "be40c1e7d2bf6f4bc004fc429db52ccea63f052d4663c0369a2e0ab0626c8128"
     },
     {
       "path": "configure/site.css",
@@ -551,7 +551,7 @@
       "sha256": "a7376fa1d9a4775a089fc151e272d1b9916bde42b46e70fdab4caf24b82d7e68"
     }
   ],
-  "bytes": 1598140,
+  "bytes": 1598808,
   "unchanged_site_files": 414,
   "removed": [],
   "firmware_uf2_sha256": {
@@ -564,5 +564,24 @@
     "physical_acceptance": false,
     "configuration_build": "local companion required; simulation is browser-only"
   },
-  "command": "python3 tools/publish_configurator.py"
+  "command": "python3 tools/publish_configurator.py",
+  "update": {
+    "changed": [
+      "configure/configure.js",
+      "configure/index.html",
+      "configure/offline-worker.js"
+    ],
+    "commit": "7cd7c3d93c893d8467b64dad08962e8d31f75106",
+    "sources": [
+      {
+        "path": "tools/display_preview/live/eduarbo.js",
+        "sha256": "7588692896f22185e28e38b9528bccc4e8cf6d741afd7aae4d949b7b7a956b44"
+      },
+      {
+        "path": "tools/display_preview/live/keymap.js",
+        "sha256": "86cb513f207aa4e671928e9de50209a0f7be685d07034454fc61bc80a6a8c308"
+      }
+    ],
+    "note": "The base_commit bundle with these two sources, built by build_live.mjs; the display modules, the previews and the rest of the page are the ones of base_commit."
+  }
 }

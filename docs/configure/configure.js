@@ -3204,10 +3204,16 @@
       }
       return [...keys2];
     }
+    // Any other key cancels a power-off or Boot hold still counting (HOLD_ALONE in tools/firmware_customization.py).
+    cancelHolds() {
+      for (const h of this.held.values()) if (h.mode === "power" && !h.off || h.mode === "boot" && !h.done) h.mode = "key";
+    }
     directModifier(mod, down) {
       this.lock.cancel();
-      if (down) this.directMods.add(mod);
-      else this.directMods.delete(mod);
+      if (down) {
+        this.cancelHolds();
+        this.directMods.add(mod);
+      } else this.directMods.delete(mod);
       this.action = down ? mod : tr(`Soltar ${mod}`, `Release ${mod}`);
       this.changed();
     }
@@ -3238,6 +3244,7 @@
       this.lock.edge(this, time);
       const binding = this.resolve(i);
       if (this.lock.press(this, keymap, i, binding, time)) return;
+      this.cancelHolds();
       const h = { binding, time, mode: ["mt", "lt"].includes(binding.behavior) ? "pending" : binding.behavior === "pwr" ? "power" : binding.behavior === "bth" ? "boot" : "key", quick: time - (this.lastTap.get(i) ?? -Infinity) < keymap.quickTap };
       this.held.set(i, h);
       const [a, b] = binding.args;
@@ -3548,6 +3555,7 @@
       this.lock.edge(this, time);
       const binding = this.resolve(position);
       if (this.lock.press(this, this.profile, position, binding, time)) return;
+      this.cancelHolds();
       const h = { binding, time, mode: binding.behavior === "et" ? "pending" : binding.behavior === "pwr" ? "power" : binding.behavior === "bth" ? "boot" : "key" };
       this.held.set(position, h);
       if (h.mode === "key") this.event(binding, true, false, time);
@@ -3601,12 +3609,18 @@
           this.changed({ type: "bootloader", half: this.profile.keys[position].side });
         }
     }
+    // Any other key cancels a power-off or Boot hold still counting (HOLD_ALONE in tools/firmware_customization.py).
+    cancelHolds() {
+      for (const h of this.held.values()) if (h.mode === "power" && !h.off || h.mode === "boot" && !h.done) h.mode = "key";
+    }
     directModifier(mod, down) {
       this.lock.cancel();
       const index = Object.keys(bits).indexOf(mod);
       if (index < 0) return;
-      if (down) this.directMods.add(mod);
-      else this.directMods.delete(mod);
+      if (down) {
+        this.cancelHolds();
+        this.directMods.add(mod);
+      } else this.directMods.delete(mod);
       this.m._ek_event(224 + index, Number(down), 0, Math.floor(performance.now()) >>> 0);
       this.action = mod;
       this.changed();
