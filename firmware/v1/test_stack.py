@@ -4,7 +4,7 @@
 Runs the linked battery work, the voltage driver, the event manager, its listeners and the display's state on an
 emulated Cortex-M4, with every Bluetooth profile paired. The ADC, the clock and the kernel's queues are simulated,
 so it says nothing of time. The standard Bluetooth level, sent afterwards from the same stack, is not run: its
-longest way takes some 520 B by the disassembly, less than the event on the left half, which is the deeper one.
+longest way counts with what the disassembly gives.
 """
 # SPDX-License-Identifier: GPL-3.0-or-later
 import argparse
@@ -20,7 +20,7 @@ from unicorn.arm_const import UC_ARM_REG_R1  # noqa: E402
 
 QUEUE = 8 + 56        # z_thread_entry and work_queue_main, under every job
 INTERRUPT = 104 + 4   # one frame with the floating point registers, aligned; nested ones use another stack
-ASSERTED = 448        # what adapter_zmk.c allows besides two copies of the state
+LEVEL = 580           # bt_bas_set_battery_level's longest way and its caller, by the disassembly
 
 
 def struct_info(path, name, wanted=()):
@@ -81,10 +81,9 @@ def exercise(path):
     cpu.call("zmk_battery_work", cpu.sym["battery_work"], limit=200000)
     assert len(sent) == 1 and redraws == [cpu.sym["flan_display_events_work"]], (sent, redraws)
     depth, size = cpu.depths["zmk_battery_work"], cpu.sizes["lowprio_q_stack"]
-    need = depth + QUEUE + INTERRUPT
-    asserted = 2 * struct_info(path, "flan_input")[0] + ASSERTED
-    print(f"{path.parent.parent.name}: a battery event needs {need} of {size} B ({depth} + {QUEUE} of the queue + {INTERRUPT} of an interrupt)")
-    assert need <= asserted, f"adapter_zmk.c asks for {asserted} B and an event needs {need}"
+    need = max(depth, LEVEL) + QUEUE + INTERRUPT
+    print(f"{path.parent.parent.name}: a battery event needs {need} of {size} B (its listeners {depth} or the Bluetooth level {LEVEL}, "
+          f"+ {QUEUE} of the queue + {INTERRUPT} of an interrupt)")
     assert need <= size, f"the battery event runs {need - size} B past its stack"
 
 

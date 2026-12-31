@@ -195,7 +195,7 @@ static struct flan_heat_map levels(const uint16_t presses[18], unsigned most) {
     return map;
 }
 #endif
-static struct flan_input get_state(const zmk_event_t *eh) {
+static void get_state(struct flan_input *input, const zmk_event_t *eh) {
     static uint32_t keys;
     static uint8_t paw, last_key = 255;
     /* Presses of each of this half's keys since it started, for the heat map. */
@@ -225,60 +225,79 @@ static struct flan_input get_state(const zmk_event_t *eh) {
 #endif
         }
     }
-    struct flan_input input = {.millivolts = millivolts(),
+    *input = (struct flan_input){.millivolts = millivolts(),
         .design = flan_design_current(), .usb = zmk_usb_is_powered(), .dark = flan_theme_dark(),
         .active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE, .keys = keys, .paw = paw, .last_key = last_key,
         .cell = flan_cell_state(),
         .show_percent = IS_ENABLED(CONFIG_FLAN_DISPLAY_BATTERY_PERCENT)};
-    if(input.design==FLAN_EYES)input.last_key=gaze;
-    input.game_pair = flan_sync_pair() ? 2 : 1;
+    if(input->design==FLAN_EYES)input->last_key=gaze;
+    input->game_pair = flan_sync_pair() ? 2 : 1;
     /* Not read yet, as after a start or when the cable moves, is not low. */
-    input.battery = input.millivolts ? flan_cell_percent(input.millivolts) : 100;
-    input.battery_known = input.millivolts && !input.usb;
-    flan_input_usb_cell(&input);
-    for (int i = 0; i < 18; ++i) input.heat[i] = flan_heat_level(pressed[0][i], most[0]);
-    layer_names(input.layer_names);
+    input->battery = input->millivolts ? flan_cell_percent(input->millivolts) : 100;
+    input->battery_known = input->millivolts && !input->usb;
+    flan_input_usb_cell(input);
+    for (int i = 0; i < 18; ++i) input->heat[i] = flan_heat_level(pressed[0][i], most[0]);
+    layer_names(input->layer_names);
     /* The other hand keeps this half's display awake, as it keeps the keyboard in use. */
     bool awake;
-    input.shared = flan_sync_state(&input.sync, &input.clock, &awake);
-    input.active |= awake;
-    input.feed = flan_sync_feed();
+    input->shared = flan_sync_state(&input->sync, &input->clock, &awake);
+    input->active |= awake;
+    input->feed = flan_sync_feed();
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-    if (input.design == FLAN_HEAT) input.peer_heat = levels(pressed[1],most[1]);
-    input.ble = zmk_endpoints_selected().transport == ZMK_TRANSPORT_BLE;
-    input.profile = zmk_ble_active_profile_index();
+    if (input->design == FLAN_HEAT) input->peer_heat = levels(pressed[1],most[1]);
+    input->ble = zmk_endpoints_selected().transport == ZMK_TRANSPORT_BLE;
+    input->profile = zmk_ble_active_profile_index();
     for (int i = 0; i < 5; ++i) {
-        if (!zmk_ble_profile_is_open(i)) input.bonded |= 1 << i;
-        if (zmk_ble_profile_is_connected(i)) input.connected |= 1 << i;
+        if (!zmk_ble_profile_is_open(i)) input->bonded |= 1 << i;
+        if (zmk_ble_profile_is_connected(i)) input->connected |= 1 << i;
     }
-    input.layer = zmk_keymap_highest_layer_active();
+    input->layer = zmk_keymap_highest_layer_active();
     keys_seen(event);
-    input.layer_base = base_layer();
-    input.layer_mark = locked >> input.layer & 1 ? FLAN_LAYER_LOCKED : FLAN_LAYER_HELD;
-    input.pending = pending; input.locks = locks(); input.caps_word = caps_word();
-    input.keymap = IS_ENABLED(CONFIG_FLAN_KEYMAP_EDUARBO);
-    input.wpm = zmk_wpm_get_state();
-    input.modifiers = zmk_hid_get_keyboard_report()->body.modifiers;
-    input.gui_windows = gui_windows();
-    input.route = flan_route_local();
+    input->layer_base = base_layer();
+    input->layer_mark = locked >> input->layer & 1 ? FLAN_LAYER_LOCKED : FLAN_LAYER_HELD;
+    input->pending = pending; input->locks = locks(); input->caps_word = caps_word();
+    input->keymap = IS_ENABLED(CONFIG_FLAN_KEYMAP_EDUARBO);
+    input->wpm = zmk_wpm_get_state();
+    input->modifiers = zmk_hid_get_keyboard_report()->body.modifiers;
+    input->gui_windows = gui_windows();
+    input->route = flan_route_local();
     if (eh) flan_sync_touch();
 #else
-    input.side = 1;
-    input.link = zmk_split_bt_peripheral_is_connected();
-    if (input.design == FLAN_HEAT) input.peer_heat = flan_sync_heat();
+    input->side = 1;
+    input->link = zmk_split_bt_peripheral_is_connected();
+    if (input->design == FLAN_HEAT) input->peer_heat = flan_sync_heat();
     uint32_t told;
-    input.route = flan_sync_route(&input.modifiers, &input.gui_windows, &told);
-    if(input.design==FLAN_EYES && input.shared && ((told>>8)&255))
-        input.last_key=(uint8_t)((told>>8)-1);
-    input.pending = told & 15; input.locks = told >> 4 & 7; input.caps_word = told >> 7 & 1; input.wpm = told >> 16 & 255;
+    input->route = flan_sync_route(&input->modifiers, &input->gui_windows, &told);
+    if(input->design==FLAN_EYES && input->shared && ((told>>8)&255))
+        input->last_key=(uint8_t)((told>>8)-1);
+    input->pending = told & 15; input->locks = told >> 4 & 7; input->caps_word = told >> 7 & 1; input->wpm = told >> 16 & 255;
 #endif
-    return input;
 }
-ZMK_DISPLAY_WIDGET_LISTENER(flan_display_events, struct flan_input, update, get_state)
-/* A battery event runs that on ZMK's low-priority stack: two copies of the state and, as measured by
-   firmware/v1/test_stack.py, 444 bytes more with an interrupt on top. */
-BUILD_ASSERT(CONFIG_ZMK_LOW_PRIORITY_THREAD_STACK_SIZE >= 2 * sizeof(struct flan_input) + 448,
-             "The battery event does not fit in the low-priority stack");
+/* ZMK_DISPLAY_WIDGET_LISTENER, but the state is written in place. The macro takes it by value, and its two copies
+   cost 352 bytes of stack on every event: on top of nested hold-taps in the system queue, and of the voltage
+   reading in the low-priority one (firmware/v1/test_key_stack.py and test_stack.py). */
+K_MUTEX_DEFINE(flan_display_events_mutex);
+static struct flan_input __flan_display_events_state;
+static void flan_display_events_work_cb(struct k_work *work) {
+    k_mutex_lock(&flan_display_events_mutex, K_FOREVER);
+    struct flan_input copy = __flan_display_events_state;
+    k_mutex_unlock(&flan_display_events_mutex);
+    update(copy);
+}
+K_WORK_DEFINE(flan_display_events_work, flan_display_events_work_cb);
+static void flan_display_events_refresh_state(const zmk_event_t *eh) {
+    k_mutex_lock(&flan_display_events_mutex, K_FOREVER);
+    get_state(&__flan_display_events_state, eh);
+    k_mutex_unlock(&flan_display_events_mutex);
+}
+static int flan_display_events_cb(const zmk_event_t *eh) {
+    if (zmk_display_is_initialized()) {
+        flan_display_events_refresh_state(eh);
+        k_work_submit_to_queue(zmk_display_work_q(), &flan_display_events_work);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+ZMK_LISTENER(flan_display_events, flan_display_events_cb);
 /* Called from the keymap, the split service or the cell watch; the redraw runs on the display queue. */
 void flan_display_changed(void) { flan_display_events_cb(NULL); }
 ZMK_SUBSCRIPTION(flan_display_events, zmk_position_state_changed);
@@ -302,6 +321,7 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_t *screen = flan_view_create();
     animation = lv_timer_create(refresh, 125, NULL);
     lv_timer_pause(animation);
-    flan_display_events_init();
+    flan_display_events_refresh_state(NULL);
+    flan_display_events_work_cb(NULL);
     return screen;
 }

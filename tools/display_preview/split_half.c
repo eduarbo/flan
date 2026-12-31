@@ -20,8 +20,6 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 #define ARG_UNUSED(x) (void)(x)
-#define BUILD_ASSERT(test, text) _Static_assert(test, text)
-#define CONFIG_ZMK_LOW_PRIORITY_THREAD_STACK_SIZE 1024 /* companions.conf */
 static uint32_t clock_ms;
 static uint32_t k_uptime_get_32(void) { return clock_ms; }
 static int64_t k_uptime_get(void) { return clock_ms; }
@@ -110,17 +108,16 @@ struct behavior_driver_api {
 #define BEHAVIOR_DT_INST_DEFINE(n, a, b, c, d, e, f, api) static const struct behavior_driver_api *const sim_sync = api
 #define BEHAVIOR_DT_DEFINE(n, a, b, c, d, e, f, api) static const struct behavior_driver_api *const sim_toss = api
 /* The state is taken where the event is raised; the display's queue only gets the last one. */
-#define ZMK_DISPLAY_WIDGET_LISTENER(listener, state_type, cb, state_func)                              \
-    static state_type listener##_state;                                                                \
-    static void listener##_work_cb(struct k_work *w) { (void)w; cb(listener##_state); }                \
-    static K_WORK_DEFINE(listener##_work, listener##_work_cb);                                         \
-    static void listener##_init(void) { listener##_state = state_func(NULL); cb(listener##_state); }   \
-    static int listener##_cb(const zmk_event_t *eh) {                                                  \
-        if (awake) { listener##_state = state_func(eh); enqueue(1, &listener##_work); }                \
-        return ZMK_EV_EVENT_BUBBLE;                                                                    \
-    }
-#define ZMK_SUBSCRIPTION(listener, event) struct sim_subscription_##event
+#define K_FOREVER 0u
+#define K_MUTEX_DEFINE(name) static int name
+static int k_mutex_lock(int *m, k_timeout_t wait) { (void)wait; ++*m; return 0; }
+static int k_mutex_unlock(int *m) { --*m; return 0; }
 static bool awake;                            /* the display is initialized */
+static bool zmk_display_is_initialized(void) { return awake; }
+static unsigned zmk_display_work_q(void) { return 1; }
+static int k_work_submit_to_queue(unsigned q, struct k_work *w) { enqueue(q, w); return 0; }
+#define ZMK_LISTENER(name, callback) struct sim_listener_##name
+#define ZMK_SUBSCRIPTION(listener, event) struct sim_subscription_##event
 
 /* The link, as each half's ZMK tells it */
 static bool joined;
