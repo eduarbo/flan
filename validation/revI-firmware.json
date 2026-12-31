@@ -391,7 +391,7 @@
             },
             {
               "path": "tools/check_firmware.py",
-              "sha256": "ba3cc6e366c5efb2ceb006f80fe571c037a4db6757048b141770153288e55907"
+              "sha256": "c522a9282e6582f10c0a91250edaa9e0673a0e249aa750e95b54d0b5f9f0981c"
             },
             {
               "path": "tools/firmware_inputs.py",
@@ -784,7 +784,7 @@
             },
             {
               "path": "tools/check_firmware.py",
-              "sha256": "ba3cc6e366c5efb2ceb006f80fe571c037a4db6757048b141770153288e55907"
+              "sha256": "c522a9282e6582f10c0a91250edaa9e0673a0e249aa750e95b54d0b5f9f0981c"
             },
             {
               "path": "tools/firmware_inputs.py",
@@ -1177,7 +1177,7 @@
             },
             {
               "path": "tools/check_firmware.py",
-              "sha256": "ba3cc6e366c5efb2ceb006f80fe571c037a4db6757048b141770153288e55907"
+              "sha256": "c522a9282e6582f10c0a91250edaa9e0673a0e249aa750e95b54d0b5f9f0981c"
             },
             {
               "path": "tools/firmware_inputs.py",
