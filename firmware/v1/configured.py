@@ -37,6 +37,14 @@ def cycle_mask(config, side):
     return sum(1 << i for i in {*config[side]["favorites"], design_of(config, side)})
 
 
+def updated_holds(text):
+    """2026-12-30: any other key cancels the power-off and Boot holds. Takes a keymap or a compiled devicetree."""
+    def change(found):
+        gap = found[1]
+        return f'flavor = "hold-preferred";{gap}hold-trigger-key-positions = <{"255" if gap == " " else " 0xff "}>;{gap}'
+    return re.sub(r'flavor = "tap-preferred";(\s+)(?=tapping-term-ms = <(?:2000| 0x7d0 )>;)', change, text)
+
+
 def updated_masks(text, side, config):
     # 2026-12-17: what never runs left the image, so that it fits (firmware/display/companions.conf).
     for had, has in (("CONFIG_LV_DRAW_COMPLEX=y\nCONFIG_LV_SHADOW_CACHE_SIZE=0\nCONFIG_LV_CIRCLE_CACHE_SIZE=4\n", "# CONFIG_LV_DRAW_COMPLEX is not set\n"),
@@ -118,9 +126,10 @@ def check_inputs(before, after, side, config):
         return re.sub(r"^\s*phandle = < 0x[0-9a-f]+ >;\n", "",
                       (folder / "zephyr.dts").read_text(), flags=re.M)
 
-    old, new = tree(before), tree(after)
+    old, new = updated_holds(tree(before)), tree(after)
     node = ('bth: boothold {\n\t\t\tcompatible = "zmk,behavior-hold-tap";\n'
-            '\t\t\t#binding-cells = < 0x2 >;\n\t\t\tflavor = "tap-preferred";\n'
+            '\t\t\t#binding-cells = < 0x2 >;\n\t\t\tflavor = "hold-preferred";\n'
+            '\t\t\thold-trigger-key-positions = < 0xff >;\n'
             '\t\t\ttapping-term-ms = < 0x7d0 >;\n\t\t\tbindings = < &bootloader >, < &none >;')
     mode = ('pmode: pmode {\n\t\t\tcompatible = "flan,power-mode";\n'
             '\t\t\t#binding-cells = < 0x0 >;')
@@ -139,7 +148,7 @@ def rollback_pair(folder, config, job_id):
     assert manifest["id"] == job_id and expanded(manifest["configuration"]) == config
     report = json.loads((other / "export/verification.json").read_text())
     assert report.get("power_mode") is True and report["id"] == job_id
-    assert (other / "custom.keymap").read_bytes() == (folder / "custom.keymap").read_bytes()
+    assert updated_holds((other / "custom.keymap").read_text()) == (folder / "custom.keymap").read_text()
     pair = {}
     for side in SIDES:
         root = other / "firmware" / side
@@ -149,8 +158,8 @@ def rollback_pair(folder, config, job_id):
         for name in (".config", "zephyr.dts"):
             old = (root / "zephyr" / name).read_bytes()
             assert hashlib.sha256(old).hexdigest() == receipt["outputs"][name]
-            expected = updated_masks(old.decode(), side, manifest["configuration"]).encode() if name == ".config" else old
-            assert expected == (folder / "firmware" / side / "zephyr" / name).read_bytes()
+            expected = updated_masks(old.decode(), side, manifest["configuration"]) if name == ".config" else updated_holds(old.decode())
+            assert expected == (folder / "firmware" / side / "zephyr" / name).read_text()
         filename = f"{config['keyboard']}-{side}.uf2"
         pair[side] = (other / "export" / filename).read_bytes()
         assert hashlib.sha256(pair[side]).hexdigest() == manifest["files"][filename] == receipt["outputs"]["zmk.uf2"]
@@ -187,7 +196,7 @@ def check(folder, config, previous, *, update=False):
         after = folder / "firmware" / side / "zephyr"
         if update:
             assert updated_masks((before / ".config").read_text(), side, installed) == (after / ".config").read_text()
-            assert (before / "zephyr.dts").read_bytes() == (after / "zephyr.dts").read_bytes()
+            assert updated_holds((before / "zephyr.dts").read_text()) == (after / "zephyr.dts").read_text()
             tree = (after / "zephyr.dts").read_text()
             assert "&pmode" in tree and "&bootloader" not in tree and "&bth" not in tree
         else:

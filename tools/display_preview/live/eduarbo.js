@@ -75,6 +75,7 @@ export class EduardoSimulation{
   this.lock.edge(this,time);
   const binding=this.resolve(position);
   if(this.lock.press(this,this.profile,position,binding,time))return;
+  this.cancelHolds();
   const h={binding,time,mode:binding.behavior==='et'?'pending':binding.behavior==='pwr'?'power':binding.behavior==='bth'?'boot':'key'};
   this.held.set(position,h);
   if(h.mode==='key')this.event(binding,true,false,time);
@@ -100,8 +101,10 @@ export class EduardoSimulation{
    if(h.mode==='power'&&!h.off&&time-h.time>=powerHoldMs){h.off=true;this.action=tr('Apagar','Power off');this.changed({type:'power',half:'right'});}
    else if(h.mode==='boot'&&!h.done&&time-h.time>=bootHoldMs){h.done=true;this.action=tr('Modo de arranque','Bootloader');this.changed({type:'bootloader',half:this.profile.keys[position].side});}
  }
+ // Any other key cancels a power-off or Boot hold still counting (HOLD_ALONE in tools/firmware_customization.py).
+ cancelHolds(){for(const h of this.held.values())if((h.mode==='power'&&!h.off)||(h.mode==='boot'&&!h.done))h.mode='key';}
  directModifier(mod,down){this.lock.cancel();const index=Object.keys(bits).indexOf(mod);if(index<0)return;
-  if(down)this.directMods.add(mod);else this.directMods.delete(mod);
+  if(down){this.cancelHolds();this.directMods.add(mod);}else this.directMods.delete(mod);
   this.m._ek_event(224+index,Number(down),0,Math.floor(performance.now())>>>0);this.action=mod;this.changed();
  }
  releaseAll(time){this.lock.clear();for(const p of [...this.held.keys()])this.up(p,time);for(const mod of [...this.directMods])this.directModifier(mod,false);this.m._ek_cancel();this.changed();}

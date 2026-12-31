@@ -1003,14 +1003,18 @@ the keymap instead, with ZMK's own parts and no code of ours:
 
 ```dts
 pwr: poweroff { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>;
-  flavor = "tap-preferred"; tapping-term-ms = <2000>; bindings = <&soft_off>, <&none>; };
+  flavor = "hold-preferred"; hold-trigger-key-positions = <255>;
+  tapping-term-ms = <2000>; bindings = <&soft_off>, <&none>; };
 ```
 
 The key is `&pwr 0 0`. A tap resolves to `&none`. Held for two seconds the
 hold-tap presses `&soft_off` (`z_so_off`, global locality): the split delivers
 that press and the right half powers off on it, since nothing can be forwarded
 once the left is off; the left powers off when the key is released.
-`tap-preferred` keeps another key from deciding the hold early. Both halves get
+Any other key pressed meanwhile cancels it at once: `hold-preferred` decides on
+that key and, as no key has position 255, ZMK takes the tap. An undecided hold
+would keep back everything typed and replay it nested on release, deeper than
+the system queue's stack (`firmware/v1/test_key_stack.py`). Both halves get
 `CONFIG_ZMK_PM_SOFT_OFF=y` in their overlays, only when a key is bound.
 
 The reset button is inside the case, so each half also gets a key that wakes
@@ -1052,7 +1056,7 @@ eight mode and USB combinations, including mixed pairs. Pass `--download` to req
 
 In the classic and Colemak layouts, `with_boot_keys()` in
 `firmware_customization.py` prepares the default shortcuts. Each `&bootloader` becomes
-`&bth 0 0`, a ZMK hold-tap (`boothold`, `tap-preferred`, 2 s) whose hold is
+`&bth 0 0`, a ZMK hold-tap (`boothold`, 2 s, cancelled by any other key) whose hold is
 `&bootloader` and whose tap is `&none`, and a half without one gets it on
 layer 3, bottom row, inner column (position 24 left, 25 right) when that
 position is `&none`. ZMK's `&bootloader` has event-source locality and the

@@ -54,7 +54,9 @@ export class KeySimulation{
     }
     return [...keys];
   }
-  directModifier(mod,down){this.lock.cancel();if(down)this.directMods.add(mod);else this.directMods.delete(mod);this.action=down?mod:tr(`Soltar ${mod}`,`Release ${mod}`);this.changed();}
+  // Any other key cancels a power-off or Boot hold still counting (HOLD_ALONE in tools/firmware_customization.py).
+  cancelHolds(){for(const h of this.held.values())if((h.mode==='power'&&!h.off)||(h.mode==='boot'&&!h.done))h.mode='key';}
+  directModifier(mod,down){this.lock.cancel();if(down){this.cancelHolds();this.directMods.add(mod);}else this.directMods.delete(mod);this.action=down?mod:tr(`Soltar ${mod}`,`Release ${mod}`);this.changed();}
   changed(event=null){this.onChange({layer:this.layer,pressed:this.pressed,modifiers:[...this.mods],modifierMask:[...this.mods].reduce((mask,mod)=>mask|modifierBits[mod],0),action:this.action,volume:this.volume,event,
     // for the displays: the sticky modifiers still to be used, Caps Word, the layers toggled on
     pending:[...this.sticky].reduce((mask,mod)=>mask|modifierBits[mod],0),capsWord:this.capsWord,toggled:[...this.toggled]});}
@@ -65,6 +67,7 @@ export class KeySimulation{
     this.lock.edge(this,time);
     const binding=this.resolve(i);
     if(this.lock.press(this,keymap,i,binding,time))return;
+    this.cancelHolds();
     const h={binding,time,mode:['mt','lt'].includes(binding.behavior)?'pending':binding.behavior==='pwr'?'power':binding.behavior==='bth'?'boot':'key',quick:time-(this.lastTap.get(i)??-Infinity)<keymap.quickTap};
     this.held.set(i,h);const [a,b]=binding.args;
     this.action=binding.behavior==='mt'?tr(`Tocar ${b} / mantener ${a}`,`Tap ${b} / hold ${a}`):binding.behavior==='lt'?tr(`Tocar ${b} / mantener capa ${a}`,`Tap ${b} / hold layer ${a}`):binding.behavior==='mo'?tr(`Mantener capa ${a}`,`Hold layer ${a}`):a||binding.behavior;

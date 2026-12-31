@@ -86,10 +86,22 @@ for(const profile of ['classic','eduarbo']){
  const power=profile==='eduarbo'?new EduardoSimulation(module,selectKeymap(profile,keys),listen):new KeySimulation(listen);
  power.down(7,0);power.advance(500);power.up(7,500);assert.deepEqual(events,[],profile+': a tap does not power off');
  power.down(7,1000);power.advance(2999);assert.deepEqual(events,[],profile+': not before two seconds');
- power.down(3,1500);power.up(3,1600);power.advance(2999);assert.deepEqual(events.filter(e=>e.type==='power'),[],profile+': another key does not shorten the hold');
- power.advance(3000);power.advance(3500);assert.deepEqual(events.filter(e=>e.type==='power'),[{type:'power',half:'right'}],profile+': right half first, once');
- power.up(7,3600);assert.deepEqual(events.filter(e=>e.type==='power'),[{type:'power',half:'right'},{type:'power',half:'left'}],profile+': left half on release');
+ power.down(3,1500);power.up(3,1600);power.advance(3500);power.up(7,3600);assert.deepEqual(events.filter(e=>e.type==='power'),[],profile+': another key cancels the hold');
+ power.down(7,4000);power.advance(5999);assert.deepEqual(events.filter(e=>e.type==='power'),[],profile+': a new hold counts from its own press');
+ power.advance(6000);power.advance(6500);assert.deepEqual(events.filter(e=>e.type==='power'),[{type:'power',half:'right'}],profile+': right half first, once');
+ power.up(7,6600);assert.deepEqual(events.filter(e=>e.type==='power'),[{type:'power',half:'right'},{type:'power',half:'left'}],profile+': left half on release');
+ power.down(7,7000);power.directModifier('LSHFT',true);power.advance(9500);power.up(7,9600);power.directModifier('LSHFT',false);
+ assert.equal(events.filter(e=>e.type==='power').length,2,profile+': nor does a modifier of the computer\'s keyboard let it go on');
  assert.equal(power.held.size,0);checks.push(profile+'/power-off');
+}
+// Boot is the same hold, once, for the half the key is on.
+for(const profile of ['classic','eduarbo']){
+ const events=[],keys=config(profile,[{layer:0,position:7,action:{type:'bootloader'}}]),listen=s=>s.event?.type==='bootloader'&&events.push(s.event.half);selectKeymap(profile,keys);
+ const boot=profile==='eduarbo'?new EduardoSimulation(module,selectKeymap(profile,keys),listen):new KeySimulation(listen);
+ boot.down(7,0);boot.advance(1000);boot.down(3,1000);boot.up(3,1100);boot.advance(2500);boot.up(7,2600);assert.deepEqual(events,[],profile+': another key cancels Boot');
+ boot.down(7,3000);boot.advance(4999);assert.deepEqual(events,[],profile+': Boot not before two seconds');
+ boot.advance(5000);boot.advance(5500);boot.up(7,5600);assert.deepEqual(events,['right'],profile+': Boot once');
+ assert.equal(boot.held.size,0);checks.push(profile+'/boot');
 }
 selectKeymap('eduarbo');
 fs.writeFileSync(out+'/keymap-check.json',JSON.stringify({pass:true,scenarios:checks.length,checks,memory_bytes:65536,physical_acceptance:false},null,2)+'\n');

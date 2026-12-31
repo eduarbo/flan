@@ -84,6 +84,16 @@ class Configuration(unittest.TestCase):
             with self.assertRaises(ValueError):validate(dict(self.k,bindings=[{'layer':0,'position':0,'action':action}]))
         # Version 3 never had the shortcut.
         with self.assertRaises(ValueError):validate(dict(self.c,bindings=self.k['bindings']))
+    def test_layer_taps_get_a_deeper_queue(self):
+        from firmware_customization import default_layers
+        option='CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE=3072\n'
+        for keymap in ('classic','eduarbo'):
+            c=dict(self.d,schema='flan-firmware-5',keymap=keymap,settings=defaults(keymap),layers=default_layers(keymap),bindings=[])
+            validate(c);self.assertNotIn(option,overlay(c,'left'))
+            c['bindings']=[{'layer':0,'position':31,'action':{'type':'layertap','layer':1,'key':'TAB'}}]
+            validate(c);self.assertNotIn(option,overlay(c,'right'))
+            # Eduardo's own layer-tap lets any other key decide it.
+            self.assertEqual(option in overlay(c,'left'),keymap=='classic')
     def test_favorites_and_previous(self):
         from firmware_customization import default_layers
         c=dict(self.d,schema='flan-firmware-5',layers=default_layers('eduarbo'),
@@ -155,9 +165,9 @@ class Configuration(unittest.TestCase):
             text=devicetree(self.k,side);self.assertEqual(WAKE[side],{'row':row,'column':column})
             for part in (f'wake_key: wake_key {{ gpios = <&pro_micro {row} (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>; }}','compatible = "zmk,gpio-key-wakeup-trigger"; trigger = <&wake_key>; wakeup-source;',
                          f'extra-gpios = <&pro_micro {column} GPIO_ACTIVE_HIGH>','compatible = "zmk,soft-off-wakeup-sources"; wakeup-sources = <&wake_scan>'):self.assertIn(part,text)
-        # A tap does nothing; only a hold of two seconds reaches &soft_off, and no other key shortens it.
+        # A tap does nothing; only a hold of two seconds reaches &soft_off, and any other key cancels it.
         self.assertEqual(POWER_HOLD_MS,2000)
-        for part in ('compatible = "zmk,behavior-hold-tap"','flavor = "tap-preferred"','tapping-term-ms = <2000>','bindings = <&soft_off>, <&none>'):self.assertIn(part,POWER_NODE)
+        for part in ('compatible = "zmk,behavior-hold-tap"','flavor = "hold-preferred"','hold-trigger-key-positions = <255>','tapping-term-ms = <2000>','bindings = <&soft_off>, <&none>'):self.assertIn(part,POWER_NODE)
         self.assertEqual(binding({'type':'poweroff'},'eduarbo'),{'behavior':'pwr','args':['0','0'],'custom':{'type':'poweroff'},'qmk':0})
         self.assertEqual(binding({'type':'poweroff'},'classic'),{'behavior':'pwr','args':['0','0'],'custom':{'type':'poweroff'}})
         self.k['bindings'].append({'layer':3,'position':1,'action':{'type':'display','target':'both'}})
@@ -182,7 +192,7 @@ class Configuration(unittest.TestCase):
         self.assertEqual([side_of(p) for p in (0,4,5,9,24,25,30,32,33,35)],['left','left','right','right','left','right','left','left','right','right'])
         # A touch does nothing; two seconds reach ZMK's &bootloader, which acts on the half the key is on.
         self.assertEqual(BOOT_HOLD_MS,2000);self.assertIn('bth: boothold {',BOOT_NODE)
-        for part in ('compatible = "zmk,behavior-hold-tap"','flavor = "tap-preferred"','tapping-term-ms = <2000>','bindings = <&bootloader>, <&none>'):self.assertIn(part,BOOT_NODE)
+        for part in ('compatible = "zmk,behavior-hold-tap"','flavor = "hold-preferred"','hold-trigger-key-positions = <255>','tapping-term-ms = <2000>','bindings = <&bootloader>, <&none>'):self.assertIn(part,BOOT_NODE)
         for keymap in ('eduarbo','classic'):self.assertEqual(binding({'type':'bootloader'},keymap)['behavior'],'bth')
         # The owner's own use of the default position wins, and a half can be left without one.
         config=dict(self.d,bindings=[{'layer':3,'position':25,'action':{'type':'none'}}]);validate(config)

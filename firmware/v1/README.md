@@ -104,6 +104,7 @@ sh "$v/test_screen.sh"
 python3 -B "$v/test_paint.py" build/flan-v1.2/fw/*-companions/zephyr/zmk.elf
 python3 -B "$v/test_input.py"
 python3 -B "$v/test_stack.py" build/flan-v1.2/fw/*-companions/zephyr/zmk.elf
+python3 -B "$v/test_key_stack.py" build/flan-v1.2/fw/*-companions/zephyr/zmk.elf
 python3 -B "$v/verify.py"
 ```
 
@@ -153,6 +154,7 @@ job=$(PYTHONPATH=tools python3 -B -c 'from firmware_configuration import directo
 python3 -B firmware/v1/test_paint.py "$job"/firmware/*/zephyr/zmk.elf
 python3 -B firmware/v1/test_design.py "$job"
 python3 -B firmware/v1/test_layer_lock.py "$job"
+python3 -B firmware/v1/test_key_stack.py "$job"/firmware/*/zephyr/zmk.elf
 python3 -B tools/display_preview/prepare_install.py "${job##*/}"
 node tools/display_preview/check_power_mode.cjs --download
 ```
@@ -180,7 +182,8 @@ por el configurador local, ejecuta en el entorno ARM de esta guía, con
 ```
 
 Esta comprobación exige las mismas asignaciones, pines, árbol de dispositivos,
-configuración compilada y tiempos de matriz. Con `FLAN36_EXTEND_CATALOG=1`
+configuración compilada y tiempos de matriz. Admite que en el par de partida
+otra tecla no cancelara aún el apagado ni Boot. Con `FLAN36_EXTEND_CATALOG=1`
 admite además las listas de favoritos ampliadas a todo el catálogo. El ZIP usa como respaldo los dos UF2
 verificados de la exportación de partida. Para una migración desde Boot sigue
 vigente la prueba `check` anterior.

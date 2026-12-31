@@ -22,8 +22,12 @@ THEME_NODE = '/ { behaviors { dth: dtheme { compatible = "flan,display-theme"; #
 # the key has been held for POWER_HOLD_MS. &soft_off is global: the split turns the right half off
 # on that press and the left half follows on release. Needs CONFIG_ZMK_PM_SOFT_OFF on both halves.
 POWER_HOLD_MS = 2000
+# Any other key makes the hold a tap at once: hold-preferred decides on it, and as it is in none of the listed
+# positions (255 is no key), ZMK takes the tap. Left undecided, the key would keep back all that is typed and
+# replay it nested on release, past the end of the system queue's stack (firmware/v1/test_key_stack.py).
+HOLD_ALONE = 'flavor = "hold-preferred"; hold-trigger-key-positions = <255>;'
 POWER_NODE = ('/ { behaviors { pwr: poweroff { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; '
-              f'flavor = "tap-preferred"; tapping-term-ms = <{POWER_HOLD_MS}>; bindings = <&soft_off>, <&none>; }}; }}; }};\n')
+              f'{HOLD_ALONE} tapping-term-ms = <{POWER_HOLD_MS}>; bindings = <&soft_off>, <&none>; }}; }}; }};\n')
 MODE_NODE = ('/ { behaviors { pmode: pmode { compatible = "flan,power-mode"; '
              '#binding-cells = <0>; }; }; };\n')
 # Boot is ZMK's &bootloader behind the same kind of hold: a touch does nothing, BOOT_HOLD_MS restarts
@@ -31,7 +35,7 @@ MODE_NODE = ('/ { behaviors { pmode: pmode { compatible = "flan,power-mode"; '
 # classic layouts can fill vacant Boot slots. The personal map uses physical reset.
 BOOT_HOLD_MS = 2000
 BOOT_NODE = ('/ { behaviors { bth: boothold { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; '
-             f'flavor = "tap-preferred"; tapping-term-ms = <{BOOT_HOLD_MS}>; bindings = <&bootloader>, <&none>; }}; }}; }};\n')
+             f'{HOLD_ALONE} tapping-term-ms = <{BOOT_HOLD_MS}>; bindings = <&bootloader>, <&none>; }}; }}; }};\n')
 BOOT_LAYER = 3
 BOOT_DEFAULT = {'left': 24, 'right': 25}
 OUTPUTS = {'usb': 'OUT_USB', 'ble': 'OUT_BLE', 'toggle': 'OUT_TOG'}
@@ -363,6 +367,11 @@ def game_keys(config):
 def pointing(config):
     """Whether a key acts as a mouse; only then does the left half carry ZMK's pointing support."""
     return uses(config, 'mkp', 'mmv', 'msc')
+
+
+def layer_taps(config):
+    """Whether a key is ZMK's layer-tap, which keeps every other key back until it is decided."""
+    return uses(config, 'lt')
 
 
 def boot_hold(profile):

@@ -56,5 +56,5 @@
 / { behaviors { dds: ddesign { compatible = "flan,display-design"; #binding-cells = <1>; }; }; };
 / { behaviors { toss: dtoss { compatible = "flan,display-toss"; #binding-cells = <0>; }; }; };
 / { behaviors { gctl: gamectl { compatible = "flan,game-control"; #binding-cells = <1>; }; }; };
-/ { behaviors { pwr: poweroff { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; flavor = "tap-preferred"; tapping-term-ms = <2000>; bindings = <&soft_off>, <&none>; }; }; };
+/ { behaviors { pwr: poweroff { compatible = "zmk,behavior-hold-tap"; #binding-cells = <2>; flavor = "hold-preferred"; hold-trigger-key-positions = <255>; tapping-term-ms = <2000>; bindings = <&soft_off>, <&none>; }; }; };
 / { behaviors { pmode: pmode { compatible = "flan,power-mode"; #binding-cells = <0>; }; }; };

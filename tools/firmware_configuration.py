@@ -118,11 +118,14 @@ def overlay(config, side):
     extra = ''
     if config['schema'] in CUSTOM:
         s = config['settings']
-        from firmware_customization import power_off, pointing
+        from firmware_customization import layer_taps, power_off, pointing
         extra = (f'CONFIG_ZMK_KEYBOARD_NAME="{s["name"]}"\n' if side == 'left' else '') + f'CONFIG_ZMK_IDLE_TIMEOUT={s["idleMs"]}\nCONFIG_ZMK_IDLE_SLEEP_TIMEOUT={s["sleepMs"]}\n'
         # Mouse keys act on the half that talks to the computer. The wake key is a pin of the matrix,
         # not a button for Zephyr's input driver, which pointing would otherwise bring in.
         if side == 'left' and pointing(config): extra += 'CONFIG_ZMK_POINTING=y\n' + ('CONFIG_INPUT_GPIO_KEYS=n\n' if power_off(config) else '')
+        # Layer-taps let go one inside another replay their keys nested on the system queue: 2,036 bytes of its 2,048
+        # with two of them, some 350 more for each one after (firmware/v1/test_key_stack.py).
+        if side == 'left' and layer_taps(config): extra += 'CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE=3072\n'
     # Both halves turn themselves off, so both need ZMK's soft-off (Eduardo's layout carries the key).
     from firmware_customization import power_off
     if power_off(config): extra += 'CONFIG_ZMK_PM_SOFT_OFF=y\n'

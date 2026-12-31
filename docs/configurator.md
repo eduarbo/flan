@@ -114,7 +114,7 @@ el controlador sigue alimentado y encendido aunque esté en OFF. Para apagarlo
 también así, asigna la acción **Apagar el teclado** a una tecla:
 
 - Un toque no hace nada. Al mantenerla 2 segundos se apaga la mitad derecha y,
-  al soltar, la izquierda. Otra tecla pulsada mientras tanto no lo adelanta.
+  al soltar, la izquierda. Pulsar otra tecla mientras tanto lo cancela.
 - **Cada mitad se enciende con su tecla interior del pulgar** (la más cercana
   al centro). Solo esa tecla la despierta. También vuelve al quitarle y
   devolverle la alimentación, o con el botón de reset de dentro de la carcasa.
@@ -152,6 +152,7 @@ ya tiene otra función, el configurador la conserva.
 
 - Si el mapa instalado incluye **Boot**, mantén esa tecla 2 segundos en su
   capa. La mitad correspondiente se reinicia y aparece la unidad NICENANO.
+  Pulsar otra tecla mientras tanto lo cancela.
 - Si esa mitad carece de **Boot**, usa dos pulsaciones seguidas del reset
   físico. Puedes asignar **Modo de arranque** en el editor para la próxima vez.
 - Para actualizar cuenta el mapa que ya está instalado. Algunas versiones

@@ -226,7 +226,8 @@ def verify(zephyr, publish=False, keyboard=None, profile="stock", report_path=No
                     if power_off(configuration):
                         assert dt.label2node['soft_off'].name == 'z_so_off' and 'split-peripheral-off-on-press' in dt.label2node['soft_off'].props
                         hold = dt.label2node['pwr']
-                        assert hold.props['flavor'].to_string() == 'tap-preferred' and hold.props['tapping-term-ms'].to_num() == 2000
+                        assert hold.props['flavor'].to_string() == 'hold-preferred' and hold.props['tapping-term-ms'].to_num() == 2000
+                        assert cells(hold.props['hold-trigger-key-positions']) == [255]  # no key: any other one cancels the hold
                         assert cells(hold.props['bindings']) == [dt.label2node['soft_off'].props['phandle'].to_num(), dt.label2node['none'].props['phandle'].to_num()]
                         # One key of this half's matrix wakes it: its row pin is the trigger, and its
                         # column pin is the one kept driven while off. Zephyr's own button driver stays out.
@@ -261,7 +262,8 @@ def verify(zephyr, publish=False, keyboard=None, profile="stock", report_path=No
                     # Every Boot key is behind its hold, and the hold reaches ZMK's own bootloader behavior.
                     if configuration['schema'] in CUSTOM and boot_hold(profile_for(configuration)):
                         boot = dt.label2node['bth']
-                        assert boot.name == 'boothold' and boot.props['flavor'].to_string() == 'tap-preferred' and boot.props['tapping-term-ms'].to_num() == BOOT_HOLD_MS
+                        assert boot.name == 'boothold' and boot.props['flavor'].to_string() == 'hold-preferred' and boot.props['tapping-term-ms'].to_num() == BOOT_HOLD_MS
+                        assert cells(boot.props['hold-trigger-key-positions']) == [255]
                         assert cells(boot.props['bindings']) == [dt.label2node['bootloader'].props['phandle'].to_num(), dt.label2node['none'].props['phandle'].to_num()]
                         assert dt.label2node['bootloader'].name == 'bootload'
             else:
